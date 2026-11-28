@@ -116,6 +116,14 @@ document.addEventListener('redz:fold', (event) => localStorage.setItem('folded',
 
 A shell without `app-sidebar` - a page whose role has no sections - is one column by itself: no class to add.
 
+### A count on a link
+
+A [badge](badge.md) or a [dot](dot.md) in a link stands at its end. Folded to a rail, it marks the corner of the link's icon, as on an [icon button](btn.md#btn-count), and the icon is cut around it. It is `aria-hidden="true"`, and words for a screen reader say the count: they stay in the link's name, while a folded link's tooltip shows only the words a person sees.
+
+```html
+<a class="app-link" href="/bookings/"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span><span class="visually-hidden">, 6 tasks</span></a>
+```
+
 ### Groups that open and close
 
 A section of the side navigation may open and close: `<details class="app-group">` with its `<summary class="app-section">`, the chevron drawn by the library. The server prints each group open or closed as the person left it, so the navigation stands right before any script and without one. The group that holds the current page - its `aria-current="page"` link - opens as the page loads, even after the person closed it. A person's open or close is told in `redz:group` (`detail.open`) on the group, which the page keeps by the group's id; the library stores nothing, and its own opening is not told. A plain `div.app-section` still heads a section that does not close. These docs' sections are groups, kept in this browser.

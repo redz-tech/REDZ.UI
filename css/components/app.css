@@ -189,6 +189,11 @@
 		font-size: 1rem;
 	}
 
+	/* A count or a dot in a link stands at its end; in a folded rail it marks the glyph's corner (badge.css). */
+	.app-link > :is(.badge, .dot) {
+		margin-inline-start: auto;
+	}
+
 	.app-link:hover {
 		background: var(--redz-bg-hover);
 	}
@@ -335,7 +340,7 @@
 		}
 
 		.app-sidebar[data-folded] .app-section,
-		.app-sidebar[data-folded] .app-link > :not(.bi) {
+		.app-sidebar[data-folded] .app-link > :not(.bi, .badge, .dot) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;

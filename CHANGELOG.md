@@ -4,6 +4,25 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- A count or a dot on an icon button: a `badge` or a `dot` beside a `btn-icon`'s glyph sits on the glyph's top end
+  corner - a count grows outward from it, a dot beside a count takes the lower corner - in the badge's and the dot's own
+  tones, mirrored right to left, the same at 32 and 44 px. The glyph is cut 2 px around them, so whatever lies under the
+  button shows through, its hover's and its pressed fill too, in both themes and in forced colors, with no ring painted
+  in a color that may not be the one under it. A dot that is a button's only content stays where it is (the ERP's bell,
+  its order X-104).
+- The same badge or dot in a side menu's `app-link` stands at the link's end, and in a rail folded from it marks the
+  corner of the link's icon, cut alike. A folded link's tooltip shows only the words a person sees: not its count, nor
+  `visually-hidden` words written for a screen reader.
+- A flush list right in a drawer's body meets the drawer's edges and its header's line, as in a card: a row's tint and
+  its edge run from side to side and its words keep 16 px - where they had moved in by 16 px more as soon as one row
+  was tinted or edged.
+- The list group's page shows a work list - tasks and events, an inbox, the drawer behind a bell - made of the parts
+  there are: `list-group-flush`, `list-group-header`, `list-group-actions`, `stretched-link`, `edge-start-danger`,
+  `bg-primary-subtle`, `dot`, `accordion-flush` and a status line, with no part of its own.
+
 ## 0.39.1 - 2026-11-28
 
 ### Changed

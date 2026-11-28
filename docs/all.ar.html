@@ -292,6 +292,14 @@
 						<button class="btn btn-icon btn-sm btn-subtle-danger" type="button" aria-label="إزالة"><i class="bi bi-trash3" aria-hidden="true"></i></button>
 						<button class="btn-close" type="button" aria-label="إغلاق"></button>
 					</div>
+					<div class="docs-example gap-16" id="btn-count-example">
+						<button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
+						<button class="btn btn-icon btn-text" type="button" aria-label="المهام: أكثر من 99، منها 3 متأخرة"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-danger" aria-hidden="true">99+</span></button>
+						<button class="btn btn-icon btn-text" type="button" aria-label="المهام: 4 عند آخر تحقق، دون اتصال"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-secondary" aria-hidden="true">4</span></button>
+						<button class="btn btn-icon btn-text" type="button" aria-label="الرسائل، فيها جديد"><i class="bi bi-chat" aria-hidden="true"></i><span class="dot dot-primary" aria-hidden="true"></span></button>
+						<button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6، وأحداث جديدة"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+						<button class="btn btn-icon" type="button" aria-label="السلة: 2 عنصر"><i class="bi bi-cart" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">2</span></button>
+					</div>
 					<div class="docs-example" id="btn-groups">
 						<div class="btn-toolbar" role="group" aria-label="عرض القائمة">
 							<div class="btn-group" role="group" aria-label="التخطيط">
@@ -469,6 +477,17 @@
 									<td><button class="btn btn-text" type="button" disabled="">تعديل</button></td>
 									<td><button class="btn btn-text" type="button" aria-disabled="true">تعديل</button></td>
 									<td><button class="btn btn-text" type="button" aria-busy="true">تعديل</button></td>
+								</tr>
+								<tr>
+									<th scope="row">btn-icon btn-text + badge</th>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" data-docs-state="hover"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" data-docs-state="focus-visible"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" aria-pressed="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" aria-expanded="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" disabled=""><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" aria-disabled="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+									<td><button class="btn btn-icon btn-text" type="button" aria-label="المهام: 6" aria-busy="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
 								</tr>
 								<tr>
 									<th scope="row">btn-link</th>
@@ -2069,6 +2088,59 @@ Boat C	 9 trips	201 seats</pre>
 							<li class="list-group-item">خليج السلحفاة وخليج اللؤلؤ</li>
 						</ul>
 					</div>
+					<div class="docs-example docs-example-stack" id="list-group-work-example">
+						<div class="card">
+							<div class="list-group list-group-flush">
+								<h4 class="list-group-item list-group-header hstack gap-8">الحجوزات<span class="badge">2</span></h4>
+								<article class="list-group-item hstack align-items-start gap-12 edge-start-danger" aria-labelledby="list-group-work-1">
+									<div class="vstack gap-4 flex-fill min-w-0">
+										<a class="fw-600 text-body text-decoration-none" id="list-group-work-1" href="#list-group-work">الحجز 1042: الدفع متأخر</a>
+										<p class="fs-12 text-muted">Alex Sample، بالغان · 12 ديسمبر</p>
+										<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-danger"><i class="bi bi-alarm" aria-hidden="true"></i>متأخر يومين</span><span class="tabular-nums">ينتظر منذ 3 س</span><span class="hstack gap-4"><i class="bi bi-cash-coin" aria-hidden="true"></i>المدفوعات من مهامك</span></p>
+										<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-send" aria-hidden="true"></i>إرسال تذكير</button><button class="btn btn-sm" type="button">تمديد</button><span class="form-status fs-12"></span></div>
+									</div>
+									<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-1" command="toggle-popover" aria-haspopup="menu" aria-label="المزيد: الحجز 1042: الدفع متأخر"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-1" popover="" role="menu" aria-label="الحجز 1042: الدفع متأخر"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>ذكّرني لاحقًا</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>فتح الحجز</a></div></span>
+								</article>
+								<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-2">
+									<div class="vstack gap-4 flex-fill min-w-0">
+										<a class="fw-600 text-body text-decoration-none" id="list-group-work-2" href="#list-group-work">الحجز 1057: تأكيد التواريخ</a>
+										<p class="fs-12 text-muted">فندق Lagoon، 3 ليالٍ</p>
+										<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-primary">جديد</span><span class="badge badge-sm badge-subtle-warning"><i class="bi bi-clock" aria-hidden="true"></i>قبل الغد</span><span class="tabular-nums">ينتظر منذ 12 د</span></p>
+										<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-check2" aria-hidden="true"></i>تأكيد</button><button class="btn btn-sm" type="button"><i class="bi bi-person-check" aria-hidden="true"></i>سأتولاه</button><span class="form-status fs-12"></span></div>
+									</div>
+									<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-2" command="toggle-popover" aria-haspopup="menu" aria-label="المزيد: الحجز 1057: تأكيد التواريخ"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-2" popover="" role="menu" aria-label="الحجز 1057: تأكيد التواريخ"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>ذكّرني لاحقًا</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>فتح الحجز</a></div></span>
+								</article>
+								<h4 class="list-group-item list-group-header">اليوم</h4>
+								<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-3">
+									<span class="icon-tile icon-tile-sm icon-tile-success"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+									<div class="vstack gap-4 flex-fill min-w-0">
+										<span class="hstack gap-8"><span class="dot dot-primary" aria-hidden="true"></span><a class="stretched-link fw-600 text-body text-decoration-none" id="list-group-work-3" href="#list-group-work">وصل الدفع للحجز 1031</a></span>
+										<p class="fs-12 text-muted">420 $ بالبطاقة · <span class="tabular-nums">15:20</span><span class="visually-hidden">، غير مقروء</span></p>
+									</div>
+								</article>
+								<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-4">
+									<span class="icon-tile icon-tile-sm icon-tile-info"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+									<div class="vstack gap-4 flex-fill min-w-0">
+										<a class="stretched-link fw-400 text-body text-decoration-none" id="list-group-work-4" href="#list-group-work">غيّر ضيف تواريخ الحجز 1019</a>
+										<p class="fs-12 text-muted">من 3 إلى 5 ديسمبر · <span class="tabular-nums">11:05</span></p>
+									</div>
+								</article>
+							</div>
+							<div class="accordion accordion-flush">
+								<details class="accordion-item">
+									<summary class="accordion-header gap-8 fs-12 text-muted"><i class="bi bi-people" aria-hidden="true"></i>لدى الزملاء<span class="badge">1</span><i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i></summary>
+									<div class="accordion-body p-0">
+										<div class="list-group list-group-flush">
+											<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-5">
+												<span class="avatar avatar-sm" aria-hidden="true">DS</span>
+												<div class="vstack gap-4 min-w-0"><a class="fw-600 text-body text-decoration-none" id="list-group-work-5" href="#list-group-work">الحجز 1060: استرداد</a><p class="hstack gap-4 fs-12 text-muted"><i class="bi bi-person-check" aria-hidden="true"></i>Dana Sample، منذ 14:10</p></div>
+											</article>
+										</div>
+									</div>
+								</details>
+							</div>
+						</div>
+					</div>
 					<div class="docs-example docs-example-stack" id="list-group-horizontal">
 						<ul class="list-group md:list-group-horizontal">
 							<li class="list-group-item">النقل</li>
@@ -3614,6 +3686,22 @@ Boat C	 9 trips	201 seats</pre>
 							<div class="drawer-body"><p>الخليج الشمالي بالقارب السريع، 4 ضيوف، 12 نوفمبر 2026. مدفوع بالكامل بالبطاقة.</p></div>
 						</dialog>
 					</div>
+					<div class="docs-example" id="drawer-list-example">
+						<button class="btn" type="button" commandfor="drawer-list-panel" command="show-modal"><i class="bi bi-bell" aria-hidden="true"></i>المهام</button>
+						<dialog id="drawer-list-panel" class="drawer" closedby="any" aria-labelledby="drawer-list-panel-title">
+							<div class="drawer-header">
+								<h2 class="drawer-title" id="drawer-list-panel-title">المهام</h2>
+								<button class="btn-close" type="button" commandfor="drawer-list-panel" command="close" aria-label="إغلاق"></button>
+							</div>
+							<div class="drawer-body">
+								<div class="list-group list-group-flush">
+									<a class="list-group-item edge-start-danger" href="#drawer-list">الحجز 1042: الدفع متأخر</a>
+									<a class="list-group-item bg-primary-subtle" href="#drawer-list">الحجز 1057: تأكيد التواريخ</a>
+									<a class="list-group-item" href="#drawer-list">الرحلة 311: لا مرشد بعد</a>
+								</div>
+							</div>
+						</dialog>
+					</div>
 					<div class="docs-example" id="drawer-form">
 						<button class="btn" type="button" commandfor="drawer-form-panel" command="show-modal"><i class="bi bi-plus-lg" aria-hidden="true"></i>حجز جديد</button>
 						<dialog id="drawer-form-panel" class="drawer drawer-lg" closedby="any" aria-labelledby="drawer-form-panel-title">
@@ -4518,6 +4606,13 @@ Boat C	 9 trips	201 seats</pre>
 									<td><nav aria-label="تحت المؤشر"><a class="app-link" href="#app-states" data-docs-state="hover"><i class="bi bi-compass" aria-hidden="true"></i>الرحلات</a></nav></td>
 									<td><nav aria-label="مركّز عليه"><a class="app-link" href="#app-states" data-docs-state="focus-visible"><i class="bi bi-compass" aria-hidden="true"></i>الرحلات</a></nav></td>
 									<td><nav aria-label="الحالي"><a class="app-link" href="#app-states" aria-current="page"><i class="bi bi-compass" aria-hidden="true"></i>الرحلات</a></nav></td>
+								</tr>
+								<tr>
+									<th scope="row">app-link + badge</th>
+									<td><nav aria-label="عدد في وضع السكون"><a class="app-link" href="#app-states"><i class="bi bi-receipt" aria-hidden="true"></i>الحجوزات<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+									<td><nav aria-label="عدد تحت المؤشر"><a class="app-link" href="#app-states" data-docs-state="hover"><i class="bi bi-receipt" aria-hidden="true"></i>الحجوزات<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+									<td><nav aria-label="عدد مركّز عليه"><a class="app-link" href="#app-states" data-docs-state="focus-visible"><i class="bi bi-receipt" aria-hidden="true"></i>الحجوزات<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+									<td><nav aria-label="عدد للصفحة الحالية"><a class="app-link" href="#app-states" aria-current="page"><i class="bi bi-receipt" aria-hidden="true"></i>الحجوزات<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
 								</tr>
 								<tr>
 									<th scope="row">app-group</th>

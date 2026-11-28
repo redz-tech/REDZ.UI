@@ -58,6 +58,27 @@ A product tints the head of every drawer with `--redz-drawer-header-bg`.
 </dialog>
 ```
 
+### A list
+
+A [flush list](list-group.md#list-group-work) right in the body meets the drawer's edges, as in a card: its lines, a row's tint and its edge run from side to side, and its words keep the body's 16 px.
+
+```html
+<button class="btn" type="button" commandfor="drawer-list-panel" command="show-modal"><i class="bi bi-bell" aria-hidden="true"></i>Tasks</button>
+<dialog id="drawer-list-panel" class="drawer" closedby="any" aria-labelledby="drawer-list-panel-title">
+	<div class="drawer-header">
+		<h2 class="drawer-title" id="drawer-list-panel-title">Tasks</h2>
+		<button class="btn-close" type="button" commandfor="drawer-list-panel" command="close" aria-label="Close"></button>
+	</div>
+	<div class="drawer-body">
+		<div class="list-group list-group-flush">
+			<a class="list-group-item edge-start-danger" href="#drawer-list">Booking 1042: payment overdue</a>
+			<a class="list-group-item bg-primary-subtle" href="#drawer-list">Booking 1057: confirm the dates</a>
+			<a class="list-group-item" href="#drawer-list">Excursion 311: no guide yet</a>
+		</div>
+	</div>
+</dialog>
+```
+
 ## With a footer
 
 A drawer lays out as a dialog does: a `dialog-footer` as its last child stays at the bottom, the header at the top, and only the `drawer-body` scrolls between them. A form that is the drawer's child lays out the same way, so its Save is its own submit button.

@@ -95,6 +95,10 @@
 document.addEventListener('redz:fold', (event) =&gt; localStorage.setItem('folded', event.detail.folded ? '1' : ''));</code></pre>
 	<p>A shell without <code>app-sidebar</code> - a page whose role has no sections - is one column by itself: no class to add.</p>
 
+	<h3 id="app-count">A count on a link</h3>
+	<p>A <a href="badge.html">badge</a> or a <a href="dot.html">dot</a> in a link stands at its end. Folded to a rail, it marks the corner of the link's icon, as on an <a href="btn.html#btn-count">icon button</a>, and the icon is cut around it. It is <code>aria-hidden="true"</code>, and words for a screen reader say the count: they stay in the link's name, while a folded link's tooltip shows only the words a person sees.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;a class="app-link" href="/bookings/"&gt;&lt;i class="bi bi-receipt" aria-hidden="true"&gt;&lt;/i&gt;Bookings&lt;span class="badge badge-primary" aria-hidden="true"&gt;6&lt;/span&gt;&lt;span class="visually-hidden"&gt;, 6 tasks&lt;/span&gt;&lt;/a&gt;</code></pre>
+
 	<h3 id="app-groups">Groups that open and close</h3>
 	<p>A section of the side navigation may open and close: <code>&lt;details class="app-group"&gt;</code> with its <code>&lt;summary class="app-section"&gt;</code>, the chevron drawn by the library. The server prints each group open or closed as the person left it, so the navigation stands right before any script and without one. The group that holds the current page - its <code>aria-current="page"</code> link - opens as the page loads, even after the person closed it. A person's open or close is told in <code>redz:group</code> (<code>detail.open</code>) on the group, which the page keeps by the group's id; the library stores nothing, and its own opening is not told. A plain <code>div.app-section</code> still heads a section that does not close. These docs' sections are groups, kept in this browser.</p>
 	<pre class="docs-code" tabindex="0"><code>&lt;details class="app-group" id="side-sales" open&gt;
@@ -159,6 +163,13 @@ REDZ.ui.banner(null);</code></pre>
 					<td><nav aria-label="Hovered"><a class="app-link" href="#app-states" data-docs-state="hover"><i class="bi bi-compass" aria-hidden="true"></i>Excursions</a></nav></td>
 					<td><nav aria-label="Focused"><a class="app-link" href="#app-states" data-docs-state="focus-visible"><i class="bi bi-compass" aria-hidden="true"></i>Excursions</a></nav></td>
 					<td><nav aria-label="Current"><a class="app-link" href="#app-states" aria-current="page"><i class="bi bi-compass" aria-hidden="true"></i>Excursions</a></nav></td>
+				</tr>
+				<tr>
+					<th scope="row">app-link + badge</th>
+					<td><nav aria-label="A count at rest"><a class="app-link" href="#app-states"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+					<td><nav aria-label="A count hovered"><a class="app-link" href="#app-states" data-docs-state="hover"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+					<td><nav aria-label="A count focused"><a class="app-link" href="#app-states" data-docs-state="focus-visible"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
+					<td><nav aria-label="A count current"><a class="app-link" href="#app-states" aria-current="page"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span></a></nav></td>
 				</tr>
 				<tr>
 					<th scope="row">app-group</th>

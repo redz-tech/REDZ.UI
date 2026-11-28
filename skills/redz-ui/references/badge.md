@@ -62,7 +62,7 @@ The plain `badge` is neutral, for a status that needs no attention. `badge-subtl
 
 ### Beside other things
 
-A count in a navigation link, a status in a heading.
+A count in a navigation link, a status in a heading. Beside an icon button's glyph a badge marks the glyph's corner: [a count on its icon](btn.md#btn-count).
 
 ```html
 <nav class="nav nav-pills" aria-label="Orders">

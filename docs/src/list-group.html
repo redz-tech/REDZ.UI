@@ -63,6 +63,62 @@
 		</ul>
 	</div>
 
+	<h3 id="list-group-work">A work list</h3>
+	<p>A list of tasks and events - an inbox, the drawer behind a bell - needs no part of its own. Each is an <code>&lt;article&gt;</code> item named by its title: an optional mark beside its lines, the title's link, a muted detail line, a line of badges that wraps, up to two buttons with a <a href="status.html">status line</a> that says what one did, and the menu in a <code>list-group-actions</code> at its end. <code>edge-start-danger</code> says it needs attention, <code>bg-primary-subtle</code> that it is new. An event whose title is a <code>stretched-link</code> is pressed as a whole; read, its title drops its weight and its dot. Right in a <a href="drawer.html#drawer-list">drawer's body</a> a flush list meets the drawer's edges, as in a card.</p>
+	<div class="docs-example docs-example-stack" id="list-group-work-example">
+		<div class="card">
+			<div class="list-group list-group-flush">
+				<h4 class="list-group-item list-group-header hstack gap-8">Bookings<span class="badge">2</span></h4>
+				<article class="list-group-item hstack align-items-start gap-12 edge-start-danger" aria-labelledby="list-group-work-1">
+					<div class="vstack gap-4 flex-fill min-w-0">
+						<a class="fw-600 text-body text-decoration-none" id="list-group-work-1" href="#list-group-work">Booking 1042: payment overdue</a>
+						<p class="fs-12 text-muted">Alex Sample, 2 adults · 12 December</p>
+						<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-danger"><i class="bi bi-alarm" aria-hidden="true"></i>2 days late</span><span class="tabular-nums">waiting 3 h</span><span class="hstack gap-4"><i class="bi bi-cash-coin" aria-hidden="true"></i>You take the payments</span></p>
+						<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-send" aria-hidden="true"></i>Send a reminder</button><button class="btn btn-sm" type="button">Extend</button><span class="form-status fs-12"></span></div>
+					</div>
+					<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-1" command="toggle-popover" aria-haspopup="menu" aria-label="More: Booking 1042: payment overdue"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-1" popover role="menu" aria-label="Booking 1042: payment overdue"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>Remind me later</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open the booking</a></div></span>
+				</article>
+				<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-2">
+					<div class="vstack gap-4 flex-fill min-w-0">
+						<a class="fw-600 text-body text-decoration-none" id="list-group-work-2" href="#list-group-work">Booking 1057: confirm the dates</a>
+						<p class="fs-12 text-muted">Lagoon Hotel, 3 nights</p>
+						<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-primary">New</span><span class="badge badge-sm badge-subtle-warning"><i class="bi bi-clock" aria-hidden="true"></i>By tomorrow</span><span class="tabular-nums">waiting 12 min</span></p>
+						<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-check2" aria-hidden="true"></i>Confirm</button><button class="btn btn-sm" type="button"><i class="bi bi-person-check" aria-hidden="true"></i>Take it</button><span class="form-status fs-12"></span></div>
+					</div>
+					<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-2" command="toggle-popover" aria-haspopup="menu" aria-label="More: Booking 1057: confirm the dates"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-2" popover role="menu" aria-label="Booking 1057: confirm the dates"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>Remind me later</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open the booking</a></div></span>
+				</article>
+				<h4 class="list-group-item list-group-header">Today</h4>
+				<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-3">
+					<span class="icon-tile icon-tile-sm icon-tile-success"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+					<div class="vstack gap-4 flex-fill min-w-0">
+						<span class="hstack gap-8"><span class="dot dot-primary" aria-hidden="true"></span><a class="stretched-link fw-600 text-body text-decoration-none" id="list-group-work-3" href="#list-group-work">Payment for booking 1031 arrived</a></span>
+						<p class="fs-12 text-muted">$420 by card · <span class="tabular-nums">15:20</span><span class="visually-hidden">, not read</span></p>
+					</div>
+				</article>
+				<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-4">
+					<span class="icon-tile icon-tile-sm icon-tile-info"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+					<div class="vstack gap-4 flex-fill min-w-0">
+						<a class="stretched-link fw-400 text-body text-decoration-none" id="list-group-work-4" href="#list-group-work">A guest moved the dates of booking 1019</a>
+						<p class="fs-12 text-muted">From 3 to 5 December · <span class="tabular-nums">11:05</span></p>
+					</div>
+				</article>
+			</div>
+			<div class="accordion accordion-flush">
+				<details class="accordion-item">
+					<summary class="accordion-header gap-8 fs-12 text-muted"><i class="bi bi-people" aria-hidden="true"></i>Taken by colleagues<span class="badge">1</span><i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i></summary>
+					<div class="accordion-body p-0">
+						<div class="list-group list-group-flush">
+							<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-5">
+								<span class="avatar avatar-sm" aria-hidden="true">DS</span>
+								<div class="vstack gap-4 min-w-0"><a class="fw-600 text-body text-decoration-none" id="list-group-work-5" href="#list-group-work">Booking 1060: a refund</a><p class="hstack gap-4 fs-12 text-muted"><i class="bi bi-person-check" aria-hidden="true"></i>Dana Sample, since 14:10</p></div>
+							</article>
+						</div>
+					</div>
+				</details>
+			</div>
+		</div>
+	</div>
+
 	<h3>Side by side</h3>
 	<p><code>list-group-horizontal</code> sets the items in a row; with a width prefix, from that width of the region on: <code>md:list-group-horizontal</code>.</p>
 	<div class="docs-example docs-example-stack" id="list-group-horizontal">

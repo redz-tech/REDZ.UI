@@ -6627,6 +6627,95 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a stacked table\'s lone check under a finger answers past its 44 px, or not in them: ' + say(seen));
 			}
 		}]},
+		// An icon button's badge or dot marks its glyph's top end corner, the glyph cut around it, mirrored right to left; a dot
+		// that is a button's only content stays in its place, and a mark takes no click from its button (the ERP's bell).
+		cornerMark: {target: '#btn-count-example', steps: [async (out) => {
+			const bell = (marks) => '<button class="btn btn-text btn-icon" type="button" aria-label="Probe"><i class="bi bi-bell" aria-hidden="true"></i>' + marks + '</button>';
+			const count = '<span class="badge badge-danger" aria-hidden="true">99+</span>';
+			const dot = '<span class="dot dot-primary" aria-hidden="true"></span>';
+			const box = Object.assign(document.createElement('div'), {className: 'hstack gap-24', innerHTML: trusted(bell(count) + bell(dot) + bell(count + dot) + '<span class="hstack gap-24" dir="rtl">' + bell(count) + bell(count + dot) + '</span><button class="btn btn-sm btn-text btn-icon" type="button" aria-label="Probe colour"><span class="dot dot-danger"></span></button>')});
+			box.style.padding = '24px';
+			document.body.prepend(box);
+			box.scrollIntoView({block: 'center', behavior: 'instant'});
+			await settled();
+			const buttons = $$('button', box);
+			const at = (button, mark) => {
+				const glyph = $('.bi', button).getBoundingClientRect();
+				const one = $(mark, button).getBoundingClientRect();
+				return [Math.round(button.closest('[dir="rtl"]') === null ? one.left - glyph.left : glyph.right - one.right), Math.round(one.top - glyph.top), Math.round(one.height)];
+			};
+			const cut = (button) => getComputedStyle($('.bi', button)).clipPath;
+			const badge = $('.badge', buttons[0]).getBoundingClientRect();
+			const seen = {
+				marks: [at(buttons[0], '.badge'), at(buttons[1], '.dot'), at(buttons[2], '.badge'), at(buttons[2], '.dot'), at(buttons[3], '.badge'), at(buttons[4], '.dot')],
+				cut: buttons.slice(0, 5).map((button) => cut(button).startsWith('polygon')),
+				mirrored: cut(buttons[3]) !== cut(buttons[0]) && cut(buttons[4]) !== cut(buttons[2]),
+				alone: getComputedStyle($('.dot', buttons[5])).position,
+				hit: document.elementFromPoint(badge.left + badge.width / 2, badge.top + badge.height / 2)?.closest('button') === buttons[0],
+			};
+			box.remove();
+			const want = {marks: [[9, -6, 16], [11, -1, 8], [9, -6, 16], [15, 14, 7], [9, -6, 16], [15, 14, 7]], cut: [true, true, true, true, true], mirrored: true, alone: 'static', hit: true};
+			if (say(seen) !== say(want)) {
+				out.push('an icon button\'s badge or dot is off its glyph\'s corner, uncut, not mirrored, or takes the button\'s click: ' + say(seen));
+			}
+		}]},
+		// A side menu link's badge stands at its end; folded to a rail it marks the icon's corner, the icon cut, and the
+		// link's tooltip says only the words a person sees - not the count, nor the words for a screen reader.
+		railMark: {target: 'button[command="--fold"][aria-controls]', steps: [async (out) => {
+			const button = $('button[command="--fold"][aria-controls]');
+			const sidebar = document.getElementById(button.getAttribute('aria-controls'));
+			const link = sidebar === null ? null : $('.app-link', sidebar);
+			if (!matchMedia('(width >= 64rem)').matches || link === null || $(':scope > .bi', link) === null) {
+				return;
+			}
+			const folded = sidebar.hasAttribute('data-folded');
+			if (folded) {
+				button.click();
+				await settled();
+			}
+			const words = link.textContent.replace(/\s+/g, ' ').trim();
+			const added = [Object.assign(document.createElement('span'), {className: 'badge badge-primary', textContent: '6'}), Object.assign(document.createElement('span'), {className: 'visually-hidden', textContent: ', 6 tasks'})];
+			added[0].setAttribute('aria-hidden', 'true');
+			link.append(...added);
+			await settled();
+			const open = [getComputedStyle(added[0]).position, Math.round(link.getBoundingClientRect().right - added[0].getBoundingClientRect().right) === Math.round(parseFloat(getComputedStyle(link).paddingInlineEnd))];
+			button.click();
+			await settled();
+			const glyph = $(':scope > .bi', link).getBoundingClientRect();
+			const mark = added[0].getBoundingClientRect();
+			const seen = {open, rail: [Math.round(mark.left - glyph.left), Math.round(mark.top - glyph.top), Math.round(mark.height)], cut: getComputedStyle($(':scope > .bi', link)).clipPath.startsWith('polygon'), title: link.title === words};
+			if (!folded) {
+				button.click();
+				await settled();
+			}
+			added.forEach((one) => one.remove());
+			const want = {open: ['static', true], rail: [9, -6, 16], cut: true, title: true};
+			if (say(seen) !== say(want)) {
+				out.push('a side menu link\'s count is off its end, or folded off its icon\'s corner, uncut, or in its tooltip: ' + say(seen) + ' (' + link.title + ')');
+			}
+		}]},
+		// A flush list right in a drawer's body meets the drawer's edges and its header's line, as in a card; its rows' words
+		// line up, an edged row's and a tinted row's with the rest.
+		drawerList: {target: '#drawer-list-panel', steps: [async (out) => {
+			const panel = $('#drawer-list-panel');
+			panel.showModal();
+			await settled();
+			const frame = panel.getBoundingClientRect();
+			const list = $('.drawer-body > .list-group-flush', panel).getBoundingClientRect();
+			const title = $('.drawer-title', panel).getBoundingClientRect();
+			const words = $$('.list-group-item', panel).map((row) => {
+				const range = document.createRange();
+				range.selectNodeContents(row);
+				return Math.round(range.getBoundingClientRect().left - title.left);
+			});
+			const seen = {edges: [Math.round(list.left - frame.left - panel.clientLeft), Math.round(frame.right - panel.clientLeft - list.right)], top: Math.round(list.top - $('.drawer-header', panel).getBoundingClientRect().bottom), aligned: new Set(words).size === 1, offset: words[0] >= 0 && words[0] <= 3};
+			panel.close();
+			await settled();
+			const want = {edges: [0, 0], top: 0, aligned: true, offset: true};
+			if (say(seen) !== say(want)) {
+				out.push('a flush list in a drawer\'s body misses the drawer\'s edges or its words stray: ' + say(seen) + ' ' + say(words));
+			}
+		}]},
 		// A pressed or current button keeps its ground when it cannot be pressed, as a checked btn-check does; the label of
 		// a disabled, unchecked btn-check lights no hover.
 		pressedLocked: {target: '.btn', steps: [async (out) => {

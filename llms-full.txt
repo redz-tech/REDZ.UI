@@ -2858,6 +2858,19 @@ An icon sits beside the words, or alone in a square `btn-icon` whose name is its
 <button class="btn-close" type="button" aria-label="Close"></button>
 ```
 
+### A count on its icon
+
+A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A `hidden` count is gone with its room, and a dot that is a button's only content stays where it is. The same badge stands at the end of a [side menu's link](app.md#app-count).
+
+```html
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: over 99, 3 overdue"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-danger" aria-hidden="true">99+</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 4 when last checked, offline"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-secondary" aria-hidden="true">4</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Messages, new ones"><i class="bi bi-chat" aria-hidden="true"></i><span class="dot dot-primary" aria-hidden="true"></span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6, new events"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+<button class="btn btn-icon" type="button" aria-label="Cart: 2 items"><i class="bi bi-cart" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">2</span></button>
+```
+
 ### Groups and toolbars
 
 `btn-group` joins buttons into one control - here a choice of view, each button pressed or not. `btn-toolbar` lays groups and buttons out in a wrapping row.
@@ -2940,6 +2953,7 @@ A state is the attribute accessibility needs anyway, on the button itself: no `a
 
 - `<button type="button">` for an action, `<a href>` for a place; `btn` draws both the same. Enter and Space press a button, Enter follows a link.
 - A button with only an icon takes its name from `aria-label`; the icon is `aria-hidden="true"`.
+- A count or a dot on an icon is `aria-hidden="true"`, and the button's name says what it means: the count with the number shown, so a person who speaks to the page can say what they see - "Tasks: 6", "Tasks: over 99" for "99+" - and what the dot means. The page writes both again when the count changes.
 - `disabled` takes a button out of the tab order and hides why. `aria-disabled="true"` keeps it focusable - so a tooltip can say why - and the library swallows its clicks.
 - A button that opens a menu or a dialog uses the browser's command: `commandfor` + `command`, never `data-bs-toggle`.
 - A segmented choice is radios: one Tab stop, the arrow keys move the choice, a screen reader says "1 of 3". A group of toggles that each stand alone is buttons with `aria-pressed`.
@@ -5713,6 +5727,64 @@ An item's padding follows `data-density`, as a table's row does: 12 px by defaul
 </ul>
 ```
 
+### A work list
+
+A list of tasks and events - an inbox, the drawer behind a bell - needs no part of its own. Each is an `<article>` item named by its title: an optional mark beside its lines, the title's link, a muted detail line, a line of badges that wraps, up to two buttons with a [status line](status.md) that says what one did, and the menu in a `list-group-actions` at its end. `edge-start-danger` says it needs attention, `bg-primary-subtle` that it is new. An event whose title is a `stretched-link` is pressed as a whole; read, its title drops its weight and its dot. Right in a [drawer's body](drawer.md#drawer-list) a flush list meets the drawer's edges, as in a card.
+
+```html
+<div class="card">
+	<div class="list-group list-group-flush">
+		<h4 class="list-group-item list-group-header hstack gap-8">Bookings<span class="badge">2</span></h4>
+		<article class="list-group-item hstack align-items-start gap-12 edge-start-danger" aria-labelledby="list-group-work-1">
+			<div class="vstack gap-4 flex-fill min-w-0">
+				<a class="fw-600 text-body text-decoration-none" id="list-group-work-1" href="#list-group-work">Booking 1042: payment overdue</a>
+				<p class="fs-12 text-muted">Alex Sample, 2 adults · 12 December</p>
+				<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-danger"><i class="bi bi-alarm" aria-hidden="true"></i>2 days late</span><span class="tabular-nums">waiting 3 h</span><span class="hstack gap-4"><i class="bi bi-cash-coin" aria-hidden="true"></i>You take the payments</span></p>
+				<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-send" aria-hidden="true"></i>Send a reminder</button><button class="btn btn-sm" type="button">Extend</button><span class="form-status fs-12"></span></div>
+			</div>
+			<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-1" command="toggle-popover" aria-haspopup="menu" aria-label="More: Booking 1042: payment overdue"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-1" popover role="menu" aria-label="Booking 1042: payment overdue"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>Remind me later</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open the booking</a></div></span>
+		</article>
+		<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-2">
+			<div class="vstack gap-4 flex-fill min-w-0">
+				<a class="fw-600 text-body text-decoration-none" id="list-group-work-2" href="#list-group-work">Booking 1057: confirm the dates</a>
+				<p class="fs-12 text-muted">Lagoon Hotel, 3 nights</p>
+				<p class="hstack flex-wrap gap-8 fs-12 text-muted"><span class="badge badge-sm badge-subtle-primary">New</span><span class="badge badge-sm badge-subtle-warning"><i class="bi bi-clock" aria-hidden="true"></i>By tomorrow</span><span class="tabular-nums">waiting 12 min</span></p>
+				<div class="hstack flex-wrap gap-8 mt-4"><button class="btn btn-sm btn-primary" type="button"><i class="bi bi-check2" aria-hidden="true"></i>Confirm</button><button class="btn btn-sm" type="button"><i class="bi bi-person-check" aria-hidden="true"></i>Take it</button><span class="form-status fs-12"></span></div>
+			</div>
+			<span class="list-group-actions"><button class="btn btn-sm btn-text btn-icon" type="button" commandfor="list-group-work-menu-2" command="toggle-popover" aria-haspopup="menu" aria-label="More: Booking 1057: confirm the dates"><i class="bi bi-three-dots" aria-hidden="true"></i></button><div class="menu" id="list-group-work-menu-2" popover role="menu" aria-label="Booking 1057: confirm the dates"><button class="menu-item" type="button" role="menuitem"><i class="bi bi-clock-history" aria-hidden="true"></i>Remind me later</button><a class="menu-item" href="#list-group-work" role="menuitem"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open the booking</a></div></span>
+		</article>
+		<h4 class="list-group-item list-group-header">Today</h4>
+		<article class="list-group-item hstack align-items-start gap-12 bg-primary-subtle" aria-labelledby="list-group-work-3">
+			<span class="icon-tile icon-tile-sm icon-tile-success"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+			<div class="vstack gap-4 flex-fill min-w-0">
+				<span class="hstack gap-8"><span class="dot dot-primary" aria-hidden="true"></span><a class="stretched-link fw-600 text-body text-decoration-none" id="list-group-work-3" href="#list-group-work">Payment for booking 1031 arrived</a></span>
+				<p class="fs-12 text-muted">$420 by card · <span class="tabular-nums">15:20</span><span class="visually-hidden">, not read</span></p>
+			</div>
+		</article>
+		<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-4">
+			<span class="icon-tile icon-tile-sm icon-tile-info"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+			<div class="vstack gap-4 flex-fill min-w-0">
+				<a class="stretched-link fw-400 text-body text-decoration-none" id="list-group-work-4" href="#list-group-work">A guest moved the dates of booking 1019</a>
+				<p class="fs-12 text-muted">From 3 to 5 December · <span class="tabular-nums">11:05</span></p>
+			</div>
+		</article>
+	</div>
+	<div class="accordion accordion-flush">
+		<details class="accordion-item">
+			<summary class="accordion-header gap-8 fs-12 text-muted"><i class="bi bi-people" aria-hidden="true"></i>Taken by colleagues<span class="badge">1</span><i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i></summary>
+			<div class="accordion-body p-0">
+				<div class="list-group list-group-flush">
+					<article class="list-group-item hstack align-items-start gap-12" aria-labelledby="list-group-work-5">
+						<span class="avatar avatar-sm" aria-hidden="true">DS</span>
+						<div class="vstack gap-4 min-w-0"><a class="fw-600 text-body text-decoration-none" id="list-group-work-5" href="#list-group-work">Booking 1060: a refund</a><p class="hstack gap-4 fs-12 text-muted"><i class="bi bi-person-check" aria-hidden="true"></i>Dana Sample, since 14:10</p></div>
+					</article>
+				</div>
+			</div>
+		</details>
+	</div>
+</div>
+```
+
 ### Side by side
 
 `list-group-horizontal` sets the items in a row; with a width prefix, from that width of the region on: `md:list-group-horizontal`.
@@ -7452,7 +7524,7 @@ The plain `badge` is neutral, for a status that needs no attention. `badge-subtl
 
 ### Beside other things
 
-A count in a navigation link, a status in a heading.
+A count in a navigation link, a status in a heading. Beside an icon button's glyph a badge marks the glyph's corner: [a count on its icon](btn.md#btn-count).
 
 ```html
 <nav class="nav nav-pills" aria-label="Orders">
@@ -7526,6 +7598,8 @@ An 8 px dot of a tone beside a word: online, live, the color of a site. The dot 
 <span class="hstack gap-8"><span class="dot dot-live dot-primary" data-state="running"></span>Importing</span>
 <span class="hstack gap-8"><span class="dot dot-live dot-success" data-state="done"></span>Imported</span>
 ```
+
+Beside an icon button's glyph, a dot marks the glyph's corner, something new: [a count on its icon](btn.md#btn-count).
 
 ## Accessibility
 
@@ -8256,6 +8330,27 @@ A product tints the head of every drawer with `--redz-drawer-header-bg`.
 		<button class="btn-close" type="button" commandfor="drawer-lg-panel" command="close" aria-label="Close"></button>
 	</div>
 	<div class="drawer-body"><p>North Bay by speedboat, 4 guests, 12 November 2026. Paid in full by card.</p></div>
+</dialog>
+```
+
+### A list
+
+A [flush list](list-group.md#list-group-work) right in the body meets the drawer's edges, as in a card: its lines, a row's tint and its edge run from side to side, and its words keep the body's 16 px.
+
+```html
+<button class="btn" type="button" commandfor="drawer-list-panel" command="show-modal"><i class="bi bi-bell" aria-hidden="true"></i>Tasks</button>
+<dialog id="drawer-list-panel" class="drawer" closedby="any" aria-labelledby="drawer-list-panel-title">
+	<div class="drawer-header">
+		<h2 class="drawer-title" id="drawer-list-panel-title">Tasks</h2>
+		<button class="btn-close" type="button" commandfor="drawer-list-panel" command="close" aria-label="Close"></button>
+	</div>
+	<div class="drawer-body">
+		<div class="list-group list-group-flush">
+			<a class="list-group-item edge-start-danger" href="#drawer-list">Booking 1042: payment overdue</a>
+			<a class="list-group-item bg-primary-subtle" href="#drawer-list">Booking 1057: confirm the dates</a>
+			<a class="list-group-item" href="#drawer-list">Excursion 311: no guide yet</a>
+		</div>
+	</div>
 </dialog>
 ```
 
@@ -9951,6 +10046,14 @@ document.addEventListener('redz:fold', (event) => localStorage.setItem('folded',
 ```
 
 A shell without `app-sidebar` - a page whose role has no sections - is one column by itself: no class to add.
+
+### A count on a link
+
+A [badge](badge.md) or a [dot](dot.md) in a link stands at its end. Folded to a rail, it marks the corner of the link's icon, as on an [icon button](btn.md#btn-count), and the icon is cut around it. It is `aria-hidden="true"`, and words for a screen reader say the count: they stay in the link's name, while a folded link's tooltip shows only the words a person sees.
+
+```html
+<a class="app-link" href="/bookings/"><i class="bi bi-receipt" aria-hidden="true"></i>Bookings<span class="badge badge-primary" aria-hidden="true">6</span><span class="visually-hidden">, 6 tasks</span></a>
+```
 
 ### Groups that open and close
 

@@ -102,7 +102,11 @@ window.REDZ_PROBE = (() => {
 				}
 			}
 			const icons = [...document.querySelectorAll('.bi')];
+			// A busy button's first glyph turns into its ring, with no mask by design.
 			const unmasked = icons.filter((icon) => {
+				if (icon.matches('[aria-busy="true"] > .bi:first-child')) {
+					return false;
+				}
 				const style = getComputedStyle(icon);
 				const mask = style.maskImage || style.webkitMaskImage;
 				return !mask || mask === 'none';

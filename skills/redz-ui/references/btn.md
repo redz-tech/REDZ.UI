@@ -57,6 +57,19 @@ An icon sits beside the words, or alone in a square `btn-icon` whose name is its
 <button class="btn-close" type="button" aria-label="Close"></button>
 ```
 
+### A count on its icon
+
+A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A `hidden` count is gone with its room, and a dot that is a button's only content stays where it is. The same badge stands at the end of a [side menu's link](app.md#app-count).
+
+```html
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: over 99, 3 overdue"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-danger" aria-hidden="true">99+</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 4 when last checked, offline"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-secondary" aria-hidden="true">4</span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Messages, new ones"><i class="bi bi-chat" aria-hidden="true"></i><span class="dot dot-primary" aria-hidden="true"></span></button>
+<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6, new events"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+<button class="btn btn-icon" type="button" aria-label="Cart: 2 items"><i class="bi bi-cart" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">2</span></button>
+```
+
 ### Groups and toolbars
 
 `btn-group` joins buttons into one control - here a choice of view, each button pressed or not. `btn-toolbar` lays groups and buttons out in a wrapping row.
@@ -139,6 +152,7 @@ A state is the attribute accessibility needs anyway, on the button itself: no `a
 
 - `<button type="button">` for an action, `<a href>` for a place; `btn` draws both the same. Enter and Space press a button, Enter follows a link.
 - A button with only an icon takes its name from `aria-label`; the icon is `aria-hidden="true"`.
+- A count or a dot on an icon is `aria-hidden="true"`, and the button's name says what it means: the count with the number shown, so a person who speaks to the page can say what they see - "Tasks: 6", "Tasks: over 99" for "99+" - and what the dot means. The page writes both again when the count changes.
 - `disabled` takes a button out of the tab order and hides why. `aria-disabled="true"` keeps it focusable - so a tooltip can say why - and the library swallows its clicks.
 - A button that opens a menu or a dialog uses the browser's command: `commandfor` + `command`, never `data-bs-toggle`.
 - A segmented choice is radios: one Tab stop, the arrow keys move the choice, a screen reader says "1 of 3". A group of toggles that each stand alone is buttons with `aria-pressed`.

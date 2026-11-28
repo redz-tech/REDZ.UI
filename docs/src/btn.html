@@ -49,6 +49,17 @@
 		<button class="btn-close" type="button" aria-label="Close"></button>
 	</div>
 
+	<h3 id="btn-count">A count on its icon</h3>
+	<p>A <a href="badge.html">badge</a> beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: <code>badge-primary</code>, <code>badge-danger</code> for something late, <code>badge-secondary</code> for a number that may be old. A <a href="dot.html">dot</a> beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A <code>hidden</code> count is gone with its room, and a dot that is a button's only content stays where it is. The same badge stands at the end of a <a href="app.html#app-count">side menu's link</a>.</p>
+	<div class="docs-example gap-16" id="btn-count-example">
+		<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
+		<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: over 99, 3 overdue"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-danger" aria-hidden="true">99+</span></button>
+		<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 4 when last checked, offline"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-secondary" aria-hidden="true">4</span></button>
+		<button class="btn btn-icon btn-text" type="button" aria-label="Messages, new ones"><i class="bi bi-chat" aria-hidden="true"></i><span class="dot dot-primary" aria-hidden="true"></span></button>
+		<button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6, new events"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+		<button class="btn btn-icon" type="button" aria-label="Cart: 2 items"><i class="bi bi-cart" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">2</span></button>
+	</div>
+
 	<h3>Groups and toolbars</h3>
 	<p><code>btn-group</code> joins buttons into one control - here a choice of view, each button pressed or not. <code>btn-toolbar</code> lays groups and buttons out in a wrapping row.</p>
 	<div class="docs-example" id="btn-groups">
@@ -244,6 +255,17 @@
 					<td><button class="btn btn-text" type="button" aria-busy="true">Edit</button></td>
 				</tr>
 				<tr>
+					<th scope="row">btn-icon btn-text + badge</th>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" data-docs-state="hover"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" data-docs-state="focus-visible"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" aria-pressed="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" aria-expanded="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" disabled><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" aria-disabled="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+					<td><button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6" aria-busy="true"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button></td>
+				</tr>
+				<tr>
 					<th scope="row">btn-link</th>
 					<td><button class="btn btn-link" type="button">Details</button></td>
 					<td><button class="btn btn-link" type="button" data-docs-state="hover">Details</button></td>
@@ -275,6 +297,7 @@
 	<ul>
 		<li><code>&lt;button type="button"&gt;</code> for an action, <code>&lt;a href&gt;</code> for a place; <code>btn</code> draws both the same. Enter and Space press a button, Enter follows a link.</li>
 		<li>A button with only an icon takes its name from <code>aria-label</code>; the icon is <code>aria-hidden="true"</code>.</li>
+		<li>A count or a dot on an icon is <code>aria-hidden="true"</code>, and the button's name says what it means: the count with the number shown, so a person who speaks to the page can say what they see - "Tasks: 6", "Tasks: over 99" for "99+" - and what the dot means. The page writes both again when the count changes.</li>
 		<li><code>disabled</code> takes a button out of the tab order and hides why. <code>aria-disabled="true"</code> keeps it focusable - so a tooltip can say why - and the library swallows its clicks.</li>
 		<li>A button that opens a menu or a dialog uses the browser's command: <code>commandfor</code> + <code>command</code>, never <code>data-bs-toggle</code>.</li>
 		<li>A segmented choice is radios: one Tab stop, the arrow keys move the choice, a screen reader says "1 of 3". A group of toggles that each stand alone is buttons with <code>aria-pressed</code>.</li>

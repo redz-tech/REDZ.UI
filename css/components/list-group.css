@@ -131,8 +131,22 @@
 		padding-inline: var(--redz-space-12);
 	}
 
-	.card > .list-group-flush > .list-group-item {
+	.card > .list-group-flush > .list-group-item,
+	.drawer-body > .list-group-flush > .list-group-item {
 		padding-inline: var(--redz-space-16);
+	}
+
+	/* A flush list right in a drawer's body meets the drawer's edges, as in a card; its rows keep the body's room. */
+	.drawer-body > .list-group-flush {
+		margin-inline: calc(-1 * var(--redz-space-16));
+	}
+
+	.drawer-body > .list-group-flush:first-child {
+		margin-block-start: calc(-1 * var(--redz-space-16));
+	}
+
+	.drawer-body > .list-group-flush:last-child {
+		margin-block-end: calc(-1 * var(--redz-space-16));
 	}
 
 	.list-group-numbered {

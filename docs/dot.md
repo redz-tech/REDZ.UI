@@ -40,6 +40,8 @@ An 8 px dot of a tone beside a word: online, live, the color of a site. The dot 
 <span class="hstack gap-8"><span class="dot dot-live dot-success" data-state="done"></span>Imported</span>
 ```
 
+Beside an icon button's glyph, a dot marks the glyph's corner, something new: [a count on its icon](btn.md#btn-count).
+
 ## Accessibility
 
 - A dot has no name; the word beside it carries the meaning. In forced colors every dot is drawn in the text color, so the word is what tells them apart.

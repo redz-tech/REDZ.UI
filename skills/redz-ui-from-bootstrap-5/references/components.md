@@ -126,6 +126,10 @@ link to the section in view gets `aria-current="location"`, no `active` class.
 - Toasts are made by `REDZ.ui.toast({title, text, tone})`; keep one `<div class="toast-container"><div
   role="status"></div><div role="alert"></div></div>` on the page and delete hand-built toast markup.
 - `text-bg-primary` on a badge → `badge-primary`; `badge-subtle-*` for a quiet one.
+- A positioned badge or dot (`position-absolute top-0 start-100 translate-middle badge rounded-pill`, `border
+  border-light`) on an icon-only button → the badge or the `dot` alone inside the `btn-icon`, after its glyph: the
+  library sets it on the glyph's corner and cuts the glyph around it; drop the utilities and the border. Mark it
+  `aria-hidden="true"` and put the whole count in the button's `aria-label`. On a button with words it stays inline.
 - `alert-*` tones keep their names; `alert-heading` is a `<strong>` in the alert's text; a dismissible alert is a
   `btn-close` your script removes.
 
