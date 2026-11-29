@@ -47,16 +47,16 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 ## Keyboard and accessibility
 
 - A toast never takes the focus; its close button and its action are in the tab order at the end of the page.
-- While a modal dialog is open, toasts show inside it, since everything outside it is inert; as it closes, they go on in the stack below it.
+- While a modal dialog is open, toasts show inside the topmost one, since everything outside it is inert, at its end above its footer, so they never cover its buttons; as it closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
 - The close button's name comes from the page's texts: `close` in the island `#redz-ui-text`.
 - Nothing a person must act on lives only in a toast that leaves by itself.
 - The bar sits outside the live regions, so opening the stack says nothing again; its first button tells a screen reader whether the stack is open by `aria-expanded`.
 
 ## Tokens
 
-From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-mark` on its root, never on rows or items.
+From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-end`, `--redz-toast-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-16`, `--redz-space-8`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-space-12`, `--redz-border`, `--redz-radius-12`, `--redz-primary`, `--redz-success`, `--redz-danger`, `--redz-warning`, `--redz-info`.
+It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary`, `--redz-success`, `--redz-danger`, `--redz-warning`, `--redz-info`.
 
 ## From Bootstrap 5.3
 

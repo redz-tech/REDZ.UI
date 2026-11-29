@@ -4,6 +4,29 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- A refused field of a tracked form is brought into view as a person would open its way, wherever it lies: its tab is
+  selected and its fold opened as before, a `hidden="until-found"` region round it opens as find in page opens it - its
+  `beforematch` fires, so a collapse's or a tree's button says it is open - a table row closed by `--toggle` opens by its
+  button, and each closed dialog or drawer round it, the outermost first, opens by a press of its `command="show-modal"`
+  button, which takes the focus back when the person closes it; `showModal()` opens one with no such button. A page that
+  opens its dialog in its own way, not modal, cancels the `command` event and calls `show()`; a dialog left closed ends
+  the reveal there. The bar's words are said in the dialog the reveal opened, since everything outside it is inert. The
+  browser's own check before a save takes the same way, so its bubble shows on a field in a closed drawer (the ERP's
+  sign-in rules by user type, a drawer per type inside the page's tracked form).
+
+### Fixed
+- A toast never covers the buttons at the foot. In a modal dialog or a drawer its stack stands inside it, at its end,
+  above its footer, whose height the script keeps on the dialog as `--redz-dialog-footer-height`; it lay over the footer,
+  so a toast with an action or a danger toast, which stay until closed, kept the footer's buttons covered - on a phone's
+  sheet at every width, and the library's own danger toast of a dialog's failed save covered the very button to press
+  again. On the page the stack stands above the save bar while it shows, 8 px over it; it lay over the bar's Save.
+- With two modal dialogs open, a toast shows in the top one and a key combination presses only a button of the top one:
+  both took the first open dialog in the page's order, so a toast could show in the dialog under the top one, which no
+  one can reach, and a combination could press a button there.
+
 ## 0.40.0 - 2026-11-29
 
 ### Added

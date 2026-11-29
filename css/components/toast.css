@@ -1,7 +1,10 @@
 @layer components {
+	/* The page's stack stands above the save bar while it shows (js/track.js puts its height on the root); a modal
+	   dialog's stands inside it at its end, above its footer, whose height js/toast.js puts on the dialog. */
 	.toast-container {
+		--redz-toast-end: max(var(--redz-space-16), calc(var(--redz-save-bar-height, -100vh) + var(--redz-space-12) + var(--redz-space-8)));
 		position: fixed;
-		inset-block-end: var(--redz-space-16);
+		inset-block-end: var(--redz-toast-end);
 		inset-inline-end: var(--redz-space-16);
 		z-index: 20;
 		display: grid;
@@ -15,11 +18,21 @@
 		gap: var(--redz-space-8);
 	}
 
+	dialog > .toast-container {
+		--redz-toast-end: calc(var(--redz-dialog-footer-height, 0px) + var(--redz-space-16));
+		position: absolute;
+		inline-size: min(24rem, calc(100% - 2rem));
+	}
+
 	.toast-container[data-open] {
-		max-block-size: calc(100dvh - 2 * var(--redz-space-16));
+		max-block-size: calc(100dvh - var(--redz-toast-end) - var(--redz-space-16));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		pointer-events: auto;
+	}
+
+	dialog > .toast-container[data-open] {
+		max-block-size: calc(100% - var(--redz-toast-end) - var(--redz-space-16));
 	}
 
 	.toast-container:not([data-open]) .toast[data-folded] {

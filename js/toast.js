@@ -1,16 +1,18 @@
 // REDZ.UI, notices: REDZ.ui.toast() shows a toast in the stack .toast-container, in one of its two live regions that
-// are on the page from the start - role="status", role="alert" for danger - or, while a modal dialog is open, in the
-// dialog's own stack, since everything outside a modal is inert; as the dialog closes, its toasts go on in the stack
-// below it, out of the live regions, which said them once. Success and info leave after 8 seconds unless the
-// pointer or the focus rests on them; danger and a toast with an action stay until closed. A stack shows three: the
-// newest, errors before the rest and the one holding the focus always; the others fold behind a bar at its top, outside
-// the live regions - a button that opens the whole stack, named by the page's text "toast.more" with their count, and
-// one that closes every toast of the stack, "toast.close_all". A toast of a group takes the place of the group's toast
-// before it. The words come from the caller; the buttons' names from the page's texts.
+// are on the page from the start - role="status", role="alert" for danger - above the save bar while it shows, or,
+// while a modal dialog is open, in the topmost one's own stack above its footer, since everything outside a modal is
+// inert; as the dialog closes, its toasts go on in the stack below it, out of the live regions, which said them once.
+// Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger and a toast with an
+// action stay until closed. A stack shows three: the newest, errors before the rest and the one holding the focus
+// always; the others fold behind a bar at its top, outside the live regions - a button that opens the whole stack,
+// named by the page's text "toast.more" with their count, and one that closes every toast of the stack,
+// "toast.close_all". A toast of a group takes the place of the group's toast before it. The words come from the caller;
+// the buttons' names from the page's texts.
 import {text, textCount} from './text.js';
 
 const LIFE = 8000;
 const SHOWN = 3;
+const FOOT = '--redz-dialog-footer-height';
 const ICONS = {primary: 'bi-bell-fill', success: 'bi-check-circle-fill', danger: 'bi-x-octagon-fill', warning: 'bi-exclamation-triangle-fill', info: 'bi-info-circle-fill'};
 const returns = new WeakMap();
 const born = new WeakMap();
@@ -82,13 +84,29 @@ const settle = (stack) => {
 	all.textContent = text('toast.close_all');
 };
 
+/** The dialog's footer height on the dialog, as --redz-dialog-footer-height, while it holds a stack. */
+const feet = new ResizeObserver((entries) => {
+	for (const {target, borderBoxSize} of entries) {
+		target.closest('dialog')?.style.setProperty(FOOT, (target.isConnected ? borderBoxSize[0].blockSize : 0) + 'px');
+	}
+});
+
+/** The topmost open modal dialog, else the body: where a toast can be seen and reached. */
+const scopeOf = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
+
 /** The live region for the role in the scope's stack, made now with the stack when the scope has none. */
 const regionIn = (scope, role) => {
-	let stack = [...scope.querySelectorAll('.toast-container')].find((s) => scope !== document.body || s.closest('dialog') === null);
+	const own = scope === document.body ? null : scope;
+	let stack = [...scope.querySelectorAll('.toast-container')].find((s) => s.closest('dialog') === own);
 	let fresh = false;
 	if (stack === undefined) {
 		stack = Object.assign(document.createElement('div'), {className: 'toast-container'});
 		scope.append(stack);
+		const foot = own === null ? null : own.querySelector(':scope > .dialog-footer, :scope > form > .dialog-footer');
+		if (foot !== null) {
+			own.style.setProperty(FOOT, foot.getBoundingClientRect().height + 'px');
+			feet.observe(foot);
+		}
 	}
 	for (const each of ['status', 'alert']) {
 		if (stack.querySelector(':scope > [role="' + each + '"]') === null) {
@@ -105,7 +123,7 @@ regionIn(document.body, 'status');
 document.addEventListener('close', (event) => {
 	const kept = event.target instanceof HTMLDialogElement ? event.target.querySelectorAll('.toast-container .toast') : [];
 	if (kept.length > 0) {
-		const stack = regionIn(document.querySelector('dialog:modal') ?? document.body, 'status').region.parentElement;
+		const stack = regionIn(scopeOf(), 'status').region.parentElement;
 		const bar = stack.querySelector(':scope > .toast-bar');
 		if (bar === null) {
 			stack.prepend(...kept);
@@ -196,7 +214,7 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 		run();
 	}
 
-	const {region, fresh} = regionIn(document.querySelector('dialog:modal') ?? document.body, tone === 'danger' ? 'alert' : 'status');
+	const {region, fresh} = regionIn(scopeOf(), tone === 'danger' ? 'alert' : 'status');
 	const add = () => {
 		region.append(node);
 		settle(region.parentElement);

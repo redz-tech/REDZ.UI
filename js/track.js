@@ -13,8 +13,9 @@
 // now}], data, submitter, signal} - and, answered with a promise, what was sent becomes the saved state once it
 // resolves, then redz:saved {form, value}, and the fields the bar's save took flash (js/flash.js); a refusal {message,
 // fields} marks each named field under its control - {text, stored} offers Keep mine and Take saved - and reveals the
-// first. Left alone, a lone changed form is submitted as usual. A form in a dialog saves by its own button
-// (js/wait.js), which takes Control+S when it is the form's only one; of several, the page names one by
+// first, opening its way: tabs, folds, until-found regions, --toggle rows, closed dialogs by their openers. Left alone,
+// a lone changed form is submitted as usual. A form in a dialog saves by its own button (js/wait.js), which takes
+// Control+S when it is the form's only one; of several, the page names one by
 // aria-keyshortcuts. Discard puts the saved values back, each with input and change, empties the chips fields' entries,
 // fires redz:discard and offers Undo, which brings all of it back, until the next edit or ten seconds. While anything
 // is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask
@@ -416,7 +417,13 @@ const mark = (form, name, why) => {
 	return targets[0];
 };
 
-/** Brings a refused field into view: its tabs selected, its folds opened, scrolled to and focused. */
+/** The button that opens the dialog by show-modal, one a person could press now, or undefined. */
+const openerOf = (dialog) => dialog.id === '' ? undefined : [...document.querySelectorAll('button[commandfor="' + CSS.escape(dialog.id) + '"]')].find((button) => (button.getAttribute('command') || '').toLowerCase() === 'show-modal' && !button.disabled && button.checkVisibility() && button.closest('[inert]') === null);
+
+/** Brings a refused field into view as a person would: its tabs selected, its folds opened, a hidden="until-found"
+ *  region as find in page opens it, a row by its --toggle button, then each closed dialog round it, the outermost
+ *  first, by pressing its opener, which takes the focus back when it closes - showModal() where it has none; scrolled
+ *  to and focused. A dialog still closed then, its command cancelled, ends it. */
 const reveal = async (target) => {
 	const panes = [];
 	for (let pane = target.closest('[role="tabpanel"]'); pane !== null; pane = pane.parentElement?.closest('[role="tabpanel"]') ?? null) {
@@ -436,11 +443,39 @@ const reveal = async (target) => {
 	for (let fold = target.closest('details:not([open])'); fold !== null; fold = fold.parentElement?.closest('details:not([open])') ?? null) {
 		fold.open = true;
 	}
+	for (let region = target.closest('[hidden="until-found"]'); region !== null; region = region.parentElement?.closest('[hidden="until-found"]') ?? null) {
+		region.dispatchEvent(new Event('beforematch', {bubbles: true}));
+		if (region.getAttribute('hidden') === 'until-found') {
+			region.hidden = false;
+		}
+	}
+	for (let row = target.closest('tr[hidden]'); row !== null; row = row.parentElement?.closest('tr[hidden]') ?? null) {
+		if (row.id !== '') {
+			document.querySelector('button[command="--toggle"][aria-controls~="' + CSS.escape(row.id) + '"]')?.click();
+		}
+	}
+	const dialogs = [];
+	for (let dialog = target.closest('dialog:not([open])'); dialog !== null; dialog = dialog.parentElement?.closest('dialog:not([open])') ?? null) {
+		dialogs.unshift(dialog);
+	}
+	for (const dialog of dialogs) {
+		const opener = openerOf(dialog);
+		if (opener === undefined) {
+			dialog.showModal();
+		} else {
+			opener.focus({preventScroll: true});
+			opener.click();
+		}
+		if (!dialog.open) {
+			return;
+		}
+	}
 	target.scrollIntoView({block: 'center'});
 	entryOf(target).focus({preventScroll: true});
 };
 
-/** Reads a refusal: marks the fields it names and reveals the first; its message and how many fields it named. */
+/** Reads a refusal: marks the fields it names and reveals the first; its message, whether it named fields, and a
+ *  promise of the reveal. */
 const refused = (form, reason, later = false) => {
 	const fields = reason !== null && typeof reason === 'object' && reason.fields !== null && typeof reason.fields === 'object' ? reason.fields : {};
 	const message = typeof reason === 'string' ? reason : typeof reason?.message === 'string' ? reason.message : '';
@@ -449,14 +484,11 @@ const refused = (form, reason, later = false) => {
 		const target = mark(form, name, why);
 		first ??= target;
 	}
+	let shown = Promise.resolve();
 	if (first !== null) {
-		if (later) {
-			setTimeout(() => reveal(first));
-		} else {
-			reveal(first);
-		}
+		shown = later ? new Promise((done) => setTimeout(() => reveal(first).then(done))) : reveal(first);
 	}
-	return {message, named: Object.keys(fields).length > 0};
+	return {message, named: Object.keys(fields).length > 0, shown};
 };
 
 /** The bar's words for changes: the labels, the first three and how many more, and the forms' names. */
@@ -698,7 +730,7 @@ const saveOne = (form, submitter, alone) => {
 			paint();
 			const words = refusalWords(pageForms());
 			if (words !== '') {
-				announce(words, true);
+				refusal.shown.then(() => announce(words, true));
 			}
 		}
 		return false;

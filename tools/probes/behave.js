@@ -6175,11 +6175,25 @@ window.REDZ_BEHAVE = (() => {
 			got.pressedAwake = awake.pressed ?? 0;
 			$('dialog', host).showModal();
 			got.outsideModal = key('k');
+			// Two modals open, the later on top: only the top one's button is pressed, not the one under it.
+			const hits = [];
+			const upper = document.createElement('dialog');
+			for (const [where, label] of [[$('dialog', host), 'under'], [upper, 'over']]) {
+				const button = Object.assign(document.createElement('button'), {type: 'button', textContent: label});
+				button.setAttribute('aria-keyshortcuts', 'Alt+M');
+				button.addEventListener('click', () => hits.push(label));
+				where.append(button);
+			}
+			host.append(upper);
+			upper.showModal();
+			key('m');
+			got.topModal = hits;
+			upper.close();
 			$('dialog', host).close();
 			host.remove();
-			const want = {inert: [true, 0], disabled: [true, 0], busy: [true, 0], hidden: [true, 0], noAddress: [true, 0], unnamed: [false, 0], press: [true, 1], held: [true, 1], pressedAwake: 1, outsideModal: [true, 1]};
+			const want = {inert: [true, 0], disabled: [true, 0], busy: [true, 0], hidden: [true, 0], noAddress: [true, 0], unnamed: [false, 0], press: [true, 1], held: [true, 1], pressedAwake: 1, outsideModal: [true, 1], topModal: ['over']};
 			if (say(got) !== say(want)) {
-				out.push('shortcuts, as [prevented, presses so far]: ' + say(got) + ', not ' + say(want) + ' - a combination any button or link names is the page\'s and never reaches the browser, the first that can be pressed now is pressed, an inert one never, and a held one once');
+				out.push('shortcuts, as [prevented, presses so far]: ' + say(got) + ', not ' + say(want) + ' - a combination any button or link names is the page\'s and never reaches the browser, the first that can be pressed now is pressed, an inert one never, one under the top modal never, and a held one once');
 			}
 		}]},
 		tipNow: {target: '#tooltip-now', walk: async function* (out) {
@@ -8347,6 +8361,124 @@ window.REDZ_BEHAVE = (() => {
 			const stacked = boxes.length === 4 && boxes.every((box, at) => at === 0 || box.top >= boxes[at - 1].bottom - 0.5);
 			if (!stacked) {
 				out.push('the banners of a grid of the page\'s own stand at ' + say(boxes.map((box) => Math.round(box.top) + '-' + Math.round(box.bottom))) + ', not one under another');
+			}
+		}]},
+		toastFoot: {target: '#dialog-edit-note', steps: [async (out) => {
+			// A toast never covers the buttons at a modal's foot: its stack stands above the footer - here a drawer's, at
+			// the screen's foot - and in the topmost modal, a second one opened over the first.
+			const layer = (className, label) => {
+				const one = Object.assign(document.createElement('dialog'), {className});
+				one.setAttribute('aria-label', label);
+				one.innerHTML = trusted('<div class="drawer-body">' + label + '</div><div class="dialog-footer"><button class="btn" type="button">Cancel</button><button class="btn btn-primary" type="button">Apply</button></div>');
+				document.body.append(one);
+				one.showModal();
+				return one;
+			};
+			const covered = (root) => $$('.dialog-footer button', root).filter((button) => {
+				const box = button.getBoundingClientRect();
+				const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+				return at !== null && !button.contains(at);
+			}).map((button) => button.textContent.trim());
+			const drawer = layer('drawer', 'Rules');
+			await wait(400);
+			const ends = [REDZ.ui.toast({title: 'Removed', tone: 'success', action: {label: 'Undo', run: () => null}}), REDZ.ui.toast({title: 'Not saved', tone: 'danger', text: 'Try again'})];
+			await wait(300);
+			const foot = covered(drawer);
+			const top = layer('dialog', 'On top');
+			await wait(300);
+			ends.push(REDZ.ui.toast({title: 'On top', persistent: true}));
+			await wait(300);
+			const placed = [$$('.toast', top).length, covered(top)];
+			top.close();
+			drawer.close();
+			ends.forEach((end) => end());
+			top.remove();
+			drawer.remove();
+			await wait(50);
+			if (say(foot) !== '[]' || say(placed) !== say([1, []])) {
+				out.push('toasts in a drawer cover its footer\'s ' + say(foot) + '; a toast while a second modal opens on top stands ' + say(placed) + ' (toasts in the top one, its footer\'s covered buttons) - not above the footer, in the topmost modal');
+			}
+		}]},
+		toastBar: {target: '#save-bar-live', steps: [async (out) => {
+			// The page's stack stands above the save bar while it shows: 8 px over the bar, which stands 12 px over the foot.
+			const name = $('#save-bar-form').elements.name;
+			const was = name.value;
+			const put = (value) => {
+				name.value = value;
+				name.dispatchEvent(new Event('input', {bubbles: true}));
+			};
+			put(was + ' and more');
+			await until(() => document.documentElement.style.getPropertyValue('--redz-save-bar-height') !== '');
+			const end = REDZ.ui.toast({title: 'Removed', tone: 'success', action: {label: 'Undo', run: () => null}});
+			await wait(300);
+			const stack = $('body > .toast-container');
+			const room = parseFloat(document.documentElement.style.getPropertyValue('--redz-save-bar-height'));
+			const lifted = [Math.round(parseFloat(getComputedStyle(stack).bottom)), Math.round(room + 20)];
+			const root = document.documentElement.style;
+			const kept = root.getPropertyValue('--redz-save-bar-height');
+			root.removeProperty('--redz-save-bar-height');
+			const rest = Math.round(parseFloat(getComputedStyle(stack).bottom));
+			root.setProperty('--redz-save-bar-height', kept);
+			end();
+			put(was);
+			if (lifted[0] !== lifted[1] || rest !== 16) {
+				out.push('the page\'s toasts stand ' + lifted[0] + ' px over the foot while the save bar shows, not ' + lifted[1] + ' (above the bar), and ' + rest + ' px with no bar, not 16');
+			}
+		}]},
+		reveal: {target: '#save-bar-live', steps: [async (out) => {
+			// A refused field is brought into view as a person would open its way: a tab, a drawer by its opener, which gets
+			// the focus back as it closes, a hidden="until-found" region, a row closed by --toggle, a page's own dialog that
+			// takes the command; the bar's words are said in the drawer it opened; a dialog left closed ends it.
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<form data-track="Probe" id="reveal-probe">'
+				+ '<div role="tablist" aria-label="Probe"><button type="button" role="tab" id="reveal-probe-t1" aria-selected="true" aria-controls="reveal-probe-p1">One</button><button type="button" role="tab" id="reveal-probe-t2" aria-selected="false" aria-controls="reveal-probe-p2" tabindex="-1">Two</button></div>'
+				+ '<div role="tabpanel" id="reveal-probe-p1" aria-labelledby="reveal-probe-t1"><input class="form-control" name="probe" value="1" aria-label="Probe"></div>'
+				+ '<div role="tabpanel" id="reveal-probe-p2" aria-labelledby="reveal-probe-t2" hidden><button class="btn" type="button" command="show-modal" commandfor="reveal-probe-drawer">Rules</button>'
+				+ '<dialog class="drawer" id="reveal-probe-drawer" aria-label="Rules"><div class="drawer-body"><input class="form-control" name="drawer" value="x" aria-label="In the drawer"></div><div class="dialog-footer"><button class="btn" type="button" commandfor="reveal-probe-drawer" command="close">Done</button></div></dialog></div>'
+				+ '<div id="reveal-probe-region" hidden="until-found"><input class="form-control" name="region" value="x" aria-label="In the region"></div><button class="btn" type="button" command="--toggle" aria-controls="reveal-probe-region" aria-expanded="false">More</button>'
+				+ '<table><tbody><tr id="reveal-probe-row" hidden><td><input class="form-control" name="row" value="x" aria-label="In the row"></td></tr></tbody></table><button class="btn" type="button" command="--toggle" aria-controls="reveal-probe-row" aria-expanded="false">Row</button>'
+				+ '<button class="btn" type="button" command="show-modal" commandfor="reveal-probe-own">Own</button><dialog id="reveal-probe-own" aria-label="Own"><input class="form-control" name="own" value="x" aria-label="In its own dialog"></dialog>'
+				+ '</form>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const form = $('#reveal-probe');
+			let refusal = null;
+			form.addEventListener('redz:save', (event) => event.detail.respondWith(Promise.reject(refusal)));
+			let edits = 1;
+			const save = async (name) => {
+				refusal = {message: '', fields: {[name]: 'Too short'}};
+				form.elements.probe.value = String(++edits);
+				form.elements.probe.dispatchEvent(new Event('input', {bubbles: true}));
+				$('#save-bar-live .save-bar [data-track-action="save"]').click();
+				await wait(400);
+				return form.elements[name];
+			};
+			const drawer = $('#reveal-probe-drawer');
+			const inDrawer = await save('drawer');
+			const seen = {drawer: [$('#reveal-probe-p2').hidden, drawer.open && drawer.matches(':modal'), document.activeElement === inDrawer, ($(':scope > .visually-hidden[role="alert"]', drawer)?.textContent ?? '') !== '']};
+			$('[command="close"]', drawer).click();
+			await wait(100);
+			seen.drawer.push(document.activeElement === $('[commandfor="reveal-probe-drawer"][command="show-modal"]'));
+			const inRegion = await save('region');
+			seen.region = [$('#reveal-probe-region').hasAttribute('hidden'), $('[aria-controls="reveal-probe-region"]').getAttribute('aria-expanded'), document.activeElement === inRegion];
+			const inRow = await save('row');
+			seen.row = [$('#reveal-probe-row').hasAttribute('hidden'), $('[aria-controls="reveal-probe-row"]').getAttribute('aria-expanded'), document.activeElement === inRow];
+			const own = $('#reveal-probe-own');
+			own.addEventListener('command', (event) => {
+				event.preventDefault();
+				own.show();
+			}, {once: true});
+			const inOwn = await save('own');
+			seen.own = [own.open, own.matches(':modal'), document.activeElement === inOwn];
+			own.close();
+			own.addEventListener('command', (event) => event.preventDefault(), {once: true});
+			await save('own');
+			seen.shut = [own.open, document.activeElement === inOwn];
+			host.remove();
+			await wait(100);
+			const want = {drawer: [false, true, true, true, true], region: [false, 'true', true], row: [false, 'true', true], own: [true, false, true], shut: [false, false]};
+			if (say(seen) !== say(want)) {
+				out.push('a refused field\'s way opened: ' + say(seen) + ', not ' + say(want) + ' - the drawer: its pane hidden, open modal, the field focused, the bar\'s words said in it, the focus back on its opener once it closes; a region and a row: hidden, their button\'s aria-expanded, the field focused; a page\'s own dialog: open, modal, the field focused; one left closed: open, the field focused');
 			}
 		}]},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {

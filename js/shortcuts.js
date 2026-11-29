@@ -36,7 +36,7 @@ document.addEventListener('keydown', (event) => {
 		return;
 	}
 	event.preventDefault();
-	const modal = document.querySelector('dialog:modal');
+	const modal = [...document.querySelectorAll('dialog:modal')].at(-1) ?? null;
 	const pressed = event.repeat ? undefined : named.find((element) => pressable(element, modal));
 	pressed?.click();
 });
