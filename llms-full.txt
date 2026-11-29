@@ -3292,7 +3292,7 @@ Text fields, selects and text areas with Bootstrap 5's names: a label floating i
 
 ### Fields that wait for words
 
-`data-required="show"` on a form, or on a part of it, shows what waits for words before the person is told anything is wrong: a required field that is empty or not yet right - the browser's own `:invalid` -, a time input whose hours are missing, and a combobox's or a date input's face with `aria-required="true"` and no value stand in the warning's soft ground at once. After a send the browser refused, or with `aria-invalid="true"`, a field takes the danger's ground as well as its border; the browser brings the first into view and says why. A face holds no browser check: the page's server refuses it.
+`data-required="show"` on a form, or on a part of it, shows what waits for words before the person is told anything is wrong: a required field that is empty or not yet right - the browser's own `:invalid` -, a time input whose hours are missing, and a combobox's or a date input's face with `aria-required="true"` and no value stand in the warning's soft ground at once. After a send the browser refused, or with `aria-invalid="true"`, a field takes the danger's ground as well as its border; the browser brings the first into view and says why, in the page's words ([below](#form-own-words)). A face holds no browser check: the page's server refuses it.
 
 ```html
 <form class="vstack gap-12 max-w-360" action="#form-required" data-required="show" data-docs-submit>
@@ -3310,6 +3310,32 @@ Text fields, selects and text areas with Bootstrap 5's names: a label floating i
 	</div>
 	<div class="hstack gap-12">
 		<button class="btn btn-primary" type="submit">Save</button>
+		<output class="text-muted" data-docs-sent></output>
+	</div>
+</form>
+```
+
+### The browser's checks in the page's words
+
+A field the browser holds to its own checks - `required`, `minlength` and `maxlength`, the `type` of an email or a web address, `pattern`, `min`, `max`, `step`, and a value it cannot read - says why in the page's words, the texts `field.*`, not in the browser's own language, which the page's `lang` never reaches. As the browser checks it - a send, `reportValidity()`, `checkValidity()` - the field takes them as its custom validity, so its bubble and its `validationMessage` say them: a length or a number in the page's digits, a day or a time as the page's language writes it, a step's two nearest values. While the bubble shows, each edit words them anew, so a count follows the typing and the field turns valid as soon as it is right; they go as the focus leaves the field, and a click or `Enter` weighs them again before the send, so a value a script set without an event is never held by them. A `pattern` field's `title` follows the words, as the browsers add it; its hint by `aria-describedby` stands under the field. Words a page or a widget sets with `setCustomValidity()` stay its own, even set again on every input, as a phone field does, and a check the page has no text for keeps the browser's words. A time input says the same words.
+
+```html
+<form class="vstack gap-12 max-w-360" action="#form-own-words-example" data-docs-submit>
+	<div class="form-field">
+		<label class="form-label" for="form-words-code">Booking code</label>
+		<input class="form-control" id="form-words-code" name="code" required pattern="[A-Z]{2}[0-9]{4}" title="AB1234" autocomplete="off" aria-describedby="form-words-code-hint">
+		<div class="form-text" id="form-words-code-hint">Two capitals and four digits, as on the ticket</div>
+	</div>
+	<div class="form-field">
+		<label class="form-label" for="form-words-seats">Seats</label>
+		<input class="form-control tabular-nums" id="form-words-seats" name="seats" type="number" min="1" max="12" required>
+	</div>
+	<div class="form-field">
+		<label class="form-label" for="form-words-mail">Email for the ticket</label>
+		<input class="form-control" id="form-words-mail" name="mail" type="email" autocomplete="off">
+	</div>
+	<div class="hstack gap-12">
+		<button class="btn btn-primary" type="submit">Book</button>
 		<output class="text-muted" data-docs-sent></output>
 	</div>
 </form>
@@ -3702,6 +3728,7 @@ REDZ.ui.follow(form);
 - Every control has a visible label: a `<label for>`, or `aria-label` only where the context says it all - a search field with its icon.
 - A placeholder is never the label: it goes away as the person types. In `form-floating` the placeholder is only the empty marker.
 - An error is said in words in `invalid-feedback`, joined to the control by `aria-describedby`; a color alone never tells it.
+- The bubble of the browser's own checks says the page's words, but not every screen reader reads it: a refusal the person must hear stands in `invalid-feedback` too.
 - The borders of fields and the focus ring are at least 3:1 against the page in both themes; the text 4.5:1.
 - `form-select` paints its own chevron from the theme, mirrored right to left; a multiple select or one with `size` drops it.
 - A count of characters is said only near or over its most, once the typing pauses; at every key it would drown the typing.
@@ -3726,6 +3753,25 @@ The library has no words of its own; it reads these from the page's island `#red
 | `chip.full.one`, `chip.full.other` | A value past `data-chips-max`; `{count}` is the most, in the page's digits | Up to {count} value, Up to {count} values |
 | `time.hours` | The hours part of a time input | Hours |
 | `time.minutes` | The minutes part of a time input | Minutes |
+| `field.missing` | A required field left empty: a text, a number, a day, a time | Fill in this field |
+| `field.missing_check` | A required check left unchecked | Check this box to go on |
+| `field.missing_radio` | A required group of radios with none chosen | Choose one of these options |
+| `field.missing_select` | A required select with no choice | Choose an item in the list |
+| `field.missing_file` | A required file field with no file | Choose a file |
+| `field.too_short.one`, `field.too_short.other` | Shorter than `minlength`; `{count}` is the least, `{now}` the length now, in the page's digits | Use at least {count} character (now {now}), Use at least {count} characters (now {now}) |
+| `field.too_long.one`, `field.too_long.other` | Longer than `maxlength`; `{count}` is the most, `{now}` the length now | Use at most {count} character (now {now}), Use at most {count} characters (now {now}) |
+| `field.email` | Not an email address | Enter an email address |
+| `field.url` | Not a web address | Enter a web address |
+| `field.pattern` | Not of the `pattern`, the field without a `title` | Match the format asked for |
+| `field.pattern_title` | Not of the `pattern`; `{title}` is the field's `title` | Match the format asked for: {title} |
+| `field.too_small` | A number under `min`; `{min}` in the page's digits | Enter {min} or more |
+| `field.too_big` | A number over `max`; `{max}` in the page's digits | Enter {max} or less |
+| `field.too_early` | A day, a month, a time or a day and time before `min`; `{min}` as the page's language writes it | Choose {min} or later |
+| `field.too_late` | The same after `max`; `{max}` | Choose {max} or earlier |
+| `field.step` | Off the `step`; `{before}` and `{after}` are the nearest values it takes | Enter a valid value: the nearest are {before} and {after} |
+| `field.step_nearest` | Off the `step`, with one nearest value within `min` and `max`; `{value}` | Enter a valid value: the nearest is {value} |
+| `field.number` | What a number field cannot read | Enter a number |
+| `field.bad` | What any other field cannot read | Enter a valid value |
 
 ## Tokens
 

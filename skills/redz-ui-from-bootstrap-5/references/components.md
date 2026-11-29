@@ -60,6 +60,9 @@ body are `drawer-header`, `drawer-title`, `drawer-body`. It opens like a dialog:
   The `form-check` is the `<label>` around the input; `form-check-label` goes.
 - `form-floating`, `form-control`, `form-select`, `form-label`, `form-text`, `invalid-feedback` keep their names.
 - `is-invalid` → `aria-invalid="true"`; drop `was-validated`, `is-valid` and `valid-feedback`.
+- The browser's own checks (`required`, `minlength`, `pattern`, `min`, `type="email"`, ...) speak the page's language
+  from the island's `field.*` texts: add them to the island, and drop a project's `setCustomValidity()` or `oninvalid`
+  that only translated the browser's words; one that says a rule of its own stays.
 - `input-group`, `input-group-sm` and `input-group-text` keep their names; `input-group-lg` becomes the default size;
   `has-validation` goes - the error sits under the group in its `form-field`. A menu inside the group stays where it
   is: the joining skips popovers. An icon inside the field itself is `form-adorn`.

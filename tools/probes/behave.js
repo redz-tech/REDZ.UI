@@ -6841,6 +6841,57 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a warned field loses the warning\'s tone, or a refused one the danger\'s: ' + off.join('; ') + ' of ' + say(frames.map(([name]) => name)));
 			}
 		}},
+		// A field the browser holds to its own checks says why in the page's words: the field of the bubble while it is
+		// edited, a count or a number in the page's digits, the other fields' words gone one task after; another script's
+		// words, set before the library's on every input, stay its own, and the library's come back once it empties them.
+		fieldWords: {target: '#form-own-words-example', walk: async function* (out) {
+			const words = JSON.parse(document.getElementById('redz-ui-text')?.textContent || '{}');
+			const form = $('#form-own-words-example form');
+			const [code, seats, mail] = ['#form-words-code', '#form-words-seats', '#form-words-mail'].map((one) => $(one));
+			const send = $('[type="submit"]', form);
+			const digits = (number) => new Intl.NumberFormat(document.documentElement.lang || 'en').format(number);
+			const of = (field) => field.validity.valid ? 'valid' : field.validationMessage;
+			const other = (event) => event.target === mail && mail.setCustomValidity(mail.value.includes('x') ? 'Probe: no x' : '');
+			form.reset();
+			form.scrollIntoView({block: 'center', behavior: 'instant'});
+			await settled();
+			addEventListener('input', other, true);
+			const seen = [];
+			yield {click: center(code)};
+			yield {type: 'AB12'};
+			yield {click: center(send)};
+			await wait(150);
+			seen.push([document.activeElement === code, of(code), seats.validity.customError]);
+			yield {type: '34'};
+			seen.push(of(code));
+			yield {click: center(send)};
+			await wait(150);
+			seen.push([document.activeElement === seats, of(seats)]);
+			yield {type: '13'};
+			seen.push(of(seats));
+			yield {key: 'Backspace'};
+			yield {key: 'Backspace'};
+			yield {type: '2'};
+			seen.push(of(seats));
+			yield {click: center(mail)};
+			yield {type: 'a'};
+			yield {click: center(send)};
+			await wait(150);
+			seen.push(of(mail));
+			yield {type: 'x'};
+			seen.push(of(mail));
+			yield {key: 'Backspace'};
+			await wait(50);
+			seen.push(of(mail));
+			removeEventListener('input', other, true);
+			document.activeElement?.blur();
+			mail.setCustomValidity('');
+			form.reset();
+			const want = [[true, words['field.pattern_title']?.replace('{title}', code.title), false], 'valid', [true, words['field.missing']], words['field.too_big']?.replace('{max}', digits(12)), 'valid', words['field.email'], 'Probe: no x', words['field.email']];
+			if (say(seen) !== say(want)) {
+				out.push('a field\'s own checks miss the page\'s words: ' + say(seen) + ', not ' + say(want));
+			}
+		}},
 		// A password's kinds of characters: punctuation and symbols are one, a space, a mark or an unseen character none.
 		strengthKinds: {target: '[data-strength]', steps: [async (out) => {
 			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<input class="form-control" type="password" id="probe-kinds" aria-label="Password"><meter id="probe-kinds-meter" data-strength="probe-kinds" min="0" max="4"></meter>')});

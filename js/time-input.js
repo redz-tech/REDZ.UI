@@ -10,14 +10,15 @@
 // and minutes at 59; "915", "9.15", "09:15", "3:30 pm" or "330p" typed or pasted fills them. Backspace clears a part,
 // in empty minutes it goes back to the hours; the up and down arrows step the hours by one and the minutes by the
 // input's step, else by one. Leaving with the hours alone sets :00. The input's own checks - required, min, max, step -
-// hold the hours part in the browser's words, and its aria-describedby goes there too. The times of the input's
-// datalist, each with its option's words, open as a list when the field takes the focus - above it under a finger, as
-// the keyboard holds the bottom of the screen - narrowed to the hour typed; one picked sets the time. Input fires on
-// each change of the time; change once per completed choice - a time picked from the list, the focus leaving the
-// field. A script that sets the input's value, a tracked form's Discard and the form's reset draw it again; the parts
-// follow its disabled and readonly.
+// hold the hours part in the page's words, as any field's own checks (js/validity.js), and its aria-describedby goes
+// there too. The times of the input's datalist, each with its option's words, open as a list when the field takes the
+// focus - above it under a finger, as the keyboard holds the bottom of the screen - narrowed to the hour typed; one
+// picked sets the time. Input fires on each change of the time; change once per completed choice - a time picked from
+// the list, the focus leaving the field. A script that sets the input's value, a tracked form's Discard and the form's
+// reset draw it again; the parts follow its disabled and readonly.
 import {follow} from './menu-place.js';
 import {text} from './text.js';
+import {validityWords} from './validity.js';
 
 const BOX = '.time-input';
 const states = new WeakMap();
@@ -75,7 +76,7 @@ const valueOf = (state) => {
 	return pad(state.f.twelve ? +state.hours.value % 12 + (state.pm ? 12 : 0) : +state.hours.value) + ':' + pad(+state.minutes.value);
 };
 
-/** Holds the hours part to the input's own checks, in the browser's words, and to AM or PM once the focus has left. */
+/** Holds the hours part to the input's own checks, in the page's words, and to AM or PM once the focus has left. */
 const check = (state) => {
 	for (const name of ['min', 'max', 'step', 'required']) {
 		const value = state.input.getAttribute(name);
@@ -83,7 +84,7 @@ const check = (state) => {
 	}
 	proxy.value = state.input.value;
 	const unsaid = state.f.twelve && state.hours.value !== '' && state.pm === null && !state.face.contains(document.activeElement);
-	state.hours.setCustomValidity(unsaid ? text('time.period_missing') : proxy.validationMessage);
+	state.hours.setCustomValidity(unsaid ? text('time.period_missing') : validityWords(proxy) || proxy.validationMessage);
 };
 
 /** Writes the parts' time into the input, with input on it when it changed. */

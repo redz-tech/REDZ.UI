@@ -2208,3 +2208,27 @@ A count at rest	عدد في وضع السكون
 A count hovered	عدد تحت المؤشر
 A count focused	عدد مركّز عليه
 A count current	عدد للصفحة الحالية
+AB1234	AB1234
+Two capitals and four digits, as on the ticket	حرفان كبيران وأربعة أرقام، كما في التذكرة
+Email for the ticket	البريد الإلكتروني للتذكرة
+Fill in this field	املأ هذا الحقل
+Check this box to go on	حدد هذا المربع للمتابعة
+Choose one of these options	اختر أحد هذه الخيارات
+Choose an item in the list	اختر عنصرًا من القائمة
+Choose a file	اختر ملفًا
+Use at least {count} character (now {now})	استخدم {count} حرفًا على الأقل (الآن {now})
+Use at least {count} characters (now {now})	استخدم {count} أحرف على الأقل (الآن {now})
+Use at most {count} character (now {now})	استخدم {count} حرفًا على الأكثر (الآن {now})
+Use at most {count} characters (now {now})	استخدم {count} أحرف على الأكثر (الآن {now})
+Enter an email address	أدخل عنوان بريد إلكتروني
+Enter a web address	أدخل عنوان موقع ويب
+Match the format asked for	اتبع التنسيق المطلوب
+Match the format asked for: {title}	اتبع التنسيق المطلوب: {title}
+Enter {min} or more	أدخل {min} أو أكثر
+Enter {max} or less	أدخل {max} أو أقل
+Choose {min} or later	اختر {min} أو ما بعده
+Choose {max} or earlier	اختر {max} أو ما قبله
+Enter a valid value: the nearest are {before} and {after}	أدخل قيمة صالحة: الأقرب هما {before} و{after}
+Enter a valid value: the nearest is {value}	أدخل قيمة صالحة: الأقرب هي {value}
+Enter a number	أدخل رقمًا
+Enter a valid value	أدخل قيمة صالحة

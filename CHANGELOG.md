@@ -22,6 +22,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - The list group's page shows a work list - tasks and events, an inbox, the drawer behind a bell - made of the parts
   there are: `list-group-flush`, `list-group-header`, `list-group-actions`, `stretched-link`, `edge-start-danger`,
   `bg-primary-subtle`, `dot`, `accordion-flush` and a status line, with no part of its own.
+- A field the browser holds to its own checks says why in the page's words, the new texts `field.*`, not in the
+  browser's own language, which the page's `lang` never reached (Chrome and Firefox spoke the computer's language on an
+  English page): a value missing - a text, a check, a group of radios, a select, a file -, too short or too long with
+  the length now, an email or a web address, a pattern - with the field's `title`, as the browsers add it -, under or
+  over the bounds, off the step with its two nearest values, a value the browser cannot read. Numbers come in the
+  page's digits, days and times as its language writes them. As the browser checks the field - a send,
+  `reportValidity()`, `checkValidity()` - it takes the words as its custom validity, so its bubble and its
+  `validationMessage` say them; while the bubble shows, each edit words them anew and the field turns valid the moment
+  it is right; they go as the focus leaves the field or its form is reset, and a click or Enter weighs them again
+  before the send. Words a page or a widget sets itself stay its own, even set on every input as a phone field does,
+  and a check the page has no text for keeps the browser's words. A time input's hours say the same words, where they
+  passed the browser's on (the ERP's order for REDZ.ID's sign-in).
 
 ## 0.39.1 - 2026-11-28
 

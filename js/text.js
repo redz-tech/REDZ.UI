@@ -16,11 +16,14 @@ const island = () => {
 	return texts;
 };
 
-/** The page's text for the key, its {names} filled from the arguments. */
-export const text = (key, args = {}) => {
+/** The page's text for the key, its {names} filled from the arguments; a quiet one the island lacks is ''. */
+export const text = (key, args = {}, quiet = false) => {
 	const found = island()[key];
 	if (typeof found === 'string') {
 		return found.replace(/\{(\w+)\}/g, (whole, name) => name in args ? String(args[name]) : whole);
+	}
+	if (quiet) {
+		return '';
 	}
 	console.error('REDZ.UI: no text "' + key + '" in #redz-ui-text');
 	return key;
@@ -35,8 +38,8 @@ export const locales = (lang = document.documentElement.lang) => [lang || 'en', 
 export const langAt = (element) => element.closest('[lang]')?.lang || document.documentElement.lang || 'en';
 
 /** The page's text for a count: the form of the key its language's plural rules pick, {count} in its digits, its other
- *  {names} from the arguments. */
-export const textCount = (key, count, args = {}) => {
+ *  {names} from the arguments; a quiet one the island lacks is ''. */
+export const textCount = (key, count, args = {}, quiet = false) => {
 	const form = key + '.' + new Intl.PluralRules(locales()).select(count);
-	return text(typeof island()[form] === 'string' ? form : key + '.other', {...args, count: new Intl.NumberFormat(locales()).format(count)});
+	return text(typeof island()[form] === 'string' ? form : key + '.other', {...args, count: new Intl.NumberFormat(locales()).format(count)}, quiet);
 };
