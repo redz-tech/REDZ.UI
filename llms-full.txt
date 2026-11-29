@@ -50,7 +50,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - A component, its variant, its size and its parts are one class each: `btn btn-primary btn-sm`, `card-header` - Bootstrap 5's names, and Bootstrap 6's where it moved onto the platform: `dialog`, `drawer`, `menu`.
 - A utility is `property-value`: `d-flex`, `text-muted`. The number is the value - `p-16` is 16 px, `w-50` is 50 %.
-- A condition is a prefix: `md:cols-2`, `print:d-none`. A width prefix measures the region the element sits in - a column, a card, a dialog - not the window.
+- A condition is a prefix: `md:cols-2`, `touch:d-none`, `print:d-none`. A width prefix measures the region the element sits in - a column, a card, a dialog - not the window.
 - A state is an HTML attribute: `aria-pressed`, `aria-current`, `disabled`, `[open]`. A button opens a menu or a dialog with the browser's own command: `commandfor` + `command`.
 - Tokens are `--redz-` plus the same words: `--redz-text-muted`, `--redz-space-16`.
 - The styles sit in cascade layers, in this order: `reset, tokens, base, layout, redz, components, modules, utilities`. A page's own styles outside the layers beat them all. `redz` is kept for the widget libraries of the REDZ family, each in a layer of its own under it - REDZ.Phone's field sits in `redz.phone` - so they win over the library's element styles and lose to its components and utilities.
@@ -154,8 +154,11 @@ Regions are the shell's main and side columns, cards, dialogs, drawers, and any 
 | `lg:` | 1024 px |
 | `xl:` | 1280 px |
 | `2xl:` | 1536 px |
+| `touch:` | under a finger: a pointer that is coarse and cannot hover - a phone, a tablet in the hand |
+| `mouse:` | any other: a mouse, a trackpad, a laptop with a touch screen |
 | `print:` | on paper |
 
+- Display classes alone take `touch:`, `mouse:` and `print:`, and exactly one of the first two holds: `touch:d-none` hides a QR code on a phone, `mouse:d-none` a button that opens an app.
 - A region inside a flex row needs a width - `flex-grow-1` or a grid track: its size cannot come from its content.
 - A card in the 8-of-12 column at 1440 px is about 740 px wide: `sm:` inside it, not `md:`.
 
@@ -4742,14 +4745,15 @@ The library has no words of its own; the crop reads these from the page's island
 
 # Sign-in
 
-The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, and the proof of work a form solves before it is sent. The page fetches and posts everything; the library holds no network and no words of its own.
+The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.
 
 ## Two files of the release
 
-The sign-in package is linked apart, on the screens that sign in, after the library's script, which gives it the busy state and the toasts. It has no styles: its controls are the page's own buttons and links.
+The sign-in package is linked apart, on the screens that sign in, after the library's script, which gives it the busy state, the cooldowns, the ticking times and the toasts. It has no styles: its controls are the page's own buttons and links. Where the box that waits for a code shows a QR code, the QR package is linked beside it.
 
 ```html
 <script type="module" src="redz-ui/js/redz-ui-signin.min.js"></script>
+<script type="module" src="redz-ui/js/redz-ui-qr.min.js"></script>
 ```
 
 The proof file, `js/redz-ui-proof.min.js`, stands alone: a classic script that needs no other file of the library and writes no markup, so a page that loads nothing else of the library - a public form of a site with its own theme - runs it too. It is never linked as a module: the sign-in package starts it as a worker, and a page without the package starts it itself.
@@ -4862,6 +4866,120 @@ const found = await REDZ.ui.solve(task, {worker: '/redz-ui/js/redz-ui-proof.min.
 | --- | --- |
 | A worker | Answers each `{at, task, width}` with `{at, found}`, many walks at once, each by its own `at`, in any order; `{at, stop: true}` ends that walk, which answers `-1`. `width` is the lanes, 4 unless told. |
 | A script tag | Fires `redz:solver` on the document at once, its `detail` the call `solve(task, {width, signal})`: listen before the tag. |
+
+## A code to a phone
+
+`REDZ.ui.phoneWait(box, {ask, proved, refused, keep})` draws REDZ.ID's state of a code sent to a phone into the page's own markup, `data-phone-wait`, and answers `{open, close}`. `open({to, mail})` starts with the number as the page shows it and asks the state; `ask(what)` is the page's post - `'state'`, `'again'` or a way's kind - and answers REDZ.ID's answer, `{ok, show}` or `{ok: false, error}`; `proved(proof)` takes the proof of a counted call as a code; `refused(answer)` says the end of the wait, `stay` set where the box goes on; `keep()` is what the page needs back from a way that leaves. While it waits it asks the state every 3 seconds while a call or an opened way waits, every 6 otherwise, never while the page is hidden, and at once when the page shows again.
+
+```html
+<div class="card w-100">
+	<form class="card-body vstack gap-16" data-phone-wait data-docs-submit>
+		<template data-phone-say="sending" data-tone="info" data-icon="hourglass-split">Sending a code to {to}.</template>
+		<template data-phone-say="sms" data-tone="info" data-icon="chat-dots">We sent a code by text message to {to}.</template>
+		<template data-phone-say="messenger" data-tone="info" data-icon="chat-square-text">We sent a code to the messenger account of {to}.</template>
+		<template data-phone-say="call" data-tone="primary" data-icon="telephone-outbound">Call the number below from the phone {to}. The call ends by itself, and that confirms the number.</template>
+		<template data-phone-say="failed" data-tone="danger" data-icon="x-octagon">A code could not reach {to} this way. Choose another way below.</template>
+		<div class="vstack gap-8 align-items-center text-center">
+			<span class="icon-tile icon-tile-info" data-phone-tile><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+			<p aria-live="polite" data-phone-lead></p>
+			<p class="text-muted fs-12" data-phone-mail hidden>If the account has a mailbox, a link went there too.</p>
+		</div>
+		<div class="vstack gap-8 align-items-center text-center" data-phone-call hidden>
+			<a class="btn btn-primary btn-lg w-100 mouse:d-none" href="#signin-phone" data-phone-dial><i class="bi bi-telephone-outbound" aria-hidden="true"></i><span class="tabular-nums" data-phone-number></span></a>
+			<p class="fs-24 fw-600 tabular-nums touch:d-none" data-phone-number></p>
+			<div class="qr touch:d-none" data-phone-dial-qr role="img" aria-label="QR code: the number to call"></div>
+			<p class="text-muted fs-12 touch:d-none">Point the phone's camera at the code: it opens the call.</p>
+			<p class="text-muted fs-12">The number takes calls <time data-ago data-phone-until></time></p>
+		</div>
+		<div class="vstack gap-12 align-items-center text-center" data-phone-open="bot" hidden>
+			<div class="qr touch:d-none" data-phone-qr role="img" aria-label="QR code: the link to the codes bot"></div>
+			<p class="text-muted fs-12 touch:d-none">Scan the code with your phone, or open the bot here.</p>
+			<p class="text-muted fs-12 mouse:d-none">Open the bot and share your number: the code comes to the chat. Type it here.</p>
+			<a class="btn w-100 mouse:d-none" href="#signin-phone" data-phone-href="app"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+			<a class="btn w-100 touch:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+			<a class="btn btn-text btn-sm mouse:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url">Open in the browser</a>
+			<p class="text-muted fs-12">The link stops working <time data-ago data-phone-until></time></p>
+		</div>
+		<div class="vstack gap-12 align-items-center" data-phone-code>
+			<label class="form-label" for="signin-phone-code">The code</label>
+			<input class="form-control form-control-otp" id="signin-phone-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]*" spellcheck="false" enterkeyhint="done">
+			<button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i>Confirm</button>
+		</div>
+		<div class="vstack gap-8" data-phone-ways hidden>
+			<p class="text-muted fs-12 text-center">Other ways to confirm the number:</p>
+			<button class="btn w-100" type="button" data-phone-way="messenger" hidden><i class="bi bi-chat-square-text" aria-hidden="true"></i>Confirm in the messenger</button>
+			<button class="btn w-100" type="button" data-phone-way="bot" hidden><i class="bi bi-robot" aria-hidden="true"></i>Get the code from the bot</button>
+			<button class="btn w-100" type="button" data-phone-way="provider" hidden><i class="bi bi-person-badge" aria-hidden="true"></i>Confirm with an ID service</button>
+		</div>
+		<button class="btn btn-text align-self-center" type="button" data-phone-again><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-phone-for="code">The code did not come</span><span data-phone-for="call" hidden>I cannot call</span></button>
+	</form>
+</div>
+<div class="hstack flex-wrap gap-8">
+	<span class="text-muted fs-12">REDZ.ID answers:</span>
+	<button class="btn btn-sm" type="button" data-docs-phone="sms">A text message</button>
+	<button class="btn btn-sm" type="button" data-docs-phone="messenger">A messenger</button>
+	<button class="btn btn-sm" type="button" data-docs-phone="call">A call</button>
+	<button class="btn btn-sm" type="button" data-docs-phone="failed">Failed</button>
+	<output class="text-muted fs-12" data-docs-phoned></output>
+</div>
+```
+
+Here the buttons under the card stand for REDZ.ID: each opens the box again and answers that state; the bot's way opens its part in place, the other ways would leave and are refused here.
+
+```js
+const waiter = REDZ.ui.phoneWait(form.querySelector('[data-phone-wait]'), {
+	ask: (what) => post('/sign-in/phone', {do: what, ref}),
+	proved: (proof) => confirm(proof),
+	refused: (answer) => say(answer),
+	keep: () => ({ref}),
+});
+waiter.open({to: '+1 555 ••• 42', mail: true});
+```
+
+| Part | What it does |
+| --- | --- |
+| `template[data-phone-say]` | The words of a state - `sending`, a channel REDZ.ID names (`sms` and the others), `call`, `failed` - with `{to}` for the number, whose spaces never break; `data-tone` and `data-icon` give the tile its tone and its Bootstrap Icon. A channel without words of its own takes those of `sms`. |
+| `data-phone-tile`, `data-phone-lead` | The `icon-tile` of the state, and the polite line its words go into - only when they change, as a line written again with the same words may be read again. |
+| `data-phone-mail` | Shown when `open` says a link went by mail too. |
+| `data-phone-call` | Shown while a call waits: every `data-phone-number` gets the number, a `data-phone-dial` link its `tel:` address, a `data-phone-dial-qr` the same address as a QR code, its `data-phone-until` time the call's end. |
+| `data-phone-code` | The page's code field and button, hidden while a call waits and after a failure. |
+| `data-phone-ways`, `data-phone-way` | The ways without a code, each shown while the state holds `true` under its kind. A way with a part `data-phone-open` of the same kind opens it in place: its `data-phone-qr` draws the answer's `url`, each `data-phone-href` link takes the member it names (`url`, `app`), its `data-phone-until` the link's end, and it closes at that end or when a new code goes. Any other way leaves for the answer's `url` by `REDZ.ui.away`, keeping `keep()` and the number. |
+| `data-phone-again` | "The code did not come": it asks `'again'`, waits out the state's `again` seconds as a [cooldown](btn.md#btn-cooldown), shows its `data-phone-for="call"` words while a call waits and its `code` ones otherwise, and hides when no send is left. |
+
+On a phone the call is a tap and the bot opens its app; on a computer the number is large beside a QR code that the phone's camera turns into the call, and the bot's link is a QR code too. The page says which by the classes `touch:d-none` and `mouse:d-none` ([conditions](layout.md#layout-regions)), with no script.
+
+## A sign-in elsewhere
+
+A sign-in at another service - a messenger's login, an ID provider - takes the whole page there and back. `REDZ.ui.away(kind, url, keep)` keeps `keep`, the kind and the page's address in this tab and leaves; it answers `false`, staying, where the tab cannot keep them. The page the service brings the browser back to holds `data-return="kind"`: the service's answer leaves its address bar at once, and the page posts it in `redz:return` - `{kind, keep, params}`, `params` the address's query and fragment parameters - answering what goes back. Back on the page it left, `REDZ.ui.returned()` gives `{kind, keep, answer}` once, within ten minutes, and `null` otherwise; a promise that fails goes back as `{ok: false}`.
+
+```html
+<div class="hstack flex-wrap gap-12">
+	<button class="btn" type="button" data-docs-away><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Sign in elsewhere</button>
+	<output class="text-muted" data-docs-returned></output>
+</div>
+```
+
+Here the button goes to the [demo return page](https://redz-tech.github.io/REDZ.UI/reference/demo/return.html) as a service would, with a code and a state in its address; that page answers with what it was given and comes back here.
+
+```js
+REDZ.ui.away('provider', answer.show.url, {ref});
+
+<main class="page-center" data-return="provider">
+	<section class="card">
+		<div class="card-body" data-return-wait>Taking the answer and going back…</div>
+		<div class="card-body" data-return-lost hidden>This tab does not know where you came from.</div>
+	</section>
+</main>
+document.addEventListener('redz:return', (event) => {
+	event.preventDefault();
+	const {kind, keep, params} = event.detail;
+	event.detail.respondWith(post('/sign-in/back', {kind, ref: keep.ref, code: params.code ?? '', state: params.state ?? ''}));
+});
+
+const back = REDZ.ui.returned(); // {kind, keep, answer}, or null
+```
+
+The return page carries `<meta name="referrer" content="no-referrer">`, so its address never goes on in a request, and its listener comes before the sign-in package acts, at the document's load. "Lost" shows where the tab kept nothing - the page opened by hand, in another tab, or a second time - or where the page does not answer.
 
 # Choice tiles
 

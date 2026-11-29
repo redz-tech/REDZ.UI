@@ -243,7 +243,7 @@ function DOCS__Page(array $config, string $key, string $title, string $lead, str
 	$nav = DOCS__Nav($config, $key);
 	$description = htmlspecialchars($lead);
 	$packages = '';
-	foreach ($key === 'all' ? array_merge(...array_values($config['packages'] ?? [])) : ($config['packages'][$key] ?? []) as $file) {
+	foreach ($key === 'all' ? array_unique(array_merge(...array_values($config['packages'] ?? []))) : ($config['packages'][$key] ?? []) as $file) {
 		$packages .= "\n\t" . (str_ends_with($file, '.js') ? '<script type="module" src="../' . $file . '"></script>' : '<link rel="stylesheet" href="../' . $file . '">');
 	}
 	return <<<HTML

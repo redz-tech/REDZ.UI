@@ -64,8 +64,11 @@ Regions are the shell's main and side columns, cards, dialogs, drawers, and any 
 | `lg:` | 1024 px |
 | `xl:` | 1280 px |
 | `2xl:` | 1536 px |
+| `touch:` | under a finger: a pointer that is coarse and cannot hover - a phone, a tablet in the hand |
+| `mouse:` | any other: a mouse, a trackpad, a laptop with a touch screen |
 | `print:` | on paper |
 
+- Display classes alone take `touch:`, `mouse:` and `print:`, and exactly one of the first two holds: `touch:d-none` hides a QR code on a phone, `mouse:d-none` a button that opens an app.
 - A region inside a flex row needs a width - `flex-grow-1` or a grid track: its size cannot come from its content.
 - A card in the 8-of-12 column at 1440 px is about 740 px wide: `sm:` inside it, not `md:`.
 

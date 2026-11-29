@@ -2163,6 +2163,36 @@
 		.\32 xl\:d-none { display: none; }
 	}
 
+	@media (pointer: coarse) and (hover: none) {
+		.touch\:d-inline { display: inline; }
+		.touch\:d-inline-block { display: inline-block; }
+		.touch\:d-block { display: block; }
+		.touch\:d-grid { display: grid; }
+		.touch\:d-inline-grid { display: inline-grid; }
+		.touch\:d-flex { display: flex; }
+		.touch\:d-inline-flex { display: inline-flex; }
+		.touch\:d-table { display: table; }
+		.touch\:d-table-row { display: table-row; }
+		.touch\:d-table-cell { display: table-cell; }
+		.touch\:d-contents { display: contents; }
+		.touch\:d-none { display: none; }
+	}
+
+	@media not all and (pointer: coarse) and (hover: none) {
+		.mouse\:d-inline { display: inline; }
+		.mouse\:d-inline-block { display: inline-block; }
+		.mouse\:d-block { display: block; }
+		.mouse\:d-grid { display: grid; }
+		.mouse\:d-inline-grid { display: inline-grid; }
+		.mouse\:d-flex { display: flex; }
+		.mouse\:d-inline-flex { display: inline-flex; }
+		.mouse\:d-table { display: table; }
+		.mouse\:d-table-row { display: table-row; }
+		.mouse\:d-table-cell { display: table-cell; }
+		.mouse\:d-contents { display: contents; }
+		.mouse\:d-none { display: none; }
+	}
+
 	@media print {
 		.print\:d-inline { display: inline; }
 		.print\:d-inline-block { display: inline-block; }

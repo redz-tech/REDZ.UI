@@ -9575,6 +9575,195 @@ window.REDZ_BEHAVE = (() => {
 				out.push('the way out answered ' + say(seen) + ', where it must answer ' + say(want));
 			}
 		}]},
+		// The box that waits for a code to a phone, on a copy of the sample with the check's own REDZ.ID: the line
+		// written only when its words change; the call with its tel: link and its QR; the ways the state allows; a way
+		// that opens in place and closes on a new send; a way refused and one the tab cannot keep; the proof taken once;
+		// no question while the page is hidden and one at once when it shows; the refusal that ends the wait; and
+		// one waiter for a box called again; and exactly one of touch: and mouse: holds, by the pointer.
+		phoneWait: {target: '#signin-phone-sample', steps: [async (out) => {
+			const sample = $('#signin-phone-sample [data-phone-wait]');
+			const box = sample.cloneNode(true);
+			box.querySelectorAll('[id]').forEach((part) => part.removeAttribute('id'));
+			sample.after(box);
+			const now = () => Math.floor(Date.now() / 1000);
+			const shownBy = (rest) => ({ok: true, show: {to: 'N', channel: 'sms', left: 2, messenger: true, bot: true, ...rest}});
+			let server = shownBy({sends: [1], again: 30});
+			const asked = [];
+			const proofs = [];
+			const refusals = [];
+			const answers = {bot: {ok: true, show: {url: 'https://example.test/bot', app: 'example://bot', expires: now() + 300}}, messenger: {ok: false, error: 'busy'}};
+			const waiter = REDZ.ui.phoneWait(box, {
+				ask: async (what) => {
+					asked.push(what);
+					return JSON.parse(say(what === 'state' || what === 'again' ? server : answers[what]));
+				},
+				proved: (proof) => proofs.push(proof),
+				refused: (answer) => refusals.push(answer instanceof Error ? 'error' : answer),
+				keep: () => ({ref: 'R'}),
+			});
+			const words = (kind) => $('template[data-phone-say="' + kind + '"]', box).content.textContent.trim().replace('{to}', 'N');
+			const part = (name) => $('[data-phone-' + name + ']', box);
+			const lead = part('lead');
+			let writes = 0;
+			const watch = new MutationObserver((records) => {
+				writes += records.length;
+			});
+			watch.observe(lead, {childList: true, characterData: true, subtree: true});
+			const tick = async () => {
+				document.dispatchEvent(new Event('visibilitychange'));
+				await wait(80);
+			};
+			const open = (selector) => $$(selector, box).filter((one) => !one.hidden).map((one) => one.dataset.phoneWay ?? one.dataset.phoneFor ?? 'shown');
+			const tile = () => [...part('tile').classList].filter((name) => name !== 'icon-tile').concat(part('tile').querySelector('.bi').className);
+			const seen = {};
+			const want = {};
+			const store = Storage.prototype.setItem;
+			const media = ['touch:d-none', 'mouse:d-none'].map((name) => Object.assign(document.createElement('span'), {className: name, textContent: name}));
+			// The page as shown, as a driver's window behind others is not.
+			const hide = (hidden) => Object.defineProperty(document, 'hidden', {configurable: true, value: hidden});
+			hide(false);
+			try {
+				waiter.open({to: 'N', mail: true});
+				await wait(80);
+				seen.first = [lead.textContent === words('sms'), tile(), part('mail').hidden, part('code').hidden, part('again').hidden, part('again').dataset.cooldown, open('[data-phone-for]'), part('ways').hidden, open('[data-phone-way]'), writes];
+				want.first = [true, ['icon-tile-info', 'bi bi-chat-dots'], false, false, false, '30', ['code'], false, ['messenger', 'bot'], 2];
+				await tick();
+				seen.same = [writes, asked.length];
+				want.same = [2, 2];
+				server = shownBy({channel: 'sms', call: {number: '+1 555 0100', until: now() + 300}, sends: [1, 2], left: 1});
+				await tick();
+				await until(() => part('dial-qr').querySelector('svg') !== null, 1000);
+				seen.call = [lead.textContent === words('call'), tile()[0], part('call').hidden, $$('[data-phone-number]', box).map((one) => one.textContent), part('dial').getAttribute('href'), part('dial-qr').getAttribute('data-qr'), part('dial-qr').querySelector('svg') !== null, $('[data-phone-call] [data-phone-until]', box).getAttribute('datetime') !== null, part('code').hidden, open('[data-phone-for]'), part('ways').hidden];
+				want.call = [true, 'icon-tile-primary', false, ['+1 555 0100', '+1 555 0100'], 'tel:+15550100', 'tel:+15550100', true, true, true, ['call'], true];
+				server = shownBy({sends: [1, 2]});
+				await tick();
+				seen.back = [part('call').hidden, part('code').hidden, open('[data-phone-for]'), open('[data-phone-way]')];
+				want.back = [true, false, ['code'], ['messenger', 'bot']];
+				$('[data-phone-way="bot"]', box).click();
+				await until(() => !$('[data-phone-open="bot"]', box).hidden, 1000);
+				const bot = $('[data-phone-open="bot"]', box);
+				await until(() => $('[data-phone-qr] svg', bot) !== null, 1000);
+				seen.bot = [bot.hidden, $('[data-phone-qr]', bot).getAttribute('data-qr'), $('[data-phone-qr] svg', bot) !== null, $$('[data-phone-href]', bot).map((link) => link.getAttribute('href')), part('ways').hidden];
+				want.bot = [false, 'https://example.test/bot', true, ['example://bot', 'https://example.test/bot', 'https://example.test/bot'], true];
+				server = shownBy({sends: [1, 2, 3]});
+				await tick();
+				seen.botShut = [bot.hidden, $('[data-phone-qr]', bot).hasAttribute('data-qr'), part('ways').hidden];
+				want.botShut = [true, false, false];
+				$('[data-phone-way="messenger"]', box).click();
+				await until(() => refusals.length > 0, 1000);
+				answers.messenger = {ok: true, show: {url: location.href.split('#')[0] + '#phone-away'}};
+				Storage.prototype.setItem = () => {
+					throw new DOMException('full', 'QuotaExceededError');
+				};
+				await wait(50);
+				$('[data-phone-way="messenger"]', box).click();
+				await until(() => refusals.length > 1, 1000);
+				Storage.prototype.setItem = store;
+				seen.ways = [[...refusals], location.hash !== '#phone-away', sessionStorage.getItem('redz-ui.away')];
+				want.ways = [[{stay: true, ok: false, error: 'busy'}, {ok: false, error: 'error', stay: true}], true, null];
+				server = shownBy({sends: [1, 2, 3], proof: 'P1'});
+				await tick();
+				await tick();
+				seen.proofs = proofs;
+				want.proofs = ['P1'];
+				hide(true);
+				const before = asked.length;
+				await tick();
+				seen.hidden = asked.length - before;
+				hide(false);
+				await tick();
+				seen.shows = asked.length - before;
+				want.hidden = 0;
+				want.shows = 1;
+				server = {ok: false, error: 'expired'};
+				await tick();
+				const ended = asked.length;
+				await tick();
+				seen.end = [refusals[2], asked.length - ended];
+				want.end = [{ok: false, error: 'expired'}, 0];
+				// The box called again keeps one waiter: the new options alone are asked, once a press.
+				const asks = [];
+				const kept = asked.length;
+				const second = REDZ.ui.phoneWait(box, {
+					ask: async (what) => {
+						asks.push(what);
+						return what === 'state' ? JSON.parse(say(shownBy({sends: [9]}))) : {ok: false, error: 'busy'};
+					},
+					refused: () => {},
+				});
+				second.open({to: 'N'});
+				await until(() => !part('ways').hidden, 1000);
+				$('[data-phone-way="messenger"]', box).click();
+				await until(() => asks.includes('messenger'), 1000);
+				await wait(50);
+				seen.again = [second === waiter, asks.filter((what) => what === 'messenger').length, asked.length - kept];
+				want.again = [true, 1, 0];
+				document.body.append(...media);
+				const coarse = matchMedia('(pointer: coarse) and (hover: none)').matches;
+				seen.media = media.map((one) => getComputedStyle(one).display === 'none');
+				want.media = [coarse, !coarse];
+			} finally {
+				Storage.prototype.setItem = store;
+				delete document.hidden;
+				waiter.close();
+				watch.disconnect();
+				box.remove();
+				media.forEach((one) => one.remove());
+			}
+			if (say(seen) !== say(want)) {
+				out.push('the phone box answered ' + say(seen) + ', where it must answer ' + say(want));
+			}
+		}]},
+		// A sign-in elsewhere there and back, in a frame of the sign-in page: the return page opened with nothing kept
+		// shows "lost" with the service's answer gone from its address; the trip to the demo return page with a code, a
+		// state and a fragment, the answer the page posted with them, back where it left and given once; a tab that
+		// cannot keep stays; an answer left for another page stays for it.
+		phoneTrip: {target: '#signin-away-sample', steps: [async (out) => {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'Probe: a sign-in elsewhere'});
+			frame.style.cssText = 'position: fixed; inset-block-start: 0; inset-inline-start: 0; inline-size: 400px; block-size: 300px; opacity: 0';
+			const page = new URL('signin.html', location.href).href;
+			const comeBack = new URL('../reference/demo/return.html', location.href).href;
+			const go = (url) => {
+				const loaded = new Promise((done) => frame.addEventListener('load', done, {once: true}));
+				frame.src = url;
+				return within(loaded);
+			};
+			const doc = () => frame.contentDocument;
+			const seen = {};
+			const store = sessionStorage.getItem('redz-ui.back');
+			try {
+				document.body.append(frame);
+				await go(comeBack + '?code=X&state=Y');
+				await until(() => doc()?.querySelector('[data-return-lost]')?.hidden === false, 5000);
+				seen.lost = [doc().querySelector('[data-return-wait]').hidden, frame.contentWindow.location.search, frame.contentWindow.location.hash];
+				await go(page);
+				await until(() => typeof frame.contentWindow.REDZ?.ui?.away === 'function', 5000);
+				const left = frame.contentWindow.REDZ.ui.away('sample', comeBack + '?code=C1&state=S1#extra=1', {note: 'N'});
+				await until(() => doc()?.readyState === 'complete' && doc().querySelector('#signin-away-sample [data-docs-returned]')?.textContent.startsWith('Came back: '), 8000);
+				const shown = doc()?.querySelector('#signin-away-sample [data-docs-returned]')?.textContent.slice('Came back: '.length) ?? say(frame.contentWindow.location.pathname);
+				seen.trip = [left, JSON.parse(shown), frame.contentWindow.location.pathname === new URL(page).pathname, frame.contentWindow.REDZ.ui.returned()];
+				frame.contentWindow.Storage.prototype.setItem = () => {
+					throw new DOMException('full', 'QuotaExceededError');
+				};
+				seen.full = [frame.contentWindow.REDZ.ui.away('sample', '#never', {}), frame.contentWindow.location.hash];
+				sessionStorage.setItem('redz-ui.back', say({kind: 'k', keep: {a: 1}, answer: {ok: true}, path: '/elsewhere', at: Date.now()}));
+				seen.other = [REDZ.ui.returned(), sessionStorage.getItem('redz-ui.back') !== null];
+			} finally {
+				frame.remove();
+				if (store === null) {
+					sessionStorage.removeItem('redz-ui.back');
+				}
+			}
+			const want = {
+				lost: [true, '', ''],
+				trip: [true, {kind: 'sample', keep: {note: 'N'}, answer: {ok: true, show: {kind: 'sample', keep: {note: 'N'}, params: {code: 'C1', state: 'S1', extra: '1'}}}}, true, null],
+				full: [false, ''],
+				other: [null, true],
+			};
+			if (say(seen) !== say(want)) {
+				out.push('the trip answered ' + say(seen) + ', where it must answer ' + say(want));
+			}
+		}]},
 	};
 
 	const runs = {};

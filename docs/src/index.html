@@ -43,7 +43,7 @@ gh release verify-asset icons-1.13.2 redz-ui-icons-1.13.2.zip --repo redz-tech/R
 	<ul>
 		<li>A component, its variant, its size and its parts are one class each: <code>btn btn-primary btn-sm</code>, <code>card-header</code> - Bootstrap 5's names, and Bootstrap 6's where it moved onto the platform: <code>dialog</code>, <code>drawer</code>, <code>menu</code>.</li>
 		<li>A utility is <code>property-value</code>: <code>d-flex</code>, <code>text-muted</code>. The number is the value - <code>p-16</code> is 16 px, <code>w-50</code> is 50 %.</li>
-		<li>A condition is a prefix: <code>md:cols-2</code>, <code>print:d-none</code>. A width prefix measures the region the element sits in - a column, a card, a dialog - not the window.</li>
+		<li>A condition is a prefix: <code>md:cols-2</code>, <code>touch:d-none</code>, <code>print:d-none</code>. A width prefix measures the region the element sits in - a column, a card, a dialog - not the window.</li>
 		<li>A state is an HTML attribute: <code>aria-pressed</code>, <code>aria-current</code>, <code>disabled</code>, <code>[open]</code>. A button opens a menu or a dialog with the browser's own command: <code>commandfor</code> + <code>command</code>.</li>
 		<li>Tokens are <code>--redz-</code> plus the same words: <code>--redz-text-muted</code>, <code>--redz-space-16</code>.</li>
 		<li>The styles sit in cascade layers, in this order: <code>reset, tokens, base, layout, redz, components, modules, utilities</code>. A page's own styles outside the layers beat them all. <code>redz</code> is kept for the widget libraries of the REDZ family, each in a layer of its own under it - REDZ.Phone's field sits in <code>redz.phone</code> - so they win over the library's element styles and lose to its components and utilities.</li>

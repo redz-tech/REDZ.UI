@@ -62,4 +62,12 @@
 		}
 		apply();
 	});
+	// The return page's service: it answers what it was given, a moment later, as a server would.
+	document.addEventListener('redz:return', (event) => {
+		event.preventDefault();
+		const {kind, keep, params: given} = event.detail;
+		event.detail.respondWith(new Promise((done) => {
+			setTimeout(done, 600, {ok: true, show: {kind, keep, params: given}});
+		}));
+	});
 })();

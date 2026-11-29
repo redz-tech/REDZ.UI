@@ -734,4 +734,71 @@
 		const found = await REDZ.ui.solve(task, {worker: new URL('../dist/js/redz-ui-proof.min.js', location.href).href, busy: button});
 		shown.textContent = found === counter ? 'Counter ' + found + ' of ' + max + ' found in ' + Math.round(performance.now() - started) + ' ms' : 'Not found';
 	});
+	// The box that waits for a code, the buttons under it standing for REDZ.ID: each opens the box again and answers
+	// its state; the bot's way opens in place, a way that would leave is refused. And the trip to the demo return page
+	// and back, what came back written beside its button.
+	document.addEventListener('DOMContentLoaded', () => {
+		const box = document.querySelector('#signin-phone-sample [data-phone-wait]');
+		if (box !== null && globalThis.REDZ?.ui?.phoneWait) {
+			const said = box.closest('.docs-example').querySelector('[data-docs-phoned]');
+			const to = '+1 555 ••• 42';
+			const now = () => Math.floor(Date.now() / 1000);
+			let sent = 1;
+			const sends = () => Array.from({length: sent}, (_, at) => at);
+			const states = {
+				sms: () => ({channel: 'sms', sends: sends(), left: 2, again: 30, messenger: true, bot: true, provider: true}),
+				messenger: () => ({channel: 'messenger', sends: sends(), left: 2, again: 30, bot: true, provider: true}),
+				call: () => ({channel: 'sms', call: {number: '+1 555 0100', until: now() + 300}, sends: sends(), left: 1}),
+				failed: () => ({failed: true, sends: sends(), left: 0, messenger: true, bot: true, provider: true}),
+			};
+			let state = states.sms;
+			const waiter = REDZ.ui.phoneWait(box, {
+				ask: async (what) => {
+					if (what === 'bot') {
+						return {ok: true, show: {url: 'https://example.com/bot?start=docs', app: 'example://bot?start=docs', expires: now() + 300}};
+					}
+					if (what === 'again') {
+						sent++;
+					}
+					if (what === 'state' || what === 'again') {
+						return {ok: true, show: {to, ...state()}};
+					}
+					return {ok: false, error: 'docs', msg: 'Nowhere to go from here: the way "' + what + '" would leave for its service.'};
+				},
+				refused: (answer) => {
+					said.textContent = answer?.msg ?? 'Refused';
+				},
+			});
+			waiter.open({to, mail: true});
+			document.addEventListener('click', (event) => {
+				const button = event.target instanceof Element ? event.target.closest('[data-docs-phone]') : null;
+				if (button !== null) {
+					state = states[button.dataset.docsPhone];
+					sent++;
+					said.textContent = '';
+					waiter.open({to});
+				}
+			});
+			box.addEventListener('submit', (event) => {
+				event.preventDefault();
+				said.textContent = 'The page would post the code ' + (box.querySelector('input').value || '(empty)');
+			});
+		}
+		const shown = document.querySelector('#signin-away-sample [data-docs-returned]');
+		const back = shown !== null && globalThis.REDZ?.ui?.returned ? REDZ.ui.returned() : null;
+		if (back !== null) {
+			shown.textContent = 'Came back: ' + JSON.stringify(back);
+		}
+	});
+	document.addEventListener('click', (event) => {
+		const button = event.target instanceof Element ? event.target.closest('[data-docs-away]') : null;
+		if (button === null || !globalThis.REDZ?.ui?.away) {
+			return;
+		}
+		history.replaceState(history.state, '', location.pathname + '#signin-away');
+		const code = base64urlOf(crypto.getRandomValues(new Uint8Array(6)));
+		if (!REDZ.ui.away('sample', new URL('../reference/demo/return.html?code=' + code + '&state=docs#extra=1', location.href).href, {note: 'kept in this tab'})) {
+			button.closest('.docs-example').querySelector('[data-docs-returned]').textContent = 'This tab cannot keep anything: the trip stays here';
+		}
+	});
 })();

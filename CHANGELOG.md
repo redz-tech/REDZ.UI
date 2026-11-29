@@ -34,6 +34,25 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   before the send. Words a page or a widget sets itself stay its own, even set on every input as a phone field does,
   and a check the page has no text for keeps the browser's words. A time input's hours say the same words, where they
   passed the browser's on (the ERP's order for REDZ.ID's sign-in).
+- The display classes take two more conditions: `touch:` under a finger - a pointer that is coarse and cannot hover, a
+  phone or a tablet in the hand - and `mouse:` anywhere else, a laptop with a touch screen among them, so exactly one of
+  them holds: `touch:d-none` hides a QR code on a phone, `mouse:d-none` a button that opens an app on a computer.
+- The box that waits for a code to a phone, in the sign-in package: `REDZ.ui.phoneWait(box, {ask, proved, refused,
+  keep})` draws REDZ.ID's state into the page's own markup - the line of the state from the page's template of it,
+  written only when its words change, as a polite line written again may be read again; its tile; the call to make,
+  on a phone a tap on its `tel:` link and on a computer the number large beside a QR code of that link, which the
+  phone's camera turns into the call; the page's code field; the ways without a code that the state allows, one with a
+  part of its own opened in place - a bot's link as a QR code, until its end -, any other leaving for its service; and
+  "the code did not come" with its cooldown. It asks the state every 3 seconds while a call or an opened way waits,
+  every 6 otherwise, never while the page is hidden and at once when it shows again. Words and look are all the page's
+  (REDZ.ID's phone screens, handed over by the ERP).
+- A sign-in elsewhere and back: `REDZ.ui.away(kind, url, keep)` keeps what the page needs in the tab and leaves; the
+  page the service returns to, `data-return`, takes the service's answer out of its address bar at once and asks the
+  page to post it by `redz:return`, with the address's parameters and what the tab kept, and the answer goes back to the
+  page the tab left, where `REDZ.ui.returned()` gives it once. A demo return page shows the trip from the sign-in page.
+
+### Changed
+- The sign-in package's budget is 8 KB gzipped, from 6: the box that waits for a code and the trip take 1.8 KB.
 
 ## 0.39.1 - 2026-11-28
 

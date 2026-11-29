@@ -1,12 +1,13 @@
 <header class="vstack gap-8">
 	<h1>Sign-in</h1>
-	<p class="docs-lead">The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, and the proof of work a form solves before it is sent. The page fetches and posts everything; the library holds no network and no words of its own.</p>
+	<p class="docs-lead">The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.</p>
 </header>
 
 <section class="vstack gap-12" aria-labelledby="signin-package">
 	<h2 id="signin-package">Two files of the release</h2>
-	<p>The sign-in package is linked apart, on the screens that sign in, after the library's script, which gives it the busy state and the toasts. It has no styles: its controls are the page's own buttons and links.</p>
-	<pre class="docs-code" tabindex="0"><code>&lt;script type="module" src="redz-ui/js/redz-ui-signin.min.js"&gt;&lt;/script&gt;</code></pre>
+	<p>The sign-in package is linked apart, on the screens that sign in, after the library's script, which gives it the busy state, the cooldowns, the ticking times and the toasts. It has no styles: its controls are the page's own buttons and links. Where the box that waits for a code shows a QR code, the QR package is linked beside it.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;script type="module" src="redz-ui/js/redz-ui-signin.min.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="redz-ui/js/redz-ui-qr.min.js"&gt;&lt;/script&gt;</code></pre>
 	<p>The proof file, <code>js/redz-ui-proof.min.js</code>, stands alone: a classic script that needs no other file of the library and writes no markup, so a page that loads nothing else of the library - a public form of a site with its own theme - runs it too. It is never linked as a module: the sign-in package starts it as a worker, and a page without the package starts it itself.</p>
 </section>
 
@@ -114,4 +115,110 @@ const found = await REDZ.ui.solve(task, {worker: '/redz-ui/js/redz-ui-proof.min.
 			<tr><td>A script tag</td><td>Fires <code>redz:solver</code> on the document at once, its <code>detail</code> the call <code>solve(task, {width, signal})</code>: listen before the tag.</td></tr>
 		</tbody>
 	</table>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="signin-phone">
+	<h2 id="signin-phone">A code to a phone</h2>
+	<p><code>REDZ.ui.phoneWait(box, {ask, proved, refused, keep})</code> draws REDZ.ID's state of a code sent to a phone into the page's own markup, <code>data-phone-wait</code>, and answers <code>{open, close}</code>. <code>open({to, mail})</code> starts with the number as the page shows it and asks the state; <code>ask(what)</code> is the page's post - <code>'state'</code>, <code>'again'</code> or a way's kind - and answers REDZ.ID's answer, <code>{ok, show}</code> or <code>{ok: false, error}</code>; <code>proved(proof)</code> takes the proof of a counted call as a code; <code>refused(answer)</code> says the end of the wait, <code>stay</code> set where the box goes on; <code>keep()</code> is what the page needs back from a way that leaves. While it waits it asks the state every 3 seconds while a call or an opened way waits, every 6 otherwise, never while the page is hidden, and at once when the page shows again.</p>
+	<div class="docs-example docs-example-stack" id="signin-phone-sample">
+		<div class="card w-100">
+			<form class="card-body vstack gap-16" data-phone-wait data-docs-submit>
+				<template data-phone-say="sending" data-tone="info" data-icon="hourglass-split">Sending a code to {to}.</template>
+				<template data-phone-say="sms" data-tone="info" data-icon="chat-dots">We sent a code by text message to {to}.</template>
+				<template data-phone-say="messenger" data-tone="info" data-icon="chat-square-text">We sent a code to the messenger account of {to}.</template>
+				<template data-phone-say="call" data-tone="primary" data-icon="telephone-outbound">Call the number below from the phone {to}. The call ends by itself, and that confirms the number.</template>
+				<template data-phone-say="failed" data-tone="danger" data-icon="x-octagon">A code could not reach {to} this way. Choose another way below.</template>
+				<div class="vstack gap-8 align-items-center text-center">
+					<span class="icon-tile icon-tile-info" data-phone-tile><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+					<p aria-live="polite" data-phone-lead></p>
+					<p class="text-muted fs-12" data-phone-mail hidden>If the account has a mailbox, a link went there too.</p>
+				</div>
+				<div class="vstack gap-8 align-items-center text-center" data-phone-call hidden>
+					<a class="btn btn-primary btn-lg w-100 mouse:d-none" href="#signin-phone" data-phone-dial><i class="bi bi-telephone-outbound" aria-hidden="true"></i><span class="tabular-nums" data-phone-number></span></a>
+					<p class="fs-24 fw-600 tabular-nums touch:d-none" data-phone-number></p>
+					<div class="qr touch:d-none" data-phone-dial-qr role="img" aria-label="QR code: the number to call"></div>
+					<p class="text-muted fs-12 touch:d-none">Point the phone's camera at the code: it opens the call.</p>
+					<p class="text-muted fs-12">The number takes calls <time data-ago data-phone-until></time></p>
+				</div>
+				<div class="vstack gap-12 align-items-center text-center" data-phone-open="bot" hidden>
+					<div class="qr touch:d-none" data-phone-qr role="img" aria-label="QR code: the link to the codes bot"></div>
+					<p class="text-muted fs-12 touch:d-none">Scan the code with your phone, or open the bot here.</p>
+					<p class="text-muted fs-12 mouse:d-none">Open the bot and share your number: the code comes to the chat. Type it here.</p>
+					<a class="btn w-100 mouse:d-none" href="#signin-phone" data-phone-href="app"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+					<a class="btn w-100 touch:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+					<a class="btn btn-text btn-sm mouse:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url">Open in the browser</a>
+					<p class="text-muted fs-12">The link stops working <time data-ago data-phone-until></time></p>
+				</div>
+				<div class="vstack gap-12 align-items-center" data-phone-code>
+					<label class="form-label" for="signin-phone-code">The code</label>
+					<input class="form-control form-control-otp" id="signin-phone-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]*" spellcheck="false" enterkeyhint="done">
+					<button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i>Confirm</button>
+				</div>
+				<div class="vstack gap-8" data-phone-ways hidden>
+					<p class="text-muted fs-12 text-center">Other ways to confirm the number:</p>
+					<button class="btn w-100" type="button" data-phone-way="messenger" hidden><i class="bi bi-chat-square-text" aria-hidden="true"></i>Confirm in the messenger</button>
+					<button class="btn w-100" type="button" data-phone-way="bot" hidden><i class="bi bi-robot" aria-hidden="true"></i>Get the code from the bot</button>
+					<button class="btn w-100" type="button" data-phone-way="provider" hidden><i class="bi bi-person-badge" aria-hidden="true"></i>Confirm with an ID service</button>
+				</div>
+				<button class="btn btn-text align-self-center" type="button" data-phone-again><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-phone-for="code">The code did not come</span><span data-phone-for="call" hidden>I cannot call</span></button>
+			</form>
+		</div>
+		<div class="hstack flex-wrap gap-8">
+			<span class="text-muted fs-12">REDZ.ID answers:</span>
+			<button class="btn btn-sm" type="button" data-docs-phone="sms">A text message</button>
+			<button class="btn btn-sm" type="button" data-docs-phone="messenger">A messenger</button>
+			<button class="btn btn-sm" type="button" data-docs-phone="call">A call</button>
+			<button class="btn btn-sm" type="button" data-docs-phone="failed">Failed</button>
+			<output class="text-muted fs-12" data-docs-phoned></output>
+		</div>
+	</div>
+	<p>Here the buttons under the card stand for REDZ.ID: each opens the box again and answers that state; the bot's way opens its part in place, the other ways would leave and are refused here.</p>
+	<pre class="docs-code" tabindex="0"><code>const waiter = REDZ.ui.phoneWait(form.querySelector('[data-phone-wait]'), {
+	ask: (what) =&gt; post('/sign-in/phone', {do: what, ref}),
+	proved: (proof) =&gt; confirm(proof),
+	refused: (answer) =&gt; say(answer),
+	keep: () =&gt; ({ref}),
+});
+waiter.open({to: '+1 555 ••• 42', mail: true});</code></pre>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+		<tbody>
+			<tr><td><code>template[data-phone-say]</code></td><td>The words of a state - <code>sending</code>, a channel REDZ.ID names (<code>sms</code> and the others), <code>call</code>, <code>failed</code> - with <code>{to}</code> for the number, whose spaces never break; <code>data-tone</code> and <code>data-icon</code> give the tile its tone and its Bootstrap Icon. A channel without words of its own takes those of <code>sms</code>.</td></tr>
+			<tr><td><code>data-phone-tile</code>, <code>data-phone-lead</code></td><td>The <code>icon-tile</code> of the state, and the polite line its words go into - only when they change, as a line written again with the same words may be read again.</td></tr>
+			<tr><td><code>data-phone-mail</code></td><td>Shown when <code>open</code> says a link went by mail too.</td></tr>
+			<tr><td><code>data-phone-call</code></td><td>Shown while a call waits: every <code>data-phone-number</code> gets the number, a <code>data-phone-dial</code> link its <code>tel:</code> address, a <code>data-phone-dial-qr</code> the same address as a QR code, its <code>data-phone-until</code> time the call's end.</td></tr>
+			<tr><td><code>data-phone-code</code></td><td>The page's code field and button, hidden while a call waits and after a failure.</td></tr>
+			<tr><td><code>data-phone-ways</code>, <code>data-phone-way</code></td><td>The ways without a code, each shown while the state holds <code>true</code> under its kind. A way with a part <code>data-phone-open</code> of the same kind opens it in place: its <code>data-phone-qr</code> draws the answer's <code>url</code>, each <code>data-phone-href</code> link takes the member it names (<code>url</code>, <code>app</code>), its <code>data-phone-until</code> the link's end, and it closes at that end or when a new code goes. Any other way leaves for the answer's <code>url</code> by <code>REDZ.ui.away</code>, keeping <code>keep()</code> and the number.</td></tr>
+			<tr><td><code>data-phone-again</code></td><td>"The code did not come": it asks <code>'again'</code>, waits out the state's <code>again</code> seconds as a <a href="btn.html#btn-cooldown">cooldown</a>, shows its <code>data-phone-for="call"</code> words while a call waits and its <code>code</code> ones otherwise, and hides when no send is left.</td></tr>
+		</tbody>
+	</table>
+	<p>On a phone the call is a tap and the bot opens its app; on a computer the number is large beside a QR code that the phone's camera turns into the call, and the bot's link is a QR code too. The page says which by the classes <code>touch:d-none</code> and <code>mouse:d-none</code> (<a href="layout.html#layout-regions">conditions</a>), with no script.</p>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="signin-away">
+	<h2 id="signin-away">A sign-in elsewhere</h2>
+	<p>A sign-in at another service - a messenger's login, an ID provider - takes the whole page there and back. <code>REDZ.ui.away(kind, url, keep)</code> keeps <code>keep</code>, the kind and the page's address in this tab and leaves; it answers <code>false</code>, staying, where the tab cannot keep them. The page the service brings the browser back to holds <code>data-return="kind"</code>: the service's answer leaves its address bar at once, and the page posts it in <code>redz:return</code> - <code>{kind, keep, params}</code>, <code>params</code> the address's query and fragment parameters - answering what goes back. Back on the page it left, <code>REDZ.ui.returned()</code> gives <code>{kind, keep, answer}</code> once, within ten minutes, and <code>null</code> otherwise; a promise that fails goes back as <code>{ok: false}</code>.</p>
+	<div class="docs-example docs-example-stack" id="signin-away-sample">
+		<div class="hstack flex-wrap gap-12">
+			<button class="btn" type="button" data-docs-away><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Sign in elsewhere</button>
+			<output class="text-muted" data-docs-returned></output>
+		</div>
+	</div>
+	<p>Here the button goes to the <a href="../reference/demo/return.html">demo return page</a> as a service would, with a code and a state in its address; that page answers with what it was given and comes back here.</p>
+	<pre class="docs-code" tabindex="0"><code>REDZ.ui.away('provider', answer.show.url, {ref});
+
+&lt;main class="page-center" data-return="provider"&gt;
+	&lt;section class="card"&gt;
+		&lt;div class="card-body" data-return-wait&gt;Taking the answer and going back…&lt;/div&gt;
+		&lt;div class="card-body" data-return-lost hidden&gt;This tab does not know where you came from.&lt;/div&gt;
+	&lt;/section&gt;
+&lt;/main&gt;
+document.addEventListener('redz:return', (event) =&gt; {
+	event.preventDefault();
+	const {kind, keep, params} = event.detail;
+	event.detail.respondWith(post('/sign-in/back', {kind, ref: keep.ref, code: params.code ?? '', state: params.state ?? ''}));
+});
+
+const back = REDZ.ui.returned(); // {kind, keep, answer}, or null</code></pre>
+	<p>The return page carries <code>&lt;meta name="referrer" content="no-referrer"&gt;</code>, so its address never goes on in a request, and its listener comes before the sign-in package acts, at the document's load. "Lost" shows where the tab kept nothing - the page opened by hand, in another tab, or a second time - or where the page does not answer.</p>
 </section>

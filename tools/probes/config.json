@@ -1,5 +1,5 @@
 {
-	"pages": ["index.html", "docs/all.html", "reference/demo/list.html", "reference/demo/resource.html", "reference/demo/settings.html"],
+	"pages": ["index.html", "docs/all.html", "reference/demo/list.html", "reference/demo/resource.html", "reference/demo/settings.html", "reference/demo/return.html"],
 	"docs": {"engines": ["chrome", "chrome-156", "firefox", "safari", "safari-preview"], "widths": [1440, 390]},
 	"sample": ["index.html", "docs/menu.html", "docs/form.html"],
 	"check": ["chrome", "firefox", "safari-preview", "chrome-130", "chrome-136", "ios-26", "ios-27"],

@@ -126,9 +126,12 @@ function PROBE__ChromeLoad(array &$h, string $url, int $width, int $height, stri
 	PROBE__ChromeSend($h, 'Emulation.setDeviceMetricsOverride', ['width' => $width, 'height' => $height, 'deviceScaleFactor' => $phone ? 2 : 1, 'mobile' => $phone]);
 	PROBE__ChromeSend($h, 'Emulation.setEmulatedMedia', ['media' => '', 'features' => [['name' => 'prefers-color-scheme', 'value' => $scheme], ['name' => 'forced-colors', 'value' => $forced ? 'active' : 'none']]]);
 	$h['events'] = [];
+	$sent = (int)(microtime(true) * 1000) - 50;
 	PROBE__ChromeSend($h, 'Page.navigate', ['url' => $url]);
 	$until = microtime(true) + 30;
-	while (PROBE__ChromeEval($h, 'document.readyState === "complete" && location.href === ' . json_encode($url)) !== true) {
+	// A page that takes its query out of the address bar, as a return page does, is loaded once it is the new document.
+	$bare = json_encode((string)preg_replace('~[?#].*$~', '', $url));
+	while (PROBE__ChromeEval($h, 'document.readyState === "complete" && (location.href === ' . json_encode($url) . ' || location.href === ' . $bare . ' && performance.timeOrigin >= ' . $sent . ')') !== true) {
 		if (microtime(true) > $until) {
 			throw new RuntimeException('Chrome did not load ' . $url);
 		}

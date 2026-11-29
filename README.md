@@ -37,8 +37,8 @@ One rule for every class:
   Bootstrap 5's names, and Bootstrap 6's where it moved onto the platform (`dialog`, `drawer`, `menu`, `check`,
   `switch`).
 - A utility is `property-value`, with Bootstrap 5's names: `d-flex`, `justify-content-between`, `text-muted`.
-- A condition is a prefix: `md:cols-2`, `print:d-none`. A width prefix measures the region the element sits in - a
-  column, a dialog, a card - not the window; a page without the shell marks its own with the class `region`.
+- A condition is a prefix: `md:cols-2`, `touch:d-none`, `print:d-none`. A width prefix measures the region the element
+  sits in - a column, a dialog, a card - not the window; a page without the shell marks its own with the class `region`.
 - The number is the value: `p-16` is 16 px, `rounded-8` is 8 px, `w-50` is 50 %, `cols-3` is three columns.
 - The parent sets the grid: `grid md:cols-2 gap-16`; a child spans with `span-full` or `lg:span-8`.
 - A state is an HTML attribute: `aria-current`, `aria-pressed`, `disabled`, `[open]`. A button opens a dialog with the
@@ -264,12 +264,17 @@ ticket and task and posts every answer, as the library holds no network code and
   own browser - LINE, Facebook, Instagram, Telegram, WeChat and the rest by their marks, any other Android WebView, and
   one a call finds by a refusal faster than a person acts - once the page gives it a ticket by `redz:handoff`, and its
   press copies the address and leaves by the app's way. `REDZ.ui.solve(task, {worker})` runs a proof of work.
+  `REDZ.ui.phoneWait(box, {ask, proved, refused, keep})` draws REDZ.ID's state of a code sent to a phone into the
+  page's markup - the line of the state, the call to make (on a computer a QR of its `tel:` link), the code field, the
+  ways without a code, "the code did not come" - and asks the state while it waits; `REDZ.ui.away(kind, url, keep)` and
+  `REDZ.ui.returned()` carry a sign-in elsewhere there and back, the return page `[data-return]` asking the page to
+  post the service's answer by `redz:return`.
 - the classic script `js/redz-ui-proof.min.js`, from `proof/`, the passport's `packages.proof.script` - the family's one
   proof-of-work solver, alone: no other file of the library, no markup. A worker answers `{at, task, width}` with
   `{at, found}` and ends a walk on `{at, stop: true}`; a script tag gives `solve(task, {width, signal})` in the event
   `redz:solver`. Its types are `js/redz-ui-proof.d.ts`.
 
-Their budgets, gzipped: the sign-in package 6 KB, the proof file 2 KB.
+Their budgets, gzipped: the sign-in package 8 KB, the proof file 2 KB.
 
 ## Documentation
 `docs/` on the site: getting started, layout, utilities, tokens, icons, the move from Bootstrap 5.3, and a page per

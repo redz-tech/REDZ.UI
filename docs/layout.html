@@ -214,10 +214,13 @@
 							<tr><td><code>lg:</code></td><td>1024 px</td></tr>
 							<tr><td><code>xl:</code></td><td>1280 px</td></tr>
 							<tr><td><code>2xl:</code></td><td>1536 px</td></tr>
+							<tr><td><code>touch:</code></td><td>under a finger: a pointer that is coarse and cannot hover - a phone, a tablet in the hand</td></tr>
+							<tr><td><code>mouse:</code></td><td>any other: a mouse, a trackpad, a laptop with a touch screen</td></tr>
 							<tr><td><code>print:</code></td><td>on paper</td></tr>
 						</tbody>
 					</table>
 					<ul>
+						<li>Display classes alone take <code>touch:</code>, <code>mouse:</code> and <code>print:</code>, and exactly one of the first two holds: <code>touch:d-none</code> hides a QR code on a phone, <code>mouse:d-none</code> a button that opens an app.</li>
 						<li>A region inside a flex row needs a width - <code>flex-grow-1</code> or a grid track: its size cannot come from its content.</li>
 						<li>A card in the 8-of-12 column at 1440 px is about 740 px wide: <code>sm:</code> inside it, not <code>md:</code>.</li>
 					</ul>

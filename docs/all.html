@@ -1698,6 +1698,64 @@ Boat C	 9 trips	201 seats</pre>
 							<output class="text-muted" data-docs-solved></output>
 						</div>
 					</div>
+					<div class="docs-example docs-example-stack" id="signin-phone-sample">
+						<div class="card w-100">
+							<form class="card-body vstack gap-16" data-phone-wait data-docs-submit>
+								<template data-phone-say="sending" data-tone="info" data-icon="hourglass-split">Sending a code to {to}.</template>
+								<template data-phone-say="sms" data-tone="info" data-icon="chat-dots">We sent a code by text message to {to}.</template>
+								<template data-phone-say="messenger" data-tone="info" data-icon="chat-square-text">We sent a code to the messenger account of {to}.</template>
+								<template data-phone-say="call" data-tone="primary" data-icon="telephone-outbound">Call the number below from the phone {to}. The call ends by itself, and that confirms the number.</template>
+								<template data-phone-say="failed" data-tone="danger" data-icon="x-octagon">A code could not reach {to} this way. Choose another way below.</template>
+								<div class="vstack gap-8 align-items-center text-center">
+									<span class="icon-tile icon-tile-info" data-phone-tile><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+									<p aria-live="polite" data-phone-lead></p>
+									<p class="text-muted fs-12" data-phone-mail hidden>If the account has a mailbox, a link went there too.</p>
+								</div>
+								<div class="vstack gap-8 align-items-center text-center" data-phone-call hidden>
+									<a class="btn btn-primary btn-lg w-100 mouse:d-none" href="#signin-phone" data-phone-dial><i class="bi bi-telephone-outbound" aria-hidden="true"></i><span class="tabular-nums" data-phone-number></span></a>
+									<p class="fs-24 fw-600 tabular-nums touch:d-none" data-phone-number></p>
+									<div class="qr touch:d-none" data-phone-dial-qr role="img" aria-label="QR code: the number to call"></div>
+									<p class="text-muted fs-12 touch:d-none">Point the phone's camera at the code: it opens the call.</p>
+									<p class="text-muted fs-12">The number takes calls <time data-ago data-phone-until></time></p>
+								</div>
+								<div class="vstack gap-12 align-items-center text-center" data-phone-open="bot" hidden>
+									<div class="qr touch:d-none" data-phone-qr role="img" aria-label="QR code: the link to the codes bot"></div>
+									<p class="text-muted fs-12 touch:d-none">Scan the code with your phone, or open the bot here.</p>
+									<p class="text-muted fs-12 mouse:d-none">Open the bot and share your number: the code comes to the chat. Type it here.</p>
+									<a class="btn w-100 mouse:d-none" href="#signin-phone" data-phone-href="app"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+									<a class="btn w-100 touch:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url"><i class="bi bi-robot" aria-hidden="true"></i>Open the bot</a>
+									<a class="btn btn-text btn-sm mouse:d-none" href="#signin-phone" target="_blank" rel="noopener" data-phone-href="url">Open in the browser</a>
+									<p class="text-muted fs-12">The link stops working <time data-ago data-phone-until></time></p>
+								</div>
+								<div class="vstack gap-12 align-items-center" data-phone-code>
+									<label class="form-label" for="signin-phone-code">The code</label>
+									<input class="form-control form-control-otp" id="signin-phone-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]*" spellcheck="false" enterkeyhint="done">
+									<button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i>Confirm</button>
+								</div>
+								<div class="vstack gap-8" data-phone-ways hidden>
+									<p class="text-muted fs-12 text-center">Other ways to confirm the number:</p>
+									<button class="btn w-100" type="button" data-phone-way="messenger" hidden><i class="bi bi-chat-square-text" aria-hidden="true"></i>Confirm in the messenger</button>
+									<button class="btn w-100" type="button" data-phone-way="bot" hidden><i class="bi bi-robot" aria-hidden="true"></i>Get the code from the bot</button>
+									<button class="btn w-100" type="button" data-phone-way="provider" hidden><i class="bi bi-person-badge" aria-hidden="true"></i>Confirm with an ID service</button>
+								</div>
+								<button class="btn btn-text align-self-center" type="button" data-phone-again><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span data-phone-for="code">The code did not come</span><span data-phone-for="call" hidden>I cannot call</span></button>
+							</form>
+						</div>
+						<div class="hstack flex-wrap gap-8">
+							<span class="text-muted fs-12">REDZ.ID answers:</span>
+							<button class="btn btn-sm" type="button" data-docs-phone="sms">A text message</button>
+							<button class="btn btn-sm" type="button" data-docs-phone="messenger">A messenger</button>
+							<button class="btn btn-sm" type="button" data-docs-phone="call">A call</button>
+							<button class="btn btn-sm" type="button" data-docs-phone="failed">Failed</button>
+							<output class="text-muted fs-12" data-docs-phoned></output>
+						</div>
+					</div>
+					<div class="docs-example docs-example-stack" id="signin-away-sample">
+						<div class="hstack flex-wrap gap-12">
+							<button class="btn" type="button" data-docs-away><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Sign in elsewhere</button>
+							<output class="text-muted" data-docs-returned></output>
+						</div>
+					</div>
 				</section>
 
 				<section class="vstack gap-16" aria-labelledby="all-choice">

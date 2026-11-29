@@ -2232,3 +2232,25 @@ Enter a valid value: the nearest are {before} and {after}	أدخل قيمة صا
 Enter a valid value: the nearest is {value}	أدخل قيمة صالحة: الأقرب هي {value}
 Enter a number	أدخل رقمًا
 Enter a valid value	أدخل قيمة صالحة
+If the account has a mailbox, a link went there too.	إذا كان للحساب بريد، فقد أُرسل إليه رابط أيضًا.
+QR code: the number to call	رمز QR: الرقم الذي تتصل به
+Point the phone's camera at the code: it opens the call.	وجّه كاميرا الهاتف إلى الرمز: سيفتح الاتصال.
+The number takes calls	يستقبل الرقم المكالمات
+QR code: the link to the codes bot	رمز QR: رابط روبوت الرموز
+Scan the code with your phone, or open the bot here.	امسح الرمز بهاتفك، أو افتح الروبوت هنا.
+Open the bot and share your number: the code comes to the chat. Type it here.	افتح الروبوت وشارك رقمك: يصل الرمز إلى المحادثة. اكتبه هنا.
+Open the bot	افتح الروبوت
+Open in the browser	افتح في المتصفح
+The link stops working	يتوقف الرابط عن العمل
+The code	الرمز
+Other ways to confirm the number:	طرق أخرى لتأكيد الرقم:
+Confirm in the messenger	التأكيد في تطبيق المراسلة
+Get the code from the bot	احصل على الرمز من الروبوت
+Confirm with an ID service	التأكيد عبر خدمة هوية
+The code did not come	لم يصل الرمز
+I cannot call	لا أستطيع الاتصال
+REDZ.ID answers:	يجيب REDZ.ID:
+A text message	رسالة نصية
+A messenger	تطبيق مراسلة
+A call	مكالمة
+Sign in elsewhere	تسجيل الدخول في مكان آخر

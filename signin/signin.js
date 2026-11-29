@@ -1,6 +1,7 @@
-// REDZ.UI, sign-in (a package of the release, linked apart): passkeys, the way out of an app's own browser, and the
-// proof of work of a form - the browser's side of REDZ.ID. It holds no network and no words: the page fetches every
-// option, ticket and task and posts every answer, the results are codes, and the page's texts speak.
+// REDZ.UI, sign-in (a package of the release, linked apart): passkeys, the way out of an app's own browser, the proof
+// of work of a form, the box that waits for a code to a phone and the trip to a sign-in elsewhere - the browser's side
+// of REDZ.ID. It holds no network and no words: the page fetches every option, ticket, task and state and posts every
+// answer, the results are codes, and the page's texts speak.
 // - REDZ.ui.passkey takes the WebAuthn JSON forms a server gives - PublicKeyCredentialCreationOptionsJSON and
 //   PublicKeyCredentialRequestOptionsJSON, binary members in base64url - and answers what credential.toJSON() gives,
 //   built by itself where the browser lacks the call or a password manager's extension hands back a credential that
@@ -16,6 +17,15 @@
 //   where the app has none, or the page is still here a moment later, the text "handoff.copied" says it was copied.
 // - REDZ.ui.solve runs a proof task in the proof file as a worker from the address the page gives (a string or its own
 //   TrustedScriptURL), or in the page where none can start.
+// - REDZ.ui.phoneWait(box, {ask, proved, refused, keep}) draws REDZ.ID's state of a code sent to a phone into the
+//   page's markup: the line of the state, from the page's template of it, written only when its words change; the call
+//   to make, the page's code field, the ways without a code that the state allows, "the code did not come" with its
+//   cooldown. It asks the state every 3 seconds while a call or an opened way waits, every 6 otherwise, never while
+//   the page is hidden and at once when it shows again; a way with a part of its own opens it in place, any other
+//   leaves by away().
+// - REDZ.ui.away(kind, url, keep) keeps what the page needs in this tab and leaves for a sign-in elsewhere; the page it
+//   comes back to, [data-return], clears the service's answer from the address bar at once and asks the page to post
+//   it by redz:return; the answer goes back to the page the tab left, where REDZ.ui.returned() gives it once.
 import {ask} from '../js/answer.js';
 import {text} from '../js/text.js';
 import {solve} from '../proof/walk.js';
@@ -50,6 +60,9 @@ const OUT = {
 
 const KEYS = globalThis.PublicKeyCredential;
 const FAST = 300;
+const GO = 'redz-ui.away';
+const BACK = 'redz-ui.back';
+const LATE = 600000;
 const held = new Map();
 let hint = null;
 let refused = false;
@@ -473,12 +486,301 @@ const solveTask = (task, {worker, width, busy, signal} = {}) => busyOf(busy, new
 	thread.postMessage({at: 1, task, width});
 }));
 
-// The page's own scripts listen first: the controls are taken up once the document has loaded.
+/** Keeps what the page needs back in this tab and leaves for the address: false, staying, where the tab cannot keep it. */
+const away = (kind, url, keep = {}) => {
+	const address = url instanceof URL ? url.href : url;
+	if (typeof address !== 'string' || address === '') {
+		return false;
+	}
+	try {
+		sessionStorage.setItem(GO, JSON.stringify({kind, keep, back: location.pathname + location.search + location.hash, at: Date.now()}));
+	} catch {
+		return false;
+	}
+	location.assign(address);
+	return true;
+};
+
+/** What the return page left for this page, taken once: {kind, keep, answer}, or null; another page's stays for it. */
+const returned = () => {
+	let back = null;
+	try {
+		back = JSON.parse(sessionStorage.getItem(BACK) ?? 'null');
+		if (back !== null && (back.path === location.pathname || !(Date.now() - back.at < LATE))) {
+			sessionStorage.removeItem(BACK);
+		}
+	} catch {
+		return null;
+	}
+	return back?.keep && back.answer && back.path === location.pathname && Date.now() - back.at < LATE ? {kind: back.kind, keep: back.keep, answer: back.answer} : null;
+};
+
+/** The return page: the service's answer leaves the address bar at once, the page posts it in redz:return, and its
+ *  answer goes back to the page this tab left; "lost" shows where the tab kept nothing or cannot keep the answer. */
+const comeBack = (element, params) => {
+	const lost = () => {
+		element.querySelectorAll('[data-return-wait]').forEach((part) => {
+			part.hidden = true;
+		});
+		element.querySelectorAll('[data-return-lost]').forEach((part) => {
+			part.hidden = false;
+		});
+	};
+	const kind = element.dataset.return;
+	let go = null;
+	try {
+		go = JSON.parse(sessionStorage.getItem(GO) ?? 'null');
+		sessionStorage.removeItem(GO);
+	} catch {
+		go = null;
+	}
+	const back = typeof go?.back === 'string' && /^\/(?![/\\])/.test(go.back) ? go.back : '';
+	const [, answer] = go?.kind === kind && go.keep && back !== '' ? ask(element, 'redz:return', {kind, keep: go.keep, params}) : [false, null];
+	if (answer === null) {
+		lost();
+		return;
+	}
+	answer.catch(() => ({ok: false})).then((given) => {
+		try {
+			sessionStorage.setItem(BACK, JSON.stringify({kind, keep: go.keep, answer: given, path: back.split(/[?#]/)[0], at: Date.now()}));
+		} catch {
+			lost();
+			return;
+		}
+		location.replace(back);
+	});
+};
+
+/** Sets the times' moment from epoch seconds; a moment REDZ.ID did not give leaves them as they are. */
+const until = (times, seconds) => {
+	if (Number.isFinite(seconds)) {
+		times.forEach((time) => time.setAttribute('datetime', new Date(seconds * 1000).toISOString()));
+	}
+};
+
+/** The box that waits for a code to a phone, drawn from REDZ.ID's state; the page asks, takes the proof and says the
+ *  refusal. A box has one: called again, it stops and takes the new options. */
+const waiters = new WeakMap();
+const phoneWait = (box, chosen) => {
+	const had = waiters.get(box);
+	if (had !== undefined) {
+		had.api.close();
+		had.use(chosen);
+		return had.api;
+	}
+	let options = chosen;
+	const own = {api: null, use: (next) => {
+		options = next;
+	}};
+	waiters.set(box, own);
+	const part = (name) => box.querySelector('[data-phone-' + name + ']');
+	const [tile, lead, call, code, ways, again, mail] = ['tile', 'lead', 'call', 'code', 'ways', 'again', 'mail'].map(part);
+	const opened = (kind) => box.querySelector('[data-phone-open="' + CSS.escape(kind) + '"]');
+	const state = {live: false, asking: false, timer: 0, sends: -1, proved: false, to: '', last: {}, open: null, until: 0};
+	const draw = (shown) => {
+		state.last = shown;
+		state.to = shown.to || state.to;
+		const calling = shown.call ?? null;
+		const kind = shown.failed ? 'failed' : calling ? 'call' : shown.channel || 'sending';
+		const words = box.querySelector('template[data-phone-say="' + CSS.escape(kind) + '"]') ?? box.querySelector('template[data-phone-say="sms"]');
+		if (words !== null) {
+			const line = words.content.textContent.trim().replaceAll('{to}', String(state.to).replace(/ /g, '\u00a0'));
+			// A polite line written again with the same words may be read again.
+			if (lead !== null && lead.textContent !== line) {
+				lead.textContent = line;
+			}
+			if (tile !== null && words.dataset.tone) {
+				tile.classList.remove(...[...tile.classList].filter((name) => /^icon-tile-(?!sm$|lg$)/.test(name)));
+				tile.classList.add('icon-tile-' + words.dataset.tone);
+			}
+			const icon = tile?.querySelector('.bi');
+			if (icon && words.dataset.icon) {
+				icon.className = 'bi bi-' + words.dataset.icon;
+			}
+		}
+		if (call !== null) {
+			call.hidden = calling === null;
+		}
+		if (calling !== null) {
+			const number = String(calling.number);
+			const dial = 'tel:' + number.replace(/[^\d+]/g, '');
+			box.querySelectorAll('[data-phone-number]').forEach((shownNumber) => {
+				shownNumber.textContent = number;
+			});
+			box.querySelectorAll('[data-phone-dial]').forEach((link) => {
+				link.href = dial;
+			});
+			box.querySelectorAll('[data-phone-dial-qr]').forEach((drawn) => drawn.setAttribute('data-qr', dial));
+			until(call?.querySelectorAll('[data-phone-until]') ?? [], calling.until);
+		}
+		if (code !== null) {
+			code.hidden = calling !== null || shown.failed === true;
+		}
+		if (again !== null) {
+			again.hidden = shown.left === 0 && calling === null;
+			again.querySelectorAll('[data-phone-for]').forEach((label) => {
+				label.hidden = label.dataset.phoneFor !== (calling === null ? 'code' : 'call');
+			});
+		}
+		const sends = (shown.sends ?? []).length;
+		if (sends !== state.sends) {
+			if (state.sends >= 0) {
+				shut();
+			}
+			state.sends = sends;
+			if (shown.again > 0 && again !== null) {
+				again.dataset.cooldown = String(shown.again);
+			}
+		}
+		let any = false;
+		ways?.querySelectorAll('[data-phone-way]').forEach((button) => {
+			button.hidden = shown[button.dataset.phoneWay] !== true;
+			any ||= !button.hidden;
+		});
+		if (ways !== null) {
+			ways.hidden = state.open !== null || calling !== null || !any;
+		}
+	};
+	const answer = (given) => {
+		if (!state.live) {
+			return;
+		}
+		if (!given?.ok) {
+			if (given?.error === 'wait' && given.show) {
+				draw(given.show);
+				return;
+			}
+			close();
+			options.refused?.(given);
+			return;
+		}
+		const shown = given.show ?? {};
+		draw(shown);
+		if (shown.proof && !state.proved) {
+			state.proved = true;
+			options.proved?.(shown.proof);
+		}
+	};
+	// Asked often while a call or an opened way waits, rarely otherwise; never while the page is hidden, at once when
+	// it shows again; one question at a time.
+	const check = () => {
+		clearTimeout(state.timer);
+		if (!state.live || state.asking || document.hidden) {
+			return;
+		}
+		if (state.until > 0 && Date.now() > state.until) {
+			shut();
+			draw(state.last);
+		}
+		state.asking = true;
+		Promise.resolve().then(() => options.ask('state')).then(answer).catch(() => {}).finally(() => {
+			state.asking = false;
+			poll();
+		});
+	};
+	const poll = () => {
+		clearTimeout(state.timer);
+		if (state.live) {
+			state.timer = setTimeout(check, call?.hidden === false || state.open !== null ? 3000 : 6000);
+		}
+	};
+	const show = (kind, given) => {
+		const panel = opened(kind);
+		panel.querySelectorAll('[data-phone-qr]').forEach((drawn) => drawn.setAttribute('data-qr', given.url));
+		panel.querySelectorAll('[data-phone-href]').forEach((link) => {
+			const href = given[link.dataset.phoneHref];
+			link.hidden = typeof href !== 'string' || href === '';
+			if (!link.hidden) {
+				link.href = href;
+			}
+		});
+		until(panel.querySelectorAll('[data-phone-until]'), given.expires);
+		state.until = Number.isFinite(given.expires) ? given.expires * 1000 : 0;
+		state.open = panel;
+		panel.hidden = false;
+		if (ways !== null) {
+			ways.hidden = true;
+		}
+		poll();
+	};
+	const shut = () => {
+		state.until = 0;
+		if (state.open !== null) {
+			state.open.hidden = true;
+			state.open.querySelectorAll('[data-phone-qr]').forEach((drawn) => drawn.removeAttribute('data-qr'));
+			state.open = null;
+		}
+	};
+	const waiting = (button) => button.getAttribute('aria-busy') === 'true' || button.getAttribute('aria-disabled') === 'true';
+	again?.addEventListener('click', () => {
+		if (!waiting(again)) {
+			busyOf(again, Promise.resolve().then(() => options.ask('again')).then((given) => {
+				if (!given?.ok && given?.error === 'wait') {
+					options.refused?.({stay: true, ...given});
+				}
+				answer(given);
+			}).catch((error) => options.refused?.(error)));
+		}
+	});
+	ways?.addEventListener('click', (event) => {
+		const button = event.target instanceof Element ? event.target.closest('[data-phone-way]') : null;
+		if (button === null || waiting(button)) {
+			return;
+		}
+		const kind = button.dataset.phoneWay;
+		busyOf(button, Promise.resolve().then(() => options.ask(kind)).then((given) => {
+			if (!given?.ok) {
+				options.refused?.({stay: true, ...given});
+			} else if (opened(kind) !== null) {
+				show(kind, given.show ?? {});
+			} else if (away(kind, given.show?.url, {to: state.to, ...options.keep?.()})) {
+				close();
+			} else {
+				options.refused?.({ok: false, error: 'error', stay: true});
+			}
+		}).catch((error) => options.refused?.(error)));
+	});
+	document.addEventListener('visibilitychange', check);
+	const open = (shown = {}) => {
+		state.live = true;
+		state.proved = false;
+		state.sends = -1;
+		state.to = shown.to ?? '';
+		shut();
+		if (mail !== null) {
+			mail.hidden = shown.mail !== true;
+		}
+		draw({to: state.to, channel: '', sends: [], left: 1, again: 0});
+		check();
+	};
+	const close = () => {
+		state.live = false;
+		clearTimeout(state.timer);
+	};
+	own.api = {open, close};
+	return own.api;
+};
+
+// The page's own scripts listen first: the controls are taken up, and a return page asks, once the document has
+// loaded; the service's answer leaves the address bar before that.
+const comer = document.querySelector('[data-return]');
+let params = comer === null ? null : Object.fromEntries([...new URLSearchParams(location.search), ...new URLSearchParams(location.hash.slice(1))]);
+if (comer !== null) {
+	history.replaceState(history.state, '', location.pathname);
+}
+const loaded = () => {
+	takeAll();
+	if (comer !== null && params !== null) {
+		const once = params;
+		params = null;
+		comeBack(comer, once);
+	}
+};
 if (document.readyState === 'complete') {
-	setTimeout(takeAll);
+	setTimeout(loaded);
 } else {
-	document.addEventListener('DOMContentLoaded', takeAll, {once: true});
-	addEventListener('load', takeAll, {once: true});
+	document.addEventListener('DOMContentLoaded', loaded, {once: true});
+	addEventListener('load', loaded, {once: true});
 }
 
-globalThis.REDZ = Object.assign(globalThis.REDZ ?? {}, {ui: {...globalThis.REDZ?.ui, passkey: {probe, create: (json, options) => ceremony('create', json, options), get: (json, options) => ceremony('get', json, options), autofill, upgrade, signal: signals}, solve: solveTask}});
+globalThis.REDZ = Object.assign(globalThis.REDZ ?? {}, {ui: {...globalThis.REDZ?.ui, passkey: {probe, create: (json, options) => ceremony('create', json, options), get: (json, options) => ceremony('get', json, options), autofill, upgrade, signal: signals}, solve: solveTask, phoneWait, away, returned}});

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="referrer" content="no-referrer">
+	<title>Back from a sign-in - REDZ.UI demo</title>
+	<link rel="stylesheet" href="../../dist/css/redz-ui.min.css">
+	<link rel="stylesheet" href="../../css/icons.min.css">
+	<script src="demo.js"></script>
+	<script type="module" src="../../dist/js/redz-ui.min.js"></script>
+	<script type="module" src="../../dist/js/redz-ui-signin.min.js"></script>
+	<script type="application/json" id="redz-ui-text">{"close": "Close", "confirm.ok": "OK", "confirm.cancel": "Cancel", "busy": "Loading…"}</script>
+</head>
+<body>
+	<main class="page-center" data-return="sample">
+		<header class="page-center-brand">
+			<p>Back from a sign-in</p>
+		</header>
+		<section class="card">
+			<div class="card-body vstack gap-12 align-items-center text-center">
+				<div class="vstack gap-12 align-items-center" data-return-wait>
+					<span class="spinner-border text-primary fs-20" aria-hidden="true"></span>
+					<p role="status">Taking the answer and going back…</p>
+				</div>
+				<div class="vstack gap-12 align-items-center" data-return-lost hidden>
+					<span class="icon-tile icon-tile-warning"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+					<p>This tab does not know where you came from. Go back to the page and start again.</p>
+					<a class="btn btn-primary" href="../../docs/signin.html#signin-away"><i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>Back to the sign-in page</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
