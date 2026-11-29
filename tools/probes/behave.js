@@ -6044,6 +6044,47 @@ window.REDZ_BEHAVE = (() => {
 				}
 			},
 		]},
+		movesModal: {target: '#list-group-moves-list', walk: async function* (out) {
+			// A menu of moves inside a modal dialog: a real press on its item moves the item - WebKit moved the focus to the
+			// dialog on the press, which closed the menu before the click - and the dialog opening again over a list the
+			// page filled anew raises nothing: the handle left from the list before is gone with it.
+			const errors = [];
+			const heard = (event) => errors.push(event.message);
+			addEventListener('error', heard);
+			const dialog = Object.assign(document.createElement('dialog'), {className: 'dialog'});
+			dialog.setAttribute('aria-label', 'Stops');
+			dialog.innerHTML = trusted('<div class="dialog-body"><ol class="list-group" id="moves-modal-list" aria-label="Stops" data-reorder="stops[]"></ol><div class="menu" id="moves-modal-menu" popover role="menu" aria-label="Move"><button class="menu-item" type="button" role="menuitem" data-move="up">Move up</button><button class="menu-item" type="button" role="menuitem" data-move="down">Move down</button></div></div>');
+			document.body.append(dialog);
+			const fill = () => {
+				$('#moves-modal-list').innerHTML = trusted(['pier', 'lake', 'beach'].map((stop) => '<li class="list-group-item hstack gap-8" data-value="' + stop + '"><button class="btn btn-sm btn-icon btn-text drag-handle" type="button" commandfor="moves-modal-menu" command="toggle-popover" aria-haspopup="menu" aria-label="Move: ' + stop + '"><i class="bi bi-grip-vertical" aria-hidden="true"></i></button>' + stop + '</li>').join(''));
+			};
+			const order = () => $$('#moves-modal-list [data-value]').map((item) => item.dataset.value).join(' ');
+			const menu = $('#moves-modal-menu');
+			fill();
+			dialog.showModal();
+			await wait(300);
+			yield {click: center($('[data-value="pier"] .drag-handle', dialog))};
+			await until(() => menu.matches(':popover-open'));
+			await wait(150);
+			yield {click: center($('[data-move="down"]', menu))};
+			await wait(300);
+			const seen = {moved: [order(), menu.matches(':popover-open')]};
+			if (menu.matches(':popover-open')) {
+				menu.hidePopover();
+			}
+			dialog.close();
+			fill();
+			dialog.showModal();
+			await wait(300);
+			seen.again = [order(), errors.length === 0 ? 'no error' : errors];
+			dialog.close();
+			dialog.remove();
+			removeEventListener('error', heard);
+			const want = {moved: ['lake pier beach', false], again: ['pier lake beach', 'no error']};
+			if (say(seen) !== say(want)) {
+				out.push('a menu of moves in a modal dialog: ' + say(seen) + ', not ' + say(want) + ' - a press on Move down moves the first item down and closes the menu; the dialog opened again over a list filled anew raises no error');
+			}
+		}},
 		opener: {target: '#list-group-moves-list', steps: [async (out) => {
 			const menu = $('#list-group-moves-menu');
 			const handles = $$('button[commandfor="list-group-moves-menu"]');

@@ -32,7 +32,7 @@ document.addEventListener('toggle', (event) => {
 
 document.addEventListener('focusout', (event) => {
 	const menu = event.target instanceof Element ? event.target.closest('[role="menu"]') : null;
-	if (menu?.matches(':popover-open') && event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) {
+	if (menu?.matches(':popover-open') && event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget) && !event.relatedTarget.contains(menu)) {
 		menu.hidePopover();
 	}
 });

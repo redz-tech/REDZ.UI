@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A menu of moves inside a modal dialog moves the item in Safari again: a press on one of its items, which takes no
+  focus there, gave the focus to the dialog, and the menu took that for the focus leaving it and closed before the
+  click - so nothing moved. A menu now stays open while the focus goes to what holds it; a press outside it still closes
+  it, as the browser's own light dismiss does (tourism's report, a moves menu in a dialog).
+- A modal dialog that holds a list's menu of moves opens with no error after the page filled the list anew: its
+  opening was taken for the menu's, and the handle of the list before, gone from the page, raised a TypeError. Only a
+  popover is taken for the menu now, and only with a handle still on the page.
+
 ## 0.41.0 - 2026-11-29
 
 ### Changed

@@ -313,7 +313,7 @@ document.addEventListener('click', (event) => {
 	}
 	const choice = event.target instanceof Element ? event.target.closest('[data-move]') : null;
 	const menu = choice?.closest('[popover]');
-	const item = handle === null ? null : itemOf(handle);
+	const item = handle?.isConnected ? itemOf(handle) : null;
 	if (choice === null || item === null || !menu?.matches(':popover-open')) {
 		return;
 	}
@@ -326,7 +326,7 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('beforetoggle', (event) => {
 	const menu = event.target;
-	if (event.newState !== 'open' || !(menu instanceof HTMLElement) || menu.querySelector('[data-move]') === null || handle === null) {
+	if (event.newState !== 'open' || !(menu instanceof HTMLElement) || !menu.matches('[popover]') || menu.querySelector('[data-move]') === null || !handle?.isConnected) {
 		return;
 	}
 	for (const choice of menu.querySelectorAll('[data-move]')) {
