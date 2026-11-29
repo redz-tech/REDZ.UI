@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.40.0 - 2026-11-29
 
 ### Added
 - A count or a dot on an icon button: a `badge` or a `dot` beside a `btn-icon`'s glyph sits on the glyph's top end
