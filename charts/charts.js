@@ -4,11 +4,13 @@
 // allows where a style attribute it would refuse. A table of class chart or chart-rows, drawn otherwise, takes the
 // table's roles too: WebKit drops the meaning of a table whose parts are displayed otherwise, and a screen reader then
 // reads the chart as the table it is. A caption of a board's scale that would touch the one before it hides, by measure,
-// as its width depends on the language. A chart-line table and a spark-line get one SVG line through their values - a
-// chart its area under it too -, drawn behind the rows, which keep their tooltips. Charts on the page, added later or
-// given new numbers are drawn the same.
+// as its width depends on the language; of the day labels a chart's page shows, those that fit apart at its width show,
+// at an even step, each inside the chart - the others are read, not seen -, again when the direction turns. A chart-line
+// table and a spark-line get one SVG line through their values - a chart its area under it too -, drawn behind the rows,
+// which keep their tooltips. Charts on the page, added later or given new numbers are drawn the same.
 const NUMBERS = ['v', 'at', 'from', 'to', 'median', 'now'];
 const DRAWN = '.chart, .chart-rows, .spark, .lanes';
+const DAYS = 'table.chart:not(.chart-bar) > tbody';
 const ROLES = {CAPTION: 'caption', THEAD: 'rowgroup', TBODY: 'rowgroup', TR: 'row', TD: 'cell'};
 const CAPTION_GAP = 4;
 const SVG = 'http://www.w3.org/2000/svg';
@@ -36,7 +38,31 @@ const fit = (scale) => {
 	}
 };
 
-const sized = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)));
+/** Shows of the day labels the page shows every one, every second, every third... - the smallest step at which none touch -, each moved inward at an edge to stay inside the chart. */
+const days = (body) => {
+	const box = body.getBoundingClientRect();
+	const spans = [];
+	for (const row of box.width === 0 ? [] : body.rows) {
+		const label = row.cells[0];
+		if (label?.tagName === 'TH' && label.querySelector('.visually-hidden') === null && label.textContent.trim() !== '') {
+			const column = row.getBoundingClientRect();
+			const width = label.getBoundingClientRect().width;
+			const centered = (column.left + column.right - width) / 2;
+			const left = Math.min(Math.max(centered, box.left), box.right - width);
+			spans.push({label, left, right: left + width, nudge: left - centered});
+		}
+	}
+	let step = 1;
+	while (step < spans.length && spans.some((span, i) => i >= step && i % step === 0 && span.left < spans[i - step].right + CAPTION_GAP && spans[i - step].left < span.right + CAPTION_GAP)) {
+		step++;
+	}
+	spans.forEach((span, i) => {
+		span.label.style.setProperty('--nudge', span.nudge.toFixed(1) + 'px');
+		span.label.toggleAttribute('data-crowded', i % step !== 0);
+	});
+};
+
+const sized = new ResizeObserver((entries) => entries.forEach(({target}) => target.matches(DAYS) ? days(target) : fit(target)));
 
 /** Draws the line through the values, oldest first, behind the box's rows - and the area under it for a chart. */
 const line = (box, values, area) => {
@@ -77,6 +103,10 @@ const draw = (chart) => {
 		fit(scale);
 		sized.observe(scale);
 	}
+	for (const body of chart.matches('table.chart:not(.chart-bar)') ? chart.tBodies : []) {
+		days(body);
+		sized.observe(body);
+	}
 	if (chart.matches('table:is(.chart, .chart-rows)')) {
 		chart.setAttribute('role', 'table');
 		for (const part of chart.querySelectorAll('caption, thead, tbody, tr, th, td')) {
@@ -100,7 +130,10 @@ const drawn = (record) => record.type === 'childList' && [...record.addedNodes, 
 
 document.querySelectorAll(DRAWN).forEach(draw);
 
-document.fonts?.ready.then(() => document.querySelectorAll('.lanes-scale').forEach(fit));
+document.fonts?.ready.then(() => {
+	document.querySelectorAll('.lanes-scale').forEach(fit);
+	document.querySelectorAll(DAYS).forEach(days);
+});
 
 new MutationObserver((records) => {
 	const charts = new Set();
@@ -109,11 +142,11 @@ new MutationObserver((records) => {
 		if (inside !== null) {
 			charts.add(inside);
 		}
-		for (const node of record.addedNodes) {
+		for (const node of record.attributeName === 'dir' ? [record.target] : record.addedNodes) {
 			if (node instanceof Element) {
 				(node.matches(DRAWN) ? [node] : [...node.querySelectorAll(DRAWN)]).forEach((chart) => charts.add(chart));
 			}
 		}
 	}
 	charts.forEach(draw);
-}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: NUMBERS.map((name) => 'data-' + name)});
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: [...NUMBERS.map((name) => 'data-' + name), 'dir']});

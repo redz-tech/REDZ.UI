@@ -4,6 +4,19 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- A chart's day labels fit its width: of the labels the page shows, the chart keeps every one, every second, every
+  third... of them from the first - the smallest step at which none comes within 4 px of the next - and the others take
+  `data-crowded`, out of sight and still read; again as the chart's width or the page's direction changes. A page may
+  label every day and leave the step to the chart, at any width; one that labels every seventh day keeps its weeks. On a
+  phone, 30 days with every third labelled ran into each other, "01.1104.11", as the page chose its step for a
+  computer's width (billing's report, its statistics).
+- A day's label is its text, centered under its column and moved inward at an edge just enough to stay inside the chart;
+  the first and the last are no longer set to the chart's ends. Its box was the column and 2rem on each side: out of
+  sight, as the chart clips it, but a measure of the page found it past a card at a phone's width.
+
 ## 0.41.1 - 2026-11-29
 
 ### Fixed
@@ -157,7 +170,7 @@ Found by reading Bootstrap 6.0.0-alpha.2's and 5.3.9's fixes against the library
 - The scroll lock of a modal layer keeps no room for a scrollbar on a page that has none: with classic scrollbars a
   short page narrowed by the scrollbar's width as a dialog opened. `data-page-fits` on the root says so.
 - A title the page sets while its tooltip shows is kept when the tooltip goes.
-- The value of a native date or time field starts at the field's start on iOS, where WebKit centred it.
+- The value of a native date or time field starts at the field's start on iOS, where WebKit centered it.
 - A typed date takes no step from the arrows while words are being composed (IME).
 - In forced colors a stepper's line, a `vr` and an avatar's edge stay drawn, and a floating field's placeholder stays
   hidden under its label.

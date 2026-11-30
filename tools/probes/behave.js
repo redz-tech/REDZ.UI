@@ -1709,6 +1709,46 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a tick at ' + tick.dataset.at + ' is drawn at ' + at.toFixed(3));
 			}
 		}]},
+		chartDays: {target: '#chart-messages table.chart', steps: [async (out) => {
+			// Of the day labels a page shows, a chart shows those that fit apart at its width, every first, second, third... of
+			// them from the first, each inside the chart; the others are clipped from sight and still read. Thirty days with every
+			// third labelled touched at a phone's width, and a label's box passed the chart by 2rem. The direction turned on the
+			// page moves them over at once, as the chart's width is the same.
+			const box = document.createElement('div');
+			const table = document.createElement('table');
+			table.className = 'chart';
+			table.innerHTML = trusted('<caption>Visits</caption><thead><tr><th scope="col">Day</th><th scope="col">Visits</th></tr></thead><tbody>' + Array.from({length: 30}, (_, i) => '<tr><th scope="row">' + (i % 3 === 0 ? String(i + 1).padStart(2, '0') + '.11.2026' : '<span class="visually-hidden">' + String(i + 1).padStart(2, '0') + '.11.2026</span>') + '</th><td data-v="0.5">5</td></tr>').join('') + '</tbody>');
+			box.append(table);
+			$('#chart-messages').append(box);
+			const labels = $$('tbody th', table).filter((label) => label.querySelector('.visually-hidden') === null);
+			const look = () => {
+				const room = table.tBodies[0].getBoundingClientRect();
+				const shown = labels.filter((label) => !label.hasAttribute('data-crowded'));
+				const boxes = shown.map((label) => label.getBoundingClientRect()).sort((one, two) => one.left - two.left);
+				const steps = [...new Set(shown.slice(1).map((label, i) => labels.indexOf(label) - labels.indexOf(shown[i])))];
+				return {
+					shown: shown.length,
+					even: labels.indexOf(shown[0]) === 0 && steps.length <= 1,
+					apart: boxes.every((one, i) => i === 0 || one.left >= boxes[i - 1].right + 4),
+					inside: boxes.every((one) => one.left >= room.left - 0.5 && one.right <= room.right + 0.5),
+					read: labels.every((label) => getComputedStyle(label).visibility === 'visible' && label.getClientRects().length > 0),
+				};
+			};
+			const seen = {};
+			for (const [width, dir] of [['300px', 'ltr'], ['300px', 'rtl'], ['1000px', 'ltr']]) {
+				box.style.inlineSize = width;
+				box.dir = dir;
+				await settled();
+				await settled();
+				seen[width + ' ' + dir] = look();
+			}
+			box.remove();
+			const narrow = {shown: seen['300px ltr'].shown, even: true, apart: true, inside: true, read: true};
+			const want = {'300px ltr': narrow, '300px rtl': narrow, '1000px ltr': {shown: 10, even: true, apart: true, inside: true, read: true}};
+			if (say(seen) !== say(want) || seen['300px ltr'].shown < 3 || seen['300px ltr'].shown === 10) {
+				out.push('day labels of 30 days, every third labelled: ' + say(seen) + ' - at 300 px fewer than 10 and at least 3 shown, at an even step from the first, 4 px apart, inside the chart, every label still read, in both directions; all 10 at 1000 px');
+			}
+		}]},
 		highlight: {target: '#chart-board tr[data-highlight]', steps: [async (out) => {
 			const lane = $('#chart-board tr[data-highlight]');
 			const key = lane.dataset.highlight;
@@ -3807,7 +3847,9 @@ window.REDZ_BEHAVE = (() => {
 			const body = table.tBodies[0];
 			const svg = $(':scope > svg[data-line]', body);
 			const points = () => $('polyline', svg)?.getAttribute('points').split(' ').length;
-			const shape = [svg !== null, $('polygon', body) !== null, points(), body.rows.length, getComputedStyle(body.rows[0].cells[0]).textAlign];
+			const room = body.getBoundingClientRect();
+			const label = body.rows[0].cells[0].getBoundingClientRect();
+			const shape = [svg !== null, $('polygon', body) !== null, points(), body.rows.length, label.left >= room.left - 0.5 && label.right <= room.right + 0.5];
 			const cell = body.rows[3].cells[1];
 			const was = cell.getAttribute('data-v');
 			cell.setAttribute('data-v', '0.99');
@@ -3816,8 +3858,8 @@ window.REDZ_BEHAVE = (() => {
 			cell.setAttribute('data-v', was);
 			await settled();
 			const spark = $('#chart-spark-line .spark-line > svg polyline')?.getAttribute('points').split(' ').length;
-			if (say(shape) !== say([true, true, 14, 14, 'start']) || moved !== '3.5,10.0' || spark !== 10 || $$(':scope > svg', body).length !== 1) {
-				out.push('a line chart: ' + say(shape) + ' (its line, its area, its points, its rows, the first label at the start), a value changed moves its point to ' + say(moved) + ', a spark line has ' + spark + ' points, the body holds ' + $$(':scope > svg', body).length + ' lines');
+			if (say(shape) !== say([true, true, 14, 14, true]) || moved !== '3.5,10.0' || spark !== 10 || $$(':scope > svg', body).length !== 1) {
+				out.push('a line chart: ' + say(shape) + ' (its line, its area, its points, its rows, the first label inside the chart), a value changed moves its point to ' + say(moved) + ', a spark line has ' + spark + ' points, the body holds ' + $$(':scope > svg', body).length + ' lines');
 			}
 		}]},
 		sortedLine: {target: '#chart-spark-line', steps: [async (out) => {
@@ -5252,163 +5294,187 @@ window.REDZ_BEHAVE = (() => {
 		// held to its length; several days turn on and off one by one and in Shift runs and by their removes; the week
 		// starts on the page's day and the bounds count from today; and every completed choice fires one change.
 		datePickRules: {target: '#calendar-pick-rules', walk: async function* (out) {
-			const coarse = matchMedia('(pointer: coarse)').matches;
-			const day = (root, iso) => $('td[data-day="' + iso + '"]', root);
-			const open = (root) => $$('td[data-day]:not([aria-disabled], [data-other])', root).map((cell) => cell.dataset.day.slice(8)).join(' ');
-			const seen = {};
-			const tour = $('#calendar-pick-rules .date-input');
-			const tourDay = $('#calendar-rules-day');
-			const tourPanel = $('.date-input-menu', tour);
-			const asked = [];
-			const held = [];
-			let changes = 0;
-			tourDay.addEventListener('change', () => changes++);
-			tour.addEventListener('redz:month', (event) => {
-				asked.push(event.detail.from + '|' + event.detail.context);
-				const answer = {'2026-11-20': {off: true, note: 'Closed for ' + (event.detail.context || 'all')}};
-				// The first answer waits for the walk, so the month is seen waiting.
-				event.detail.respondWith(new Promise((done) => (asked.length === 1 ? held.push(() => done(answer)) : setTimeout(() => done(answer), 50))));
-			});
-			tour.scrollIntoView({block: 'start'});
-			await settled();
-			const empty = $('.date-input-value', tour).textContent;
-			yield {click: center($('.date-input-face', tour))};
-			await settled();
-			const busy = $('.date-pick-month', tourPanel).getAttribute('aria-busy');
-			held.forEach((done) => done());
-			await until(() => day(tourPanel, '2026-11-20')?.title !== '');
-			seen.rules = [empty, $('.date-pick-clear', tourPanel).hidden, busy, $('.date-pick-month', tourPanel).getAttribute('aria-busy'), open(tourPanel), day(tourPanel, '2026-12-02').title, $('.date-pick-count', day(tourPanel, '2026-12-02')).dataset.count, day(tourPanel, '2026-11-20').title, day(tourPanel, '2026-11-27').hasAttribute('aria-disabled'), $('.date-pick-count', day(tourPanel, '2026-11-27')).dataset.count].join('|');
-			const [months, years] = $$('.date-pick-nav select', tourPanel);
-			years.value = '2027';
-			years.dispatchEvent(new Event('change'));
-			months.value = '3';
-			months.dispatchEvent(new Event('change'));
-			await settled();
-			seen.april = open(tourPanel);
-			months.value = '4';
-			months.dispatchEvent(new Event('change'));
-			await settled();
-			seen.may = open(tourPanel).split(' ').length;
-			// May 2026 is out of the bounds: the nearest month in them shows.
-			years.value = '2026';
-			years.dispatchEvent(new Event('change'));
-			await settled();
-			seen.may += ' ' + months.value + '/' + years.value + ' ' + months.options[4].disabled;
-			tour.setAttribute('data-context', 'guests=3');
-			await settled();
-			await until(() => day(tourPanel, '2026-11-20')?.title.endsWith('guests=3'));
-			seen.asked = asked.join(' ') + ' ' + day(tourPanel, '2026-11-20').title;
-			yield {click: center(day(tourPanel, '2026-11-23'))};
-			await settled();
-			seen.picked = [tourDay.value, $('.date-input-value', tour).textContent, tourPanel.matches(':popover-open'), changes].join('|');
-			tour.removeAttribute('data-context');
-			const period = $('#calendar-date-period .date-input');
-			const [from, to] = $$(':scope > input', period);
-			const periodPanel = $('.date-input-menu', period);
-			let periodChanges = 0;
-			to.addEventListener('change', () => periodChanges++);
-			period.scrollIntoView({block: 'start'});
-			await settled();
-			if (!coarse) {
-				const [start, end] = $$('.date-input-part', period);
-				const type = (part, words) => {
-					part.focus();
-					part.value = words;
-					part.dispatchEvent(new Event('change', {bubbles: true}));
-				};
-				type(start, '11/3/26');
-				const typed = from.value + '/' + to.value;
-				type(end, '2027-03-01');
-				const refused = [end.getAttribute('aria-invalid'), end.validationMessage, to.value];
-				type(end, '');
-				const opened = from.value + '/' + to.value + '/' + end.validity.valid;
-				period.setAttribute('data-calendar', 'buddhist');
-				await settled();
-				type(start, '4 Nov 2569');
-				const buddhist = from.value + ' ' + start.value.slice(0, 10);
-				period.removeAttribute('data-calendar');
-				await settled();
-				seen.typed = [typed, ...refused, opened, buddhist, periodChanges].join('|');
-			}
-			period.setAttribute('data-max-days', '5');
-			yield {click: center($(coarse ? '.date-input-face' : '.date-input-open', period))};
-			await settled();
-			const titles = $$('.date-pick-title', periodPanel).map((title) => title.textContent);
-			yield {click: center(day(periodPanel, '2026-11-05'))};
-			await settled();
-			seen.period = [titles.join(','), $$('td[data-blank]', periodPanel).length > 0, day(periodPanel, '2026-11-09').hasAttribute('aria-disabled'), day(periodPanel, '2026-11-10').title, periodPanel.matches(':popover-open'), periodChanges].join('|');
-			yield {click: center(day(periodPanel, '2026-11-09'))};
-			await settled();
-			seen.period += '|' + [from.value, to.value, periodPanel.matches(':popover-open'), periodChanges].join('|');
-			period.setAttribute('data-max-days', '92');
-			const several = $('#calendar-pick-several .date-pick');
-			const runs = $(':scope > input', several);
-			const first = runs.value;
-			const count = () => runs.value.split(',').filter(Boolean).length;
-			let severalChanges = 0;
-			runs.addEventListener('change', () => severalChanges++);
-			several.scrollIntoView({block: 'start'});
-			await settled();
-			const turned = [$$('.date-pick-grid[aria-multiselectable="true"]', several).length, count(), $('.date-pick-chosen', several).textContent];
-			yield {click: center(day(several, '2026-11-02'))};
-			await settled();
-			turned.push(count());
-			// The probes press no Shift: a run goes as a click that carries it.
-			day(several, '2026-11-06').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
-			await settled();
-			turned.push(count());
-			$('.date-pick-days button[data-day="2026-11-14"]', several).click();
-			await settled();
-			turned.push(count(), document.activeElement?.dataset?.day ?? '-');
-			day(several, '2026-11-03').click();
-			day(several, '2026-11-05').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
-			day(several, '2026-12-23').click();
-			day(several, '2026-12-27').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
-			await settled();
-			turned.push(runs.value.split(',').filter((one) => one < '2027').join(' '), severalChanges);
-			// Leaving the box: a click on its example's edge, outside the months. A window without the focus - headless
-			// Firefox's - sends no focusout: the walk sends it for it.
-			const example = $('#calendar-pick-several');
-			example.scrollIntoView({block: 'start'});
-			await settled();
-			const edge = example.getBoundingClientRect();
-			const outside = [Math.round(edge.left + 6), Math.round(edge.top + 6)];
-			const was = document.activeElement;
-			yield {click: outside};
-			if (!document.hasFocus() && several.contains(was)) {
-				was.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
-			}
-			await settled();
-			turned.push(severalChanges, document.elementFromPoint(...outside) === example);
-			seen.several = turned.join('|');
-			runs.value = first;
-			several.setAttribute('data-first-day', '0');
-			await settled();
-			seen.week = $('.date-pick-grid th', several).getAttribute('aria-label');
-			several.removeAttribute('data-first-day');
-			const local = new Date();
-			const today = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate());
-			const iso = (t) => new Date(t).toISOString().slice(0, 10);
-			several.setAttribute('data-min', '+1');
-			await settled();
-			// The months shown are 2026-11 to 2027-02: the bound shows only on a day in them.
-			seen.bound = day(several, iso(today)) === null ? 'unseen' : [day(several, iso(today)).hasAttribute('aria-disabled'), day(several, iso(today + 86400000))?.hasAttribute('aria-disabled') ?? 'unseen'].join(' ');
-			several.setAttribute('data-min', '2026-11-01');
-			await settled();
-			const want = {
-				rules: '|true|true|false|18 23 25 27 30|No guide that day||Closed for all|false|0',
-				april: '02 05 07 09 12 16 19 21 23 26 28 30',
-				may: '31 10/2026 true',
-				asked: '2026-10-26| 2027-11-01| 2027-03-29| 2027-04-26| 2026-10-26|guests=3 Closed for guests=3',
-				picked: '2026-11-23|23 Nov 2026|false|1',
-				...(coarse ? {} : {typed: '2026-11-03/2026-11-15|true|This day cannot be chosen|2026-11-15|2026-11-03//true|2026-11-04 11/04/2569|3'}),
-				period: 'November 2026,December 2026|true|false|At most 5 days|true|' + (coarse ? 0 : 3) + '|2026-11-05|2026-11-09|false|' + (coarse ? 1 : 4),
-				several: '4|6|6 days chosen|7|11|10|2026-11-29|2026-11-02 2026-11-06 2026-11-29 2026-12-12 2026-12-23 2026-12-27|0|1|true',
-				week: 'Sunday',
-				bound: day(several, iso(today)) === null ? 'unseen' : 'true false',
+			// The walk's days are in November 2026: its clock goes back to the 25th, the day the walk was written for, as it
+			// runs, and the box of several days drawn before it opens again by that clock.
+			const Real = Date;
+			const back = new Real(2026, 10, 25, 12) - Real.now();
+			globalThis.Date = class extends Real {
+				constructor(...time) {
+					super(...(time.length === 0 ? [Real.now() + back] : time));
+				}
+
+				static now() {
+					return Real.now() + back;
+				}
 			};
-			if (say(seen) !== say(want)) {
-				out.push('a date-pick takes the page\'s rules, bounds, pattern, answer and settings, a typed period and several days, with one change per choice: ' + say(seen));
+			try {
+				const again = $('#calendar-pick-several .date-pick');
+				const days = $(':scope > input', again).value;
+				for (const value of ['', days]) {
+					$(':scope > input', again).value = value;
+					again.setAttribute('data-min', '2026-11-01');
+					await settled();
+				}
+				const coarse = matchMedia('(pointer: coarse)').matches;
+				const day = (root, iso) => $('td[data-day="' + iso + '"]', root);
+				const open = (root) => $$('td[data-day]:not([aria-disabled], [data-other])', root).map((cell) => cell.dataset.day.slice(8)).join(' ');
+				const seen = {};
+				const tour = $('#calendar-pick-rules .date-input');
+				const tourDay = $('#calendar-rules-day');
+				const tourPanel = $('.date-input-menu', tour);
+				const asked = [];
+				const held = [];
+				let changes = 0;
+				tourDay.addEventListener('change', () => changes++);
+				tour.addEventListener('redz:month', (event) => {
+					asked.push(event.detail.from + '|' + event.detail.context);
+					const answer = {'2026-11-20': {off: true, note: 'Closed for ' + (event.detail.context || 'all')}};
+					// The first answer waits for the walk, so the month is seen waiting.
+					event.detail.respondWith(new Promise((done) => (asked.length === 1 ? held.push(() => done(answer)) : setTimeout(() => done(answer), 50))));
+				});
+				tour.scrollIntoView({block: 'start'});
+				await settled();
+				const empty = $('.date-input-value', tour).textContent;
+				yield {click: center($('.date-input-face', tour))};
+				await settled();
+				const busy = $('.date-pick-month', tourPanel).getAttribute('aria-busy');
+				held.forEach((done) => done());
+				await until(() => day(tourPanel, '2026-11-20')?.title !== '');
+				seen.rules = [empty, $('.date-pick-clear', tourPanel).hidden, busy, $('.date-pick-month', tourPanel).getAttribute('aria-busy'), open(tourPanel), day(tourPanel, '2026-12-02').title, $('.date-pick-count', day(tourPanel, '2026-12-02')).dataset.count, day(tourPanel, '2026-11-20').title, day(tourPanel, '2026-11-27').hasAttribute('aria-disabled'), $('.date-pick-count', day(tourPanel, '2026-11-27')).dataset.count].join('|');
+				const [months, years] = $$('.date-pick-nav select', tourPanel);
+				years.value = '2027';
+				years.dispatchEvent(new Event('change'));
+				months.value = '3';
+				months.dispatchEvent(new Event('change'));
+				await settled();
+				seen.april = open(tourPanel);
+				months.value = '4';
+				months.dispatchEvent(new Event('change'));
+				await settled();
+				seen.may = open(tourPanel).split(' ').length;
+				// May 2026 is out of the bounds: the nearest month in them shows.
+				years.value = '2026';
+				years.dispatchEvent(new Event('change'));
+				await settled();
+				seen.may += ' ' + months.value + '/' + years.value + ' ' + months.options[4].disabled;
+				tour.setAttribute('data-context', 'guests=3');
+				await settled();
+				await until(() => day(tourPanel, '2026-11-20')?.title.endsWith('guests=3'));
+				seen.asked = asked.join(' ') + ' ' + day(tourPanel, '2026-11-20').title;
+				yield {click: center(day(tourPanel, '2026-11-23'))};
+				await settled();
+				seen.picked = [tourDay.value, $('.date-input-value', tour).textContent, tourPanel.matches(':popover-open'), changes].join('|');
+				tour.removeAttribute('data-context');
+				const period = $('#calendar-date-period .date-input');
+				const [from, to] = $$(':scope > input', period);
+				const periodPanel = $('.date-input-menu', period);
+				let periodChanges = 0;
+				to.addEventListener('change', () => periodChanges++);
+				period.scrollIntoView({block: 'start'});
+				await settled();
+				if (!coarse) {
+					const [start, end] = $$('.date-input-part', period);
+					const type = (part, words) => {
+						part.focus();
+						part.value = words;
+						part.dispatchEvent(new Event('change', {bubbles: true}));
+					};
+					type(start, '11/3/26');
+					const typed = from.value + '/' + to.value;
+					type(end, '2027-03-01');
+					const refused = [end.getAttribute('aria-invalid'), end.validationMessage, to.value];
+					type(end, '');
+					const opened = from.value + '/' + to.value + '/' + end.validity.valid;
+					period.setAttribute('data-calendar', 'buddhist');
+					await settled();
+					type(start, '4 Nov 2569');
+					const buddhist = from.value + ' ' + start.value.slice(0, 10);
+					period.removeAttribute('data-calendar');
+					await settled();
+					seen.typed = [typed, ...refused, opened, buddhist, periodChanges].join('|');
+				}
+				period.setAttribute('data-max-days', '5');
+				yield {click: center($(coarse ? '.date-input-face' : '.date-input-open', period))};
+				await settled();
+				const titles = $$('.date-pick-title', periodPanel).map((title) => title.textContent);
+				yield {click: center(day(periodPanel, '2026-11-05'))};
+				await settled();
+				seen.period = [titles.join(','), $$('td[data-blank]', periodPanel).length > 0, day(periodPanel, '2026-11-09').hasAttribute('aria-disabled'), day(periodPanel, '2026-11-10').title, periodPanel.matches(':popover-open'), periodChanges].join('|');
+				yield {click: center(day(periodPanel, '2026-11-09'))};
+				await settled();
+				seen.period += '|' + [from.value, to.value, periodPanel.matches(':popover-open'), periodChanges].join('|');
+				period.setAttribute('data-max-days', '92');
+				const several = $('#calendar-pick-several .date-pick');
+				const runs = $(':scope > input', several);
+				const first = runs.value;
+				const count = () => runs.value.split(',').filter(Boolean).length;
+				let severalChanges = 0;
+				runs.addEventListener('change', () => severalChanges++);
+				several.scrollIntoView({block: 'start'});
+				await settled();
+				const turned = [$$('.date-pick-grid[aria-multiselectable="true"]', several).length, count(), $('.date-pick-chosen', several).textContent];
+				yield {click: center(day(several, '2026-11-02'))};
+				await settled();
+				turned.push(count());
+				// The probes press no Shift: a run goes as a click that carries it.
+				day(several, '2026-11-06').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
+				await settled();
+				turned.push(count());
+				$('.date-pick-days button[data-day="2026-11-14"]', several).click();
+				await settled();
+				turned.push(count(), document.activeElement?.dataset?.day ?? '-');
+				day(several, '2026-11-03').click();
+				day(several, '2026-11-05').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
+				day(several, '2026-12-23').click();
+				day(several, '2026-12-27').dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
+				await settled();
+				turned.push(runs.value.split(',').filter((one) => one < '2027').join(' '), severalChanges);
+				// Leaving the box: a click on its example's edge, outside the months. A window without the focus - headless
+				// Firefox's - sends no focusout: the walk sends it for it.
+				const example = $('#calendar-pick-several');
+				example.scrollIntoView({block: 'start'});
+				await settled();
+				const edge = example.getBoundingClientRect();
+				const outside = [Math.round(edge.left + 6), Math.round(edge.top + 6)];
+				const was = document.activeElement;
+				yield {click: outside};
+				if (!document.hasFocus() && several.contains(was)) {
+					was.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+				}
+				await settled();
+				turned.push(severalChanges, document.elementFromPoint(...outside) === example);
+				seen.several = turned.join('|');
+				runs.value = first;
+				several.setAttribute('data-first-day', '0');
+				await settled();
+				seen.week = $('.date-pick-grid th', several).getAttribute('aria-label');
+				several.removeAttribute('data-first-day');
+				const local = new Date();
+				const today = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate());
+				const iso = (t) => new Date(t).toISOString().slice(0, 10);
+				several.setAttribute('data-min', '+1');
+				await settled();
+				// The months shown are 2026-11 to 2027-02: the bound shows only on a day in them.
+				seen.bound = day(several, iso(today)) === null ? 'unseen' : [day(several, iso(today)).hasAttribute('aria-disabled'), day(several, iso(today + 86400000))?.hasAttribute('aria-disabled') ?? 'unseen'].join(' ');
+				several.setAttribute('data-min', '2026-11-01');
+				await settled();
+				const want = {
+					rules: '|true|true|false|18 23 25 27 30|No guide that day||Closed for all|false|0',
+					april: '02 05 07 09 12 16 19 21 23 26 28 30',
+					may: '31 10/2026 true',
+					asked: '2026-10-26| 2027-11-01| 2027-03-29| 2027-04-26| 2026-10-26|guests=3 Closed for guests=3',
+					picked: '2026-11-23|23 Nov 2026|false|1',
+					...(coarse ? {} : {typed: '2026-11-03/2026-11-15|true|This day cannot be chosen|2026-11-15|2026-11-03//true|2026-11-04 11/04/2569|3'}),
+					period: 'November 2026,December 2026|true|false|At most 5 days|true|' + (coarse ? 0 : 3) + '|2026-11-05|2026-11-09|false|' + (coarse ? 1 : 4),
+					several: '4|6|6 days chosen|7|11|10|2026-11-29|2026-11-02 2026-11-06 2026-11-29 2026-12-12 2026-12-23 2026-12-27|0|1|true',
+					week: 'Sunday',
+					bound: day(several, iso(today)) === null ? 'unseen' : 'true false',
+				};
+				if (say(seen) !== say(want)) {
+					out.push('a date-pick takes the page\'s rules, bounds, pattern, answer and settings, a typed period and several days, with one change per choice: ' + say(seen));
+				}
+			} finally {
+				globalThis.Date = Real;
 			}
 		}},
 		// A 12-hour time and a day with its time: AM or PM a part of the frame, asked for when the hours are left without
