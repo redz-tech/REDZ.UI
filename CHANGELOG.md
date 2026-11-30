@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.42.0 - 2026-12-01
 
 ### Changed
 - A chart's day labels fit its width: of the labels the page shows, the chart keeps every one, every second, every
