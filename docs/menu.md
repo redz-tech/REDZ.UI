@@ -22,7 +22,7 @@ The button opens the menu with the browser's command - `commandfor` names the me
 
 ### Choices and headers
 
-A choice of one is a set of `menuitemradio` items, the chosen one `aria-checked="true"` with a check drawn after it. `menu-header` titles a part of the menu. `menu-start` lines the menu up with its button's start edge instead of its end.
+A choice of one is a set of `menuitemradio` items, the chosen one `aria-checked="true"` with a check drawn at its start. Every item beside a choice keeps the check's room at its start, so the words line up: the menu's own items when the choice is among them, a `role="group"`'s items when the group holds it. `menu-header` titles a part of the menu. `menu-start` lines the menu up with its button's start edge instead of its end.
 
 ```html
 <button class="btn btn-text" type="button" commandfor="menu-choice-list" command="toggle-popover" aria-haspopup="menu"><span class="dot dot-success"></span>All sites<i class="bi bi-chevron-down" aria-hidden="true"></i></button>
@@ -49,6 +49,41 @@ A `menuitemcheckbox` chosen flips its `aria-checked`, and a `menuitemradio` in a
 		<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">Date</button>
 		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Name</button>
 	</div>
+</div>
+```
+
+### Counts
+
+A [badge](badge.md) in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a `visually-hidden` span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with `d-none`, they leave its name as well: give it an `aria-label` that begins with the words it shows.
+
+```html
+<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay<span class="badge badge-danger">7<span class="visually-hidden"> tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+<div id="menu-counts-list" class="menu menu-start" popover role="menu" aria-label="Region">
+	<div class="menu-header">Region</div>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay<span class="badge badge-danger">2<span class="visually-hidden"> tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape<span class="badge badge-danger">5<span class="visually-hidden"> tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor<span class="badge badge-secondary">0<span class="visually-hidden"> tasks</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands<span class="badge badge-danger">99+<span class="visually-hidden"> tasks waiting</span></span></button>
+	<hr class="menu-divider">
+	<button class="menu-item" type="button" role="menuitem">All regions<span class="badge">106<span class="visually-hidden"> tasks</span></span></button>
+</div>
+```
+
+A choice in a group keeps the room in its group alone: the other items of the menu start with their icons.
+
+```html
+<button class="btn btn-text" type="button" commandfor="menu-mixed-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-person-circle" aria-hidden="true"></i>Anna Sample<i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+<div id="menu-mixed-list" class="menu menu-start" popover role="menu" aria-label="Anna Sample">
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-person" aria-hidden="true"></i>Profile</button>
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-buildings" aria-hidden="true"></i>Choose company</button>
+	<div class="menu-header" id="menu-mixed-language">Language</div>
+	<div role="group" aria-labelledby="menu-mixed-language">
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="true" lang="en">English</button>
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="fr">Français</button>
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="de">Deutsch</button>
+	</div>
+	<hr class="menu-divider">
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
 </div>
 ```
 

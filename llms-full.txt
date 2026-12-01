@@ -3155,7 +3155,7 @@ The button opens the menu with the browser's command - `commandfor` names the me
 
 ### Choices and headers
 
-A choice of one is a set of `menuitemradio` items, the chosen one `aria-checked="true"` with a check drawn after it. `menu-header` titles a part of the menu. `menu-start` lines the menu up with its button's start edge instead of its end.
+A choice of one is a set of `menuitemradio` items, the chosen one `aria-checked="true"` with a check drawn at its start. Every item beside a choice keeps the check's room at its start, so the words line up: the menu's own items when the choice is among them, a `role="group"`'s items when the group holds it. `menu-header` titles a part of the menu. `menu-start` lines the menu up with its button's start edge instead of its end.
 
 ```html
 <button class="btn btn-text" type="button" commandfor="menu-choice-list" command="toggle-popover" aria-haspopup="menu"><span class="dot dot-success"></span>All sites<i class="bi bi-chevron-down" aria-hidden="true"></i></button>
@@ -3182,6 +3182,41 @@ A `menuitemcheckbox` chosen flips its `aria-checked`, and a `menuitemradio` in a
 		<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">Date</button>
 		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Name</button>
 	</div>
+</div>
+```
+
+### Counts
+
+A [badge](badge.md) in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a `visually-hidden` span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with `d-none`, they leave its name as well: give it an `aria-label` that begins with the words it shows.
+
+```html
+<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay<span class="badge badge-danger">7<span class="visually-hidden"> tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+<div id="menu-counts-list" class="menu menu-start" popover role="menu" aria-label="Region">
+	<div class="menu-header">Region</div>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay<span class="badge badge-danger">2<span class="visually-hidden"> tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape<span class="badge badge-danger">5<span class="visually-hidden"> tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor<span class="badge badge-secondary">0<span class="visually-hidden"> tasks</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands<span class="badge badge-danger">99+<span class="visually-hidden"> tasks waiting</span></span></button>
+	<hr class="menu-divider">
+	<button class="menu-item" type="button" role="menuitem">All regions<span class="badge">106<span class="visually-hidden"> tasks</span></span></button>
+</div>
+```
+
+A choice in a group keeps the room in its group alone: the other items of the menu start with their icons.
+
+```html
+<button class="btn btn-text" type="button" commandfor="menu-mixed-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-person-circle" aria-hidden="true"></i>Anna Sample<i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+<div id="menu-mixed-list" class="menu menu-start" popover role="menu" aria-label="Anna Sample">
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-person" aria-hidden="true"></i>Profile</button>
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-buildings" aria-hidden="true"></i>Choose company</button>
+	<div class="menu-header" id="menu-mixed-language">Language</div>
+	<div role="group" aria-labelledby="menu-mixed-language">
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="true" lang="en">English</button>
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="fr">Français</button>
+		<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="de">Deutsch</button>
+	</div>
+	<hr class="menu-divider">
+	<button class="menu-item" type="button" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
 </div>
 ```
 
@@ -7263,7 +7298,7 @@ A row whose terms do not fit its columns takes a `table-detail` row under it, on
 
 ### Cards on a phone
 
-A screen does not scroll sideways where it can help it. A table read row by row - a row of fields to fill, a list to act on - takes `table-stack`: while its region is under 576 px wide, each row is a card, and so at any width where the table does not fit its room as a table. The row's head, `th scope="row"`, is the card's title on a line of its own, the row's check staying beside it, so every card of a list starts alike; every other cell shows its column head's words above it, which the library copies from `thead` into the cell's `data-label`; a label the page writes stays, a head with no words a person sees, as over a column of checks or buttons, gives none, and a cell across several columns, such as a row's form, takes none and fills its card. A `table-detail` row goes in its row's card, and the bodies stay apart by their lines. From 576 px it is the table wherever it fits: the library measures it as a table each time its room's width or its rows change, so it turns back as soon as the room has its width again. While it is cards, at any width and for either reason, it carries `data-stacked`, for a page that lays its cards out further: a page's own rules on `.table-stack[data-stacked]` apply exactly when the library stacks it. A screen reader reads it as a table at every width. Keep [`table-scroll`](#table-scroll) for a table read across its columns, such as figures compared by day: a `table-stack` in a `table-scroll` scrolls from 576 px, its held columns kept, and stacks only under it.
+A screen does not scroll sideways where it can help it. A table read row by row - a row of fields to fill, a list to act on - takes `table-stack`: while its region is under 576 px wide, each row is a card, and so at any width where the table does not fit its room as a table. The row's head, `th scope="row"`, is the card's title on a line of its own, the row's check staying beside it, so every card of a list starts alike; every other cell shows its column head's words above it, which the library copies from `thead` into the cell's `data-label`; a label the page writes stays, a head with no words a person sees, as over a column of checks or buttons, gives none, and a cell across several columns, such as a row's form, takes none and fills its card. A cell that holds nothing, not even a space, takes no line in its card and stays in the table. A `table-detail` row goes in its row's card, and the bodies stay apart by their lines. From 576 px it is the table wherever it fits: the library measures it as a table each time its room's width or its rows change, so it turns back as soon as the room has its width again. While it is cards, at any width and for either reason, it carries `data-stacked`, for a page that lays its cards out further: a page's own rules on `.table-stack[data-stacked]` apply exactly when the library stacks it. A screen reader reads it as a table at every width. Keep [`table-scroll`](#table-scroll) for a table read across its columns, such as figures compared by day: a `table-stack` in a `table-scroll` scrolls from 576 px, its held columns kept, and stacks only under it.
 
 ```html
 <div class="vstack gap-16">
@@ -7316,7 +7351,7 @@ Rates with four fields, a switch and two buttons in a row need more room as a ta
 </section>
 ```
 
-A head that holds controls - a `table-check` with `data-select-all`, a `table-sort` - stands as a bar above the cards: its controls in a row, the select all with the words of its check's label or `aria-label`, the head's other cells kept for a screen reader alone. Hidden whole, the head's controls took the focus out of sight, and a phone could neither select all nor sort.
+A head that holds controls - a `table-check` with `data-select-all`, a `table-sort` - stands as a bar above the cards, one band in the head's ground (`--redz-table-head-bg`): its controls in a row, the select all with the words of its check's label or `aria-label`, the head's other cells kept for a screen reader alone. Hidden whole, the head's controls took the focus out of sight, and a phone could neither select all nor sort.
 
 ```html
 <section class="card max-w-360" aria-labelledby="table-stacked-head-title" data-select="rows">

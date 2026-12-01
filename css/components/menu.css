@@ -88,17 +88,40 @@
 		color: var(--redz-text-faint);
 	}
 
-	.menu-item[aria-checked="true"]::after,
-	.menu-item[role="option"][aria-selected="true"]::after {
+	/* Where a choice is, the check's room is kept at the start of each item beside it - the menu's own items when the choice
+	   is among them, a group's items when the group holds it - so their words line up and a count can stand at the end;
+	   the check of a chosen item is drawn there. A listbox's option keeps its check at the end. */
+	:is(.menu, .menu [role="group"]):has(> .menu-item:is([role="menuitemradio"], [role="menuitemcheckbox"])) > .menu-item::before {
 		content: "";
+		flex: none;
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
-		margin-inline-start: auto;
+	}
+
+	.menu-item[aria-checked="true"]::before,
+	.menu-item[role="option"][aria-selected="true"]::after {
+		content: "";
+		flex: none;
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
 		color: var(--redz-primary-fill);
 		background: currentColor;
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.5 3.8a1 1 0 0 1 .1 1.4l-6.5 7.2a1 1 0 0 1-1.45.05L2.4 9.3a1 1 0 1 1 1.4-1.45l2.5 2.4 5.8-6.4a1 1 0 0 1 1.4-.05'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	.menu-item[role="option"][aria-selected="true"]::after {
+		margin-inline-start: auto;
+	}
+
+	/* A count stands at the item's end, the numbers of a menu in one column. */
+	.menu-item > .badge {
+		margin-inline-start: auto;
+	}
+
+	.menu-item:has(> .badge)::after {
+		margin-inline-start: 0;
 	}
 
 	.menu-item-danger,
@@ -121,7 +144,7 @@
 		}
 
 		@supports (forced-color-adjust: preserve-parent-color) {
-			.menu-item[aria-checked="true"]::after,
+			.menu-item[aria-checked="true"]::before,
 			.menu-item[role="option"][aria-selected="true"]::after {
 				forced-color-adjust: preserve-parent-color;
 				color: inherit;

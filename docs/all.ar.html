@@ -667,6 +667,33 @@ Boat C	 9 trips	201 seats</pre>
 							</div>
 						</div>
 					</div>
+					<div class="docs-example" id="menu-counts">
+						<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>الخليج الشمالي<span class="badge badge-danger">7<span class="visually-hidden"> مهام في مناطق أخرى</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+						<div id="menu-counts-list" class="menu menu-start" popover="" role="menu" aria-label="المنطقة">
+							<div class="menu-header">المنطقة</div>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">الخليج الشمالي<span class="badge badge-danger">2<span class="visually-hidden"> مهام تنتظر</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">الرأس الشرقي<span class="badge badge-danger">5<span class="visually-hidden"> مهام تنتظر</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">الميناء القديم<span class="badge badge-secondary">0<span class="visually-hidden"> مهام</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">الجزر الجنوبية<span class="badge badge-danger">99+<span class="visually-hidden"> مهام تنتظر</span></span></button>
+							<hr class="menu-divider">
+							<button class="menu-item" type="button" role="menuitem">كل المناطق<span class="badge">106<span class="visually-hidden"> مهام</span></span></button>
+						</div>
+					</div>
+					<div class="docs-example" id="menu-mixed">
+						<button class="btn btn-text" type="button" commandfor="menu-mixed-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-person-circle" aria-hidden="true"></i>آنا سامبل<i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+						<div id="menu-mixed-list" class="menu menu-start" popover="" role="menu" aria-label="آنا سامبل">
+							<button class="menu-item" type="button" role="menuitem"><i class="bi bi-person" aria-hidden="true"></i>الملف الشخصي</button>
+							<button class="menu-item" type="button" role="menuitem"><i class="bi bi-buildings" aria-hidden="true"></i>اختيار الشركة</button>
+							<div class="menu-header" id="menu-mixed-language">اللغة</div>
+							<div role="group" aria-labelledby="menu-mixed-language">
+								<button class="menu-item" type="button" role="menuitemradio" aria-checked="true" lang="en">الإنجليزية</button>
+								<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="fr">Français</button>
+								<button class="menu-item" type="button" role="menuitemradio" aria-checked="false" lang="de">Deutsch</button>
+							</div>
+							<hr class="menu-divider">
+							<button class="menu-item" type="button" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>تسجيل الخروج</button>
+						</div>
+					</div>
 					<div class="docs-states" id="menu-states" tabindex="0" role="region" aria-labelledby="menu-states-title">
 						<table class="docs-matrix">
 							<thead>

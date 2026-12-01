@@ -4891,6 +4891,80 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a stacked table\'s head with controls stands as a bar above the cards and works there: ' + say(seen));
 			}
 		}},
+		menuCounts: {target: '#menu-counts', steps: [async (out) => {
+			// Beside a choice the check stands at an item's start and every item keeps its room, so the words line up; a count
+			// stands at the end, compact, its numbers in one column; in a group, the room stays in the group. The counts sat
+			// right after the words and the chosen item's further from the edge, as its check took the end.
+			const menu = $('#menu-counts-list');
+			const mixed = $('#menu-mixed-list');
+			const words = (item) => {
+				const text = [...item.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '');
+				const range = document.createRange();
+				range.selectNodeContents(text);
+				return range.getBoundingClientRect();
+			};
+			const pseudo = (item, which) => {
+				const style = getComputedStyle(item, which);
+				return style.content === 'none' ? 'none' : style.maskImage === 'none' ? 'room' : 'check';
+			};
+			const seen = {};
+			for (const dir of ['ltr', 'rtl']) {
+				menu.dir = dir;
+				menu.showPopover();
+				await settled();
+				const items = $$('.menu-item', menu);
+				const starts = items.map((item) => Math.round(dir === 'ltr' ? words(item).left : words(item).right));
+				const ends = items.map((item) => {
+					const badge = $('.badge', item).getBoundingClientRect();
+					const box = item.getBoundingClientRect();
+					const pad = parseFloat(getComputedStyle(item).paddingInlineEnd);
+					return Math.round(dir === 'ltr' ? box.right - pad - badge.right : badge.left - box.left - pad);
+				});
+				const badge = getComputedStyle($('.badge', items[0]));
+				seen[dir] = {words: new Set(starts).size, ends: [...new Set(ends)], marks: items.map((item) => pseudo(item, '::before') + '/' + pseudo(item, '::after')).join(' '), count: badge.fontSize + ' ' + badge.fontVariantNumeric};
+				menu.hidePopover();
+			}
+			menu.removeAttribute('dir');
+			mixed.showPopover();
+			await settled();
+			seen.mixed = $$('.menu-item', mixed).map((item) => pseudo(item, '::before')).join(' ');
+			mixed.hidePopover();
+			const button = $('[commandfor="menu-counts-list"]');
+			const [icon, count] = [$('.bi', button).getBoundingClientRect(), $('.badge', button).getBoundingClientRect()];
+			const inButton = getComputedStyle($('.badge', button));
+			seen.button = [inButton.fontSize, inButton.position, Math.abs((icon.top + icon.bottom) / 2 - (count.top + count.bottom) / 2) <= 1];
+			const line = {words: 1, ends: [0], marks: 'check/none room/none room/none room/none room/none', count: '11px tabular-nums'};
+			const want = {ltr: line, rtl: line, mixed: 'none none check room room none', button: ['11px', 'static', true]};
+			if (say(seen) !== say(want)) {
+				out.push('counts in a menu and a text button: ' + say(seen) + ', not ' + say(want) + ' - the words of every item at one start, the counts at one end, the check before the chosen item\'s words and its room before the others\', in both directions; the room in the language group alone; the button\'s count compact, in line with its icon');
+			}
+		}]},
+		stackBand: {target: '#table-stacked-head', steps: [async (out) => {
+			// A stacked table's head bar is one band in the head's ground, its cells on it; a cell that holds nothing takes no
+			// line in its card and stays in the table. Each cell of the bar wore the ground alone, and an empty cell showed its
+			// column's label over nothing.
+			const card = $('#table-stacked-head .card');
+			const table = $('table', card);
+			card.style.setProperty('--redz-table-head-bg', 'rgb(240, 242, 250)');
+			const row = table.tBodies[0].rows[0];
+			const cell = row.cells[row.cells.length - 1];
+			const kept = [...cell.childNodes];
+			cell.replaceChildren();
+			await settled();
+			const bar = table.tHead.rows[0];
+			const box = cell.getBoundingClientRect();
+			const seen = {
+				band: getComputedStyle(bar).backgroundColor,
+				cells: [...new Set([...bar.cells].filter((one) => one.querySelector('input, button, select, a[href]') !== null).map((one) => getComputedStyle(one).backgroundColor))],
+				empty: [Math.round(box.width) + 'x' + Math.round(box.height), cell.isConnected, cell.dataset.label !== undefined],
+			};
+			cell.replaceChildren(...kept);
+			card.style.removeProperty('--redz-table-head-bg');
+			const want = {band: 'rgb(240, 242, 250)', cells: ['rgba(0, 0, 0, 0)'], empty: ['1x1', true, true]};
+			if (say(seen) !== say(want)) {
+				out.push('a stacked table\'s head bar and an empty cell: ' + say(seen) + ', not ' + say(want) + ' - the bar one band in the head\'s ground, its control cells clear, an empty cell 1 px and still in its row');
+			}
+		}]},
 		stackCards: {target: '#table-stacked', steps: [async (out) => {
 			const [wide, narrow] = $$('#table-stacked .card');
 			const want = say(['-|Seats|Hotel|Paid', '-|Seats|Hotel|Paid']);

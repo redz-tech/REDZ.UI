@@ -616,6 +616,7 @@
 			white-space: normal;
 		}
 
+		/* The bar is one band in the head's ground; its cells lie on it. */
 		.table-stack > thead:has(:is(input, button, select, a[href])) > tr {
 			display: flex;
 			flex-wrap: wrap;
@@ -623,6 +624,7 @@
 			gap: var(--redz-space-4) var(--redz-space-12);
 			padding: var(--redz-space-8) var(--redz-space-16);
 			border-block-end: 1px solid var(--redz-border);
+			background: var(--redz-table-head-bg, var(--redz-bg));
 		}
 
 		.table.table-stack > thead > tr > :has(:is(input, button, select, a[href])) {
@@ -631,6 +633,7 @@
 			inline-size: auto;
 			padding: 0;
 			border: 0;
+			background: none;
 			box-shadow: none;
 		}
 
@@ -683,6 +686,15 @@
 
 		.table.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check:has(> label) {
 			position: relative;
+		}
+
+		/* A cell that holds nothing, not even a space, is no line of its card: out of sight, still in the table. */
+		.table.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > td:empty {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 
 		.table-stack > :is(tbody, tfoot) > tr > td:not([colspan="1"])[colspan] {
@@ -775,6 +787,7 @@
 			gap: var(--redz-space-4) var(--redz-space-12);
 			padding: var(--redz-space-8) var(--redz-space-16);
 			border-block-end: 1px solid var(--redz-border);
+			background: var(--redz-table-head-bg, var(--redz-bg));
 		}
 
 		.table.table-stack:where([data-stacked]) > thead > tr > :has(:is(input, button, select, a[href])) {
@@ -783,6 +796,7 @@
 			inline-size: auto;
 			padding: 0;
 			border: 0;
+			background: none;
 			box-shadow: none;
 		}
 
@@ -835,6 +849,14 @@
 
 		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check:has(> label) {
 			position: relative;
+		}
+
+		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > td:empty {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 
 		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > td:not([colspan="1"])[colspan] {

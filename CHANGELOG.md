@@ -4,6 +4,23 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- Beside a choice, a menu draws the check at the start of the chosen item, not at its end, and every item beside the
+  choice keeps the check's room there, so their words line up: the menu's own items when a `menuitemradio` or
+  `menuitemcheckbox` is among them, a `role="group"`'s items when the group holds it. A listbox's option keeps its check
+  at the end. In the shape the owner picked (B) on the ERP's order, so that a count can stand at the end.
+- A badge in a menu item stands at the item's end, the numbers of a menu in one column, and a badge in a menu item or a
+  text button is the tabs' compact count, its digits of one width (the ERP's order: a pack's item in the header, a
+  region switcher with a count of work waiting, and a menu of the regions with a count each).
+
+### Fixed
+- The head bar of a stacked table is one band in the head's ground (`--redz-table-head-bg`), its cells on it: each cell
+  wore the ground alone, patches on the card (the ERP's report, at 390 px).
+- A cell of a stacked table that holds nothing, not even a space, takes no line in its card and stays in the table: it
+  showed its column's label over nothing (the ERP's report).
+
 ## 0.43.0 - 2026-12-01
 
 ### Changed
