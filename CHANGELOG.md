@@ -4,6 +4,27 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- The sign-in package has a stylesheet, `css/redz-ui-signin.min.css`: the frame of a button that signs in at another
+  service, on the order of REDZ.ID. `btn-service` on a link or a button draws the service's mark at its start in a
+  square as tall as the button, 44 px, and the page's words centred on one line; a column of them is one width; with
+  `btn-icon` it is the square alone, its words in `aria-label`. Busy, it keeps the mark and a ring takes the words'
+  place; `aria-disabled` fades the mark. The look of each service is the page's, by `--redz-service-bg`, `-fg`,
+  `-border` (each may be `light-dark()`, for the service's own pair), `-over`, `-hover`, `-press`, `-height`, `-mark`
+  and `-rule`: each service's rules and its mark from its own kit are for the product that shows it, not for a library
+  to hand on, so the library holds no service. `icon-tile-service` is the light tile of a service's mark in a row.
+- `REDZ.ui.away(kind, url, keep, {busy})` holds the pressed button busy until the page is gone: whole again as the
+  browser brings the page back from its cache, or after 10 s where the page never left.
+- `hr-text`: a rule across with words in the middle, "or" between a form and other ways; the words read as they are,
+  mirrored right to left by itself.
+- `icon-tile-xs`: an icon tile in a line of text - a cell, a badge, the label of a check - at 20 px.
+
+### Fixed
+- A button made busy again while it is busy stays busy until the last of its promises settles: the first to settle
+  ended it, and with `data-busy` words the later one could put the busy words back for good.
+
 ## 0.44.0 - 2026-12-01
 
 ### Changed

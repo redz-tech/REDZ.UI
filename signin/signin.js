@@ -23,9 +23,10 @@
 //   cooldown. It asks the state every 3 seconds while a call or an opened way waits, every 6 otherwise, never while
 //   the page is hidden and at once when it shows again; a way with a part of its own opens it in place, any other
 //   leaves by away().
-// - REDZ.ui.away(kind, url, keep) keeps what the page needs in this tab and leaves for a sign-in elsewhere; the page it
-//   comes back to, [data-return], clears the service's answer from the address bar at once and asks the page to post
-//   it by redz:return; the answer goes back to the page the tab left, where REDZ.ui.returned() gives it once.
+// - REDZ.ui.away(kind, url, keep, {busy}) keeps what the page needs in this tab and leaves for a sign-in elsewhere, its
+//   pressed control busy until the page is gone; the page it comes back to, [data-return], clears the service's answer
+//   from the address bar at once and asks the page to post it by redz:return; the answer goes back to the page the tab
+//   left, where REDZ.ui.returned() gives it once.
 import {ask} from '../js/answer.js';
 import {text} from '../js/text.js';
 import {solve} from '../proof/walk.js';
@@ -63,6 +64,7 @@ const FAST = 300;
 const GO = 'redz-ui.away';
 const BACK = 'redz-ui.back';
 const LATE = 600000;
+const GONE = 10000;
 const held = new Map();
 let hint = null;
 let refused = false;
@@ -486,8 +488,10 @@ const solveTask = (task, {worker, width, busy, signal} = {}) => busyOf(busy, new
 	thread.postMessage({at: 1, task, width});
 }));
 
-/** Keeps what the page needs back in this tab and leaves for the address: false, staying, where the tab cannot keep it. */
-const away = (kind, url, keep = {}) => {
+/** Keeps what the page needs back in this tab and leaves for the address: false, staying, where the tab cannot keep it.
+ *  The busy control stays busy until the page is gone - again whole as the browser brings the page back from its cache,
+ *  or after 10 s where the page never left. */
+const away = (kind, url, keep = {}, {busy} = {}) => {
 	const address = url instanceof URL ? url.href : url;
 	if (typeof address !== 'string' || address === '') {
 		return false;
@@ -496,6 +500,18 @@ const away = (kind, url, keep = {}) => {
 		sessionStorage.setItem(GO, JSON.stringify({kind, keep, back: location.pathname + location.search + location.hash, at: Date.now()}));
 	} catch {
 		return false;
+	}
+	if (busy) {
+		busyOf(busy, new Promise((done) => {
+			const end = () => {
+				clearTimeout(timer);
+				removeEventListener('pageshow', back);
+				done();
+			};
+			const back = (event) => event.persisted && end();
+			const timer = setTimeout(end, GONE);
+			addEventListener('pageshow', back);
+		}));
 	}
 	location.assign(address);
 	return true;

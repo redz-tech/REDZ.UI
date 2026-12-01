@@ -66,8 +66,10 @@ interface RedzUi {
 	/** Draws REDZ.ID's state of a code sent to a phone into the page's [data-phone-wait] box: open(shown) starts with
 	 *  {to, mail} and asks the state, close() stops asking. */
 	phoneWait(box: Element, options: RedzPhoneWaitOptions): {open(shown?: {to?: string; mail?: boolean}): void; close(): void};
-	/** Keeps what the page needs back in this tab and leaves for the address; false, staying, where it cannot. */
-	away(kind: string, url: string, keep?: Record<string, unknown>): boolean;
+	/** Keeps what the page needs back in this tab and leaves for the address; false, staying, where it cannot. busy
+	 *  stays busy until the page is gone: whole again as the browser brings the page back from its cache, or after 10 s
+	 *  where the page never left. */
+	away(kind: string, url: string, keep?: Record<string, unknown>, options?: {busy?: Element}): boolean;
 	/** What the return page left for this page, taken once; null where nothing came back. */
 	returned(): {kind: string; keep: Record<string, unknown>; answer: RedzPhoneAnswer} | null;
 }

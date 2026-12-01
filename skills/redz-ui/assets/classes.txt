@@ -2532,6 +2532,8 @@ btn-outline-success
 btn-outline-warning
 btn-primary
 btn-secondary
+btn-service
+btn-service-mark
 btn-sm
 btn-subtle-danger
 btn-subtle-info
@@ -2883,6 +2885,7 @@ h-72
 h-75
 h-88
 h-auto
+hr-text
 hstack
 icon-link
 icon-tile
@@ -2899,9 +2902,11 @@ icon-tile-info
 icon-tile-lg
 icon-tile-primary
 icon-tile-secondary
+icon-tile-service
 icon-tile-sm
 icon-tile-success
 icon-tile-warning
+icon-tile-xs
 inline-edit-form
 input-group
 input-group-sm

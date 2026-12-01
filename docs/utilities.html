@@ -237,14 +237,16 @@ row.classList.add('flash');</code></pre>
 
 				<section class="vstack gap-16" aria-labelledby="utilities-dividers">
 					<h2 id="utilities-dividers">Dividers, rules and icon links</h2>
-					<p><code>divide-x</code> and <code>divide-y</code> on a parent draw a line between its children, across or down, with no class on any child. <code>vr</code> is a rule between the items of a row. <code>icon-link</code> lines an icon up with the words of a link.</p>
+					<p><code>divide-x</code> and <code>divide-y</code> on a parent draw a line between its children, across or down, with no class on any child. <code>vr</code> is a rule between the items of a row. <code>hr-text</code> is a rule across with words in the middle - "or" between a form and other ways - its lines drawn by the stylesheet, the words read as they are, mirrored right to left by itself. <code>icon-link</code> lines an icon up with the words of a link.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="utilities-divide">
 						<div class="hstack divide-x"><span class="px-12">Bookings</span><span class="px-12">Guests</span><span class="px-12">Revenue</span></div>
 						<div class="hstack gap-12"><button class="btn btn-sm" type="button">Copy</button><span class="vr"></span><button class="btn btn-sm" type="button">Delete</button></div>
+						<div class="hr-text">or</div>
 						<a class="icon-link" href="#utilities-divide"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open on the site</a>
 					</div>
 					<pre class="docs-code" tabindex="0"><code>&lt;div class="hstack divide-x"&gt;&lt;span class="px-12"&gt;Bookings&lt;/span&gt;&lt;span class="px-12"&gt;Guests&lt;/span&gt;&lt;span class="px-12"&gt;Revenue&lt;/span&gt;&lt;/div&gt;
 &lt;div class="hstack gap-12"&gt;&lt;button class="btn btn-sm" type="button"&gt;Copy&lt;/button&gt;&lt;span class="vr"&gt;&lt;/span&gt;&lt;button class="btn btn-sm" type="button"&gt;Delete&lt;/button&gt;&lt;/div&gt;
+&lt;div class="hr-text"&gt;or&lt;/div&gt;
 &lt;a class="icon-link" href="#utilities-divide"&gt;&lt;i class="bi bi-box-arrow-up-right" aria-hidden="true"&gt;&lt;/i&gt;Open on the site&lt;/a&gt;</code></pre></div>
 				</section>
 
@@ -829,6 +831,7 @@ row.classList.add('flash');</code></pre>
 									<tr><td><code>offscreen</code></td><td><code>position: absolute; inset-block-start: 0; inset-inline-start: -100vw; inline-size: 1px; block-size: 1px; overflow: hidden;</code></td><td>-</td></tr>
 									<tr><td><code>stretched-link::after</code></td><td><code>content: &quot;&quot;; position: absolute; inset: 0; z-index: 1;</code></td><td>-</td></tr>
 									<tr><td><code>vr</code></td><td><code>display: inline-block; align-self: stretch; inline-size: 0; min-block-size: 1em; border-inline-start: 1px solid var(--redz-border-strong);</code></td><td>-</td></tr>
+									<tr><td><code>hr-text</code></td><td><code>display: flex; align-items: center; gap: var(--redz-space-12); color: var(--redz-text-muted);</code></td><td>-</td></tr>
 									<tr><td><code>icon-link</code></td><td><code>display: inline-flex; align-items: center; gap: 0.375em; text-underline-offset: 0.2em;</code></td><td>-</td></tr>
 									<tr><td><code>flip-rtl:dir(rtl)</code></td><td><code>scale: -1 1;</code></td><td>-</td></tr>
 									<tr><td><code>d-none</code></td><td><code>display: none;</code></td><td>yes</td></tr>

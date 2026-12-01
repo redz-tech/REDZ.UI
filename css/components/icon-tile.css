@@ -15,6 +15,16 @@
 		print-color-adjust: exact;
 	}
 
+	/* A tile in a line of text: a cell, a badge, a check's label. */
+	.icon-tile-xs {
+		display: inline-grid;
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+		border-radius: var(--redz-radius-4);
+		font-size: 0.75rem;
+		vertical-align: middle;
+	}
+
 	.icon-tile-sm {
 		inline-size: 2rem;
 		block-size: 2rem;

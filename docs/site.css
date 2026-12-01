@@ -296,6 +296,25 @@
 		}
 	}
 
+	.docs-service-sample {
+		--redz-service-bg: #c2410c;
+		--redz-service-fg: #fff;
+		--redz-service-border: transparent;
+		--redz-service-over: #000;
+		--redz-service-hover: 10%;
+	}
+
+	.docs-service-island {
+		--redz-service-bg: #13795b;
+		--redz-service-fg: #fff;
+		--redz-service-border: transparent;
+		--redz-service-over: #000;
+		--redz-service-hover: 10%;
+		--redz-service-press: 30%;
+		--redz-service-mark: 3rem;
+		--redz-service-rule: 1px solid rgb(0 0 0 / 0.16);
+	}
+
 	@keyframes docs-hop {
 		0%,
 		100% {

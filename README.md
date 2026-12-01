@@ -266,15 +266,19 @@ ticket and task and posts every answer, as the library holds no network code and
   press copies the address and leaves by the app's way. `REDZ.ui.solve(task, {worker})` runs a proof of work.
   `REDZ.ui.phoneWait(box, {ask, proved, refused, keep})` draws REDZ.ID's state of a code sent to a phone into the
   page's markup - the line of the state, the call to make (on a computer a QR of its `tel:` link), the code field, the
-  ways without a code, "the code did not come" - and asks the state while it waits; `REDZ.ui.away(kind, url, keep)` and
-  `REDZ.ui.returned()` carry a sign-in elsewhere there and back, the return page `[data-return]` asking the page to
-  post the service's answer by `redz:return`.
+  ways without a code, "the code did not come" - and asks the state while it waits; `REDZ.ui.away(kind, url, keep,
+  {busy})` and `REDZ.ui.returned()` carry a sign-in elsewhere there and back, the pressed button busy until the page is
+  gone, the return page `[data-return]` asking the page to post the service's answer by `redz:return`.
+- `css/redz-ui-signin.min.css`, from `signin/` - the frame of a button that signs in at another service (`btn-service`,
+  its mark `btn-service-mark`, its square with `btn-icon`): the mark at the start in a square as tall as the button, the
+  page's words centred, a column one width; each service's look is the page's, by `--redz-service-*` properties, as the
+  services' rules and their marks are theirs. `icon-tile-service` is the light tile of a service's mark in a row.
 - the classic script `js/redz-ui-proof.min.js`, from `proof/`, the passport's `packages.proof.script` - the family's one
   proof-of-work solver, alone: no other file of the library, no markup. A worker answers `{at, task, width}` with
   `{at, found}` and ends a walk on `{at, stop: true}`; a script tag gives `solve(task, {width, signal})` in the event
   `redz:solver`. Its types are `js/redz-ui-proof.d.ts`.
 
-Their budgets, gzipped: the sign-in package 8 KB, the proof file 2 KB.
+Their budgets, gzipped: the sign-in package 2 KB of styles and 8 KB of script, the proof file 2 KB.
 
 ## Documentation
 `docs/` on the site: getting started, layout, utilities, tokens, icons, the move from Bootstrap 5.3, and a page per

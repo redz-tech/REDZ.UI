@@ -20,6 +20,13 @@ The plain tile is in the accent, and in a [stat](stat.md) in the stat's tone; `i
 <span class="icon-tile icon-tile-lg"><i class="bi bi-building" aria-hidden="true"></i></span>
 ```
 
+`icon-tile-xs` stands in a line of text - a cell, a badge, the label of a check - at 20 px, its middle on the line's.
+
+```html
+<p class="m-0"><span class="icon-tile icon-tile-xs icon-tile-success"><i class="bi bi-check-lg" aria-hidden="true"></i></span> Paid by card on arrival</p>
+<div class="hstack flex-wrap gap-8"><span class="badge"><span class="icon-tile icon-tile-xs"><i class="bi bi-airplane" aria-hidden="true"></i></span> Transfer</span><span class="badge"><span class="icon-tile icon-tile-xs icon-tile-warning"><i class="bi bi-sun" aria-hidden="true"></i></span> Day trip</span></div>
+```
+
 ### Categories
 
 `icon-tile-chart-1` to `icon-tile-chart-8` take the charts' eight colors, for a category, not a state - the tile of a kind of record matches its series in a [chart](chart.md) and its [dot](dot.md#dot-categories).
@@ -53,4 +60,4 @@ The plain tile is in the accent, and in a [stat](stat.md) in the stat's tone; `i
 
 From [`css/components/icon-tile.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/icon-tile.css). It declares `--redz-tile-bg`, `--redz-tile-fg`, `--redz-tile-chart` on its root, never on rows or items.
 
-It reads the theme's `--redz-tile-base-bg`, `--redz-primary-subtle`, `--redz-tile-base-fg`, `--redz-primary`, `--redz-radius-12`, `--redz-radius-8`, `--redz-radius-16`, `--redz-bg`, `--redz-text`, `--redz-chart-1`, `--redz-chart-2`, `--redz-chart-3`, `--redz-chart-4`, `--redz-chart-5`, `--redz-chart-6`, `--redz-chart-7`, `--redz-chart-8`, `--redz-primary-text`, `--redz-secondary-subtle`, `--redz-secondary-text`, `--redz-success-subtle`, `--redz-success-text`, `--redz-danger-subtle`, `--redz-danger-text`, `--redz-warning-subtle`, `--redz-warning-text`, `--redz-info-subtle`, `--redz-info-text`, `--redz-color`, `--redz-color-fg`.
+It reads the theme's `--redz-tile-base-bg`, `--redz-primary-subtle`, `--redz-tile-base-fg`, `--redz-primary`, `--redz-radius-12`, `--redz-radius-4`, `--redz-radius-8`, `--redz-radius-16`, `--redz-bg`, `--redz-text`, `--redz-chart-1`, `--redz-chart-2`, `--redz-chart-3`, `--redz-chart-4`, `--redz-chart-5`, `--redz-chart-6`, `--redz-chart-7`, `--redz-chart-8`, `--redz-primary-text`, `--redz-secondary-subtle`, `--redz-secondary-text`, `--redz-success-subtle`, `--redz-success-text`, `--redz-danger-subtle`, `--redz-danger-text`, `--redz-warning-subtle`, `--redz-warning-text`, `--redz-info-subtle`, `--redz-info-text`, `--redz-color`, `--redz-color-fg`.

@@ -17,6 +17,7 @@
 	<link rel="stylesheet" href="../dist/css/redz-ui-crop.min.css">
 	<script type="module" src="../dist/js/redz-ui-crop.min.js"></script>
 	<script type="module" src="../dist/js/redz-ui-qr.min.js"></script>
+	<link rel="stylesheet" href="../dist/css/redz-ui-signin.min.css">
 	<script type="module" src="../dist/js/redz-ui-signin.min.js"></script>
 	<link rel="stylesheet" href="../dist/css/redz-ui-editor.min.css">
 	<script type="module" src="../dist/js/redz-ui-editor.min.js"></script>
@@ -215,6 +216,7 @@
 					<div class="docs-example docs-example-stack" id="utilities-divide">
 						<div class="hstack divide-x"><span class="px-12">Bookings</span><span class="px-12">Guests</span><span class="px-12">Revenue</span></div>
 						<div class="hstack gap-12"><button class="btn btn-sm" type="button">Copy</button><span class="vr"></span><button class="btn btn-sm" type="button">Delete</button></div>
+						<div class="hr-text">or</div>
 						<a class="icon-link" href="#utilities-divide"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open on the site</a>
 					</div>
 				</section>
@@ -1698,6 +1700,28 @@ Boat C	 9 trips	201 seats</pre>
 
 				<section class="vstack gap-16" aria-labelledby="all-signin">
 					<h2 id="all-signin"><a href="signin.html">Sign-in</a></h2>
+					<div class="docs-example docs-example-stack" id="signin-services-sample">
+						<div class="vstack gap-8 max-w-320">
+							<button class="btn btn-primary" type="button">Sign in</button>
+							<div class="hr-text">or</div>
+							<button class="btn btn-service" type="button" data-docs-service><img class="btn-service-mark" src="img/service-example.svg" alt="">Continue with Example ID</button>
+							<button class="btn btn-service docs-service-sample" type="button" data-docs-service><img class="btn-service-mark" src="img/service-sample.svg" alt="">Continue with Sample Pass</button>
+							<button class="btn btn-service docs-service-island" type="button" data-docs-service><img class="btn-service-mark" src="img/service-island.svg" alt="">Continue with Main Island ID</button>
+							<div class="hstack justify-content-center gap-8">
+								<button class="btn btn-service btn-icon" type="button" aria-label="Continue with Example ID" data-docs-service><img class="btn-service-mark" src="img/service-example.svg" alt=""></button>
+								<button class="btn btn-service btn-icon docs-service-sample" type="button" aria-label="Continue with Sample Pass" data-docs-service><img class="btn-service-mark" src="img/service-sample.svg" alt=""></button>
+								<button class="btn btn-service btn-icon docs-service-island" type="button" aria-label="Continue with Main Island ID" data-docs-service><img class="btn-service-mark" src="img/service-island.svg" alt=""></button>
+								<button class="btn btn-service btn-icon" type="button" aria-label="Continue with Example ID" aria-disabled="true"><img class="btn-service-mark" src="img/service-example.svg" alt=""></button>
+							</div>
+						</div>
+					</div>
+					<div class="docs-example docs-example-stack" id="signin-services-rows">
+						<ul class="list-group max-w-480">
+							<li class="list-group-item hstack gap-12"><span class="icon-tile icon-tile-sm icon-tile-service"><img src="img/service-example.svg" alt=""></span><span class="vstack"><b>Example ID</b><small class="text-muted">anna@example.com</small></span><button class="btn btn-sm ms-auto" type="button">Unlink</button></li>
+							<li class="list-group-item hstack gap-12"><span class="icon-tile icon-tile-sm icon-tile-service"><img src="img/service-sample.svg" alt=""></span><span class="vstack"><b>Sample Pass</b><small class="text-muted">Anna Sample</small></span><button class="btn btn-sm ms-auto" type="button">Unlink</button></li>
+						</ul>
+						<p class="m-0">Signed in with <span class="icon-tile icon-tile-xs icon-tile-service"><img src="img/service-island.svg" alt=""></span> Main Island ID, 2 hours ago</p>
+					</div>
 					<div class="docs-example docs-example-stack" id="signin-probe-sample">
 						<table class="table docs-table">
 							<thead><tr><th scope="col">Member</th><th scope="col">Here</th><th scope="col">What it says</th></tr></thead>
@@ -3471,6 +3495,10 @@ Boat C	 9 trips	201 seats</pre>
 						<span class="icon-tile icon-tile-info"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
 						<span class="icon-tile icon-tile-sm"><i class="bi bi-upload" aria-hidden="true"></i></span>
 						<span class="icon-tile icon-tile-lg"><i class="bi bi-building" aria-hidden="true"></i></span>
+					</div>
+					<div class="docs-example docs-example-stack" id="icon-tile-text">
+						<p class="m-0"><span class="icon-tile icon-tile-xs icon-tile-success"><i class="bi bi-check-lg" aria-hidden="true"></i></span> Paid by card on arrival</p>
+						<div class="hstack flex-wrap gap-8"><span class="badge"><span class="icon-tile icon-tile-xs"><i class="bi bi-airplane" aria-hidden="true"></i></span> Transfer</span><span class="badge"><span class="icon-tile icon-tile-xs icon-tile-warning"><i class="bi bi-sun" aria-hidden="true"></i></span> Day trip</span></div>
 					</div>
 					<div class="docs-example" id="icon-tile-chart">
 						<span class="icon-tile icon-tile-chart-1"><i class="bi bi-airplane" aria-hidden="true"></i></span>

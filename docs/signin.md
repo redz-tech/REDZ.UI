@@ -4,16 +4,77 @@
 
 The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.
 
-## Two files of the release
+## Files of the release
 
-The sign-in package is linked apart, on the screens that sign in, after the library's script, which gives it the busy state, the cooldowns, the ticking times and the toasts. It has no styles: its controls are the page's own buttons and links. Where the box that waits for a code shows a QR code, the QR package is linked beside it.
+The sign-in package is linked apart, on the screens that sign in, after the library's files, which give it the busy state, the cooldowns, the ticking times and the toasts. Its stylesheet draws the buttons of other services; its other controls are the page's own buttons and links. Where the box that waits for a code shows a QR code, the QR package is linked beside it.
 
 ```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-signin.min.css">
 <script type="module" src="redz-ui/js/redz-ui-signin.min.js"></script>
 <script type="module" src="redz-ui/js/redz-ui-qr.min.js"></script>
 ```
 
 The proof file, `js/redz-ui-proof.min.js`, stands alone: a classic script that needs no other file of the library and writes no markup, so a page that loads nothing else of the library - a public form of a site with its own theme - runs it too. It is never linked as a module: the sign-in package starts it as a worker, and a page without the package starts it itself.
+
+## Buttons of other services
+
+A sign-in at another service has a button of its own: `btn btn-service` on a link or a button, the service's mark at its start - an `img` of `btn-service-mark` with an empty `alt`, or an `svg` with its own fills - and the page's words centred on one line. The mark stands in a square as tall as the button, 44 px; a column of them in a `vstack` is one width, and `hr-text` parts it from the form above.
+
+Each service has rules for its button: its fill, its words, its mark from its own kit, which its terms let the product that shows it use and no library hand on. So the library holds no service, only the frame; the page sets each service's look by custom properties on the button or a parent, and `light-dark()` in one gives the service's own pair for each theme. With none it is a neutral light button.
+
+```html
+<div class="vstack gap-8 max-w-320">
+	<button class="btn btn-primary" type="button">Sign in</button>
+	<div class="hr-text">or</div>
+	<button class="btn btn-service" type="button" data-docs-service><img class="btn-service-mark" src="img/service-example.svg" alt="">Continue with Example ID</button>
+	<button class="btn btn-service docs-service-sample" type="button" data-docs-service><img class="btn-service-mark" src="img/service-sample.svg" alt="">Continue with Sample Pass</button>
+	<button class="btn btn-service docs-service-island" type="button" data-docs-service><img class="btn-service-mark" src="img/service-island.svg" alt="">Continue with Main Island ID</button>
+	<div class="hstack justify-content-center gap-8">
+		<button class="btn btn-service btn-icon" type="button" aria-label="Continue with Example ID" data-docs-service><img class="btn-service-mark" src="img/service-example.svg" alt=""></button>
+		<button class="btn btn-service btn-icon docs-service-sample" type="button" aria-label="Continue with Sample Pass" data-docs-service><img class="btn-service-mark" src="img/service-sample.svg" alt=""></button>
+		<button class="btn btn-service btn-icon docs-service-island" type="button" aria-label="Continue with Main Island ID" data-docs-service><img class="btn-service-mark" src="img/service-island.svg" alt=""></button>
+		<button class="btn btn-service btn-icon" type="button" aria-label="Continue with Example ID" aria-disabled="true"><img class="btn-service-mark" src="img/service-example.svg" alt=""></button>
+	</div>
+</div>
+```
+
+Here a press holds the button busy for two seconds: its mark stays, a ring takes the words' place. `btn-icon` makes the square of the same height, the mark alone and the words in its `aria-label`, for the services a screen shows only by their marks. `aria-disabled` gives the library's quiet look, the mark faded.
+
+```html
+<div class="vstack gap-8">
+	<button class="btn btn-service" type="button"><img class="btn-service-mark" src="example.svg" alt="">Continue with Example ID</button>
+	<button class="btn btn-service btn-icon" type="button" aria-label="Continue with Sample Pass"><img class="btn-service-mark" src="sample.svg" alt=""></button>
+</div>
+
+.sample-pass {
+	--redz-service-bg: #c2410c;
+	--redz-service-fg: #fff;
+	--redz-service-border: transparent;
+	--redz-service-over: #000;
+	--redz-service-hover: 10%;
+}
+```
+
+| Property | What it sets | With none |
+| --- | --- | --- |
+| `--redz-service-bg`, `--redz-service-fg`, `--redz-service-border` | The fill, the words and the border; each may be `light-dark()`. | The page's ground, its text, a strong border |
+| `--redz-service-over` | The color laid over the fill as the pointer rests on it and as it is pressed. | The words' color |
+| `--redz-service-hover`, `--redz-service-press` | How much of it, a share. | `6%`, `14%` |
+| `--redz-service-height` | The button's height, and the square's side. | `2.75rem` |
+| `--redz-service-mark` | The mark's size; the height or more fills the button's inside, for a mark drawn as a block with its own margins. | Half the height |
+| `--redz-service-rule` | A border after the mark, as a `border` value. | None |
+
+The button that leaves for the service stays busy until the page is gone: `REDZ.ui.away(kind, url, keep, {busy: button})`, below. A press that first asks the server for the service's address holds it busy meanwhile and hands it on to `away`, busy throughout.
+
+In a row of a list the service's mark stands on `icon-tile-service`, a light tile in both themes, as the services set their marks on white; in a line of text the tile is `icon-tile-xs`. The service's name stands beside it in words.
+
+```html
+<ul class="list-group max-w-480">
+	<li class="list-group-item hstack gap-12"><span class="icon-tile icon-tile-sm icon-tile-service"><img src="img/service-example.svg" alt=""></span><span class="vstack"><b>Example ID</b><small class="text-muted">anna@example.com</small></span><button class="btn btn-sm ms-auto" type="button">Unlink</button></li>
+	<li class="list-group-item hstack gap-12"><span class="icon-tile icon-tile-sm icon-tile-service"><img src="img/service-sample.svg" alt=""></span><span class="vstack"><b>Sample Pass</b><small class="text-muted">Anna Sample</small></span><button class="btn btn-sm ms-auto" type="button">Unlink</button></li>
+</ul>
+<p class="m-0">Signed in with <span class="icon-tile icon-tile-xs icon-tile-service"><img src="img/service-island.svg" alt=""></span> Main Island ID, 2 hours ago</p>
+```
 
 ## What this browser can do
 
@@ -207,7 +268,7 @@ On a phone the call is a tap and the bot opens its app; on a computer the number
 
 ## A sign-in elsewhere
 
-A sign-in at another service - a messenger's login, an ID provider - takes the whole page there and back. `REDZ.ui.away(kind, url, keep)` keeps `keep`, the kind and the page's address in this tab and leaves; it answers `false`, staying, where the tab cannot keep them. The page the service brings the browser back to holds `data-return="kind"`: the service's answer leaves its address bar at once, and the page posts it in `redz:return` - `{kind, keep, params}`, `params` the address's query and fragment parameters - answering what goes back. Back on the page it left, `REDZ.ui.returned()` gives `{kind, keep, answer}` once, within ten minutes, and `null` otherwise; a promise that fails goes back as `{ok: false}`.
+A sign-in at another service - a messenger's login, an ID provider - takes the whole page there and back. `REDZ.ui.away(kind, url, keep)` keeps `keep`, the kind and the page's address in this tab and leaves; it answers `false`, staying, where the tab cannot keep them. `{busy: button}` after them holds the pressed button busy until the page is gone - whole again as the browser brings the page back from its cache, or after ten seconds where the page never left; a button already busy stays so. The page the service brings the browser back to holds `data-return="kind"`: the service's answer leaves its address bar at once, and the page posts it in `redz:return` - `{kind, keep, params}`, `params` the address's query and fragment parameters - answering what goes back. Back on the page it left, `REDZ.ui.returned()` gives `{kind, keep, answer}` once, within ten minutes, and `null` otherwise; a promise that fails goes back as `{ok: false}`.
 
 ```html
 <div class="hstack flex-wrap gap-12">
@@ -219,7 +280,7 @@ A sign-in at another service - a messenger's login, an ID provider - takes the w
 Here the button goes to the [demo return page](https://redz-tech.github.io/REDZ.UI/reference/demo/return.html) as a service would, with a code and a state in its address; that page answers with what it was given and comes back here.
 
 ```js
-REDZ.ui.away('provider', answer.show.url, {ref});
+REDZ.ui.away('provider', answer.show.url, {ref}, {busy: button});
 
 <main class="page-center" data-return="provider">
 	<section class="card">

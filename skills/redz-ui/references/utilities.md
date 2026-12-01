@@ -85,11 +85,12 @@ row.classList.add('flash');
 
 ## Dividers, rules and icon links
 
-`divide-x` and `divide-y` on a parent draw a line between its children, across or down, with no class on any child. `vr` is a rule between the items of a row. `icon-link` lines an icon up with the words of a link.
+`divide-x` and `divide-y` on a parent draw a line between its children, across or down, with no class on any child. `vr` is a rule between the items of a row. `hr-text` is a rule across with words in the middle - "or" between a form and other ways - its lines drawn by the stylesheet, the words read as they are, mirrored right to left by itself. `icon-link` lines an icon up with the words of a link.
 
 ```html
 <div class="hstack divide-x"><span class="px-12">Bookings</span><span class="px-12">Guests</span><span class="px-12">Revenue</span></div>
 <div class="hstack gap-12"><button class="btn btn-sm" type="button">Copy</button><span class="vr"></span><button class="btn btn-sm" type="button">Delete</button></div>
+<div class="hr-text">or</div>
 <a class="icon-link" href="#utilities-divide"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open on the site</a>
 ```
 
@@ -673,6 +674,7 @@ row.classList.add('flash');
 | `offscreen` | `position: absolute; inset-block-start: 0; inset-inline-start: -100vw; inline-size: 1px; block-size: 1px; overflow: hidden;` | - |
 | `stretched-link::after` | `content: ""; position: absolute; inset: 0; z-index: 1;` | - |
 | `vr` | `display: inline-block; align-self: stretch; inline-size: 0; min-block-size: 1em; border-inline-start: 1px solid var(--redz-border-strong);` | - |
+| `hr-text` | `display: flex; align-items: center; gap: var(--redz-space-12); color: var(--redz-text-muted);` | - |
 | `icon-link` | `display: inline-flex; align-items: center; gap: 0.375em; text-underline-offset: 0.2em;` | - |
 | `flip-rtl:dir(rtl)` | `scale: -1 1;` | - |
 | `d-none` | `display: none;` | yes |

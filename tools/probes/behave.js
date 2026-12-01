@@ -10137,6 +10137,83 @@ window.REDZ_BEHAVE = (() => {
 		// shows "lost" with the service's answer gone from its address; the trip to the demo return page with a code, a
 		// state and a fragment, the answer the page posted with them, back where it left and given once; a tab that
 		// cannot keep stays; an answer left for another page stays for it.
+		serviceButtons: {target: '#signin-services-sample', steps: [async (out) => {
+			// A service's button: its mark at the start in a square as tall as the button, the words centred, a column one
+			// width, in both directions; a mark drawn as a block fills its inside; the square of the same side; busy keeps the
+			// mark and hides the words, held by a second busy and by away() until the page comes back from its cache; a
+			// rule with words between two lines. None of it was drawn, and a second busy on a button ended with the first.
+			const box = $('#signin-services-sample');
+			const [plain, sample, island] = $$('.vstack > .btn-service', box);
+			const squares = $$('.btn-service.btn-icon', box);
+			const near = (a, b) => Math.abs(a - b) <= 0.75;
+			const middle = (node) => {
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				const rect = range.getBoundingClientRect();
+				return (rect.left + rect.right) / 2;
+			};
+			const words = (button) => [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '');
+			const seen = {};
+			for (const dir of ['ltr', 'rtl']) {
+				box.dir = dir;
+				await settled();
+				const at = (button) => {
+					const whole = button.getBoundingClientRect();
+					const mark = $('.btn-service-mark', button).getBoundingClientRect();
+					return [Math.round(whole.height), Math.round(dir === 'ltr' ? mark.left - whole.left : whole.right - mark.right), Math.round(mark.height), near(middle(words(button)), (whole.left + whole.right) / 2)];
+				};
+				const rule = $('.hr-text', box);
+				seen[dir] = {
+					column: new Set([plain, sample, island].map((button) => Math.round(button.getBoundingClientRect().width))).size,
+					plain: at(plain),
+					island: at(island),
+					squares: squares.map((button) => {
+						const whole = button.getBoundingClientRect();
+						const mark = $('.btn-service-mark', button).getBoundingClientRect();
+						return Math.round(whole.width) + 'x' + Math.round(whole.height) + (near(mark.left + mark.width / 2, whole.left + whole.width / 2) ? ' centred' : ' off');
+					}),
+					rule: [getComputedStyle(rule, '::before').borderTopWidth, getComputedStyle(rule, '::after').borderTopWidth, near(middle(rule), (rule.getBoundingClientRect().left + rule.getBoundingClientRect().right) / 2)],
+				};
+			}
+			box.removeAttribute('dir');
+			seen.faded = getComputedStyle($('.btn-service-mark', squares[3])).opacity;
+			const hash = location.hash;
+			const going = sessionStorage.getItem('redz-ui.away');
+			let release = () => {};
+			const first = new Promise((done) => {
+				release = done;
+			});
+			const mark = $('.btn-service-mark', sample);
+			try {
+				REDZ.ui.busy(sample, first);
+				await settled();
+				await ended([sample]);
+				seen.busy = [getComputedStyle(sample).color, getComputedStyle(mark).visibility, getComputedStyle(mark).opacity, getComputedStyle(sample, '::after').content !== 'none'];
+				const left = REDZ.ui.away('probe', '#signin-services-sample', {}, {busy: sample});
+				release();
+				await first;
+				await settled();
+				seen.held = [left, sample.getAttribute('aria-busy'), sample.getAttribute('aria-disabled')];
+				dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+				await settled();
+				seen.back = [sample.getAttribute('aria-busy'), sample.getAttribute('aria-disabled')];
+			} finally {
+				release();
+				history.replaceState(history.state, '', location.pathname + location.search + hash);
+				if (going === null) {
+					sessionStorage.removeItem('redz-ui.away');
+				} else {
+					sessionStorage.setItem('redz-ui.away', going);
+				}
+			}
+			const tile = $('#signin-services-rows .icon-tile-xs');
+			seen.tiles = [getComputedStyle($('#signin-services-rows .icon-tile-sm')).backgroundColor, Math.round(tile.getBoundingClientRect().height), Math.round($('img', tile).getBoundingClientRect().height)];
+			const line = {column: 1, plain: [44, 11, 22, true], island: [44, 1, 42, true], squares: ['44x44 centred', '44x44 centred', '44x44 centred', '44x44 centred'], rule: ['1px', '1px', true]};
+			const want = {ltr: line, rtl: line, faded: '0.4', busy: ['rgba(0, 0, 0, 0)', 'visible', '1', true], held: [true, 'true', 'true'], back: [null, null], tiles: ['rgb(255, 255, 255)', 20, 15]};
+			if (say(seen) !== say(want)) {
+				out.push('the buttons of other services: ' + say(seen) + ', not ' + say(want) + ' - one width in a column, the mark in its square at the start in both directions and a block mark filling the inside, the words centred, squares of the same side, busy keeping the mark and held by away() until the page comes back, the rule\'s two lines, the light tile and the tile in a line of text');
+			}
+		}]},
 		phoneTrip: {target: '#signin-away-sample', steps: [async (out) => {
 			const frame = Object.assign(document.createElement('iframe'), {title: 'Probe: a sign-in elsewhere'});
 			frame.style.cssText = 'position: fixed; inset-block-start: 0; inset-inline-start: 0; inline-size: 400px; block-size: 300px; opacity: 0';

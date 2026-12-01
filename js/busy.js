@@ -33,6 +33,8 @@ const REGIONS = '.card, .card-body, .dialog-body, .drawer-body, .region, .app-ma
 const LIVE = '[aria-live], [role="status"], [role="alert"], [role="log"]';
 const CHECKS = 'input:is(.check, .radio, .switch)';
 const applying = new WeakMap();
+// A button's busy state while one or more promises hold it: the first sets it up, the last takes it down.
+const pressed = new WeakMap();
 let noted = null;
 
 /** The radios of the radio's group: those of its name in its form, or in the page outside a form. */
@@ -185,22 +187,29 @@ export const busy = (element, promise) => {
 	if (opener !== null && opener !== element && !opener.contains(element)) {
 		busy(opener, promise).catch(() => {});
 	}
-	const words = element.dataset.busy ?? '';
-	const kept = [...element.childNodes];
-	element.setAttribute('aria-busy', 'true');
-	take(element, 'busy');
-	if (words !== '') {
-		const lead = element.firstElementChild?.matches('.bi') ? element.firstElementChild : Object.assign(document.createElement('i'), {className: 'bi'});
-		lead.setAttribute('aria-hidden', 'true');
-		element.replaceChildren(lead, words);
-	}
-	const said = words === '' ? 0 : setTimeout(() => announce(words), SHOW);
-	return Promise.resolve(promise).finally(() => {
-		clearTimeout(said);
+	let state = pressed.get(element);
+	if (state === undefined) {
+		const words = element.dataset.busy ?? '';
+		state = {count: 0, words, kept: [...element.childNodes], said: words === '' ? 0 : setTimeout(() => announce(words), SHOW)};
+		pressed.set(element, state);
+		element.setAttribute('aria-busy', 'true');
 		if (words !== '') {
-			element.replaceChildren(...kept);
+			const lead = element.firstElementChild?.matches('.bi') ? element.firstElementChild : Object.assign(document.createElement('i'), {className: 'bi'});
+			lead.setAttribute('aria-hidden', 'true');
+			element.replaceChildren(lead, words);
 		}
-		element.removeAttribute('aria-busy');
+	}
+	state.count++;
+	take(element, 'busy');
+	return Promise.resolve(promise).finally(() => {
+		if (--state.count === 0) {
+			pressed.delete(element);
+			clearTimeout(state.said);
+			if (state.words !== '') {
+				element.replaceChildren(...state.kept);
+			}
+			element.removeAttribute('aria-busy');
+		}
 		leave(element, 'busy');
 	});
 };

@@ -791,13 +791,19 @@
 		}
 	});
 	document.addEventListener('click', (event) => {
+		const service = event.target instanceof Element ? event.target.closest('[data-docs-service]') : null;
+		if (service !== null && service.getAttribute('aria-busy') !== 'true' && globalThis.REDZ?.ui?.busy) {
+			REDZ.ui.busy(service, new Promise((done) => setTimeout(done, 2000)));
+		}
+	});
+	document.addEventListener('click', (event) => {
 		const button = event.target instanceof Element ? event.target.closest('[data-docs-away]') : null;
 		if (button === null || !globalThis.REDZ?.ui?.away) {
 			return;
 		}
 		history.replaceState(history.state, '', location.pathname + '#signin-away');
 		const code = base64urlOf(crypto.getRandomValues(new Uint8Array(6)));
-		if (!REDZ.ui.away('sample', new URL('../reference/demo/return.html?code=' + code + '&state=docs#extra=1', location.href).href, {note: 'kept in this tab'})) {
+		if (!REDZ.ui.away('sample', new URL('../reference/demo/return.html?code=' + code + '&state=docs#extra=1', location.href).href, {note: 'kept in this tab'}, {busy: button})) {
 			button.closest('.docs-example').querySelector('[data-docs-returned]').textContent = 'This tab cannot keep anything: the trip stays here';
 		}
 	});
