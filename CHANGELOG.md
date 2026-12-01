@@ -4,6 +4,20 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- A `table-stack` is cards at any width where it does not fit its room as a table, not only under 576 px of its region:
+  the library measures it as a table each time its room's width or its rows change, so it turns back as soon as the
+  room has its width again, at the same width it stacked at. A `table-stack` in a `table-scroll` scrolls from 576 px, its
+  held columns kept, and stacks only under it. Eight columns of fields and buttons ran past their card at 768, 1024 and
+  1280 px (the ERP's report: every table read row by row is to be cards, not a sideways scroll).
+
+### Added
+- `data-stacked` on a `table-stack` while it is cards, for either reason, set before the frame is drawn: a page that lays
+  its cards out further - a grid of its own in each card - selects on it and acts exactly when the library stacks it
+  (billing's report, which guessed a width of its own).
+
 ## 0.42.1 - 2026-12-01
 
 ### Fixed

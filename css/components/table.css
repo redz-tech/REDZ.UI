@@ -734,6 +734,157 @@
 		}
 	}
 
+	/* At any width, a table-stack that does not fit its room as a table: table-stack.js marks it data-stacked. The same
+	   rules as the block above, word for word; tools/build.php refuses them apart. */
+	@container region (width >= 576px) {
+		.table-stack:where([data-stacked]),
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot),
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr,
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > :is(td, th) {
+			display: block;
+		}
+
+		.table-stack:where([data-stacked]) > thead,
+		.table-stack:where([data-stacked]) > thead:has(:is(input, button, select, a[href])) > tr > :not(:has(:is(input, button, select, a[href]))) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			margin: -1px;
+			padding: 0;
+			border: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		.table-stack:where([data-stacked]) > thead:has(:is(input, button, select, a[href])) {
+			position: static;
+			display: block;
+			inline-size: auto;
+			block-size: auto;
+			margin: 0;
+			overflow: visible;
+			clip-path: none;
+			white-space: normal;
+		}
+
+		.table-stack:where([data-stacked]) > thead:has(:is(input, button, select, a[href])) > tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--redz-space-4) var(--redz-space-12);
+			padding: var(--redz-space-8) var(--redz-space-16);
+			border-block-end: 1px solid var(--redz-border);
+		}
+
+		.table.table-stack:where([data-stacked]) > thead > tr > :has(:is(input, button, select, a[href])) {
+			position: static;
+			display: block;
+			inline-size: auto;
+			padding: 0;
+			border: 0;
+			box-shadow: none;
+		}
+
+		.table.table-stack:where([data-stacked]) > thead > tr > .table-check:has(> :is(.check, input)) {
+			display: flex;
+			align-items: center;
+			gap: var(--redz-space-8);
+			margin-inline-end: auto;
+		}
+
+		.table-stack:where([data-stacked]) > thead > tr > .table-check[data-label]::after {
+			content: attr(data-label) / "";
+			font-size: var(--redz-fs-14);
+			font-weight: 400;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr {
+			position: relative;
+			border-block-end: 1px solid var(--redz-border);
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:is(:last-child, :has(+ .table-detail)) {
+			border-block-end: 0;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) + :is(tbody, tfoot) {
+			border-block-start: 1px solid var(--redz-border);
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) + .table-group-divider {
+			border-block-start: 2px solid var(--redz-border-strong);
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-end;
+			gap: var(--redz-space-12) var(--redz-space-16);
+			padding: var(--redz-space-12) var(--redz-space-16);
+		}
+
+		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > :is(td, th),
+		.table-scroll-first > .table-stack:where([data-stacked]) > * > tr:not(.table-group, .table-detail) > :first-child,
+		.table-scroll-last > .table-stack:where([data-stacked]) > * > tr:not(.table-group, .table-detail) > :last-child {
+			position: static;
+			padding: 0;
+			border: 0;
+			box-shadow: none;
+		}
+
+		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check:has(> label) {
+			position: relative;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > td:not([colspan="1"])[colspan] {
+			flex: 1 1 100%;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > th {
+			flex: 1 1 100%;
+			white-space: normal;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check {
+			align-self: flex-start;
+			inline-size: auto;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check + th {
+			flex-basis: calc(100% - 1rem - var(--redz-space-16));
+		}
+
+		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > .table-detail > td {
+			padding: 0 0 var(--redz-space-12);
+			border: 0;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > td[data-label] {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--redz-space-4);
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > td[data-label]:has(> :is(.form-check, .check, .switch):only-child) {
+			flex-direction: row;
+			align-items: center;
+			gap: var(--redz-space-8);
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr > td[data-label]::after {
+			content: attr(data-label) / "";
+			order: -1;
+			color: var(--redz-text-muted);
+			font-size: var(--redz-fs-12);
+		}
+
+		:where(.table-stack:where([data-stacked]) > :is(tbody, tfoot)) > tr {
+			background-color: var(--redz-row-bg, transparent);
+		}
+	}
+
 	@container region (width < 30rem) {
 		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail),
 		.table-stack > thead > tr {

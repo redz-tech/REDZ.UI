@@ -2301,7 +2301,8 @@ window.REDZ_BEHAVE = (() => {
 			const look = (id) => getComputedStyle($('label[for="' + id + '"]')).backgroundColor;
 			const before = [look('btn-segmented-week'), look('btn-segmented-day')];
 			$('label[for="btn-segmented-day"]').click();
-			await wait(300);
+			await settled();
+			await ended([$('label[for="btn-segmented-day"]'), $('label[for="btn-segmented-week"]')]);
 			const after = [$('#btn-segmented-day').checked, look('btn-segmented-day'), look('btn-segmented-week')];
 			if (before[0] === before[1] || !after[0] || after[1] !== before[0] || after[2] !== before[1]) {
 				out.push('a segmented choice draws the checked ' + say(before) + ' (checked, not), then after a click on Day ' + say(after));
@@ -4951,6 +4952,77 @@ window.REDZ_BEHAVE = (() => {
 			editor.remove();
 			if (lone.label !== '-' || Math.abs(lone.fill) > 1) {
 				out.push('a row of one cell across a table-stack takes no label and its card\'s whole width: ' + say(lone));
+			}
+		}]},
+		stackFit: {target: '#table-stacked-wide', steps: [async (out) => {
+			// A table-stack that does not fit its room stacks at any width, as under 576 px, and turns back at the same width
+			// as the room grows; one in a table-scroll scrolls. Stacked, for either reason, it carries data-stacked. Eight
+			// columns of fields ran past their card at 768 to 1280 px.
+			const head = '<thead><tr><th scope="col">Guest</th>' + Array.from({length: 7}, (_, i) => '<th scope="col">Field ' + (i + 1) + '</th>').join('') + '</tr></thead>';
+			const row = (name) => '<tr><th scope="row">' + name + '</th>' + Array.from({length: 7}, (_, i) => '<td><input class="form-control form-control-sm w-120" type="text" name="fit-' + name + '-' + i + '" aria-label="Field ' + (i + 1) + ': ' + name + '"></td>').join('') + '</tr>';
+			const rows = '<tbody>' + row('One') + row('Two') + '</tbody>';
+			const box = document.createElement('div');
+			box.innerHTML = trusted('<section class="card"><table class="table table-stack">' + head + rows + '</table></section>'
+				+ '<section class="card"><div class="table-scroll"><table class="table table-stack">' + head + rows + '</table></div></section>'
+				+ '<section class="card"><table class="table">' + head + rows + '</table></section>');
+			$('#table-stacked-wide').append(box);
+			const [table, scrolled, plain] = $$('table', box);
+			const errors = [];
+			const heard = (event) => errors.push(String(event.message));
+			window.addEventListener('error', heard);
+			const look = (one) => {
+				const line = one.tBodies[0].rows[0];
+				const cell = line.cells[1];
+				const style = (element, pseudo) => {
+					const all = getComputedStyle(element, pseudo);
+					return ['display', 'position', 'flex-wrap', 'gap', 'padding-top', 'padding-inline-start', 'border-bottom-width'].map((name) => all.getPropertyValue(name)).join(' ');
+				};
+				return [style(one), style(one.tHead), style(line), style(line.cells[0]), style(cell), getComputedStyle(cell, '::after').content].join(' | ');
+			};
+			const state = async (width) => {
+				box.style.inlineSize = width + 'px';
+				await settled();
+				await settled();
+				const first = table.hasAttribute('data-stacked');
+				await settled();
+				const room = table.parentElement.clientWidth;
+				const stacked = getComputedStyle(table).display === 'block';
+				return {stacked, marked: table.hasAttribute('data-stacked') === stacked, steady: first === table.hasAttribute('data-stacked'), wide: plain.getBoundingClientRect().width > room + 0.5};
+			};
+			const seen = {};
+			for (const width of [1400, 800]) {
+				const now = await state(width);
+				seen[width] = {stacked: now.stacked, marked: now.marked, scrolled: getComputedStyle(scrolled).display + (scrolled.hasAttribute('data-stacked') ? ' marked' : ''), overflow: Math.round(table.getBoundingClientRect().width - table.parentElement.clientWidth)};
+			}
+			const fitted = look(table);
+			const small = await state(500);
+			seen[500] = {stacked: small.stacked, marked: small.marked, scrolled: getComputedStyle(scrolled).display + (scrolled.hasAttribute('data-stacked') ? ' marked' : '')};
+			const narrow = look(table);
+			const down = [];
+			const up = [];
+			const wrong = [];
+			for (const [list, widths] of [[down, [1300, 1250, 1200, 1150, 1100, 1050, 1000, 950, 900, 850, 800, 750, 700, 650, 600]], [up, [600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300]]]) {
+				for (const width of widths) {
+					const now = await state(width);
+					if (now.stacked) {
+						list.push(width);
+					}
+					if (now.stacked !== now.wide || !now.steady || !now.marked) {
+						wrong.push(width + ': ' + say(now));
+					}
+				}
+			}
+			window.removeEventListener('error', heard);
+			box.remove();
+			const want = {500: {stacked: true, marked: true, scrolled: 'block marked'}, 800: {stacked: true, marked: true, scrolled: 'table', overflow: 0}, 1400: {stacked: false, marked: true, scrolled: 'table', overflow: 0}};
+			if (say(seen) !== say(want)) {
+				out.push('eight columns of fields in a card: ' + say(seen) + ', not ' + say(want) + ' - cards at 500 px, cards at 800 px inside the card, a table at 1400 px, data-stacked exactly on cards, the one in a table-scroll cards only under 576 px');
+			}
+			if (fitted !== narrow) {
+				out.push('a table-stack stacked as it does not fit at 800 px looks other than one stacked under 576 px: ' + say(fitted) + ' against ' + say(narrow));
+			}
+			if (say(down) !== say([...up].reverse()) || wrong.length > 0 || errors.length > 0) {
+				out.push('narrowed from 1300 to 600 px and widened back, a table-stack stacks at ' + say(down) + ' and at ' + say([...up].reverse()) + ', the same widths, each where it does not fit as a table and steady: ' + say(wrong) + '; errors: ' + say(errors));
 			}
 		}]},
 		// A band paints in its rows' layer: a shadow from the row above falls under the band as a whole, never under its end words alone.

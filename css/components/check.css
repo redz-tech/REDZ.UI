@@ -213,6 +213,17 @@
 				inset: min(0px, (100% - 2.75rem) / 2);
 			}
 		}
+
+		/* The same for a table-stack stacked as it does not fit; tools/build.php refuses the two apart. */
+		@container region (width >= 576px) {
+			.table-stack:where([data-stacked]) :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"]) {
+				position: relative;
+			}
+
+			.table-stack:where([data-stacked]) :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])::after {
+				inset: min(0px, (100% - 2.75rem) / 2);
+			}
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

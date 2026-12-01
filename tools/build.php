@@ -1029,6 +1029,29 @@ function BUILD__MixCheck(): array
 }
 
 /**
+ * A table-stack that does not fit its room stacks at any width, marked data-stacked: each stylesheet's blocks for a
+ * region under 576 px that name .table-stack come again, in its blocks for a region of 576 px and over, on
+ * .table-stack:where([data-stacked]), rule for rule. Answers what is wrong.
+ * @return list<string>
+ */
+function BUILD__StackCheck(): array
+{
+	$squeeze = fn(string $css): string => trim((string)preg_replace('~\s+~', ' ', $css));
+	$named = fn(array $bodies): array => array_values(array_filter($bodies, fn(string $body): bool => preg_match('~\.table-stack(?![\w-])~', $body) === 1));
+	$wrong = [];
+	foreach (array_merge(...array_map(fn(string $pattern): array => glob(BUILD_ROOT . '/' . $pattern) ?: [], BUILD_STYLES)) as $file) {
+		$css = (string)preg_replace('~/\*.*?\*/~s', '', (string)file_get_contents($file));
+		[$narrow] = BUILD__MediaBlocks($css, '@container region (width < 576px)');
+		[$wide] = BUILD__MediaBlocks($css, '@container region (width >= 576px)');
+		$want = array_map(fn(string $body): string => $squeeze((string)preg_replace('~\.table-stack(?![\w-])~', '.table-stack:where([data-stacked])', $body)), $named($narrow));
+		if ($want !== array_map($squeeze, $named($wide))) {
+			$wrong[] = substr($file, strlen(BUILD_ROOT) + 1) . '  its @container region (width >= 576px) blocks are not its table-stack blocks under 576 px on .table-stack:where([data-stacked]), rule for rule';
+		}
+	}
+	return $wrong;
+}
+
+/**
  * Every formatter of the browser's Intl in a script takes locales() of js/text.js - the page's language, then English:
  * given the page's language alone, one the browser has no data of (Burmese, Lao and Khmer in Chrome) takes the
  * browser's own, and a Burmese page said "5 hours ago" in Russian in a Russian browser. Answers what is wrong.
@@ -1230,7 +1253,7 @@ function BUILD__Main(array $argv): int
 	$check = in_array('--check', $argv, true);
 	$alone = $check && in_array('--files', $argv, true);
 	$vocab = BUILD__Vocabulary();
-	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
+	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__StackCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
 	if ($wrong !== []) {
 		fwrite(STDERR, implode("\n", $wrong) . "\n");
 		return 1;

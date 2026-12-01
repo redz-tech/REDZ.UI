@@ -33,9 +33,10 @@ where the meaning is the same, and like the platform where Bootstrap 6 moved ont
    from classes, `<progress>` / `<meter>`, or the module's CSS.
 8. A module's own classes carry its prefix: `orders-summary`, never a bare name that could collide.
 9. A screen does not scroll sideways. A table read row by row - fields to fill, a list to act on - takes `table-stack`:
-   on a phone each row is a card, with its column heads' words over its cells. Keep `table-scroll` for a table read
-   across its columns, such as figures compared by day, and only where the product's owner agreed that this screen
-   scrolls sideways; the library then shows by itself that it does. A row's terms that do not fit its columns go in a
+   on a phone, and at any width where it does not fit, each row is a card with its column heads' words over its
+   cells; `data-stacked` marks it then. Keep `table-scroll` for a table read across its columns, such as figures
+   compared by day, and only where the product's owner agreed that this screen scrolls sideways; the library then
+   shows by itself that it does. A row's terms that do not fit its columns go in a
    `table-detail` row under it, which stays in sight whatever the table's width.
 
 ## The page
