@@ -4,6 +4,14 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A `nav-overflow` placed straight in a card lines up with the card header's padding, as a plain `nav` there does: its
+  first link starts where the header's words start, and its "More" button keeps at least that room at the other end. It
+  lay against the card's edge (the ERP's report: every tab bar of the ERP folds since December 1). The card page shows one.
+- The views of the demo list fold into "More", as a `nav-overflow`, where they ran sideways at a phone's width.
+
 ## 0.42.0 - 2026-12-01
 
 ### Changed

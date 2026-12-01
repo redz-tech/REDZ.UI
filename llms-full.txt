@@ -5414,7 +5414,7 @@ A product tints the head of every card with `--redz-card-header-bg`.
 
 ### Tabs on a card
 
-A `nav` placed straight in the card lines up with the header's padding.
+A `nav` placed straight in the card lines up with the header's padding, and so does a [`nav-overflow`](nav.md#nav-overflow) around one: the links that do not fit fold into its “More” button, which keeps the same room at the end.
 
 ```html
 <section class="card" aria-labelledby="card-tabs-title">
@@ -5425,6 +5425,22 @@ A `nav` placed straight in the card lines up with the header's padding.
 	</div>
 	<div class="card-body" id="card-tabs-panel-1" role="tabpanel" aria-labelledby="card-tabs-1" tabindex="0"><p>A day at sea: snorkelling at two reefs, lunch on the boat.</p></div>
 	<div class="card-body" id="card-tabs-panel-2" role="tabpanel" aria-labelledby="card-tabs-2" tabindex="0" hidden><p>Adults 2,500 · children 1,900.</p></div>
+</section>
+```
+
+```html
+<section class="card max-w-320" aria-labelledby="card-tabs-folding-title">
+	<div class="card-header"><h2 id="card-tabs-folding-title">Bookings</h2></div>
+	<nav class="nav-overflow" aria-label="Booking views">
+		<div class="nav nav-underline">
+			<a class="nav-link" href="#card-tabs-folding" aria-current="page">All<span class="badge">48</span></a>
+			<a class="nav-link" href="#card-tabs-folding">Today<span class="badge">6</span></a>
+			<a class="nav-link" href="#card-tabs-folding">Unpaid<span class="badge badge-subtle-warning">3</span></a>
+			<a class="nav-link" href="#card-tabs-folding">Cancelled<span class="badge">2</span></a>
+			<a class="nav-link" href="#card-tabs-folding">Archive</a>
+		</div>
+	</nav>
+	<div class="card-body"><p>48 bookings this month.</p></div>
 </section>
 ```
 

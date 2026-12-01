@@ -203,7 +203,7 @@
 &lt;/div&gt;</code></pre></div>
 
 					<h3>Tabs on a card</h3>
-					<p>A <code>nav</code> placed straight in the card lines up with the header's padding.</p>
+					<p>A <code>nav</code> placed straight in the card lines up with the header's padding, and so does a <a href="nav.html#nav-overflow"><code>nav-overflow</code></a> around one: the links that do not fit fold into its “More” button, which keeps the same room at the end.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="card-tabs">
 						<section class="card" aria-labelledby="card-tabs-title">
 							<div class="card-header"><h2 id="card-tabs-title">North Bay</h2></div>
@@ -223,6 +223,34 @@
 	&lt;/div&gt;
 	&lt;div class="card-body" id="card-tabs-panel-1" role="tabpanel" aria-labelledby="card-tabs-1" tabindex="0"&gt;&lt;p&gt;A day at sea: snorkelling at two reefs, lunch on the boat.&lt;/p&gt;&lt;/div&gt;
 	&lt;div class="card-body" id="card-tabs-panel-2" role="tabpanel" aria-labelledby="card-tabs-2" tabindex="0" hidden&gt;&lt;p&gt;Adults 2,500 · children 1,900.&lt;/p&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre></div>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="card-tabs-folding">
+						<section class="card max-w-320" aria-labelledby="card-tabs-folding-title">
+							<div class="card-header"><h2 id="card-tabs-folding-title">Bookings</h2></div>
+							<nav class="nav-overflow" aria-label="Booking views">
+								<div class="nav nav-underline">
+									<a class="nav-link" href="#card-tabs-folding" aria-current="page">All<span class="badge">48</span></a>
+									<a class="nav-link" href="#card-tabs-folding">Today<span class="badge">6</span></a>
+									<a class="nav-link" href="#card-tabs-folding">Unpaid<span class="badge badge-subtle-warning">3</span></a>
+									<a class="nav-link" href="#card-tabs-folding">Cancelled<span class="badge">2</span></a>
+									<a class="nav-link" href="#card-tabs-folding">Archive</a>
+								</div>
+							</nav>
+							<div class="card-body"><p>48 bookings this month.</p></div>
+						</section>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;section class="card max-w-320" aria-labelledby="card-tabs-folding-title"&gt;
+	&lt;div class="card-header"&gt;&lt;h2 id="card-tabs-folding-title"&gt;Bookings&lt;/h2&gt;&lt;/div&gt;
+	&lt;nav class="nav-overflow" aria-label="Booking views"&gt;
+		&lt;div class="nav nav-underline"&gt;
+			&lt;a class="nav-link" href="#card-tabs-folding" aria-current="page"&gt;All&lt;span class="badge"&gt;48&lt;/span&gt;&lt;/a&gt;
+			&lt;a class="nav-link" href="#card-tabs-folding"&gt;Today&lt;span class="badge"&gt;6&lt;/span&gt;&lt;/a&gt;
+			&lt;a class="nav-link" href="#card-tabs-folding"&gt;Unpaid&lt;span class="badge badge-subtle-warning"&gt;3&lt;/span&gt;&lt;/a&gt;
+			&lt;a class="nav-link" href="#card-tabs-folding"&gt;Cancelled&lt;span class="badge"&gt;2&lt;/span&gt;&lt;/a&gt;
+			&lt;a class="nav-link" href="#card-tabs-folding"&gt;Archive&lt;/a&gt;
+		&lt;/div&gt;
+	&lt;/nav&gt;
+	&lt;div class="card-body"&gt;&lt;p&gt;48 bookings this month.&lt;/p&gt;&lt;/div&gt;
 &lt;/section&gt;</code></pre></div>
 
 					<h3>A grid of cards</h3>

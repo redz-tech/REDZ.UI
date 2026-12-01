@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="demo.css">
 	<script src="demo.js"></script>
 	<script type="module" src="../../dist/js/redz-ui.min.js"></script>
-	<script type="application/json" id="redz-ui-text">{"close": "Close", "confirm.ok": "OK", "confirm.cancel": "Cancel", "busy": "Loading…"}</script>
+	<script type="application/json" id="redz-ui-text">{"close": "Close", "confirm.ok": "OK", "confirm.cancel": "Cancel", "busy": "Loading…", "more": "More"}</script>
 </head>
 <body>
 	<div class="app">
@@ -91,13 +91,15 @@
 				</div>
 
 				<section class="card" aria-label="Excursions">
-					<nav class="nav nav-underline" aria-label="List views">
-						<a class="nav-link" href="#" aria-current="page">All<span class="badge">28</span></a>
-						<a class="nav-link" href="#">Need attention<span class="badge badge-subtle-warning">3</span></a>
-						<a class="nav-link" href="#">Drafts<span class="badge">2</span></a>
-						<a class="nav-link" href="#">Translation outdated<span class="badge badge-subtle-warning">2</span></a>
-						<a class="nav-link" href="#">Scheduled<span class="badge">1</span></a>
-						<a class="nav-link" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i>Save view</a>
+					<nav class="nav-overflow" aria-label="List views">
+						<div class="nav nav-underline">
+							<a class="nav-link" href="#" aria-current="page">All<span class="badge">28</span></a>
+							<a class="nav-link" href="#">Need attention<span class="badge badge-subtle-warning">3</span></a>
+							<a class="nav-link" href="#">Drafts<span class="badge">2</span></a>
+							<a class="nav-link" href="#">Translation outdated<span class="badge badge-subtle-warning">2</span></a>
+							<a class="nav-link" href="#">Scheduled<span class="badge">1</span></a>
+							<a class="nav-link" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i>Save view</a>
+						</div>
 					</nav>
 					<div class="card-header">
 						<div class="form-adorn">

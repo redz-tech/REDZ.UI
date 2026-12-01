@@ -84,7 +84,7 @@
 		border-block-start: 1px solid var(--redz-border);
 	}
 
-	.card > .nav {
+	.card > :is(.nav, .nav-overflow) {
 		padding-inline: var(--redz-space-16);
 	}
 

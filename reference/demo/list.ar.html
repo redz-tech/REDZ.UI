@@ -8,7 +8,7 @@
 	<link rel="stylesheet" href="demo.css">
 	<script src="demo.js"></script>
 	<script type="module" src="../../dist/js/redz-ui.min.js"></script>
-	<script type="application/json" id="redz-ui-text">{"close":"إغلاق","confirm.ok":"موافق","confirm.cancel":"إلغاء","busy":"جارٍ التحميل…"}</script>
+	<script type="application/json" id="redz-ui-text">{"close":"إغلاق","confirm.ok":"موافق","confirm.cancel":"إلغاء","busy":"جارٍ التحميل…","more":"المزيد"}</script>
 </head>
 <body>
 	<div class="app">
@@ -90,13 +90,15 @@
 				</div>
 
 				<section class="card" aria-label="الرحلات">
-					<nav class="nav nav-underline" aria-label="طرق عرض القائمة">
-						<a class="nav-link" href="#" aria-current="page">الكل<span class="badge">28</span></a>
-						<a class="nav-link" href="#">تحتاج إلى انتباه<span class="badge badge-subtle-warning">3</span></a>
-						<a class="nav-link" href="#">المسودات<span class="badge">2</span></a>
-						<a class="nav-link" href="#">ترجمة قديمة<span class="badge badge-subtle-warning">2</span></a>
-						<a class="nav-link" href="#">مجدول<span class="badge">1</span></a>
-						<a class="nav-link" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i>حفظ طريقة العرض</a>
+					<nav class="nav-overflow" aria-label="طرق عرض القائمة">
+						<div class="nav nav-underline">
+							<a class="nav-link" href="#" aria-current="page">الكل<span class="badge">28</span></a>
+							<a class="nav-link" href="#">تحتاج إلى انتباه<span class="badge badge-subtle-warning">3</span></a>
+							<a class="nav-link" href="#">المسودات<span class="badge">2</span></a>
+							<a class="nav-link" href="#">ترجمة قديمة<span class="badge badge-subtle-warning">2</span></a>
+							<a class="nav-link" href="#">مجدول<span class="badge">1</span></a>
+							<a class="nav-link" href="#"><i class="bi bi-plus-lg" aria-hidden="true"></i>حفظ طريقة العرض</a>
+						</div>
 					</nav>
 					<div class="card-header">
 						<div class="form-adorn">

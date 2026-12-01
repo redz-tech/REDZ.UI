@@ -2685,6 +2685,40 @@ window.REDZ_BEHAVE = (() => {
 			stage.remove();
 			history.replaceState(history.state, '', home);
 		}]},
+		cardNav: {target: '#card-tabs-folding', steps: [async (out) => {
+			// A nav placed straight in a card starts where the header's words start, folding or not, and a folding nav's More
+			// button keeps at least as much room at the other end. A nav-overflow there lay against the card's edge.
+			const card = document.createElement('section');
+			card.className = 'card';
+			const links = ['Overview', 'Program', 'Prices', 'Dates', 'Pickup', 'Reviews'].map((word) => '<a class="nav-link" href="#card-tabs-folding">' + word + '</a>').join('');
+			card.innerHTML = trusted('<div class="card-header"><h2>Views</h2></div><nav class="nav nav-underline" aria-label="Plain">' + links + '</nav><nav class="nav-overflow" aria-label="Folding"><div class="nav nav-underline">' + links + '</div></nav>');
+			card.style.inlineSize = '260px';
+			$('#card-tabs-folding').append(card);
+			const seen = {};
+			const want = {};
+			for (const dir of ['ltr', 'rtl']) {
+				card.dir = dir;
+				await settled();
+				await settled();
+				const box = card.getBoundingClientRect();
+				const start = (element) => {
+					const rect = element.getBoundingClientRect();
+					return Math.round(dir === 'ltr' ? rect.left - box.left : box.right - rect.right);
+				};
+				const end = (element) => {
+					const rect = element.getBoundingClientRect();
+					return Math.round(dir === 'ltr' ? box.right - rect.right : rect.left - box.left);
+				};
+				const header = start($('h2', card));
+				const toggle = $('.nav-overflow-toggle', card);
+				seen[dir] = {plain: start($(':scope > .nav > .nav-link', card)), folding: start($('.nav-overflow .nav-link', card)), more: toggle === null || toggle.hidden ? 'none' : end(toggle) >= header};
+				want[dir] = {plain: header, folding: header, more: true};
+			}
+			card.remove();
+			if (say(seen) !== say(want)) {
+				out.push('a nav straight in a card: ' + say(seen) + ', not ' + say(want) + ' - the first link of a plain and of a folding nav where the header\'s words start, the More button no nearer the other edge, in both directions');
+			}
+		}]},
 		overflowFocus: {target: '#nav-overflow', steps: [async (out) => {
 			const stage = Object.assign(document.createElement('div'), {className: 'nav-overflow', innerHTML: trusted('<nav class="nav" aria-label="Focus">' + ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((word) => '<a class="nav-link" href="#nav-overflow">' + word + '<span class="badge">1</span></a>').join('') + '</nav>')});
 			stage.style.inlineSize = '180px';
