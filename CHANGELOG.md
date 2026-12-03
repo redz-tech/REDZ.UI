@@ -4,6 +4,15 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- A table's head wraps between its words where the table is short of room, as Bootstrap's does: a head held one line,
+  so a table's least width held on its heads' words, and a `table-stack` of short values under long heads turned into
+  cards on a wide screen (redz-build's order: a hub's nine columns of one-digit badges were cards at 1280 px). While the
+  room allows, each column is as wide as its longest line and nothing wraps; `text-nowrap` keeps a head on one line.
+  The heads stand on the bottom line, by their columns' values, and a sort's mark stays with its last word.
+
 ## 0.45.0 - 2026-12-01
 
 ### Added

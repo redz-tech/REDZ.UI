@@ -417,6 +417,22 @@ Rates with four fields, a switch and two buttons in a row need more room as a ta
 </section>
 ```
 
+A head's words wrap where the table is short of room, so a table of short values under long heads stays a table - here in a 640 px card, where heads on one line would turn it into cards: while the room allows, each column is as wide as its longest line and nothing wraps. The heads stand on the bottom line, by their column's values, and a sort's mark stays with its last word; `text-nowrap` keeps a head on one line.
+
+```html
+<section class="card max-w-640" aria-labelledby="table-head-wrap-title">
+	<div class="card-header"><h2 class="fs-14" id="table-head-wrap-title">Front desks</h2></div>
+	<table class="table table-stack">
+		<thead><tr><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="desk">Desk</button></th><th scope="col" class="text-end" aria-sort="none"><button class="table-sort" type="button" value="errors">Errors since midnight</button></th><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="check">Last full system check</button></th><th scope="col" class="text-end" aria-sort="none"><button class="table-sort" type="button" value="disk">Free disk space</button></th><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="seen">Last seen online</button></th></tr></thead>
+		<tbody>
+			<tr><th scope="row">North Bay</th><td class="text-end"><span class="badge badge-danger">3</span></td><td><span class="badge badge-subtle-success">OK</span></td><td class="text-end tabular-nums">18 GB</td><td>Now</td></tr>
+			<tr><th scope="row">Main Island</th><td class="text-end"><span class="badge badge-secondary">0</span></td><td><span class="badge badge-subtle-success">OK</span></td><td class="text-end tabular-nums">212 GB</td><td>Now</td></tr>
+			<tr><th scope="row">Turtle Cove</th><td class="text-end"><span class="badge badge-secondary">0</span></td><td><span class="badge badge-subtle-warning">Late</span></td><td class="text-end tabular-nums">96 GB</td><td>Yesterday</td></tr>
+		</tbody>
+	</table>
+</section>
+```
+
 A head that holds controls - a `table-check` with `data-select-all`, a `table-sort` - stands as a bar above the cards, one band in the head's ground (`--redz-table-head-bg`): its controls in a row, the select all with the words of its check's label or `aria-label`, the head's other cells kept for a screen reader alone. Hidden whole, the head's controls took the focus out of sight, and a phone could neither select all nor sort.
 
 ```html

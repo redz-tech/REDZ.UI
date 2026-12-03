@@ -813,6 +813,31 @@
 		&lt;/tbody&gt;
 	&lt;/table&gt;
 &lt;/section&gt;</code></pre></div>
+					<p>A head's words wrap where the table is short of room, so a table of short values under long heads stays a table - here in a 640 px card, where heads on one line would turn it into cards: while the room allows, each column is as wide as its longest line and nothing wraps. The heads stand on the bottom line, by their column's values, and a sort's mark stays with its last word; <code>text-nowrap</code> keeps a head on one line.</p>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="table-head-wrap">
+						<section class="card max-w-640" aria-labelledby="table-head-wrap-title">
+							<div class="card-header"><h2 class="fs-14" id="table-head-wrap-title">Front desks</h2></div>
+							<table class="table table-stack">
+								<thead><tr><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="desk">Desk</button></th><th scope="col" class="text-end" aria-sort="none"><button class="table-sort" type="button" value="errors">Errors since midnight</button></th><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="check">Last full system check</button></th><th scope="col" class="text-end" aria-sort="none"><button class="table-sort" type="button" value="disk">Free disk space</button></th><th scope="col" aria-sort="none"><button class="table-sort" type="button" value="seen">Last seen online</button></th></tr></thead>
+								<tbody>
+									<tr><th scope="row">North Bay</th><td class="text-end"><span class="badge badge-danger">3</span></td><td><span class="badge badge-subtle-success">OK</span></td><td class="text-end tabular-nums">18 GB</td><td>Now</td></tr>
+									<tr><th scope="row">Main Island</th><td class="text-end"><span class="badge badge-secondary">0</span></td><td><span class="badge badge-subtle-success">OK</span></td><td class="text-end tabular-nums">212 GB</td><td>Now</td></tr>
+									<tr><th scope="row">Turtle Cove</th><td class="text-end"><span class="badge badge-secondary">0</span></td><td><span class="badge badge-subtle-warning">Late</span></td><td class="text-end tabular-nums">96 GB</td><td>Yesterday</td></tr>
+								</tbody>
+							</table>
+						</section>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;section class="card max-w-640" aria-labelledby="table-head-wrap-title"&gt;
+	&lt;div class="card-header"&gt;&lt;h2 class="fs-14" id="table-head-wrap-title"&gt;Front desks&lt;/h2&gt;&lt;/div&gt;
+	&lt;table class="table table-stack"&gt;
+		&lt;thead&gt;&lt;tr&gt;&lt;th scope="col" aria-sort="none"&gt;&lt;button class="table-sort" type="button" value="desk"&gt;Desk&lt;/button&gt;&lt;/th&gt;&lt;th scope="col" class="text-end" aria-sort="none"&gt;&lt;button class="table-sort" type="button" value="errors"&gt;Errors since midnight&lt;/button&gt;&lt;/th&gt;&lt;th scope="col" aria-sort="none"&gt;&lt;button class="table-sort" type="button" value="check"&gt;Last full system check&lt;/button&gt;&lt;/th&gt;&lt;th scope="col" class="text-end" aria-sort="none"&gt;&lt;button class="table-sort" type="button" value="disk"&gt;Free disk space&lt;/button&gt;&lt;/th&gt;&lt;th scope="col" aria-sort="none"&gt;&lt;button class="table-sort" type="button" value="seen"&gt;Last seen online&lt;/button&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+		&lt;tbody&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;North Bay&lt;/th&gt;&lt;td class="text-end"&gt;&lt;span class="badge badge-danger"&gt;3&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class="badge badge-subtle-success"&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;td class="text-end tabular-nums"&gt;18 GB&lt;/td&gt;&lt;td&gt;Now&lt;/td&gt;&lt;/tr&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;Main Island&lt;/th&gt;&lt;td class="text-end"&gt;&lt;span class="badge badge-secondary"&gt;0&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class="badge badge-subtle-success"&gt;OK&lt;/span&gt;&lt;/td&gt;&lt;td class="text-end tabular-nums"&gt;212 GB&lt;/td&gt;&lt;td&gt;Now&lt;/td&gt;&lt;/tr&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;Turtle Cove&lt;/th&gt;&lt;td class="text-end"&gt;&lt;span class="badge badge-secondary"&gt;0&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span class="badge badge-subtle-warning"&gt;Late&lt;/span&gt;&lt;/td&gt;&lt;td class="text-end tabular-nums"&gt;96 GB&lt;/td&gt;&lt;td&gt;Yesterday&lt;/td&gt;&lt;/tr&gt;
+		&lt;/tbody&gt;
+	&lt;/table&gt;
+&lt;/section&gt;</code></pre></div>
 					<p>A head that holds controls - a <code>table-check</code> with <code>data-select-all</code>, a <code>table-sort</code> - stands as a bar above the cards, one band in the head's ground (<code>--redz-table-head-bg</code>): its controls in a row, the select all with the words of its check's label or <code>aria-label</code>, the head's other cells kept for a screen reader alone. Hidden whole, the head's controls took the focus out of sight, and a phone could neither select all nor sort.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="table-stacked-head">
 						<section class="card max-w-360" aria-labelledby="table-stacked-head-title" data-select="rows">

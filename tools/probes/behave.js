@@ -4939,6 +4939,54 @@ window.REDZ_BEHAVE = (() => {
 				out.push('counts in a menu and a text button: ' + say(seen) + ', not ' + say(want) + ' - the words of every item at one start, the counts at one end, the check before the chosen item\'s words and its room before the others\', in both directions; the room in the language group alone; the button\'s count compact, in line with its icon');
 			}
 		}]},
+		headWrap: {target: '#table-head-wrap', steps: [async (out) => {
+			// A head's words wrap where the table is short of room, so short values under long heads stay a table in a 640 px
+			// card; the heads stand on one bottom line; a sort's mark stays beside the last word, in both directions; with
+			// room no head wraps. The heads kept one line each, and the table turned into cards.
+			const card = $('#table-head-wrap .card');
+			const table = $('table', card);
+			const buttons = $$('thead .table-sort', table);
+			const rows = (button) => {
+				const range = document.createRange();
+				range.selectNodeContents(button.firstChild);
+				return [...range.getClientRects()].filter((rect) => rect.width > 0);
+			};
+			const lines = (button) => new Set(rows(button).map((rect) => Math.round(rect.top))).size;
+			const look = () => {
+				const bottoms = buttons.map((button) => button.getBoundingClientRect().bottom);
+				return {
+					stacked: table.hasAttribute('data-stacked'),
+					wrapped: buttons.some((button) => lines(button) > 1),
+					bottoms: Math.max(...bottoms) - Math.min(...bottoms) <= 1,
+					marks: buttons.every((button) => button.getBoundingClientRect().bottom - rows(button).at(-1).bottom < 6),
+				};
+			};
+			const seen = {};
+			try {
+				card.style.inlineSize = '640px';
+				for (const dir of ['ltr', 'rtl']) {
+					card.dir = dir;
+					await settled();
+					await settled();
+					seen[dir] = look();
+				}
+				card.dir = '';
+				card.style.maxInlineSize = 'none';
+				card.style.inlineSize = '1100px';
+				await settled();
+				await settled();
+				seen.wide = {stacked: table.hasAttribute('data-stacked'), lines: [...new Set(buttons.map(lines))]};
+			} finally {
+				card.dir = '';
+				card.style.inlineSize = '';
+				card.style.maxInlineSize = '';
+			}
+			const narrow = {stacked: false, wrapped: true, bottoms: true, marks: true};
+			const want = {ltr: narrow, rtl: narrow, wide: {stacked: false, lines: [1]}};
+			if (say(seen) !== say(want)) {
+				out.push('heads that wrap: ' + say(seen) + ', not ' + say(want) + ' - a table in a 640 px card with its heads wrapped, on one bottom line, each sort mark beside its last word, in both directions; one line each with room');
+			}
+		}]},
 		stackBand: {target: '#table-stacked-head', steps: [async (out) => {
 			// A stacked table's head bar is one band in the head's ground, its cells on it; a cell that holds nothing takes no
 			// line in its card and stays in the table. Each cell of the bar wore the ground alone, and an empty cell showed its
