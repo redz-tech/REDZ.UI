@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.46.0 - 2026-12-04
 
 ### Changed
 - A table's head wraps between its words where the table is short of room, as Bootstrap's does: a head held one line,
