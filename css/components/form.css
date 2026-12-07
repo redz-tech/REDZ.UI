@@ -1,6 +1,7 @@
 @layer components {
 	.form-field {
 		display: grid;
+		grid-template-columns: 100%;
 		align-content: start;
 		gap: var(--redz-space-4);
 	}

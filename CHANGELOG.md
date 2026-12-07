@@ -4,6 +4,14 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A form field holds its parts within its width: its one column took the width of its widest part that does not wrap,
+  so a date's face with its weekday's name, or any line kept whole, ran past a phone's card and pushed the page sideways
+  (the tourism pack's report: a period's face at 390 px). In a row of fields a field still takes the width its parts
+  need.
+
 ## 0.46.0 - 2026-12-04
 
 ### Changed

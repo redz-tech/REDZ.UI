@@ -4939,6 +4939,51 @@ window.REDZ_BEHAVE = (() => {
 				out.push('counts in a menu and a text button: ' + say(seen) + ', not ' + say(want) + ' - the words of every item at one start, the counts at one end, the check before the chosen item\'s words and its room before the others\', in both directions; the room in the language group alone; the button\'s count compact, in line with its icon');
 			}
 		}]},
+		fieldFit: {target: '#calendar-date-field', steps: [async (out) => {
+			// A form field holds its parts within its width: a day's face with its weekday's name, a select with a long
+			// option, a line that does not wrap; in a row of fields it keeps the width its parts need. A field's one column
+			// took its widest part's width, and a long face ran past the card and pushed the page sideways on a phone.
+			const field = $('#calendar-date-field .form-field:has(#calendar-date-due)');
+			const day = $('#calendar-date-due');
+			const was = day.getAttribute('value');
+			const el = (tag, className, ...parts) => {
+				const one = Object.assign(document.createElement(tag), {className});
+				one.append(...parts);
+				return one;
+			};
+			const pick = (words) => el('select', 'form-select', Object.assign(document.createElement('option'), {textContent: words}));
+			const made = el('div', '',
+				el('div', 'form-field', pick('A room with a sea view, a balcony and two beds for a family')),
+				el('div', 'form-field', el('span', 'text-nowrap', 'A line of words that does not wrap at all in its field')),
+				el('div', 'hstack gap-8', el('div', 'form-field', pick('Breakfast and dinner every day'))));
+			$$('select', made).forEach((one, at) => one.setAttribute('aria-label', 'Probe ' + at));
+			field.after(made);
+			const seen = {};
+			try {
+				day.setAttribute('value', '2026-12-30');
+				field.style.inlineSize = '140px';
+				made.style.inlineSize = '140px';
+				await settled();
+				await settled();
+				const inside = (part, box) => Math.round(part.getBoundingClientRect().right - box.getBoundingClientRect().right) <= 0;
+				const [select, line] = $$(':scope > .form-field', made);
+				const row = $('.hstack > .form-field', made);
+				seen.fit = [inside($('.date-input', field), field), inside($('select', select), select), inside($('span', line), line)];
+				seen.row = row.getBoundingClientRect().width >= $('select', row).scrollWidth - 1;
+			} finally {
+				made.remove();
+				field.style.inlineSize = '';
+				if (was === null) {
+					day.removeAttribute('value');
+				} else {
+					day.setAttribute('value', was);
+				}
+			}
+			const want = {fit: [true, true, true], row: true};
+			if (say(seen) !== say(want)) {
+				out.push('parts in a form field: ' + say(seen) + ', not ' + say(want) + ' - a day\'s face with its weekday, a long select and a line that does not wrap each within a 140 px field; a field in a row as wide as its select');
+			}
+		}]},
 		headWrap: {target: '#table-head-wrap', steps: [async (out) => {
 			// A head's words wrap where the table is short of room, so short values under long heads stay a table in a 640 px
 			// card; the heads stand on one bottom line; a sort's mark stays beside the last word, in both directions; with

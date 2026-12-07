@@ -22,11 +22,9 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		font: inherit;
 		text-decoration: underline;
 		text-decoration-thickness: from-font;
 		text-underline-offset: 0.15em;
-		cursor: pointer;
 	}
 
 	.breadcrumb .breadcrumb-more {
