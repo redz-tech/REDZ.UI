@@ -54,18 +54,18 @@ A `menuitemcheckbox` chosen flips its `aria-checked`, and a `menuitemradio` in a
 
 ### Counts
 
-A [badge](badge.md) in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a `visually-hidden` span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with `d-none`, they leave its name as well: give it an `aria-label` that begins with the words it shows.
+A [badge](badge.md) in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a `visually-hidden` span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A space stands between the words and the badge and before the hidden span, outside it: a reader that takes the name from the boxes drawn, Chrome's under NVDA, keeps no space at the start of a hidden span or between boxes. A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with `d-none`, they leave its name as well: give it an `aria-label` that begins with the words it shows.
 
 ```html
-<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay<span class="badge badge-danger">7<span class="visually-hidden"> tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay <span class="badge badge-danger">7 <span class="visually-hidden">tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
 <div id="menu-counts-list" class="menu menu-start" popover role="menu" aria-label="Region">
 	<div class="menu-header">Region</div>
-	<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay<span class="badge badge-danger">2<span class="visually-hidden"> tasks waiting</span></span></button>
-	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape<span class="badge badge-danger">5<span class="visually-hidden"> tasks waiting</span></span></button>
-	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor<span class="badge badge-secondary">0<span class="visually-hidden"> tasks</span></span></button>
-	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands<span class="badge badge-danger">99+<span class="visually-hidden"> tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay <span class="badge badge-danger">2 <span class="visually-hidden">tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape <span class="badge badge-danger">5 <span class="visually-hidden">tasks waiting</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor <span class="badge badge-secondary">0 <span class="visually-hidden">tasks</span></span></button>
+	<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands <span class="badge badge-danger">99+ <span class="visually-hidden">tasks waiting</span></span></button>
 	<hr class="menu-divider">
-	<button class="menu-item" type="button" role="menuitem">All regions<span class="badge">106<span class="visually-hidden"> tasks</span></span></button>
+	<button class="menu-item" type="button" role="menuitem">All regions <span class="badge">106 <span class="visually-hidden">tasks</span></span></button>
 </div>
 ```
 

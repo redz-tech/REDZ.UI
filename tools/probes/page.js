@@ -501,10 +501,21 @@ window.REDZ_PROBE = (() => {
 			closers.forEach((close) => close());
 			return out;
 		},
-		async popovers() {
+		// A share of the layers at a time: from the invoker at index from, as many as budget ms allow, then the index to
+		// go on from, or null - a slow simulator's every layer in one call ran past the driver's script timeout.
+		async popovers(from = 0, budget = 0) {
 			const out = [];
-			const tried = new Map();
-			for (const invoker of document.querySelectorAll('[commandfor]')) {
+			// The invokers as the first share found them: a layer opened may make more, which the later shares skip too.
+			if (from === 0) {
+				this.layers = {tried: new Map(), invokers: [...document.querySelectorAll('[commandfor]')]};
+			}
+			const {tried, invokers} = this.layers;
+			const end = budget > 0 ? performance.now() + budget : Infinity;
+			for (let i = from; i < invokers.length; i++) {
+				if (performance.now() > end) {
+					return {out, next: i};
+				}
+				const invoker = invokers[i];
 				const command = invoker.getAttribute('command') || '';
 				const target = document.getElementById(invoker.getAttribute('commandfor') || '');
 				if (!target || !['toggle-popover', 'show-popover', 'show-modal'].includes(command) || !shown(invoker) || (tried.get(target) || 0) >= 2) {
@@ -557,7 +568,7 @@ window.REDZ_PROBE = (() => {
 				await settle();
 			}
 			scrollTo(0, 0);
-			return out;
+			return {out, next: null};
 		},
 		async axe(tags) {
 			// A sticky element covers only what scrolls under it, and axe judges one scroll position: it runs with them in place.

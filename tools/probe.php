@@ -57,7 +57,8 @@ const PROBE_BEHAVE_STEPS = 1200;
 // page's behaviour checks are a cell each: a full page's suite outgrew one cell in CI's Safari (docs/all.html, 0.39.0).
 const PROBE_CELL_MAX = 300;
 // A call longer than this, in seconds, is noted on the sheet by its cell and name - no finding: a check near the
-// driver's script timeout, seen before it hits it (Safari's is 280 s since 0.39.0, where 120 s once ran out).
+// driver's script timeout, seen before it hits it (Safari's is 120 s: the layers' check, which once ran past it, runs in
+// shares of 20 s since 0.48.0).
 const PROBE_SLOW_CALL = 60;
 // The probe code by the engines that run it, as PROBE__Reach's marks: the engines of a kind, "browser:NAME" for a reader
 // in that browser, "behave" for the full pages in the desktop engines. A change to one is tried on the config's sample
@@ -575,7 +576,13 @@ function PROBE__Cell(array &$h, string $name, string $page, string $combo, strin
 		$report['shots'][$page][$name][] = ['file' => $file, 'size' => $size, 'label' => $label . ($h['kind'] === 'safari' ? ' · viewport' : '')];
 	}
 	if ($at && !$forced) {
-		foreach (PROBE__Do($h, 'Eval', 'REDZ_PROBE.popovers()') as $p) {
+		$layers = [];
+		for ($from = 0; $from !== null;) {
+			$share = PROBE__Do($h, 'Eval', 'REDZ_PROBE.popovers(' . $from . ', 20000)');
+			$layers = [...$layers, ...$share['out']];
+			$from = $share['next'];
+		}
+		foreach ($layers as $p) {
 			$what = $p['target'] . ' from ' . $p['invoker'];
 			if ($p['guard']) {
 				$report['guarded'][] = $where . $what;

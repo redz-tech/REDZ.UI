@@ -64,14 +64,15 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 	});
 	document.body.append(dialog);
 	// Opened once a box has drawn its field. Selected before the dialog gives it the focus, so a screen reader hears the
-	// field, not a change of selection; WebKit drops that selection on focus, so it comes once the field has been said.
+	// field, not a change of selection; WebKit drops that selection on focus, at once or later, so it comes again once the
+	// field has been said.
 	queueMicrotask(() => {
 		const typed = input.selectionStart !== null;
 		if (typed) {
 			input.setSelectionRange(0, input.value.length);
 		}
 		dialog.showModal();
-		if (typed && input.selectionEnd !== input.value.length) {
+		if (typed) {
 			setTimeout(() => document.activeElement === input && input.selectionStart === input.selectionEnd && input.select(), 300);
 		}
 	});
