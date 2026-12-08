@@ -259,6 +259,16 @@
 		vertical-align: -0.1875em;
 	}
 
+	/* A link reads as one in the banner's own text color on every tone, its focus ring too. */
+	.app-banner a {
+		color: inherit;
+		text-decoration-line: underline;
+	}
+
+	.app-banner a:focus-visible {
+		outline-color: currentColor;
+	}
+
 	.app-banner-success {
 		--redz-app-banner-bg: var(--redz-success);
 		--redz-app-banner-text: var(--redz-success-contrast);

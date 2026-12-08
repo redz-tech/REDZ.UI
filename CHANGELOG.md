@@ -32,6 +32,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - The main script's budget is 65 KB gzipped, on the owner's word: room for the packages on demand.
 
 ### Fixed
+- A link in an `app-banner` reads as a link on every tone: it takes the banner's text color and keeps its underline,
+  and its focus ring is that color too (REDZ CMS's order: on the light theme's warning banner it was the page's link
+  blue on amber and failed the contrast).
 - A value a script sets right after a form's reset stays in a time input, a date-input and a date-pick: the reset put
   back the values they came with a moment later and wrote over it (the ERP's report: every edit window that resets its
   form and fills it sent nothing). A reset that a later listener cancels keeps every value.

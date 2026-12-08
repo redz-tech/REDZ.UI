@@ -187,12 +187,12 @@ REDZ.ui.banner({tone: 'warning', text: 'The system is paused for maintenance.'})
 REDZ.ui.banner(null);
 ```
 
-The tones are `app-banner-info`, the default, `app-banner-success`, `app-banner-warning` and `app-banner-danger`. The banner's height, which grows as its words wrap, goes to `--redz-app-banner-height` on the root: the header, the side navigation, a table's head and the scroll padding stand under it. A banner written in the page's markup in its place is measured the same.
+The tones are `app-banner-info`, the default, `app-banner-success`, `app-banner-warning` and `app-banner-danger`. The banner's height, which grows as its words wrap, goes to `--redz-app-banner-height` on the root: the header, the side navigation, a table's head and the scroll padding stand under it. A banner written in the page's markup in its place is measured the same. A link in it - a way to what the state is about - takes the banner's text color and keeps its underline, and so does its focus ring: it reads as a link on every tone.
 
 ```html
-<div class="app-banner"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span>A new version is ready. It loads with the next page.</span></div>
+<div class="app-banner"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span>A new version is ready. It loads with the next page. <a href="#app-banner">What is new</a></span></div>
 <div class="app-banner app-banner-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>The system is back. Every change is saved.</span></div>
-<div class="app-banner app-banner-warning"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>The system is paused for maintenance. Your changes are kept; try again in a few minutes.</span></div>
+<div class="app-banner app-banner-warning"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>The system is paused for maintenance. Your changes are kept; try again in a few minutes. <a href="#app-banner">Status</a></span></div>
 <div class="app-banner app-banner-danger"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><span>The connection is lost. Changes made now are not saved.</span></div>
 ```
 
