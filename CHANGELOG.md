@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.48.0 - 2026-12-08
 
 ### Added
 - `REDZ.ui.prompt()` asks a time in the library's time input, and a date or a day and its time in the calendar
