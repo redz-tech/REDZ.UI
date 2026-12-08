@@ -1,13 +1,15 @@
 // REDZ.UI, prompt: REDZ.ui.prompt() asks for one value in a modal dialog and answers it, or null - Escape and the cancel
 // button answer null. The field takes the focus with its text selected; Enter answers once the field is valid - its
 // required, pattern and type held by the browser's own checks; the buttons' words come from the caller or the page's
-// texts. The dialog is removed when it closes, and the focus goes back where it was.
+// texts. A time is asked in the library's time input, a date or a day and its time in the calendar package's date-input
+// when the page links it; a bound of today, now or a count of days from today counts in the page's time zone there. The
+// dialog is removed when it closes, and the focus goes back where it was.
 import {text} from './text.js';
 
 let made = 0;
 
-/** Asks: {title, text, label, value, placeholder, type, inputmode, pattern, required, ok, cancel, tone}; a promise of the value or null. */
-export const prompt = ({title = '', text: detail = '', label = '', value = '', placeholder = '', type = 'text', inputmode = '', pattern = '', required = false, ok = '', cancel = '', tone = 'primary'} = {}) => new Promise((answer) => {
+/** Asks: {title, text, label, value, placeholder, type, inputmode, pattern, min, max, required, ok, cancel, tone}; a promise of the value or null. */
+export const prompt = ({title = '', text: detail = '', label = '', value = '', placeholder = '', type = 'text', inputmode = '', pattern = '', min = '', max = '', required = false, ok = '', cancel = '', tone = 'primary'} = {}) => new Promise((answer) => {
 	const id = 'redz-prompt-' + ++made;
 	const dialog = Object.assign(document.createElement('dialog'), {className: 'dialog dialog-sm'});
 	dialog.setAttribute('aria-labelledby', id + '-title');
@@ -26,16 +28,30 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 	if (inputmode !== '') {
 		input.inputMode = inputmode;
 	}
-	field.append(Object.assign(document.createElement('label'), {className: 'form-label', htmlFor: input.id, textContent: label || title}), input);
+	const kind = {time: 'time-input', date: 'date-input', 'datetime-local': 'date-input'}[type];
+	const box = kind === undefined ? input : Object.assign(document.createElement('div'), {className: kind});
+	if (box !== input) {
+		box.append(input);
+	}
+	for (const [name, bound] of [['min', min], ['max', max]]) {
+		if (bound !== '') {
+			kind === 'date-input' && /^\s*(today|now|[+-]\d+)\s*$/.test(bound) ? box.setAttribute('data-' + name, bound) : input.setAttribute(name, bound);
+		}
+	}
+	field.append(Object.assign(document.createElement('label'), {className: 'form-label', htmlFor: input.id, textContent: label || title}), box);
 	body.append(field);
 	const footer = Object.assign(document.createElement('div'), {className: 'dialog-footer'});
 	const no = Object.assign(document.createElement('button'), {className: 'btn', type: 'button', textContent: cancel || text('confirm.cancel')});
 	const yes = Object.assign(document.createElement('button'), {className: 'btn btn-' + tone, type: 'button', textContent: ok || text('confirm.ok')});
-	const take = () => input.reportValidity() && dialog.close('ok');
+	const take = () => {
+		if ([...field.querySelectorAll('input')].every((one) => one.reportValidity())) {
+			required && input.value === '' ? input.focus() : dialog.close('ok');
+		}
+	};
 	no.addEventListener('click', () => dialog.close());
 	yes.addEventListener('click', take);
-	input.addEventListener('keydown', (event) => {
-		if (event.key === 'Enter' && !event.isComposing) {
+	field.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && !event.isComposing && event.target.matches('input')) {
 			event.preventDefault();
 			take();
 		}
@@ -47,11 +63,16 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 		dialog.remove();
 	});
 	document.body.append(dialog);
-	// Selected before the dialog gives it the focus, so a screen reader hears the field, not a change of selection;
-	// WebKit drops that selection on focus, so it comes once the field has been said.
-	input.setSelectionRange(0, input.value.length);
-	dialog.showModal();
-	if (input.selectionEnd !== input.value.length) {
-		setTimeout(() => document.activeElement === input && input.selectionStart === input.selectionEnd && input.select(), 300);
-	}
+	// Opened once a box has drawn its field. Selected before the dialog gives it the focus, so a screen reader hears the
+	// field, not a change of selection; WebKit drops that selection on focus, so it comes once the field has been said.
+	queueMicrotask(() => {
+		const typed = input.selectionStart !== null;
+		if (typed) {
+			input.setSelectionRange(0, input.value.length);
+		}
+		dialog.showModal();
+		if (typed && input.selectionEnd !== input.value.length) {
+			setTimeout(() => document.activeElement === input && input.selectionStart === input.selectionEnd && input.select(), 300);
+		}
+	});
 });

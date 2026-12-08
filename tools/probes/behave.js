@@ -7365,6 +7365,85 @@ window.REDZ_BEHAVE = (() => {
 				out.push('today before a box\'s first day (disabled, struck, faint, not bold, no tint, a thin grey frame) is ' + say(seen) + ', drawn ' + say(drawn));
 			}
 		}]},
+		// A form's reset puts back the values its boxes came with at once: a value a script sets right after it stays,
+		// and a reset a later listener cancels keeps every value.
+		resetLater: {target: '.date-input', steps: [async (out) => {
+			const form = Object.assign(document.createElement('form'), {innerHTML: trusted('<div class="date-input"><input type="date" name="day" value="2026-12-01" aria-label="Day"></div><div class="date-input"><input type="datetime-local" name="at" value="2026-12-01T09:00" aria-label="At"></div><span class="time-input"><input type="time" name="time" value="09:00" aria-label="Time"></span><div class="date-pick"><input type="date" name="pick" value="2026-12-01" aria-label="Pick"></div>')});
+			document.body.append(form);
+			await wait(150);
+			const names = ['day', 'at', 'time', 'pick'];
+			const values = () => names.map((name) => form.elements[name].value);
+			const set = (list) => names.forEach((name, i) => (form.elements[name].value = list[i]));
+			const hours = () => $$('.time-input-face > input:first-child', form).map((part) => part.value);
+			set(['2026-12-02', '2026-12-02T11:00', '11:00', '2026-12-02']);
+			await wait(100);
+			form.reset();
+			set(['2026-12-08', '2026-12-08T10:00', '10:00', '2026-12-08']);
+			await wait(100);
+			const kept = [...values(), ...hours()];
+			form.reset();
+			await wait(100);
+			const back = [...values(), ...hours()];
+			set(['2026-12-08', '2026-12-08T10:00', '10:00', '2026-12-08']);
+			await wait(100);
+			const stop = (event) => event.preventDefault();
+			window.addEventListener('reset', stop);
+			form.reset();
+			window.removeEventListener('reset', stop);
+			await wait(100);
+			const cancelled = [...values(), ...hours()];
+			form.remove();
+			const want = {kept: ['2026-12-08', '2026-12-08T10:00', '10:00', '2026-12-08', '10', '10'], back: ['2026-12-01', '2026-12-01T09:00', '09:00', '2026-12-01', '9', '9']};
+			if (say(kept) !== say(want.kept) || say(back) !== say(want.back) || say(cancelled) !== say(want.kept)) {
+				out.push('a form\'s boxes (day, day and time, time, inline day; then the hours shown) hold ' + say(kept) + ' set right after a reset, ' + say(back) + ' after a reset alone, ' + say(cancelled) + ' after a cancelled one, not ' + say(want.kept) + ', ' + say(want.back) + ', ' + say(want.kept));
+			}
+		}]},
+		// A box's input hands its focus() to what stands for it, and its autofocus too: a dialog opens on the box.
+		boxFocus: {target: '.date-input', steps: [async (out) => {
+			const boxes = '<span class="time-input"><input type="time" aria-label="Time"></span><div class="date-input"><input type="date" aria-label="Day"></div><div class="date-input"><input type="datetime-local" aria-label="At"></div><div class="date-pick"><input type="date" aria-label="Pick"></div>';
+			const dialog = (marked) => Object.assign(document.createElement('dialog'), {className: 'dialog', innerHTML: trusted('<button type="button">Close</button>' + boxes.replace('aria-label="' + marked + '"', 'aria-label="' + marked + '" autofocus'))});
+			const seen = [];
+			for (const [marked, face] of [['Time', '.time-input-face > input'], ['Day', '.date-input-face']]) {
+				const one = dialog(marked);
+				document.body.append(one);
+				await wait(150);
+				one.showModal();
+				await wait(50);
+				seen.push(document.activeElement.matches(face));
+				if (marked === 'Day') {
+					for (const [name, part] of [['Time', '.time-input-face > input'], ['Day', '.date-input-face'], ['At', '.date-input-day'], ['Pick', 'td[tabindex="0"]']]) {
+						$('button', one).focus();
+						$('input[aria-label="' + name + '"]', one).focus();
+						seen.push(document.activeElement.matches(part) && document.activeElement.closest('.time-input, .date-input, .date-pick') === $('input[aria-label="' + name + '"]', one).parentElement);
+					}
+				}
+				one.close();
+				one.remove();
+			}
+			if (say(seen) !== say([true, true, true, true, true, true])) {
+				out.push('autofocus on a time and a day, then focus() on a time, a day, a day and its time and an inline day reach their box: ' + say(seen));
+			}
+		}]},
+		// A prompt asks a day in the date-input bound by today, a time in the time input, a number in the browser's field,
+		// and answers each input's value - an empty day that is not required as ''.
+		promptBox: {target: '.date-input', steps: [async (out) => {
+			const ask = async (question, act) => {
+				const asked = REDZ.ui.prompt(question).catch((error) => 'threw ' + error.name);
+				await wait(300);
+				const dialog = $('dialog[open]');
+				const seen = dialog === null ? null : act(dialog);
+				dialog?.querySelector('.dialog-footer > .btn:last-child').click();
+				return [seen, await Promise.race([asked, wait(500).then(() => 'unanswered')])];
+			};
+			const day = await ask({title: 'Keep until', type: 'date', min: 'today'}, (dialog) => [$('.date-input', dialog)?.dataset.min, $('.date-input > input', dialog)?.type, document.activeElement.matches('.date-input-face')]);
+			const time = await ask({title: 'At', type: 'time', value: '10:00'}, () => document.activeElement.matches('.time-input-face > input'));
+			const number = await ask({title: 'How many', type: 'number', value: '3'}, () => document.activeElement.type);
+			$$('dialog').filter((one) => one.textContent.includes('Keep until') || one.textContent.includes('How many')).forEach((one) => one.remove());
+			const want = [[['today', 'hidden', true], ''], [true, '10:00'], ['number', '3']];
+			if (say([day, time, number]) !== say(want)) {
+				out.push('a prompt of a day from today, of a time and of a number is ' + say([day, time, number]) + ', not ' + say(want));
+			}
+		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the
 		// layer, and a table's head sticks at the body's top edge, past its padding, whatever the page's sticky bar.
 		layerScroll: {target: '.drawer', steps: [async (out) => {

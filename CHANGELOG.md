@@ -4,6 +4,25 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- `REDZ.ui.prompt()` asks a time in the library's time input, and a date or a day and its time in the calendar
+  package's date-input where the page links it; `min` and `max` bound the value, a day's also by `today`, `now` or a
+  count of days from today, counted in the page's time zone. An empty answer that is not required is `''`.
+
+### Fixed
+- A value a script sets right after a form's reset stays in a time input, a date-input and a date-pick: the reset put
+  back the values they came with a moment later and wrote over it (the ERP's report: every edit window that resets its
+  form and fills it sent nothing). A reset that a later listener cancels keeps every value.
+- `focus()` on the input of a time input, a date-input or a date-pick reaches its face - the hours, the face, the end's
+  day or the day in reach - and so does its `autofocus`: a dialog whose first field is such a box opened on its close
+  button.
+- A date-pick or a date-input inside a form draws its choice again after the form's reset in Firefox: its words were an
+  `output`, which a reset empties there as the HTML standard asks, and the box stopped drawing. They are a `status` now.
+- `REDZ.ui.prompt()` asks a number, an email or a date as it asks a text: it threw, selecting the text of a field that
+  has no selection.
+
 ## 0.47.1 - 2026-12-08
 
 ### Fixed

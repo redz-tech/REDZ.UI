@@ -132,7 +132,7 @@ A dialog of the page's own waits the same way: a `<form method="dialog">` inside
 
 ### A question for one value
 
-`await REDZ.ui.prompt({title, text, label, value, placeholder, type, inputmode, pattern, required, ok, cancel, tone})` asks for one value in a modal dialog and answers it, or `null` for Cancel and `Esc`. The field takes the focus with its text selected; `Enter` answers once the field is valid - `required`, `pattern` and `type` are held by the browser's own checks. The field is labelled by `label`, or the title; the buttons' words come from the caller or the page's texts.
+`await REDZ.ui.prompt({title, text, label, value, placeholder, type, inputmode, pattern, min, max, required, ok, cancel, tone})` asks for one value in a modal dialog and answers it, or `null` for Cancel and `Esc`. The field takes the focus with its text selected; `Enter` answers once the field is valid - `required`, `pattern` and `type` are held by the browser's own checks. The field is labelled by `label`, or the title; the buttons' words come from the caller or the page's texts. A `type` of `time` asks in the library's [time input](form.md#form-time), `date` and `datetime-local` in the calendar package's [date-input](calendar.md#calendar-date) where the page links it, else in the browser's field; the answer is the input's value, `''` for an empty one that is not required. `min` and `max` bound the value; a day's may be `today`, `now` or a count of days from today, `+1`, which the date-input counts in the page's time zone.
 
 ```html
 <button class="btn" type="button" data-docs-run="prompt"><i class="bi bi-pencil" aria-hidden="true"></i>Rename the folder</button>

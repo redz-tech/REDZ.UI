@@ -33,7 +33,8 @@
 // month's name, a missing year or month from today, 4, 6 or 8 digits run together, a two-digit or Buddhist year and an
 // ISO date; the up and down arrows step it a day; one that reads as no day or cannot be picked is refused in the page's
 // words. A script that sets an input's value, a tracked form's Discard and the form's reset draw it again; a
-// date-input's face follows its inputs' disabled and required.
+// date-input's face follows its inputs' disabled and required. A value a script sets after the form's reset stays; an
+// input's focus() and autofocus reach what stands for it - its part, its end's day, the face or the day in reach.
 import {ask} from '../js/answer.js';
 import {langAt, locales, text, textCount} from '../js/text.js';
 
@@ -569,7 +570,7 @@ const draw = (state, keep = false) => {
 				number.textContent = '';
 				count.dataset.count = '';
 				count.replaceChildren();
-				for (const name of ['data-day', 'tabindex', 'aria-label', 'aria-selected', 'aria-disabled', 'aria-current', 'title', 'data-past']) {
+				for (const name of ['data-day', 'tabindex', 'autofocus', 'aria-label', 'aria-selected', 'aria-disabled', 'aria-current', 'title', 'data-past']) {
 					cell.removeAttribute(name);
 				}
 				return;
@@ -582,6 +583,7 @@ const draw = (state, keep = false) => {
 			cell.removeAttribute('data-blank');
 			cell.dataset.day = isoOf(t);
 			cell.tabIndex = t === state.focus ? 0 : -1;
+			cell.autofocus = state.autofocus && t === state.focus;
 			cell.setAttribute('aria-label', [s.names.long.format(t), !pill ? String(entry?.text ?? '') : key ? textCount(key, Number(entry.n) || 0) : textCount('date.count', Number(entry.n) || 0), note].filter(Boolean).join(', '));
 			note ? (cell.title = note) : cell.removeAttribute('title');
 			cell.setAttribute('aria-selected', String(chosen !== null ? chosen.has(t) : lo !== null && t >= lo && t <= hi));
@@ -767,7 +769,8 @@ const button = (className, words, icon) => {
 const mount = (box, root, inputs, done, quiet = false) => {
 	const id = 'redz-date-' + ++made;
 	const multiple = box.hasAttribute('data-multiple');
-	const words = Object.assign(document.createElement('output'), {className: 'date-pick-chosen'});
+	const words = Object.assign(document.createElement('div'), {className: 'date-pick-chosen'});
+	words.setAttribute('role', 'status');
 	words.setAttribute('aria-live', 'polite');
 	words.append(document.createElement('strong'), document.createElement('span'));
 	const clear = button('btn btn-sm btn-text date-pick-clear', text('date.clear'));
@@ -820,7 +823,7 @@ const mount = (box, root, inputs, done, quiet = false) => {
 	const list = Object.assign(document.createElement('ul'), {className: 'date-pick-days'});
 	const note = Object.assign(document.createElement('p'), {className: 'date-pick-note'});
 	root.append(head, ...(quick === null ? [] : [quick]), bar, shown, ...(multiple ? [list] : []), note);
-	const state = {box, root, inputs, done, quiet, multiple, blocks, months, years, home, clear, note, list, chosen: words, start: null, hover: null, anchor: null, on: true, before: [], answered: new Map(), waiting: new Set(), asked: null, answers: false, context: null, shown: 0, focus: 0, drawn: inputs.map((input) => input.value), committed: inputs.map((input) => input.value).join('/'), first: inputs.map((input) => input.value)};
+	const state = {box, root, inputs, done, quiet, multiple, blocks, months, years, home, clear, note, list, chosen: words, start: null, hover: null, anchor: null, on: true, before: [], answered: new Map(), waiting: new Set(), asked: null, answers: false, context: null, shown: 0, focus: 0, drawn: inputs.map((input) => input.value), committed: inputs.map((input) => input.value).join('/'), first: inputs.map((input) => input.value), autofocus: !quiet && inputs.some((input) => input.autofocus)};
 	prepare(state);
 	state.focus = opening(state);
 	state.shown = monthOf(state.focus);
@@ -908,12 +911,26 @@ const mount = (box, root, inputs, done, quiet = false) => {
  *  input type="datetime-local". */
 const inputsOf = (box, timed = false) => box.hasAttribute('data-multiple') ? [...box.querySelectorAll(':scope > input')].slice(0, 1) : [...box.querySelectorAll(':scope > input[type="date"]' + (timed ? ', :scope > input[type="datetime-local"]' : ''))].slice(0, 2);
 
+/** Where a box's input hands the focus: an inline box's day in reach, else the part, the end's day or the face that
+ *  stands for it. */
+const lead = (state, i) => state.panel === undefined ? state.root.querySelector('td[tabindex="0"]') : state.parts[i] ?? state.days?.[i] ?? state.face;
+
+/** A box's inputs hand their focus() to what stands for them, and a date-input's input marked autofocus its mark. */
+const hand = (state, inputs) => inputs.forEach((input, i) => {
+	input.focus = (options) => lead(state, i)?.focus(options);
+	if (state.panel !== undefined && input.autofocus) {
+		lead(state, i).autofocus = true;
+	}
+});
+
 /** A date-pick: its inputs turned hidden, the months after them. */
 const buildPick = (box) => {
 	const inputs = inputsOf(box);
 	if (inputs.length > 0) {
 		inputs.forEach((input) => (input.type = 'hidden'));
-		states.set(box, mount(box, box, inputs));
+		const state = mount(box, box, inputs);
+		states.set(box, state);
+		hand(state, inputs);
 	}
 };
 
@@ -1255,6 +1272,7 @@ const buildInput = (box) => {
 		});
 	}
 	makeFace(state);
+	hand(state, inputs);
 	panel.addEventListener('beforetoggle', (event) => {
 		state.closing = event.newState !== 'open';
 		if (event.newState === 'open') {
@@ -1353,6 +1371,7 @@ const redraw = (state, moved) => {
 	if (state.panel !== undefined) {
 		prepare(state);
 		makeFace(state);
+		hand(state, state.timed?.inputs ?? state.inputs);
 	}
 	draw(state);
 	drawFace(state);
@@ -1382,14 +1401,21 @@ new MutationObserver(start).observe(document.documentElement, {childList: true, 
 touch.addEventListener('change', () => start([{attributeName: 'data-typing', target: document.documentElement}]));
 
 document.addEventListener('reset', (event) => {
-	setTimeout(() => event.defaultPrevented || event.target.querySelectorAll(BOXES).forEach((box) => {
-		const state = states.get(box);
-		if (state !== undefined) {
-			(state.timed?.inputs ?? state.inputs).forEach((input, i) => (input.value = (state.timed ?? state).first[i]));
-			if (state.timed !== undefined) {
-				split(state);
+	const reset = [...event.target.querySelectorAll(BOXES)].map((box) => states.get(box)).filter((state) => state !== undefined);
+	const before = reset.map((state) => (state.timed?.inputs ?? state.inputs).map((input, i) => {
+		const value = input.value;
+		input.value = (state.timed ?? state).first[i];
+		return value;
+	}));
+	setTimeout(() => reset.forEach((state, n) => {
+		(state.timed?.inputs ?? state.inputs).forEach((input, i) => {
+			if (event.defaultPrevented && input.value === (state.timed ?? state).first[i]) {
+				input.value = before[n][i];
 			}
-			redraw(state, true);
+		});
+		if (state.timed !== undefined) {
+			split(state);
 		}
+		redraw(state, true);
 	}));
 });

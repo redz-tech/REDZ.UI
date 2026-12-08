@@ -15,7 +15,8 @@
 // focus - above it under a finger, as the keyboard holds the bottom of the screen - narrowed to the hour typed; one
 // picked sets the time. Input fires on each change of the time; change once per completed choice - a time picked from
 // the list, the focus leaving the field. A script that sets the input's value, a tracked form's Discard and the form's
-// reset draw it again; the parts follow its disabled and readonly.
+// reset draw it again - a value set after the reset stays -; the parts follow its disabled and readonly, and its focus()
+// and autofocus reach the hours.
 import {follow} from './menu-place.js';
 import {text} from './text.js';
 import {validityWords} from './validity.js';
@@ -373,6 +374,8 @@ const build = (box) => {
 		hours.setAttribute('aria-describedby', input.getAttribute('aria-describedby'));
 	}
 	input.type = 'hidden';
+	input.focus = (options) => hours.focus(options);
+	hours.autofocus = input.autofocus;
 	input.after(face);
 	// The parts speak through the input alone: their own input and change stop at the frame.
 	face.addEventListener('input', (event) => event.stopPropagation());
@@ -456,12 +459,17 @@ start();
 new MutationObserver(start).observe(document.documentElement, {childList: true, subtree: true, attributeFilter: ['disabled', 'readonly', 'value', 'min', 'max', 'required', 'data-time-format']});
 
 document.addEventListener('reset', (event) => {
-	setTimeout(() => event.defaultPrevented || event.target.querySelectorAll(BOX).forEach((box) => {
-		const state = states.get(box);
-		if (state !== undefined) {
-			state.input.value = state.first;
-			draw(state);
-			state.committed = state.input.value;
+	const reset = [...event.target.querySelectorAll(BOX)].map((box) => states.get(box)).filter((state) => state !== undefined);
+	const before = reset.map((state) => {
+		const value = state.input.value;
+		state.input.value = state.first;
+		return value;
+	});
+	setTimeout(() => reset.forEach((state, n) => {
+		if (event.defaultPrevented && state.input.value === state.first) {
+			state.input.value = before[n];
 		}
+		draw(state);
+		state.committed = state.input.value;
 	}));
 });

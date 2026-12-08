@@ -99,10 +99,14 @@ interface RedzPrompt {
 	label?: string;
 	value?: string;
 	placeholder?: string;
-	/** An input's type, text by default. */
+	/** An input's type, text by default; time asks in the time input, date and datetime-local in the calendar package's date-input where the page links it. */
 	type?: string;
 	inputmode?: string;
 	pattern?: string;
+	/** The input's min; for a day also today, now or a count of days from today such as +1, counted in the page's time zone. */
+	min?: string;
+	/** The input's max, read as min is. */
+	max?: string;
 	required?: boolean;
 	ok?: string;
 	cancel?: string;
