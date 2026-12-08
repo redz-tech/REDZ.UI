@@ -208,28 +208,28 @@
 &lt;/div&gt;</code></pre></div>
 
 					<h3 id="menu-counts-title">Counts</h3>
-					<p>A <a href="badge.html">badge</a> in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a <code>visually-hidden</code> span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A space stands between the words and the badge and before the hidden span, outside it: a reader that takes the name from the boxes drawn, Chrome's under NVDA, keeps no space at the start of a hidden span or between boxes. A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with <code>d-none</code>, they leave its name as well: give it an <code>aria-label</code> that begins with the words it shows.</p>
+					<p>A <a href="badge.html">badge</a> in an item stands at its end, compact, its digits of one width, so the numbers of a menu make a column; the chosen item's check stays at its start. The count is part of the item's name, read from its words: words after the number in a <code>visually-hidden</code> span say what it counts, and the name begins with what is seen - "East Cape 5 tasks waiting". A space stands between the words and the badge, and the hidden words begin with a no-break space, <code>&amp;nbsp;</code>: Chrome under NVDA drops a plain space at the start of a hidden span, and reads "7tasks". A text button takes a count the same way, after its words and before its chevron. Where the button's words leave the sight under a width with <code>d-none</code>, they leave its name as well: give it an <code>aria-label</code> that begins with the words it shows.</p>
 					<div class="docs-sample"><div class="docs-example" id="menu-counts">
-						<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay <span class="badge badge-danger">7 <span class="visually-hidden">tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+						<button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"><i class="bi bi-geo-alt" aria-hidden="true"></i>North Bay <span class="badge badge-danger">7<span class="visually-hidden">&nbsp;tasks in other regions</span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
 						<div id="menu-counts-list" class="menu menu-start" popover role="menu" aria-label="Region">
 							<div class="menu-header">Region</div>
-							<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay <span class="badge badge-danger">2 <span class="visually-hidden">tasks waiting</span></span></button>
-							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape <span class="badge badge-danger">5 <span class="visually-hidden">tasks waiting</span></span></button>
-							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor <span class="badge badge-secondary">0 <span class="visually-hidden">tasks</span></span></button>
-							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands <span class="badge badge-danger">99+ <span class="visually-hidden">tasks waiting</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="true">North Bay <span class="badge badge-danger">2<span class="visually-hidden">&nbsp;tasks waiting</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">East Cape <span class="badge badge-danger">5<span class="visually-hidden">&nbsp;tasks waiting</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">Old Harbor <span class="badge badge-secondary">0<span class="visually-hidden">&nbsp;tasks</span></span></button>
+							<button class="menu-item" type="button" role="menuitemradio" aria-checked="false">South Islands <span class="badge badge-danger">99+<span class="visually-hidden">&nbsp;tasks waiting</span></span></button>
 							<hr class="menu-divider">
-							<button class="menu-item" type="button" role="menuitem">All regions <span class="badge">106 <span class="visually-hidden">tasks</span></span></button>
+							<button class="menu-item" type="button" role="menuitem">All regions <span class="badge">106<span class="visually-hidden">&nbsp;tasks</span></span></button>
 						</div>
 					</div>
-					<pre class="docs-code" tabindex="0"><code>&lt;button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"&gt;&lt;i class="bi bi-geo-alt" aria-hidden="true"&gt;&lt;/i&gt;North Bay &lt;span class="badge badge-danger"&gt;7 &lt;span class="visually-hidden"&gt;tasks in other regions&lt;/span&gt;&lt;/span&gt;&lt;i class="bi bi-chevron-down" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+					<pre class="docs-code" tabindex="0"><code>&lt;button class="btn btn-text" type="button" commandfor="menu-counts-list" command="toggle-popover" aria-haspopup="menu"&gt;&lt;i class="bi bi-geo-alt" aria-hidden="true"&gt;&lt;/i&gt;North Bay &lt;span class="badge badge-danger"&gt;7&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks in other regions&lt;/span&gt;&lt;/span&gt;&lt;i class="bi bi-chevron-down" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
 &lt;div id="menu-counts-list" class="menu menu-start" popover role="menu" aria-label="Region"&gt;
 	&lt;div class="menu-header"&gt;Region&lt;/div&gt;
-	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="true"&gt;North Bay &lt;span class="badge badge-danger"&gt;2 &lt;span class="visually-hidden"&gt;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
-	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;East Cape &lt;span class="badge badge-danger"&gt;5 &lt;span class="visually-hidden"&gt;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
-	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;Old Harbor &lt;span class="badge badge-secondary"&gt;0 &lt;span class="visually-hidden"&gt;tasks&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
-	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;South Islands &lt;span class="badge badge-danger"&gt;99+ &lt;span class="visually-hidden"&gt;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="true"&gt;North Bay &lt;span class="badge badge-danger"&gt;2&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;East Cape &lt;span class="badge badge-danger"&gt;5&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;Old Harbor &lt;span class="badge badge-secondary"&gt;0&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="menu-item" type="button" role="menuitemradio" aria-checked="false"&gt;South Islands &lt;span class="badge badge-danger"&gt;99+&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks waiting&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
 	&lt;hr class="menu-divider"&gt;
-	&lt;button class="menu-item" type="button" role="menuitem"&gt;All regions &lt;span class="badge"&gt;106 &lt;span class="visually-hidden"&gt;tasks&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="menu-item" type="button" role="menuitem"&gt;All regions &lt;span class="badge"&gt;106&lt;span class="visually-hidden"&gt;&amp;nbsp;tasks&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
 
 					<p>A choice in a group keeps the room in its group alone: the other items of the menu start with their icons.</p>
