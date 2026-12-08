@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## 0.48.0 - 2026-12-08
+## 0.48.0 - 2026-12-09
 
 ### Added
 - `REDZ.ui.prompt()` asks a time in the library's time input, and a date or a day and its time in the calendar
@@ -26,6 +26,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   button.
 - A date-pick or a date-input inside a form draws its choice again after the form's reset in Firefox: its words were an
   `output`, which a reset empties there as the HTML standard asks, and the box stopped drawing. They are a `status` now.
+- A title's tooltip no longer freezes a page in Safari Technology Preview 27: at a phone's width, a tooltip shown at once
+  (`data-tooltip-delay="0"`, as the ERP sets) over the tourism pack's map window, a full-screen modal dialog, hung the
+  page at the press that followed. The tooltip the script places now runs none of the anchor rules' fallbacks
+  (`position-try-fallbacks`): it never needed them, and Safari hung on them.
 - `REDZ.ui.prompt()` asks a number, an email or a date as it asks a text: it threw, selecting the text of a field that
   has no selection.
 

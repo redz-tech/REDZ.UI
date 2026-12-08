@@ -75,7 +75,8 @@ const release = (owner) => {
 	}
 };
 
-/** Shows the tooltip above the element, or below where there is no room, its start edge on the element's; on a folded rail, beside it. */
+/** Shows the tooltip above the element, or below where there is no room, its start edge on the element's; on a folded rail, beside it.
+ *  The script places it, so none of the tooltip's anchor rules run on it. */
 const show = (owner) => {
 	const words = (held.get(owner)?.title ?? owner.getAttribute('title') ?? '').trim();
 	pending = null;
@@ -87,7 +88,7 @@ const show = (owner) => {
 	if (!one.matches(':popover-open')) {
 		one.showPopover();
 	}
-	one.style.margin = '0';
+	Object.assign(one.style, {margin: '0', positionArea: 'none', positionTryFallbacks: 'none'});
 	shown = owner;
 	const box = owner.getBoundingClientRect();
 	placed = box;

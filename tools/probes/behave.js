@@ -6605,9 +6605,11 @@ window.REDZ_BEHAVE = (() => {
 			yield {hover: await spot($('#tooltip-now button'))};
 			const now = tip();
 			const words = $('#redz-tooltip')?.textContent;
+			// The script places the tooltip: no fallback of the anchor rules runs on it (Safari froze on one, 0.48.0).
+			const tries = CSS.supports('position-try-fallbacks: none') && $('#redz-tooltip') !== null ? getComputedStyle($('#redz-tooltip')).positionTryFallbacks : 'none';
 			yield {hover: [2, 2]};
-			if (waits || !now || words !== 'Duplicate') {
-				out.push('data-tooltip-delay: a title of the default wait shows ' + (waits ? 'at once' : 'later') + ', one of 0 ' + (now ? 'at once' : 'later') + ', saying ' + say(words));
+			if (waits || !now || words !== 'Duplicate' || tries !== 'none') {
+				out.push('data-tooltip-delay: a title of the default wait shows ' + (waits ? 'at once' : 'later') + ', one of 0 ' + (now ? 'at once' : 'later') + ', saying ' + say(words) + ', its position-try-fallbacks ' + say(tries));
 			}
 		}},
 		railTip: {target: '.app-sidebar .app-link', walk: async function* (out) {
