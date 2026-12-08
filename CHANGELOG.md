@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.47.0 - 2026-12-08
 
 ### Added
 - `--redz-app-header-height`, the app header's height, 56 px: the side navigation, a table's sticky head, the scroll
