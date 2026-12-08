@@ -39,7 +39,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 </head>
 ```
 
-- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 40 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
+- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 41 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
 - `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 64 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.

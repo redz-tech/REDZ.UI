@@ -2238,9 +2238,23 @@ window.REDZ_BEHAVE = (() => {
 				out.push('the brand shows ' + say(look) + ', not ' + say(want));
 			}
 			await settled();
-			const box = $('.brand-logo:not(.brand-logo-dark)', pair).getBoundingClientRect();
-			if (getComputedStyle($('.brand-logo:not(.brand-logo-dark)', pair)).display !== 'none' && (Math.round(box.height) !== 28 || Math.round(box.width) !== 112)) {
-				out.push('a 112 by 28 logo stands ' + Math.round(box.width) + ' by ' + Math.round(box.height));
+			// In the header a logo stands 8 px short of its height, at most 160 px wide; --redz-app-logo-height sets another.
+			const sizes = () => [pair, badge].map((header) => {
+				const box = $$('.brand-logo', header).find((one) => getComputedStyle(one).display !== 'none').getBoundingClientRect();
+				return [Math.round(header.getBoundingClientRect().height), Math.round(box.width), Math.round(box.height)];
+			});
+			const sized = {own: sizes()};
+			for (const header of [pair, badge]) {
+				header.style.setProperty('--redz-app-logo-height', '2rem');
+			}
+			await settled();
+			sized.hook = sizes();
+			for (const header of [pair, badge]) {
+				header.style.removeProperty('--redz-app-logo-height');
+			}
+			const fit = {own: [[56, 160, 48], [56, 48, 48]], hook: [[56, 128, 32], [56, 32, 32]]};
+			if (say(sized) !== say(fit)) {
+				out.push('a 112 by 28 logo and a 28 by 28 badge stand in their headers as ' + say(sized) + ' (header, logo\'s width and height), not ' + say(fit));
 			}
 			for (const wide of [pair, alone, badge]) {
 				wide.style.removeProperty('inline-size');
@@ -4637,7 +4651,7 @@ window.REDZ_BEHAVE = (() => {
 			}
 			frame.remove();
 			const inShell = getComputedStyle($('#table-row-menu thead th')).insetBlockStart;
-			if (inShell !== '52px') {
+			if (inShell !== '56px') {
 				out.push('a table in the shell: its head stands at ' + inShell + ', not under the header');
 			}
 		}]},
@@ -6089,7 +6103,7 @@ window.REDZ_BEHAVE = (() => {
 			}
 			const single = CSS.supports('named-feature(single-axis-scroll-container)');
 			const top = getComputedStyle(head).insetBlockStart;
-			if (!wide || left !== 0 || top !== (single ? '52px' : '0px') || getComputedStyle($('tbody td', box)).position !== 'relative') {
+			if (!wide || left !== 0 || top !== (single ? '56px' : '0px') || getComputedStyle($('tbody td', box)).position !== 'relative') {
 				out.push('a wide table scrolls ' + (wide ? '' : 'not ') + 'sideways, its first column ' + left + ' px from the start when scrolled, its head sticks at ' + top + (single ? ' on one axis' : ''));
 			}
 			const grouped = [...$$('#table-grouped tbody th')].map((th) => getComputedStyle(th).position);
@@ -6741,7 +6755,7 @@ window.REDZ_BEHAVE = (() => {
 			await wait(200);
 			const after = frame.contentDocument.querySelector('.app-main').getAttribute('aria-busy');
 			const veiled = 'navigation' in window;
-			if (say(held) !== say(veiled ? ['true', true, true, 'visible'] : [null, false, false, '']) || (veiled && !near(middle, (view.innerHeight + 52) / 2, 40)) || after !== null) {
+			if (say(held) !== say(veiled ? ['true', true, true, 'visible'] : [null, false, false, '']) || (veiled && !near(middle, (view.innerHeight + 56) / 2, 40)) || after !== null) {
 				out.push('data-transition="busy": a late page holds the main column ' + say(held) + ', its ring at ' + middle + ' of ' + view.innerHeight + ' scrolled down, the next page ' + say(after) + ', where the Navigation API is ' + veiled);
 			}
 			// A navigation ended as it starts - the page's own question before leaving answered Stay, or stop() - leaves the
@@ -7332,7 +7346,7 @@ window.REDZ_BEHAVE = (() => {
 			const rows = Array.from({length: 60}, (_, i) => '<tr><td>Row ' + i + '</td></tr>').join('');
 			const body = (cls) => '<div class="' + cls + '"><table class="table"><thead><tr><th scope="col">Head</th></tr></thead><tbody>' + rows + '</tbody></table><input class="btn-check" type="checkbox" id="probe-scroll-' + cls + '"><label class="btn" for="probe-scroll-' + cls + '">Last</label></div>';
 			// The page's sticky bar's offset, as an app's: a head that took it stood that far below the body's top.
-			const box = Object.assign(document.createElement('div'), {style: '--redz-sticky-top: calc(3.25rem + 12px)', innerHTML: trusted('<dialog class="drawer" id="probe-scroll-drawer" aria-label="Drawer"><div class="drawer-header"><h2 class="drawer-title">Drawer</h2></div>' + body('drawer-body') + '</dialog><dialog class="dialog" id="probe-scroll-dialog" aria-label="Dialog" style="max-block-size: 400px">' + body('dialog-body') + '</dialog>')});
+			const box = Object.assign(document.createElement('div'), {style: '--redz-sticky-top: calc(3.5rem + 12px)', innerHTML: trusted('<dialog class="drawer" id="probe-scroll-drawer" aria-label="Drawer"><div class="drawer-header"><h2 class="drawer-title">Drawer</h2></div>' + body('drawer-body') + '</dialog><dialog class="dialog" id="probe-scroll-dialog" aria-label="Dialog" style="max-block-size: 400px">' + body('dialog-body') + '</dialog>')});
 			document.body.append(box);
 			const seen = {};
 			for (const [name, cls] of [['drawer', 'drawer-body'], ['dialog', 'dialog-body']]) {
@@ -7778,8 +7792,8 @@ window.REDZ_BEHAVE = (() => {
 			app.append(ruler);
 			const stack = [top('body > .app > .app-banner'), top('body > .app > .app-header') - high, top('body > .app > .app-sidebar') - high, Math.round(ruler.getBoundingClientRect().width) - high];
 			ruler.remove();
-			if (slot().length !== 1 || app.firstElementChild !== shown || !shown.matches('.app-banner-warning') || high < 20 || stored !== high || say(stack) !== say([0, 0, 52, 64])) {
-				out.push('a banner shows ' + slot().length + ' in the shell, ' + high + ' px high, stored as ' + stored + ' px; scrolled, the banner, the header, the sidebar and the sticky top stand at ' + say(stack) + ' less its height, not [0, 0, 52, 64]');
+			if (slot().length !== 1 || app.firstElementChild !== shown || !shown.matches('.app-banner-warning') || high < 20 || stored !== high || say(stack) !== say([0, 0, 56, 68])) {
+				out.push('a banner shows ' + slot().length + ' in the shell, ' + high + ' px high, stored as ' + stored + ' px; scrolled, the banner, the header, the sidebar and the sticky top stand at ' + say(stack) + ' less its height, not [0, 0, 56, 68]');
 			}
 			if (region('status') !== 'Paused for a probe') {
 				out.push('a banner\'s words are said as ' + say(region('status')));

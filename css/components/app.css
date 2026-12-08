@@ -1,6 +1,6 @@
 @layer components {
 	html:has(> body > .app) {
-		scroll-padding-block-start: calc(3.25rem + var(--redz-app-banner-height, 0px));
+		scroll-padding-block-start: calc(var(--redz-app-header-height) + var(--redz-app-banner-height, 0px));
 	}
 
 	html:has(> body > .app-banner) {
@@ -8,7 +8,7 @@
 	}
 
 	.app {
-		--redz-sticky-top: calc(3.25rem + var(--redz-space-12) + var(--redz-app-banner-height, 0px));
+		--redz-sticky-top: calc(var(--redz-app-header-height) + var(--redz-space-12) + var(--redz-app-banner-height, 0px));
 		display: grid;
 		grid-template-columns: 15rem minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
@@ -24,7 +24,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--redz-space-8);
-		block-size: 3.25rem;
+		block-size: var(--redz-app-header-height);
 		padding-inline: var(--redz-space-12);
 		background: var(--redz-bg-page);
 	}
@@ -47,6 +47,7 @@
 	}
 
 	.app-brand > .brand-logo {
+		block-size: var(--redz-app-logo-height, calc(var(--redz-app-header-height) - 0.5rem));
 		max-inline-size: min(10rem, 100%);
 	}
 
@@ -114,9 +115,9 @@
 	.app-sidebar {
 		position: sticky;
 		inset: auto;
-		inset-block-start: calc(3.25rem + var(--redz-app-banner-height, 0px));
+		inset-block-start: calc(var(--redz-app-header-height) + var(--redz-app-banner-height, 0px));
 		inline-size: auto;
-		block-size: calc(100dvh - 3.25rem - var(--redz-app-banner-height, 0px));
+		block-size: calc(100dvh - var(--redz-app-header-height) - var(--redz-app-banner-height, 0px));
 		overflow-y: auto;
 		margin: 0;
 		padding: var(--redz-space-4) 0 var(--redz-space-16);

@@ -66,7 +66,7 @@
 	/* The main column may be far taller than the window: its picture, first in it, stays in the middle of what shows. */
 	.app-main[aria-busy="true"] > .busy-art:first-child {
 		position: sticky;
-		inset-block-start: calc((100dvh + 3.25rem + var(--redz-app-banner-height, 0px)) / 2);
+		inset-block-start: calc((100dvh + var(--redz-app-header-height) + var(--redz-app-banner-height, 0px)) / 2);
 		inset-inline: auto;
 		justify-content: center;
 		block-size: 0;

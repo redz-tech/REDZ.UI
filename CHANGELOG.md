@@ -4,6 +4,20 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- `--redz-app-header-height`, the app header's height, 56 px: the side navigation, a table's sticky head, the scroll
+  padding of a link to an anchor and the picture of a waiting main column all measure from it, so a product that sets
+  another height on `:root` moves them with it. `--redz-app-logo-height` gives the header's logo another height.
+
+### Changed
+- A product's logo in the app header stands 48 px tall, 8 px less than the header, where it stood 28 px, on the order
+  of the tourism pack (a nearly square logo drew 29 by 28 px and was hardly seen). It is still at most 160 px wide, so
+  a square logo takes the whole height and a long one stops at 160 px, its picture kept whole; under a 576 px header it
+  narrows where the header is full. The header is 56 px tall, where it was 52.
+- The main stylesheet's budget is 41 KB gzipped, where it was 40.
+
 ## 0.46.1 - 2026-12-07
 
 ### Fixed

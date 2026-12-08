@@ -35,13 +35,15 @@ The shell is the one part of the library that looks at the window; everything in
 
 The side column `app-aside` stands in the main column's grid, beside its content, and goes under it where the column is narrow; the shell's own grid has no place for it.
 
+The header is 56 px tall, `--redz-app-header-height`. The side navigation, a table's sticky head, the scroll padding of a link to an anchor and the picture of a waiting main column all measure from it, so a product that sets another height on `:root` moves them with it.
+
 The [demo screens](https://redz-tech.github.io/REDZ.UI/reference/demo/list.html) show the whole shell: a list, a resource page with its side column, a settings form.
 
 ### The brand
 
 `app-brand` is the link home at the header's start: the product's mark, `app-mark`, and its name, `app-name`. The mark is a picture of the name, so it carries `aria-hidden="true"`. It is the red of the REDZ logo with white words in both themes, and under `data-brand` the brand's tone: a product with a logo of its own gives its color there, and the mark that stands for the logo in a narrow header matches it. `--redz-app-mark-bg` and `--redz-app-mark-fg` give the mark another color. Where the header is under 576 px wide, the brand keeps one sign, the smallest it has: the mark, else the logo, else the name. The rest leaves the sight but stays the link's name for a screen reader.
 
-A product with its own logo puts it in place of the name: `<img class="brand-logo">`, the picture for the light theme, then `<img class="brand-logo brand-logo-dark">`, its twin for the dark one. Each carries the file's own `width` and `height`: the logo stands 28 px tall, as wide as its proportions make it, and nothing moves as it loads. In the header it is at most 160 px wide.
+A product with its own logo puts it in place of the name: `<img class="brand-logo">`, the picture for the light theme, then `<img class="brand-logo brand-logo-dark">`, its twin for the dark one. Each carries the file's own `width` and `height`: the logo is as wide as its proportions make it, and nothing moves as it loads. In the header it stands 48 px tall, 8 px less than the header, and at most 160 px wide: a square logo takes the whole height, a long one stops at 160 px, its picture kept whole. `--redz-app-logo-height` on the brand or the logo gives it another height. Outside the header a logo stands 28 px tall.
 
 - The page's theme picks the picture: `data-theme` on `html`, or the system's without it. A region's own `data-theme` leaves the logo as it is.
 - A light picture with no twin stands on a white mat in the dark theme.
@@ -211,4 +213,4 @@ The tones are `app-banner-info`, the default, `app-banner-success`, `app-banner-
 
 From [`css/components/app.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/app.css). It declares `--redz-sticky-top`, `--redz-btn-bg`, `--redz-btn-fg`, `--redz-btn-hover`, `--redz-app-banner-bg`, `--redz-app-banner-text` on its root, never on rows or items.
 
-It reads the theme's `--redz-app-banner-height`, `--redz-space-12`, `--redz-space-8`, `--redz-bg-page`, `--redz-text`, `--redz-radius-8`, `--redz-app-mark-bg`, `--redz-app-mark-fg`, `--redz-fs-12`, `--redz-bg`, `--redz-text-muted`, `--redz-border`, `--redz-border-strong`, `--redz-space-4`, `--redz-space-16`, `--redz-motion`, `--redz-ease`, `--redz-bg-hover`, `--redz-shadow-1`, `--redz-primary`, `--redz-space-24`, `--redz-space-32`, `--redz-radius-12`, `--redz-info`, `--redz-info-contrast`, `--redz-fs-14`, `--redz-success`, `--redz-success-contrast`, `--redz-warning`, `--redz-warning-contrast`, `--redz-danger`, `--redz-danger-contrast`, `--redz-bg-raised`, `--redz-shadow-3`.
+It reads the theme's `--redz-app-header-height`, `--redz-app-banner-height`, `--redz-space-12`, `--redz-space-8`, `--redz-bg-page`, `--redz-text`, `--redz-app-logo-height`, `--redz-radius-8`, `--redz-app-mark-bg`, `--redz-app-mark-fg`, `--redz-fs-12`, `--redz-bg`, `--redz-text-muted`, `--redz-border`, `--redz-border-strong`, `--redz-space-4`, `--redz-space-16`, `--redz-motion`, `--redz-ease`, `--redz-bg-hover`, `--redz-shadow-1`, `--redz-primary`, `--redz-space-24`, `--redz-space-32`, `--redz-radius-12`, `--redz-info`, `--redz-info-contrast`, `--redz-fs-14`, `--redz-success`, `--redz-success-contrast`, `--redz-warning`, `--redz-warning-contrast`, `--redz-danger`, `--redz-danger-contrast`, `--redz-bg-raised`, `--redz-shadow-3`.
