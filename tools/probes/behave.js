@@ -7446,15 +7446,17 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a prompt of a day from today, of a time and of a number is ' + say([day, time, number]) + ', not ' + say(want));
 			}
 		}]},
-		// A page that names the calendar package on <html> has it linked once a date box is on it, the stylesheet first;
-		// a page with no box, or naming nothing, loads nothing, and a page that links the package itself, from another
-		// address, loads no second copy - two copies it links draw each box once.
-		calendarLink: {target: '.date-input', steps: [async (out) => {
+		// Packages on demand: a frame that names the calendar by its own addresses links it at its first box, the
+		// stylesheet first; one that names nothing loads nothing; one that links two copies itself and names a third
+		// loads no third and draws once; one that names the release's folder, with no slash at its end, and the
+		// calendar's script elsewhere links each package once at its markup - only the files it has - and each draws.
+		packageLink: {target: '.date-input', steps: [async (out) => {
 			const name = (file, copy) => '../dist/' + file + (copy ? '?copy=' + copy : '');
 			const frames = {
 				named: ' data-calendar-src="' + name('js/redz-ui-calendar.min.js') + '" data-calendar-href="' + name('css/redz-ui-calendar.min.css') + '"',
 				plain: '',
 				linked: ' data-calendar-src="' + name('js/redz-ui-calendar.min.js', 2) + '" data-calendar-href="' + name('css/redz-ui-calendar.min.css', 2) + '"',
+				folder: ' data-packages="../dist" data-calendar-src="' + name('js/redz-ui-calendar.min.js', 5) + '"',
 			};
 			const own = '<link rel="stylesheet" href="' + name('css/redz-ui-calendar.min.css', 1) + '"><script type="module" src="' + name('js/redz-ui-calendar.min.js', 1) + '"></script><script type="module" src="' + name('js/redz-ui-calendar.min.js', 3) + '"></script>';
 			const seen = [];
@@ -7467,7 +7469,8 @@ window.REDZ_BEHAVE = (() => {
 				await loaded;
 				await wait(400);
 				const doc = frame.contentDocument;
-				const state = () => [doc.querySelectorAll('link[href*="calendar"]').length, doc.querySelector('.date-input > input')?.type ?? null, doc.querySelectorAll('.date-pick-head').length, frame.contentWindow.performance.getEntriesByType('resource').filter((one) => one.name.includes('copy=2')).length];
+				const files = () => frame.contentWindow.performance.getEntriesByType('resource').map((one) => one.name.match(/redz-ui-[a-z]+\.min\.(?:css|js)(?:\?copy=\d)?$/)?.[0]).filter(Boolean).sort().join(' ');
+				const state = () => kind === 'folder' ? [files(), doc.querySelector('.date-input > input')?.type ?? null, (doc.querySelector('.frame')?.style.getPropertyValue('--redz-frame-width') ?? '') !== '', doc.querySelector('.spark > i')?.style.getPropertyValue('--v') ?? null, doc.querySelectorAll('.qr > svg').length, doc.querySelector('.media-grid') === null ? null : getComputedStyle(doc.querySelector('.media-grid')).display] : [doc.querySelectorAll('link[href*="calendar"]').length, doc.querySelector('.date-input > input')?.type ?? null, doc.querySelectorAll('.date-pick-head').length, frame.contentWindow.performance.getEntriesByType('resource').filter((one) => one.name.includes('copy=2')).length];
 				const before = state();
 				const box = Object.assign(doc.createElement('div'), {className: 'date-input'});
 				const input = Object.assign(doc.createElement('input'), {type: 'date'});
@@ -7477,14 +7480,71 @@ window.REDZ_BEHAVE = (() => {
 				days.setAttribute('data-multiple', '');
 				days.append(Object.assign(doc.createElement('input'), {type: 'hidden', name: 'days'}));
 				doc.body.append(box, days);
+				if (kind === 'folder') {
+					const more = doc.createElement('div');
+					more.innerHTML = trusted('<div class="frame" data-width="fill"><iframe title="Letter" srcdoc="<p>Letter</p>"></iframe></div><span class="spark" role="img" aria-label="Runs"><i data-v="0.5"></i><i data-v="1"></i></span><div class="qr" data-qr="probe" role="img" aria-label="Code"></div><div class="media-grid"><div class="media-tile">Tile</div></div>');
+					doc.body.append(more);
+				}
 				await until(() => kind === 'plain' || input.type === 'hidden', 3000);
 				await wait(kind === 'plain' ? 1000 : 300);
 				seen.push([kind, ...before, ...state()]);
 				frame.remove();
 			}
-			const want = [['named', 0, null, 0, 0, 1, 'hidden', 2, 0], ['plain', 0, null, 0, 0, 0, 'date', 0, 0], ['linked', 1, null, 0, 0, 1, 'hidden', 2, 0]];
+			const all = 'redz-ui-calendar.min.css redz-ui-calendar.min.js?copy=5 redz-ui-charts.min.css redz-ui-charts.min.js redz-ui-frame.min.css redz-ui-frame.min.js redz-ui-media.min.css redz-ui-qr.min.js';
+			const want = [['named', 0, null, 0, 0, 1, 'hidden', 2, 0], ['plain', 0, null, 0, 0, 0, 'date', 0, 0], ['linked', 1, null, 0, 0, 1, 'hidden', 2, 0], ['folder', '', null, false, null, 0, null, all, 'hidden', true, '0.5', 1, 'grid']];
 			if (say(seen) !== say(want)) {
-				out.push('frames naming the calendar package, naming nothing, and linking two copies of it while naming a third hold [stylesheets, the date-input\'s input, month heads, the named copy loaded] with no box, then with a date-input and several days: ' + say(seen) + ', not ' + say(want));
+				out.push('frames naming the calendar package, naming nothing, linking two copies of it while naming a third, and naming the release\'s folder and the calendar\'s script elsewhere hold, with no box and then with a date-input and several days (and the folder\'s frame a frame, a sparkline, a QR code and a media grid), [stylesheets, the date-input\'s input, month heads, the named copy loaded] or [the packages\' files loaded, the date-input\'s input, the frame fitted, the sparkline\'s share, QR codes drawn, the media grid\'s display]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
+		// A frame shows its document whole: as tall as the document as it loads and grows, scaled down to the frame's
+		// room with no tail below, at its full width once the room is there; the switch sets its width, a new src
+		// loads under aria-busy and fits again, a capped frame scrolls the document inside, and right to left it
+		// scales from the right.
+		frameFit: {target: '.frame', steps: [async (out) => {
+			const doc = (high) => '<!doctype html><html><body style="margin: 0"><div style="block-size: ' + high + 'px"></div></body></html>';
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<div class="btn-group" role="radiogroup" aria-label="Width" aria-controls="probe-frame"><input class="btn-check" type="radio" name="probe-frame-width" id="probe-frame-640" value="640" checked><label class="btn btn-sm" for="probe-frame-640">640</label><input class="btn-check" type="radio" name="probe-frame-width" id="probe-frame-fill" value="fill"><label class="btn btn-sm" for="probe-frame-fill">Fill</label></div><div class="frame" id="probe-frame" data-width="640" style="inline-size: 400px"><iframe title="Document"></iframe></div>')});
+			const frame = $('.frame', box);
+			const iframe = $('iframe', frame);
+			const ready = () => new Promise((done) => iframe.addEventListener('load', done, {once: true}));
+			let loaded = ready();
+			iframe.srcdoc = trusted(doc(300));
+			document.body.append(box);
+			await loaded;
+			await wait(200);
+			// [the frame's height, the document's on the screen, its width on the screen, busy]
+			const read = () => [frame.getBoundingClientRect().height, iframe.getBoundingClientRect().height, iframe.getBoundingClientRect().width, frame.getAttribute('aria-busy')].map((one) => typeof one === 'number' ? Math.round(one) : one);
+			const seen = {};
+			seen.scaled = read();
+			iframe.contentDocument.body.append(Object.assign(iframe.contentDocument.createElement('div'), {style: 'block-size: 200px'}));
+			await wait(200);
+			seen.grown = read();
+			frame.style.inlineSize = '800px';
+			await wait(200);
+			seen.room = read();
+			$('#probe-frame-fill', box).click();
+			await wait(200);
+			seen.fill = [frame.dataset.width, ...read()];
+			// A small document can load before a task passes: the busy mark is read from the frame's changes.
+			const marks = [];
+			const marked = new MutationObserver((records) => marks.push(...records));
+			marked.observe(frame, {attributeFilter: ['aria-busy'], attributeOldValue: true});
+			loaded = ready();
+			iframe.srcdoc = trusted(doc(100));
+			await loaded;
+			await wait(200);
+			marks.push(...marked.takeRecords());
+			marked.disconnect();
+			seen.src = [marks.map((one) => one.oldValue ?? 'set').join(' '), ...read()];
+			iframe.contentDocument.body.firstChild.style.blockSize = '600px';
+			frame.classList.add('max-h-160');
+			await wait(200);
+			seen.capped = [frame.clientHeight, frame.scrollHeight > frame.clientHeight];
+			frame.dir = 'rtl';
+			seen.rtl = getComputedStyle(iframe).transformOrigin.split(' ')[0] === Math.round(iframe.offsetWidth) + 'px';
+			box.remove();
+			const want = {scaled: [206, 172, 366, null], grown: [320, 286, 366, null], room: [534, 500, 640, null], fill: ['fill', 534, 500, 766, null], src: ['set true', 134, 100, 766, null], capped: [158, true], rtl: true};
+			if (say(seen) !== say(want)) {
+				out.push('a frame of 400 px with a document of 640 px and 300 px, grown by 200 px, widened to 800 px, switched to fill, given a new document of 100 px, capped at 160 px and turned right to left holds [the frame\'s height, the document\'s height and width on the screen, aria-busy]: ' + say(seen) + ', not ' + say(want));
 			}
 		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the

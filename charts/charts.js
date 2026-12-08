@@ -128,25 +128,30 @@ const draw = (chart) => {
 /** Whether the change is only a line this script drew. */
 const drawn = (record) => record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].every((node) => node instanceof SVGElement && node.hasAttribute('data-line'));
 
-document.querySelectorAll(DRAWN).forEach(draw);
+// The first copy of the package on a page draws every chart; a copy linked again, from another address, draws none.
+const ON = Symbol.for('redz-ui.charts');
+if (!globalThis[ON]) {
+	globalThis[ON] = true;
+	document.querySelectorAll(DRAWN).forEach(draw);
 
-document.fonts?.ready.then(() => {
-	document.querySelectorAll('.lanes-scale').forEach(fit);
-	document.querySelectorAll(DAYS).forEach(days);
-});
+	document.fonts?.ready.then(() => {
+		document.querySelectorAll('.lanes-scale').forEach(fit);
+		document.querySelectorAll(DAYS).forEach(days);
+	});
 
-new MutationObserver((records) => {
-	const charts = new Set();
-	for (const record of records.filter((one) => !drawn(one))) {
-		const inside = record.target instanceof Element ? record.target.closest(DRAWN) : null;
-		if (inside !== null) {
-			charts.add(inside);
-		}
-		for (const node of record.attributeName === 'dir' ? [record.target] : record.addedNodes) {
-			if (node instanceof Element) {
-				(node.matches(DRAWN) ? [node] : [...node.querySelectorAll(DRAWN)]).forEach((chart) => charts.add(chart));
+	new MutationObserver((records) => {
+		const charts = new Set();
+		for (const record of records.filter((one) => !drawn(one))) {
+			const inside = record.target instanceof Element ? record.target.closest(DRAWN) : null;
+			if (inside !== null) {
+				charts.add(inside);
+			}
+			for (const node of record.attributeName === 'dir' ? [record.target] : record.addedNodes) {
+				if (node instanceof Element) {
+					(node.matches(DRAWN) ? [node] : [...node.querySelectorAll(DRAWN)]).forEach((chart) => charts.add(chart));
+				}
 			}
 		}
-	}
-	charts.forEach(draw);
-}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: [...NUMBERS.map((name) => 'data-' + name), 'dir']});
+		charts.forEach(draw);
+	}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: [...NUMBERS.map((name) => 'data-' + name), 'dir']});
+}

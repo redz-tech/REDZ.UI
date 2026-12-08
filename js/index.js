@@ -10,7 +10,7 @@ import './combobox.js';
 import {settle} from './chip-input.js';
 import './validity.js';
 import './time-input.js';
-import './calendar-link.js';
+import './package-link.js';
 import './shortcuts.js';
 import './scrollspy.js';
 import './nav-overflow.js';

@@ -10,12 +10,26 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - `REDZ.ui.prompt()` asks a time in the library's time input, and a date or a day and its time in the calendar
   package's date-input where the page links it; `min` and `max` bound the value, a day's also by `today`, `now` or a
   count of days from today, counted in the page's time zone. An empty answer that is not required is `''`.
-- `data-calendar-src` and `data-calendar-href` on `<html>` name the calendar package's script and stylesheet: the
-  library's script links them the first time a date-input or a date-pick is on the page, the stylesheet first, and a
-  page without one loads nothing (the ERP's order: a date field in a dialog every page has). It waits for the page's own
-  scripts, and once the package is on the page, from any address, it loads nothing more; a second copy of the package
-  draws nothing. The library loads nothing a page does not name.
+- Packages on demand: `data-packages` on `<html>` names the release's folder, the one that holds `css/` and `js/`, and
+  the library's script links a package the first time its markup is on the page - the calendar for a date-input or a
+  date-pick, the frame for a `.frame`, the charts for a chart, the QR code for `data-qr`, the media library's
+  stylesheet for a media grid -, the stylesheet first; a page without that markup loads nothing of it.
+  `data-NAME-src` and `data-NAME-href` (`data-calendar-src`, `data-frame-href`) name one package's script and
+  stylesheet by their own address, before the folder, and either alone links that much of the package (the ERP's
+  order: a date field in a dialog every page has). The script waits for the page's own scripts; a package whose script
+  is on the page, from any address, loads nothing more, and a second copy of the calendar, the frame, the charts or the
+  QR code draws nothing. The library loads nothing a page does not name.
+- The frame package, `css/redz-ui-frame.min.css` and `js/redz-ui-frame.min.js` (REDZ CMS's order: a letter shown as it
+  will be read): a `.frame` shows a same-origin document whole on a tray, `data-width` pixels wide (`"640"`, `"375"`)
+  or as wide as the frame (`"fill"`), as tall as the document as it loads and grows, scaled down when that width is
+  wider than the frame; a `max-h-*` utility gives it a scroll inside. A btn-group of `btn-check` radios whose
+  `aria-controls` names the frame switches its width, and a new `src` loads under `aria-busy`.
+- `font-sans`, the utility of the system's sans-serif face, `--redz-font-sans`: a letter's text part in a `log` reads
+  as text, not code.
 - The release's minifier, `tools/dist/min.php`, joins and names a script that loads a module by `import()`.
+
+### Changed
+- The main script's budget is 65 KB gzipped, on the owner's word: room for the packages on demand.
 
 ### Fixed
 - A value a script sets right after a form's reset stays in a time input, a date-input and a date-pick: the reset put

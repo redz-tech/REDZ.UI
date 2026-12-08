@@ -11,6 +11,8 @@
 	<script type="module" src="../dist/js/redz-ui-charts.min.js"></script>
 	<link rel="stylesheet" href="../dist/css/redz-ui-calendar.min.css">
 	<script type="module" src="../dist/js/redz-ui-calendar.min.js"></script>
+	<link rel="stylesheet" href="../dist/css/redz-ui-frame.min.css">
+	<script type="module" src="../dist/js/redz-ui-frame.min.js"></script>
 	<link rel="stylesheet" href="../dist/css/redz-ui-media.min.css">
 	<link rel="stylesheet" href="../dist/css/redz-ui-crop.min.css">
 	<script type="module" src="../dist/js/redz-ui-crop.min.js"></script>
@@ -87,6 +89,7 @@
 				<a class="app-link" href="chart.html"><i class="bi bi-bar-chart" aria-hidden="true"></i>الرسوم البيانية</a>
 				<a class="app-link" href="calendar.html"><i class="bi bi-calendar3" aria-hidden="true"></i>التقاويم</a>
 				<a class="app-link" href="media.html"><i class="bi bi-collection" aria-hidden="true"></i>مكتبة الوسائط</a>
+				<a class="app-link" href="frame.html"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>إطارات المستندات</a>
 				<a class="app-link" href="table.html"><i class="bi bi-table" aria-hidden="true"></i>الجداول</a>
 				<a class="app-link" href="swap.html"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>مناطق يعاد رسمها</a>
 				<a class="app-link" href="log.html"><i class="bi bi-terminal" aria-hidden="true"></i>السجلات والفروق</a>
@@ -2841,6 +2844,34 @@ Boat C	 9 trips	201 seats</pre>
 								<label class="media-tile"><input class="check media-tile-check" type="checkbox" name="media-pick-photos[]" value="qr"><img class="media-tile-thumb" src="img/qr.svg" alt=""><span class="media-tile-body"><span class="media-tile-name"><span>qr.svg</span></span><span class="media-tile-meta">45×45 · 3 كيلوبايت</span></span></label>
 							</div>
 						</fieldset>
+					</div>
+				</section>
+
+				<section class="vstack gap-16" aria-labelledby="all-frame">
+					<h2 id="all-frame"><a href="frame.html">إطارات المستندات</a></h2>
+					<div class="docs-example docs-example-stack" id="frame-letter">
+						<div class="btn-group" role="radiogroup" aria-label="عرض الرسالة على" aria-controls="frame-letter-box">
+							<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-640" value="640" checked=""><label class="btn btn-sm" for="frame-letter-640"><i class="bi bi-display" aria-hidden="true"></i>حاسوب</label>
+							<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-375" value="375"><label class="btn btn-sm" for="frame-letter-375"><i class="bi bi-phone" aria-hidden="true"></i>الهاتف</label>
+							<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-fill" value="fill"><label class="btn btn-sm" for="frame-letter-fill"><i class="bi bi-arrows-expand" aria-hidden="true"></i>ملء</label>
+						</div>
+						<div class="frame" id="frame-letter-box" data-width="640">
+							<iframe src="img/letter.html" sandbox="allow-same-origin" title="رمز تسجيل الدخول الخاص بك"></iframe>
+						</div>
+					</div>
+					<div class="docs-example docs-example-stack" id="frame-drawer">
+						<div class="frame max-h-320" data-width="fill" role="region" tabindex="0" aria-label="الرسالة في السجل">
+							<iframe src="img/letter.html" sandbox="allow-same-origin" title="رمز تسجيل الدخول الخاص بك، في السجل"></iframe>
+						</div>
+					</div>
+					<div class="docs-example docs-example-stack" id="frame-text-part">
+						<pre class="log font-sans max-h-160" role="region" tabindex="0" aria-label="The letter's text part">Your sign-in code
+
+Enter this code on the sign-in page of Pier Studio. It works for 10 minutes.
+
+482 913
+
+If you did not ask to sign in, ignore this letter: nobody can sign in without the code.</pre>
 					</div>
 				</section>
 

@@ -54,6 +54,7 @@
 		{"name": "lh", "property": "line-height", "scale": "lh"},
 		{"name": "fst", "property": "font-style", "values": ["italic", "normal"]},
 		{"name": "font-monospace", "css": "font-family: var(--redz-font-mono)"},
+		{"name": "font-sans", "css": "font-family: var(--redz-font-sans)"},
 		{"name": "tabular-nums", "css": "font-variant-numeric: tabular-nums"},
 		{"name": "text-decoration", "property": "text-decoration", "values": ["none", "underline", "line-through"]},
 		{"name": "text", "property": "text-transform", "values": ["lowercase", "uppercase", "capitalize"]},

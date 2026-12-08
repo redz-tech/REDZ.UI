@@ -1,0 +1,63 @@
+<header class="vstack gap-8">
+	<h1>Document frames</h1>
+	<p class="docs-lead">A document of the site's own - a letter, an invoice, a print view - shown whole on a tray, at the width it will be read at, as tall as it is.</p>
+</header>
+
+<section class="vstack gap-12" aria-labelledby="frame-package">
+	<h2 id="frame-package">A package of the release</h2>
+	<p>The frame is linked apart, on the screens that show documents, beside the two files; a frame that comes later - in a drawer, a dialog - may leave the package to the library's script, <a href="index.html#index-packages">on demand</a>: <code>data-packages</code>, or <code>data-frame-src</code> and <code>data-frame-href</code>.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;link rel="stylesheet" href="redz-ui/css/redz-ui-frame.min.css"&gt;
+&lt;script type="module" src="redz-ui/js/redz-ui-frame.min.js"&gt;&lt;/script&gt;</code></pre>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="frame-whole">
+	<h2 id="frame-whole">A document whole</h2>
+	<p><code>frame</code> around an <code>iframe</code> of the same origin sets the document on the page's sunken tray. <code>data-width</code> is the width it is read at, in pixels - <code>640</code> a letter on a computer, <code>375</code> a phone - or <code>fill</code>, as wide as the frame. The script measures the document as it loads, as it draws more later - a picture that arrives - and as the frame's width changes, and the frame takes its height: no scroll inside, no empty tail. A width wider than the frame scales the document down whole, its height with it, so the page never scrolls sideways. The <code>iframe</code>'s <code>title</code> names the document for a screen reader.</p>
+	<p>A btn-group of <code>btn-check</code> radios whose <code>aria-controls</code> names the frame switches its width: each radio's <code>value</code> is a <code>data-width</code>. A new <code>src</code> keeps the width and loads under <code>aria-busy</code>.</p>
+	<div class="docs-example docs-example-stack" id="frame-letter">
+		<div class="btn-group" role="radiogroup" aria-label="Read the letter at" aria-controls="frame-letter-box">
+			<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-640" value="640" checked><label class="btn btn-sm" for="frame-letter-640"><i class="bi bi-display" aria-hidden="true"></i>Computer</label>
+			<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-375" value="375"><label class="btn btn-sm" for="frame-letter-375"><i class="bi bi-phone" aria-hidden="true"></i>Phone</label>
+			<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-fill" value="fill"><label class="btn btn-sm" for="frame-letter-fill"><i class="bi bi-arrows-expand" aria-hidden="true"></i>Fill</label>
+		</div>
+		<div class="frame" id="frame-letter-box" data-width="640">
+			<iframe src="img/letter.html" sandbox="allow-same-origin" title="Your sign-in code"></iframe>
+		</div>
+	</div>
+	<pre class="docs-code" tabindex="0"><code>&lt;div class="btn-group" role="radiogroup" aria-label="Read the letter at" aria-controls="letter"&gt;
+  &lt;input class="btn-check" type="radio" name="width" id="width-640" value="640" checked&gt;&lt;label class="btn btn-sm" for="width-640"&gt;Computer&lt;/label&gt;
+  &lt;input class="btn-check" type="radio" name="width" id="width-375" value="375"&gt;&lt;label class="btn btn-sm" for="width-375"&gt;Phone&lt;/label&gt;
+  &lt;input class="btn-check" type="radio" name="width" id="width-fill" value="fill"&gt;&lt;label class="btn btn-sm" for="width-fill"&gt;Fill&lt;/label&gt;
+&lt;/div&gt;
+&lt;div class="frame" id="letter" data-width="640"&gt;
+  &lt;iframe src="/mail/letters/24-0187" sandbox="allow-same-origin" title="Your sign-in code"&gt;&lt;/iframe&gt;
+&lt;/div&gt;</code></pre>
+	<ul>
+		<li>The script reads the document through <code>contentDocument</code>, so the document is of the page's own origin. <code>sandbox="allow-same-origin"</code> keeps that and runs none of the document's scripts; a sandbox without it, or a document of another origin, leaves the frame at 30rem with the document's own scroll - as it stands without the script.</li>
+		<li>The document's own Content Security Policy may forbid every script: the frame needs none inside it.</li>
+	</ul>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="frame-capped">
+	<h2 id="frame-capped">A capped height</h2>
+	<p>A <code>max-h-*</code> utility caps the frame where the room is short - a drawer, a row's details: the document keeps its whole height inside, and the frame scrolls it. Give it <code>role="region"</code>, <code>tabindex="0"</code> and a name then, so the keyboard scrolls it too.</p>
+	<div class="docs-example docs-example-stack" id="frame-drawer">
+		<div class="frame max-h-320" data-width="fill" role="region" tabindex="0" aria-label="The letter in the log">
+			<iframe src="img/letter.html" sandbox="allow-same-origin" title="Your sign-in code, in the log"></iframe>
+		</div>
+	</div>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="frame-text">
+	<h2 id="frame-text">The text part beside it</h2>
+	<p>A letter's text part is read as text, not code: <code>log font-sans</code> sets it in the page's sans-serif face, keeping the log's wrapping and its scroll.</p>
+	<div class="docs-example docs-example-stack" id="frame-text-part">
+		<pre class="log font-sans max-h-160" role="region" tabindex="0" aria-label="The letter's text part">Your sign-in code
+
+Enter this code on the sign-in page of Pier Studio. It works for 10 minutes.
+
+482 913
+
+If you did not ask to sign in, ignore this letter: nobody can sign in without the code.</pre>
+	</div>
+</section>

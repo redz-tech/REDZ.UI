@@ -428,6 +428,7 @@ row.classList.add('flash');
 | `fst-italic` | `font-style: italic;` | - |
 | `fst-normal` | `font-style: normal;` | - |
 | `font-monospace` | `font-family: var(--redz-font-mono);` | - |
+| `font-sans` | `font-family: var(--redz-font-sans);` | - |
 | `tabular-nums` | `font-variant-numeric: tabular-nums;` | - |
 | `text-decoration-none` | `text-decoration: none;` | - |
 | `text-decoration-underline` | `text-decoration: underline;` | - |

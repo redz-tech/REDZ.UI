@@ -41,10 +41,34 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 41 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 64 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 65 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
+
+## Packages
+
+What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
+
+A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
+
+```html
+<html lang="en" data-packages="redz-ui/">
+```
+
+`data-NAME-src` and `data-NAME-href` name one package's script and stylesheet by their own address - one served elsewhere, or marked by its content (`?h=…`) - before the folder; either alone, with no folder named, links that much of the package.
+
+```html
+<html lang="en" data-calendar-src="redz-ui/js/redz-ui-calendar.min.js?h=3f2a" data-calendar-href="redz-ui/css/redz-ui-calendar.min.css?h=91c0">
+```
+
+- The script waits for the page's own scripts. A package whose script is on the page already, linked from any address, a CDN's too, loads nothing more, and a stylesheet the page links already is not linked again; a second copy of a package draws nothing. The library loads nothing a page does not name.
+- On demand is for markup that comes later - a dialog, a region redrawn, a field shown now and then. Markup on the page at its first paint is drawn without its package for the moment the package takes to arrive: a screen that shows it at once links the package itself.
+- A Content Security Policy allows the files as it allows the page's own links: by `script-src` and `style-src`. A page that checks its files by their hashes gives each package's script in the `integrity` of an import map before the library's script, which the browser holds every `import()` of it to - Chrome 127, Firefox 138 and Safari 18.4 on; an older browser loads it unchecked. The passport's `files` holds each file's hash as integrity writes it.
+
+```html
+<script type="importmap">{"integrity": {"/redz-ui/js/redz-ui-calendar.min.js": "sha256-…"}}</script>
+```
 
 ## How it reads
 

@@ -13,6 +13,8 @@ Charts are linked apart, on the screens that show them, beside the two files: `c
 <script type="module" src="redz-ui/js/redz-ui-charts.min.js"></script>
 ```
 
+A chart that comes later - in a dialog, a region redrawn - may leave the package to the library's script, [on demand](index.md#index-packages): `data-packages`, or `data-charts-src` and `data-charts-href`.
+
 ## Columns by day
 
 `table class="chart"`: its `caption` is the title, the header cells after the first are the series and draw as the legend, and each row is a day - `th scope="row"` its label, each `td` a segment whose `data-v` is its share of the tallest day, stacked from the first up. The series take eight colors in order, `--redz-chart-1` to `-8`, chosen to stay apart for color-blind eyes in both themes; `data-tone` gives a segment a state's color instead. A row's `title` is its tooltip, a row with `data-empty` a stub on the axis, and a label wrapped in `visually-hidden` is read, not shown. Of the labels shown, the chart keeps those that fit apart at its width - every one, every second, every third... of them from the first -, each under its column and moved inward at an edge to stay inside the chart; the others take `data-crowded` and are read, not shown. Label every day and the chart picks the step at any width; label every seventh day to keep weeks. `--redz-chart-height` sets the height, 10rem by default; ninety days fit a card 700 px wide.

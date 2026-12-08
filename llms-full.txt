@@ -41,10 +41,34 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 41 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 64 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 65 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
+
+## Packages
+
+What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
+
+A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
+
+```html
+<html lang="en" data-packages="redz-ui/">
+```
+
+`data-NAME-src` and `data-NAME-href` name one package's script and stylesheet by their own address - one served elsewhere, or marked by its content (`?h=…`) - before the folder; either alone, with no folder named, links that much of the package.
+
+```html
+<html lang="en" data-calendar-src="redz-ui/js/redz-ui-calendar.min.js?h=3f2a" data-calendar-href="redz-ui/css/redz-ui-calendar.min.css?h=91c0">
+```
+
+- The script waits for the page's own scripts. A package whose script is on the page already, linked from any address, a CDN's too, loads nothing more, and a stylesheet the page links already is not linked again; a second copy of a package draws nothing. The library loads nothing a page does not name.
+- On demand is for markup that comes later - a dialog, a region redrawn, a field shown now and then. Markup on the page at its first paint is drawn without its package for the moment the package takes to arrive: a screen that shows it at once links the package itself.
+- A Content Security Policy allows the files as it allows the page's own links: by `script-src` and `style-src`. A page that checks its files by their hashes gives each package's script in the `integrity` of an import map before the library's script, which the browser holds every `import()` of it to - Chrome 127, Firefox 138 and Safari 18.4 on; an older browser loads it unchecked. The passport's `files` holds each file's hash as integrity writes it.
+
+```html
+<script type="importmap">{"integrity": {"/redz-ui/js/redz-ui-calendar.min.js": "sha256-…"}}</script>
+```
 
 ## How it reads
 
@@ -651,6 +675,7 @@ row.classList.add('flash');
 | `fst-italic` | `font-style: italic;` | - |
 | `fst-normal` | `font-style: normal;` | - |
 | `font-monospace` | `font-family: var(--redz-font-mono);` | - |
+| `font-sans` | `font-family: var(--redz-font-sans);` | - |
 | `tabular-nums` | `font-variant-numeric: tabular-nums;` | - |
 | `text-decoration-none` | `text-decoration: none;` | - |
 | `text-decoration-underline` | `text-decoration: underline;` | - |
@@ -6460,6 +6485,8 @@ Charts are linked apart, on the screens that show them, beside the two files: `c
 <script type="module" src="redz-ui/js/redz-ui-charts.min.js"></script>
 ```
 
+A chart that comes later - in a dialog, a region redrawn - may leave the package to the library's script, [on demand](index.md#index-packages): `data-packages`, or `data-charts-src` and `data-charts-href`.
+
 ## Columns by day
 
 `table class="chart"`: its `caption` is the title, the header cells after the first are the series and draw as the legend, and each row is a day - `th scope="row"` its label, each `td` a segment whose `data-v` is its share of the tallest day, stacked from the first up. The series take eight colors in order, `--redz-chart-1` to `-8`, chosen to stay apart for color-blind eyes in both themes; `data-tone` gives a segment a state's color instead. A row's `title` is its tooltip, a row with `data-empty` a stub on the axis, and a label wrapped in `visually-hidden` is read, not shown. Of the labels shown, the chart keeps those that fit apart at its width - every one, every second, every third... of them from the first -, each under its column and moved inward at an edge to stay inside the chart; the others take `data-crowded` and are read, not shown. Label every day and the chart picks the step at any width; label every seventh day to keep weeks. `--redz-chart-height` sets the height, 10rem by default; ninety days fit a card 700 px wide.
@@ -6644,7 +6671,7 @@ Calendars are linked apart, on the screens that show them, beside the two files.
 <script type="module" src="redz-ui/js/redz-ui-calendar.min.js"></script>
 ```
 
-A page that shows a date field only now and then - one in a dialog every page has - may name the package on `<html>` instead: `data-calendar-src` its script and `data-calendar-href` its stylesheet, as the page would link them. The library's script links them the first time a `date-input` or a `date-pick` is on the page, the stylesheet first; until then the field is the browser's own, and a page without one loads nothing. It waits for the page's own scripts, and once the package is on the page - linked from any address, a CDN's too - it loads nothing more; a second copy of the package draws nothing. The library loads nothing a page does not name.
+A page that shows a date field only now and then - one in a dialog every page has - may leave the package to the library's script instead, [on demand](index.md#index-packages): named by the release's folder in `data-packages`, or by its own addresses in `data-calendar-src` and `data-calendar-href`, it is linked the first time a `date-input` or a `date-pick` is on the page, the stylesheet first; until then the field is the browser's own.
 
 ```html
 <html lang="en" data-calendar-src="redz-ui/js/redz-ui-calendar.min.js" data-calendar-href="redz-ui/css/redz-ui-calendar.min.css">
@@ -6942,6 +6969,8 @@ The media library is linked apart, on the screens that show it, beside the two f
 <link rel="stylesheet" href="redz-ui/css/redz-ui-media.min.css">
 ```
 
+A library that comes later may leave its stylesheet to the library's script, [on demand](index.md#index-packages): `data-packages`, or `data-media-href`.
+
 ## A folder
 
 `media-grid` lays `media-tile`s in as many columns as fit. A tile holds its `check` of class `media-tile-check`, a `drag-handle` when the folder keeps an order, the square `media-tile-thumb` - cut to fill, so tiles never jump -, `media-tile-body` with `media-tile-name` and `media-tile-meta`, and `media-tile-actions`. A checked tile is outlined; a tile the search hides is `hidden`. `data-view="list"` turns the tiles into rows without previews, the name with its file icon.
@@ -7003,6 +7032,74 @@ A chooser of images - the cover of a page, the photos of a tour - is a `fieldset
 - The view buttons are a named group; the one that shows is pressed. A change of view keeps the focus on the button.
 - A thumbnail's `alt` is the image's own; in rows it is not shown, and the name says the image.
 - A chooser is a `fieldset` whose `legend` says what is chosen; each radio or checkbox is named by its tile's words - the image's `alt` and the file's name, the cover mark too. Arrow keys move among the radios of a chooser of one.
+
+# Document frames
+
+A document of the site's own - a letter, an invoice, a print view - shown whole on a tray, at the width it will be read at, as tall as it is.
+
+## A package of the release
+
+The frame is linked apart, on the screens that show documents, beside the two files; a frame that comes later - in a drawer, a dialog - may leave the package to the library's script, [on demand](index.md#index-packages): `data-packages`, or `data-frame-src` and `data-frame-href`.
+
+```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-frame.min.css">
+<script type="module" src="redz-ui/js/redz-ui-frame.min.js"></script>
+```
+
+## A document whole
+
+`frame` around an `iframe` of the same origin sets the document on the page's sunken tray. `data-width` is the width it is read at, in pixels - `640` a letter on a computer, `375` a phone - or `fill`, as wide as the frame. The script measures the document as it loads, as it draws more later - a picture that arrives - and as the frame's width changes, and the frame takes its height: no scroll inside, no empty tail. A width wider than the frame scales the document down whole, its height with it, so the page never scrolls sideways. The `iframe`'s `title` names the document for a screen reader.
+
+A btn-group of `btn-check` radios whose `aria-controls` names the frame switches its width: each radio's `value` is a `data-width`. A new `src` keeps the width and loads under `aria-busy`.
+
+```html
+<div class="btn-group" role="radiogroup" aria-label="Read the letter at" aria-controls="frame-letter-box">
+	<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-640" value="640" checked><label class="btn btn-sm" for="frame-letter-640"><i class="bi bi-display" aria-hidden="true"></i>Computer</label>
+	<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-375" value="375"><label class="btn btn-sm" for="frame-letter-375"><i class="bi bi-phone" aria-hidden="true"></i>Phone</label>
+	<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-fill" value="fill"><label class="btn btn-sm" for="frame-letter-fill"><i class="bi bi-arrows-expand" aria-hidden="true"></i>Fill</label>
+</div>
+<div class="frame" id="frame-letter-box" data-width="640">
+	<iframe src="img/letter.html" sandbox="allow-same-origin" title="Your sign-in code"></iframe>
+</div>
+```
+
+```html
+<div class="btn-group" role="radiogroup" aria-label="Read the letter at" aria-controls="letter">
+  <input class="btn-check" type="radio" name="width" id="width-640" value="640" checked><label class="btn btn-sm" for="width-640">Computer</label>
+  <input class="btn-check" type="radio" name="width" id="width-375" value="375"><label class="btn btn-sm" for="width-375">Phone</label>
+  <input class="btn-check" type="radio" name="width" id="width-fill" value="fill"><label class="btn btn-sm" for="width-fill">Fill</label>
+</div>
+<div class="frame" id="letter" data-width="640">
+  <iframe src="/mail/letters/24-0187" sandbox="allow-same-origin" title="Your sign-in code"></iframe>
+</div>
+```
+
+- The script reads the document through `contentDocument`, so the document is of the page's own origin. `sandbox="allow-same-origin"` keeps that and runs none of the document's scripts; a sandbox without it, or a document of another origin, leaves the frame at 30rem with the document's own scroll - as it stands without the script.
+- The document's own Content Security Policy may forbid every script: the frame needs none inside it.
+
+## A capped height
+
+A `max-h-*` utility caps the frame where the room is short - a drawer, a row's details: the document keeps its whole height inside, and the frame scrolls it. Give it `role="region"`, `tabindex="0"` and a name then, so the keyboard scrolls it too.
+
+```html
+<div class="frame max-h-320" data-width="fill" role="region" tabindex="0" aria-label="The letter in the log">
+	<iframe src="img/letter.html" sandbox="allow-same-origin" title="Your sign-in code, in the log"></iframe>
+</div>
+```
+
+## The text part beside it
+
+A letter's text part is read as text, not code: `log font-sans` sets it in the page's sans-serif face, keeping the log's wrapping and its scroll.
+
+```html
+		<pre class="log font-sans max-h-160" role="region" tabindex="0" aria-label="The letter's text part">Your sign-in code
+
+Enter this code on the sign-in page of Pier Studio. It works for 10 minutes.
+
+482 913
+
+If you did not ask to sign in, ignore this letter: nobody can sign in without the code.</pre>
+```
 
 # Tables
 
@@ -8120,7 +8217,7 @@ A white tile for a QR code: a scanner reads dark modules on white, so the tile s
 
 ### Drawn by the package
 
-The package `redz-ui-qr` - the module `js/redz-ui-qr.min.js`, linked beside the main script on a screen that shows codes - draws a code into a tile as one SVG path in the tile's black: `data-qr` holds the text, drawn at load, when the tile is put in later and when the text changes. The text goes in as UTF-8, in the smallest of the 40 versions that holds it at the error correction level of `data-qr-level` - `L`, `M` by default, `Q` or `H` - then at the highest level that same version still holds, for free. `data-qr-quiet` is the quiet zone in modules, 4 by default, as scanners need. The path traces the outline of each dark region, so neither paper nor a zoom shows a seam; the same text always draws the same code. The library makes the tile `role="img"`; its name is the page's, an `aria-label` that says what the code holds. A module never falls under 3 px: past the version that would, the tile grows - `--redz-qr-module-min` sets that floor, `0` takes it away, and a size of the page's own on the `svg`, a poster's, wins over both.
+The package `redz-ui-qr` - the module `js/redz-ui-qr.min.js`, linked beside the main script on a screen that shows codes, or [on demand](index.md#index-packages) by `data-packages` or `data-qr-src` - draws a code into a tile as one SVG path in the tile's black: `data-qr` holds the text, drawn at load, when the tile is put in later and when the text changes. The text goes in as UTF-8, in the smallest of the 40 versions that holds it at the error correction level of `data-qr-level` - `L`, `M` by default, `Q` or `H` - then at the highest level that same version still holds, for free. `data-qr-quiet` is the quiet zone in modules, 4 by default, as scanners need. The path traces the outline of each dark region, so neither paper nor a zoom shows a seam; the same text always draws the same code. The library makes the tile `role="img"`; its name is the page's, an `aria-label` that says what the code holds. A module never falls under 3 px: past the version that would, the tile grows - `--redz-qr-module-min` sets that floor, `0` takes it away, and a size of the page's own on the `svg`, a poster's, wins over both.
 
 ```html
 <figure class="vstack gap-8 align-items-center">

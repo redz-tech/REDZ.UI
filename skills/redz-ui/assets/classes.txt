@@ -2828,6 +2828,7 @@ float-none
 float-start
 follow-dock
 font-monospace
+font-sans
 form-adorn
 form-check
 form-control
@@ -2847,6 +2848,7 @@ form-select-lg
 form-select-sm
 form-status
 form-text
+frame
 fs-11
 fs-12
 fs-14

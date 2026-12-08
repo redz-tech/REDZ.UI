@@ -308,21 +308,25 @@ const markup = (element) => {
 	qr(element, element.getAttribute('data-qr'), {level: LEVELS.includes(level) ? level : 'M', quiet: /^\d+$/.test(quiet) ? +quiet : 4});
 };
 
-document.querySelectorAll('[data-qr]').forEach(markup);
+// The first copy of the package on a page draws every code; a copy linked again, from another address, draws none.
+const ON = Symbol.for('redz-ui.qr');
+if (!globalThis[ON]) {
+	globalThis[ON] = true;
+	document.querySelectorAll('[data-qr]').forEach(markup);
 
-new MutationObserver((records) => {
-	const elements = new Set();
-	for (const record of records) {
-		if (record.type == 'attributes' && (record.target.hasAttribute('data-qr') || record.attributeName == 'data-qr')) {
-			elements.add(record.target);
-		}
-		for (const node of record.addedNodes) {
-			if (node instanceof Element) {
-				[node, ...node.querySelectorAll('[data-qr]')].forEach((element) => element.hasAttribute('data-qr') && elements.add(element));
+	new MutationObserver((records) => {
+		const elements = new Set();
+		for (const record of records) {
+			if (record.type == 'attributes' && (record.target.hasAttribute('data-qr') || record.attributeName == 'data-qr')) {
+				elements.add(record.target);
+			}
+			for (const node of record.addedNodes) {
+				if (node instanceof Element) {
+					[node, ...node.querySelectorAll('[data-qr]')].forEach((element) => element.hasAttribute('data-qr') && elements.add(element));
+				}
 			}
 		}
-	}
-	elements.forEach(markup);
-}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ATTRIBUTES});
-
+		elements.forEach(markup);
+	}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ATTRIBUTES});
+}
 globalThis.REDZ = Object.assign(globalThis.REDZ ?? {}, {ui: {...globalThis.REDZ?.ui, qr}});

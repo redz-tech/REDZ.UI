@@ -12,6 +12,8 @@ The media library is linked apart, on the screens that show it, beside the two f
 <link rel="stylesheet" href="redz-ui/css/redz-ui-media.min.css">
 ```
 
+A library that comes later may leave its stylesheet to the library's script, [on demand](index.md#index-packages): `data-packages`, or `data-media-href`.
+
 ## A folder
 
 `media-grid` lays `media-tile`s in as many columns as fit. A tile holds its `check` of class `media-tile-check`, a `drag-handle` when the folder keeps an order, the square `media-tile-thumb` - cut to fill, so tiles never jump -, `media-tile-body` with `media-tile-name` and `media-tile-meta`, and `media-tile-actions`. A checked tile is outlined; a tile the search hides is `hidden`. `data-view="list"` turns the tiles into rows without previews, the name with its file icon.

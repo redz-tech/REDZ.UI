@@ -28,7 +28,7 @@ the latest release at the root, of the main branch under `next/`, and of every r
   fixture checked in real engines, with its Arabic twin (see [Documentation](#documentation)).
 - Two agent skills in `skills/`: building screens with REDZ.UI, and moving a project from Bootstrap 5.3 with a scan
   and a map of every Bootstrap class (see [Skills](#skills)).
-- Budgets held on every commit: the stylesheet at most 41 KB and the script 64 KB, gzipped - the two files a project
+- Budgets held on every commit: the stylesheet at most 41 KB and the script 65 KB, gzipped - the two files a project
   serves.
 
 ## How it reads
@@ -223,10 +223,10 @@ the clipboard runs. On a page that requires Trusted Types it makes one policy, `
 `trusted-types` directive; no other package needs one. Its words are the island's `editor.*` texts, which the passport's `editor.texts` lists apart from the
 library's; its soft ceilings are 70 KB of script and 8 KB of styles, gzipped.
 
-## Charts, calendars, the media library, QR codes and the crop
+## Charts, calendars, document frames, the media library, QR codes and the crop
 
-Five more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
-`dist/` from its folder, `charts/`, `calendar/`, `media/`, `qr/` and `crop/`, which stay to read:
+Six more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
+`dist/` from its folder, `charts/`, `calendar/`, `frame/`, `media/`, `qr/` and `crop/`, which stay to read:
 - `css/redz-ui-charts.min.css` and the module `js/redz-ui-charts.min.js` - a chart is the table of its numbers
   drawn by CSS: columns stacked by day (`chart`), a row's sparkline of runs (`spark`), a board of lanes over a time
   window (`lanes`). The numbers are `data-v`, `data-at`, `data-from`, `data-to`, `data-median` and `data-now`, shares
@@ -238,6 +238,9 @@ Five more packages, linked on the screens that show them, listed in the passport
   months to pick a day, a period or several days from (`date-pick`), by the page's regional settings - its patterns of
   the date and the time, first day of the week, Buddhist or Gregorian year and zone - and the box's rules of the days
   that can be picked.
+- `css/redz-ui-frame.min.css` and the module `js/redz-ui-frame.min.js` - a document of the site's own, a letter or an
+  invoice, shown whole on a tray (`frame` around a same-origin `iframe`): `data-width` pixels wide or `fill`, as tall as
+  the document as it loads and grows, scaled down where the room is narrower; a btn-group of radios switches its width.
 - `css/redz-ui-media.min.css` - a folder of images as tiles or rows (`media-grid`, `media-tile`); its view switch is
   `--view` and its reordering `data-reorder`, both in the main script.
 - the module `js/redz-ui-qr.min.js` - draws the QR code of a text into a `qr` tile as one SVG path: `data-qr` in the
@@ -248,7 +251,13 @@ Five more packages, linked on the screens that show them, listed in the passport
   an `upload` whose input has `data-crop` frames each file before it takes it, and an SVG logo is drawn sharp.
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
-media library 2 KB, QR codes 4 KB of script, the crop 2 KB of styles and 10 KB of script.
+frame 1 KB of each, the media library 2 KB, QR codes 4 KB of script, the crop 2 KB of styles and 10 KB of script.
+
+A page may leave the calendar, the frame, the charts, the QR codes and the media library to the main script instead:
+`data-packages` on `<html>` names the release's folder, `data-NAME-src` and `data-NAME-href` one package's files, and
+the script links a package the first time its markup is on the page, the stylesheet first - never on a page without
+it, never a second copy, and nothing the page did not name. Markup shown at the first paint is better linked by the
+page: on demand it is drawn without its package for the moment the package takes.
 
 ## Sign-in
 

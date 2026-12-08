@@ -1,0 +1,44 @@
+@layer components {
+	/* A same-origin document shown whole on the page's tray: js/frame.js gives its width, height and scale. */
+	.frame {
+		position: relative;
+		display: block;
+		min-inline-size: 0;
+		padding: var(--redz-space-16);
+		overflow: hidden auto;
+		border: 1px solid var(--redz-border);
+		border-radius: var(--redz-radius-12);
+		background: var(--redz-bg-page);
+	}
+
+	.frame > iframe {
+		display: block;
+		inline-size: 100%;
+		block-size: 30rem;
+		border: 0;
+		outline: 1px solid var(--redz-border);
+		background: #fff;
+	}
+
+	.frame[data-fit] {
+		block-size: calc(var(--redz-frame-height) * var(--redz-frame-scale) + 2 * var(--redz-space-16) + 2px);
+	}
+
+	.frame[data-fit] > iframe {
+		position: absolute;
+		inset-block-start: var(--redz-space-16);
+		inset-inline-start: calc((100% - var(--redz-frame-width) * var(--redz-frame-scale)) / 2);
+		inline-size: var(--redz-frame-width);
+		block-size: var(--redz-frame-height);
+		scale: var(--redz-frame-scale);
+		transform-origin: 0 0;
+	}
+
+	.frame[data-fit]:dir(rtl) > iframe {
+		transform-origin: 100% 0;
+	}
+
+	.frame[aria-busy="true"] > iframe {
+		opacity: 0.4;
+	}
+}
