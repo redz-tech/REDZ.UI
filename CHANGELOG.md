@@ -10,6 +10,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - `REDZ.ui.prompt()` asks a time in the library's time input, and a date or a day and its time in the calendar
   package's date-input where the page links it; `min` and `max` bound the value, a day's also by `today`, `now` or a
   count of days from today, counted in the page's time zone. An empty answer that is not required is `''`.
+- `data-calendar-src` and `data-calendar-href` on `<html>` name the calendar package's script and stylesheet: the
+  library's script links them the first time a date-input or a date-pick is on the page, the stylesheet first, and a
+  page without one loads nothing (the ERP's order: a date field in a dialog every page has). The library loads nothing
+  a page does not name.
+- The release's minifier, `tools/dist/min.php`, joins and names a script that loads a module by `import()`.
 
 ### Fixed
 - A value a script sets right after a form's reset stays in a time input, a date-input and a date-pick: the reset put

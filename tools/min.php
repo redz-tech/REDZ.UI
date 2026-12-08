@@ -534,8 +534,8 @@ function MIN__JsSafe(string $js): string
 /**
  * The modules $files, paths under $root each after those it imports, as one ES module: a module that exports runs in
  * a function returning its exports, any other in a block, and each starts by reading what it imports. Only `import
- * {a, b} from './x.js'`, `import './x.js'` - or from a folder beside, '../js/x.js' -, `export const` and `import.meta`
- * are taken; any other form, or two modules of one name, stops the build.
+ * {a, b} from './x.js'`, `import './x.js'` - or from a folder beside, '../js/x.js' -, `export const`, `import.meta` and
+ * a dynamic `import()` are taken; any other form, or two modules of one name, stops the build.
  * @param list<string> $files
  */
 function MIN__JsJoin(string $root, array $files): string
@@ -578,8 +578,8 @@ function MIN__JsJoin(string $root, array $files): string
 		$code = implode("\n", $reads) . "\n" . implode("\n", $body);
 		$tokens = MIN__JsScan($code)[1];
 		foreach ($tokens as $k => $token) {
-			if ($token === 'Wexport' || ($token === 'Wimport' && ($tokens[$k + 1] ?? '') !== 'P.')) {
-				throw new RuntimeException($file . ' has an import or an export the joiner does not take: only import {…} from \'./x.js\', import \'./x.js\', export const and import.meta');
+			if ($token === 'Wexport' || ($token === 'Wimport' && !in_array($tokens[$k + 1] ?? '', ['P.', 'P('], true))) {
+				throw new RuntimeException($file . ' has an import or an export the joiner does not take: only import {…} from \'./x.js\', import \'./x.js\', export const, import.meta and import()');
 			}
 		}
 		$exports[$own] = $names;
@@ -910,8 +910,8 @@ function MIN__JsScopes(array $tokens): array
 				continue;
 			}
 			if (in_array($text, MIN_JS_KEYWORDS, true)) {
-				// import.meta declares and reads no name: the module's own address.
-				if ($text === 'import' && $next === '.' && ($tokens[$t + 2][1] ?? '') === 'meta') {
+				// import.meta and import() declare and read no name: the module's own address, a module loaded by its address.
+				if ($text === 'import' && ($next === '(' || ($next === '.' && ($tokens[$t + 2][1] ?? '') === 'meta'))) {
 					continue;
 				}
 				if (in_array($text, ['with', 'import', 'export', 'enum'], true)) {
@@ -1679,6 +1679,7 @@ const MIN_FUSES = [
 	['names', 'const f=()=>arguments;', 'refuses', 'arguments outside a function that is not an arrow at byte 12'],
 	['names', 'const f=()=>{yield;};', 'refuses', 'yield outside a generator at byte 13'],
 	['names', 'const f=()=>eval(code);', 'refuses', 'eval is not read by the names pass at byte 12'],
+	['names', 'const f=(url)=>import(url).then((mod)=>mod.run(url));', 'gives', 'const o=(n)=>import(n).then((t)=>t.run(n));'],
 	['names', 'const f=async()=>{for await(const value of stream){use(value);}};', 'gives', 'const a=async()=>{for await(const s of stream){use(s);}};'],
 	['names', 'const f=()=>{let x=1;let x=2;};', 'refuses', 'the name x is declared twice in one scope at byte 25, line 1'],
 	['blocks', '(function () { var x = 1; })();', 'gives', "{\n(function () { var x = 1; })();\n}\n"],

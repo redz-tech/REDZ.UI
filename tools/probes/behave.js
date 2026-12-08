@@ -7444,6 +7444,37 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a prompt of a day from today, of a time and of a number is ' + say([day, time, number]) + ', not ' + say(want));
 			}
 		}]},
+		// A page that names the calendar package on <html> has it linked once a date box is on it, the stylesheet first;
+		// a page with no box, or naming nothing, loads nothing.
+		calendarLink: {target: '.date-input', steps: [async (out) => {
+			const seen = [];
+			for (const named of [true, false]) {
+				const frame = document.createElement('iframe');
+				frame.style.cssText = 'position: fixed; inset-inline-start: -2000px; inline-size: 600px; block-size: 400px';
+				frame.srcdoc = trusted('<!doctype html><html lang="en"' + (named ? ' data-calendar-src="../dist/js/redz-ui-calendar.min.js" data-calendar-href="../dist/css/redz-ui-calendar.min.css"' : '') + '><head><title>Frame</title><link rel="stylesheet" href="../dist/css/redz-ui.min.css"><script type="module" src="../dist/js/redz-ui.min.js"></script></head><body><p>No box</p>' + (document.getElementById('redz-ui-text')?.outerHTML ?? '') + '</body></html>');
+				const loaded = new Promise((done) => frame.addEventListener('load', done, {once: true}));
+				document.body.append(frame);
+				await loaded;
+				await wait(400);
+				const doc = frame.contentDocument;
+				const state = () => [doc.querySelectorAll('link[href*="calendar"]').length, doc.querySelector('.date-input > input')?.type ?? null];
+				const before = state();
+				const box = doc.createElement('div');
+				box.className = 'date-input';
+				const input = doc.createElement('input');
+				input.type = 'date';
+				input.setAttribute('aria-label', 'Day');
+				box.append(input);
+				doc.body.append(box);
+				await until(() => !named || input.type === 'hidden', 3000);
+				await wait(named ? 50 : 1000);
+				seen.push([...before, ...state()]);
+				frame.remove();
+			}
+			if (say(seen) !== say([[0, null, 1, 'hidden'], [0, null, 0, 'date']])) {
+				out.push('a frame naming the calendar package and one naming nothing hold [stylesheets, box input] with no box, then with one: ' + say(seen) + ', not [[0,null,1,"hidden"],[0,null,0,"date"]]');
+			}
+		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the
 		// layer, and a table's head sticks at the body's top edge, past its padding, whatever the page's sticky bar.
 		layerScroll: {target: '.drawer', steps: [async (out) => {

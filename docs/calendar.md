@@ -13,6 +13,12 @@ Calendars are linked apart, on the screens that show them, beside the two files.
 <script type="module" src="redz-ui/js/redz-ui-calendar.min.js"></script>
 ```
 
+A page that shows a date field only now and then - one in a dialog every page has - may name the package on `<html>` instead: `data-calendar-src` its script and `data-calendar-href` its stylesheet, as the page would link them. The library's script links them the first time a `date-input` or a `date-pick` is on the page, the stylesheet first; until then the field is the browser's own, and a page without one loads nothing. The library loads nothing a page does not name.
+
+```html
+<html lang="en" data-calendar-src="redz-ui/js/redz-ui-calendar.min.js" data-calendar-href="redz-ui/css/redz-ui-calendar.min.css">
+```
+
 ## A month
 
 `table class="calendar"`: a weekday header, the week starting on the day the page chooses, then six weeks of days. A day holds its `time class="calendar-day"`, its events - `calendar-event`, a [dot](dot.md) of a tone and the words, cut to the width, the whole in its `title` - and `calendar-more` for the rest. `data-outside` quiets a day of another month, `data-weekend` tints a weekend, `aria-current="date"` marks today. In a region narrower than 576 px the events fold to their dots. The heading, the previous and next months and the switch of views are the page's links.

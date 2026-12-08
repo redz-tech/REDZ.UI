@@ -8,6 +8,8 @@
 	<p>Calendars are linked apart, on the screens that show them, beside the two files. A month or a strip needs no script; picking a date needs the package's script too, after the library's.</p>
 	<pre class="docs-code" tabindex="0"><code>&lt;link rel="stylesheet" href="redz-ui/css/redz-ui-calendar.min.css"&gt;
 &lt;script type="module" src="redz-ui/js/redz-ui-calendar.min.js"&gt;&lt;/script&gt;</code></pre>
+	<p>A page that shows a date field only now and then - one in a dialog every page has - may name the package on <code>&lt;html&gt;</code> instead: <code>data-calendar-src</code> its script and <code>data-calendar-href</code> its stylesheet, as the page would link them. The library's script links them the first time a <code>date-input</code> or a <code>date-pick</code> is on the page, the stylesheet first; until then the field is the browser's own, and a page without one loads nothing. The library loads nothing a page does not name.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;html lang="en" data-calendar-src="redz-ui/js/redz-ui-calendar.min.js" data-calendar-href="redz-ui/css/redz-ui-calendar.min.css"&gt;</code></pre>
 </section>
 
 <section class="vstack gap-16" aria-labelledby="calendar-month">
