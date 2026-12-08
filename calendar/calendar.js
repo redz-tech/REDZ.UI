@@ -1396,26 +1396,31 @@ const start = (records = []) => {
 		}
 	}
 };
-start();
-new MutationObserver(start).observe(document.documentElement, {childList: true, subtree: true, attributeFilter: ['value', 'min', 'max', 'disabled', 'readonly', 'required', 'data-counts', 'data-counts-note', 'data-count-text', 'data-format', 'data-weekday', 'data-min', 'data-max', 'data-enable', 'data-disable', 'data-min-days', 'data-max-days', 'data-unbroken', 'data-open-start', 'data-open-end', 'data-years', 'data-context', ...PAGE]});
-touch.addEventListener('change', () => start([{attributeName: 'data-typing', target: document.documentElement}]));
+// The first copy of the package on a page draws every box; a copy linked again, from another address, draws none.
+const ON = Symbol.for('redz-ui.calendar');
+if (!globalThis[ON]) {
+	globalThis[ON] = true;
+	start();
+	new MutationObserver(start).observe(document.documentElement, {childList: true, subtree: true, attributeFilter: ['value', 'min', 'max', 'disabled', 'readonly', 'required', 'data-counts', 'data-counts-note', 'data-count-text', 'data-format', 'data-weekday', 'data-min', 'data-max', 'data-enable', 'data-disable', 'data-min-days', 'data-max-days', 'data-unbroken', 'data-open-start', 'data-open-end', 'data-years', 'data-context', ...PAGE]});
+	touch.addEventListener('change', () => start([{attributeName: 'data-typing', target: document.documentElement}]));
 
-document.addEventListener('reset', (event) => {
-	const reset = [...event.target.querySelectorAll(BOXES)].map((box) => states.get(box)).filter((state) => state !== undefined);
-	const before = reset.map((state) => (state.timed?.inputs ?? state.inputs).map((input, i) => {
-		const value = input.value;
-		input.value = (state.timed ?? state).first[i];
-		return value;
-	}));
-	setTimeout(() => reset.forEach((state, n) => {
-		(state.timed?.inputs ?? state.inputs).forEach((input, i) => {
-			if (event.defaultPrevented && input.value === (state.timed ?? state).first[i]) {
-				input.value = before[n][i];
+	document.addEventListener('reset', (event) => {
+		const reset = [...event.target.querySelectorAll(BOXES)].map((box) => states.get(box)).filter((state) => state !== undefined);
+		const before = reset.map((state) => (state.timed?.inputs ?? state.inputs).map((input, i) => {
+			const value = input.value;
+			input.value = (state.timed ?? state).first[i];
+			return value;
+		}));
+		setTimeout(() => reset.forEach((state, n) => {
+			(state.timed?.inputs ?? state.inputs).forEach((input, i) => {
+				if (event.defaultPrevented && input.value === (state.timed ?? state).first[i]) {
+					input.value = before[n][i];
+				}
+			});
+			if (state.timed !== undefined) {
+				split(state);
 			}
-		});
-		if (state.timed !== undefined) {
-			split(state);
-		}
-		redraw(state, true);
-	}));
-});
+			redraw(state, true);
+		}));
+	});
+}

@@ -12,8 +12,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   count of days from today, counted in the page's time zone. An empty answer that is not required is `''`.
 - `data-calendar-src` and `data-calendar-href` on `<html>` name the calendar package's script and stylesheet: the
   library's script links them the first time a date-input or a date-pick is on the page, the stylesheet first, and a
-  page without one loads nothing (the ERP's order: a date field in a dialog every page has). The library loads nothing
-  a page does not name.
+  page without one loads nothing (the ERP's order: a date field in a dialog every page has). It waits for the page's own
+  scripts, and once the package is on the page, from any address, it loads nothing more; a second copy of the package
+  draws nothing. The library loads nothing a page does not name.
 - The release's minifier, `tools/dist/min.php`, joins and names a script that loads a module by `import()`.
 
 ### Fixed

@@ -7445,34 +7445,44 @@ window.REDZ_BEHAVE = (() => {
 			}
 		}]},
 		// A page that names the calendar package on <html> has it linked once a date box is on it, the stylesheet first;
-		// a page with no box, or naming nothing, loads nothing.
+		// a page with no box, or naming nothing, loads nothing, and a page that links the package itself, from another
+		// address, loads no second copy - two copies it links draw each box once.
 		calendarLink: {target: '.date-input', steps: [async (out) => {
+			const name = (file, copy) => '../dist/' + file + (copy ? '?copy=' + copy : '');
+			const frames = {
+				named: ' data-calendar-src="' + name('js/redz-ui-calendar.min.js') + '" data-calendar-href="' + name('css/redz-ui-calendar.min.css') + '"',
+				plain: '',
+				linked: ' data-calendar-src="' + name('js/redz-ui-calendar.min.js', 2) + '" data-calendar-href="' + name('css/redz-ui-calendar.min.css', 2) + '"',
+			};
+			const own = '<link rel="stylesheet" href="' + name('css/redz-ui-calendar.min.css', 1) + '"><script type="module" src="' + name('js/redz-ui-calendar.min.js', 1) + '"></script><script type="module" src="' + name('js/redz-ui-calendar.min.js', 3) + '"></script>';
 			const seen = [];
-			for (const named of [true, false]) {
+			for (const [kind, named] of Object.entries(frames)) {
 				const frame = document.createElement('iframe');
 				frame.style.cssText = 'position: fixed; inset-inline-start: -2000px; inline-size: 600px; block-size: 400px';
-				frame.srcdoc = trusted('<!doctype html><html lang="en"' + (named ? ' data-calendar-src="../dist/js/redz-ui-calendar.min.js" data-calendar-href="../dist/css/redz-ui-calendar.min.css"' : '') + '><head><title>Frame</title><link rel="stylesheet" href="../dist/css/redz-ui.min.css"><script type="module" src="../dist/js/redz-ui.min.js"></script></head><body><p>No box</p>' + (document.getElementById('redz-ui-text')?.outerHTML ?? '') + '</body></html>');
+				frame.srcdoc = trusted('<!doctype html><html lang="en"' + named + '><head><title>Frame</title><link rel="stylesheet" href="../dist/css/redz-ui.min.css"><script type="module" src="../dist/js/redz-ui.min.js"></script>' + (kind === 'linked' ? own : '') + '</head><body><p>No box</p>' + (document.getElementById('redz-ui-text')?.outerHTML ?? '') + '</body></html>');
 				const loaded = new Promise((done) => frame.addEventListener('load', done, {once: true}));
 				document.body.append(frame);
 				await loaded;
 				await wait(400);
 				const doc = frame.contentDocument;
-				const state = () => [doc.querySelectorAll('link[href*="calendar"]').length, doc.querySelector('.date-input > input')?.type ?? null];
+				const state = () => [doc.querySelectorAll('link[href*="calendar"]').length, doc.querySelector('.date-input > input')?.type ?? null, doc.querySelectorAll('.date-pick-head').length, frame.contentWindow.performance.getEntriesByType('resource').filter((one) => one.name.includes('copy=2')).length];
 				const before = state();
-				const box = doc.createElement('div');
-				box.className = 'date-input';
-				const input = doc.createElement('input');
-				input.type = 'date';
+				const box = Object.assign(doc.createElement('div'), {className: 'date-input'});
+				const input = Object.assign(doc.createElement('input'), {type: 'date'});
 				input.setAttribute('aria-label', 'Day');
 				box.append(input);
-				doc.body.append(box);
-				await until(() => !named || input.type === 'hidden', 3000);
-				await wait(named ? 50 : 1000);
-				seen.push([...before, ...state()]);
+				const days = Object.assign(doc.createElement('div'), {className: 'date-pick'});
+				days.setAttribute('data-multiple', '');
+				days.append(Object.assign(doc.createElement('input'), {type: 'hidden', name: 'days'}));
+				doc.body.append(box, days);
+				await until(() => kind === 'plain' || input.type === 'hidden', 3000);
+				await wait(kind === 'plain' ? 1000 : 300);
+				seen.push([kind, ...before, ...state()]);
 				frame.remove();
 			}
-			if (say(seen) !== say([[0, null, 1, 'hidden'], [0, null, 0, 'date']])) {
-				out.push('a frame naming the calendar package and one naming nothing hold [stylesheets, box input] with no box, then with one: ' + say(seen) + ', not [[0,null,1,"hidden"],[0,null,0,"date"]]');
+			const want = [['named', 0, null, 0, 0, 1, 'hidden', 2, 0], ['plain', 0, null, 0, 0, 0, 'date', 0, 0], ['linked', 1, null, 0, 0, 1, 'hidden', 2, 0]];
+			if (say(seen) !== say(want)) {
+				out.push('frames naming the calendar package, naming nothing, and linking two copies of it while naming a third hold [stylesheets, the date-input\'s input, month heads, the named copy loaded] with no box, then with a date-input and several days: ' + say(seen) + ', not ' + say(want));
 			}
 		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the
