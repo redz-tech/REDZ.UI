@@ -375,7 +375,7 @@
 		visibility: hidden;
 	}
 
-	/* The past quiet on the page's grey, a day not to pick struck through, today tinted and framed. */
+	/* The past quiet on the page's grey, a day not to pick struck through, today tinted and framed, thinly when not to pick. */
 	.date-pick-grid td[data-past]:not([aria-selected="true"], [data-reach]) {
 		background: light-dark(color-mix(in oklab, var(--redz-text) 6%, var(--redz-bg-page)), var(--redz-bg-page));
 	}
@@ -395,14 +395,18 @@
 		text-decoration-color: color-mix(in oklab, var(--redz-text-faint) 70%, transparent);
 	}
 
-	.date-pick-grid td[aria-current="date"]:not([aria-selected="true"]) {
+	.date-pick-grid td[aria-current="date"]:not([aria-selected="true"], [aria-disabled]) {
 		background: var(--redz-primary-subtle);
 		box-shadow: inset 0 0 0 2px var(--redz-primary);
 	}
 
-	.date-pick-grid td[aria-current="date"]:not([aria-selected="true"]) > span:first-child {
+	.date-pick-grid td[aria-current="date"]:not([aria-selected="true"], [aria-disabled]) > span:first-child {
 		color: var(--redz-primary-text);
 		font-weight: 800;
+	}
+
+	.date-pick-grid td[aria-current="date"][aria-disabled]:not([aria-selected="true"]) {
+		box-shadow: inset 0 0 0 1px var(--redz-border-strong);
 	}
 
 	.date-pick-grid td[aria-selected="true"] {

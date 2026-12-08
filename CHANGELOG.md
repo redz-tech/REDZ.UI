@@ -4,6 +4,13 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- Today, when it is not to pick in a month of days - a box whose first day is tomorrow -, is struck through and grey as
+  every such day, framed by a thin grey line alone: it kept today's tint, frame and bold number and looked ready to pick
+  (the tourism pack's report: a booking form whose first day moves to tomorrow once today's times are past).
+
 ## 0.47.0 - 2026-12-08
 
 ### Added

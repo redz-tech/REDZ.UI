@@ -7340,6 +7340,31 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a period picker says ' + say(waiting) + ' after its start and ' + say(done) + ' after its end, not ' + say(words['date.end']) + ' and its length');
 			}
 		}]},
+		// Today not to pick looks as every day not to pick, struck through and grey, framed by a thin grey line alone.
+		todayOff: {target: '.date-pick, .date-input', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {className: 'date-pick', innerHTML: trusted('<input type="date" aria-label="Day">')});
+			box.setAttribute('data-min', '+1');
+			const stand = document.createElement('span');
+			stand.style.cssText = 'color: var(--redz-text-faint); border: 1px solid var(--redz-border-strong)';
+			document.body.append(box, stand);
+			await wait(150);
+			if ($('td[aria-current="date"]', box) === null) {
+				$('.date-pick-nav > .btn-icon', box)?.click();
+				await settled();
+			}
+			const today = $('td[aria-current="date"]', box);
+			const look = today === null ? null : getComputedStyle(today);
+			const number = today === null ? null : getComputedStyle($('span', today));
+			const faint = getComputedStyle(stand).color;
+			const line = getComputedStyle(stand).borderTopColor;
+			const seen = today === null ? null : [today.hasAttribute('aria-disabled'), number.textDecorationLine.includes('line-through'), number.color === faint, Number(number.fontWeight) < 700, look.backgroundColor === 'rgba(0, 0, 0, 0)', look.boxShadow === line + ' 0px 0px 0px 1px inset'];
+			const drawn = today === null ? null : [number.color, number.fontWeight, look.backgroundColor, look.boxShadow];
+			box.remove();
+			stand.remove();
+			if (say(seen) !== say([true, true, true, true, true, true])) {
+				out.push('today before a box\'s first day (disabled, struck, faint, not bold, no tint, a thin grey frame) is ' + say(seen) + ', drawn ' + say(drawn));
+			}
+		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the
 		// layer, and a table's head sticks at the body's top edge, past its padding, whatever the page's sticky bar.
 		layerScroll: {target: '.drawer', steps: [async (out) => {
