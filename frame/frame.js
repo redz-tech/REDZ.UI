@@ -64,7 +64,8 @@ const ON = Symbol.for('redz-ui.frame');
 if (!globalThis[ON]) {
 	globalThis[ON] = true;
 	start();
-	new MutationObserver(start).observe(document.documentElement, {childList: true, subtree: true});
+	// Only what comes in is looked through: a scan of the whole page at each of its changes weighs on a long page.
+	new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => node instanceof Element && [node, ...node.querySelectorAll(BOX)].forEach((frame) => frame.matches(BOX) && !states.has(frame) && build(frame))))).observe(document.documentElement, {childList: true, subtree: true});
 
 	document.addEventListener('change', (event) => {
 		const frame = event.target.matches('.btn-check') ? document.getElementById(event.target.closest('[aria-controls]')?.getAttribute('aria-controls') ?? '') : null;

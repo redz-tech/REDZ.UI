@@ -372,6 +372,8 @@ function DOCS__All(array $config, array $sources): string
 	$body = "<header class=\"vstack gap-8\">\n\t<h1>All components</h1>\n\t<p class=\"docs-lead\">Every example and every state of every page on one page - the fixture the probes shoot in each engine, at each width, in both themes and directions, in forced colors and in print.</p>\n</header>\n";
 	foreach ($config['pages'] as $key => [$title]) {
 		$blocks = [...DOCS__Blocks($sources[$key]['html'], 'docs-example'), ...DOCS__Blocks($sources[$key]['html'], 'docs-states')];
+		// An example marked data-docs-alone stays on its own page: the frames' documents weigh on iOS 26's long cells.
+		$blocks = array_values(array_filter($blocks, fn(array $block): bool => preg_match('~^<div [^>]*\bdata-docs-alone\b~', substr($sources[$key]['html'], $block[0], 400)) !== 1));
 		if ($blocks === []) {
 			continue;
 		}

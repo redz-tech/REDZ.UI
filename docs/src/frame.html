@@ -14,7 +14,7 @@
 	<h2 id="frame-whole">A document whole</h2>
 	<p><code>frame</code> around an <code>iframe</code> of the same origin sets the document on the page's sunken tray. <code>data-width</code> is the width it is read at, in pixels - <code>640</code> a letter on a computer, <code>375</code> a phone - or <code>fill</code>, as wide as the frame. The script measures the document as it loads, as it draws more later - a picture that arrives - and as the frame's width changes, and the frame takes its height: no scroll inside, no empty tail. A width wider than the frame scales the document down whole, its height with it, so the page never scrolls sideways. The <code>iframe</code>'s <code>title</code> names the document for a screen reader.</p>
 	<p>A btn-group of <code>btn-check</code> radios whose <code>aria-controls</code> names the frame switches its width: each radio's <code>value</code> is a <code>data-width</code>. A new <code>src</code> keeps the width and loads under <code>aria-busy</code>.</p>
-	<div class="docs-example docs-example-stack" id="frame-letter">
+	<div class="docs-example docs-example-stack" id="frame-letter" data-docs-alone>
 		<div class="btn-group" role="radiogroup" aria-label="Read the letter at" aria-controls="frame-letter-box">
 			<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-640" value="640" checked><label class="btn btn-sm" for="frame-letter-640"><i class="bi bi-display" aria-hidden="true"></i>Computer</label>
 			<input class="btn-check" type="radio" name="frame-letter-width" id="frame-letter-375" value="375"><label class="btn btn-sm" for="frame-letter-375"><i class="bi bi-phone" aria-hidden="true"></i>Phone</label>
@@ -41,7 +41,7 @@
 <section class="vstack gap-16" aria-labelledby="frame-capped">
 	<h2 id="frame-capped">A capped height</h2>
 	<p>A <code>max-h-*</code> utility caps the frame where the room is short - a drawer, a row's details: the document keeps its whole height inside, and the frame scrolls it. Give it <code>role="region"</code>, <code>tabindex="0"</code> and a name then, so the keyboard scrolls it too.</p>
-	<div class="docs-example docs-example-stack" id="frame-drawer">
+	<div class="docs-example docs-example-stack" id="frame-drawer" data-docs-alone>
 		<div class="frame max-h-320" data-width="fill" role="region" tabindex="0" aria-label="The letter in the log">
 			<iframe src="img/letter.html" sandbox="allow-same-origin" title="Your sign-in code, in the log"></iframe>
 		</div>

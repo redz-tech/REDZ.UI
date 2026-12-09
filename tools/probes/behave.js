@@ -7500,7 +7500,7 @@ window.REDZ_BEHAVE = (() => {
 		// room with no tail below, at its full width once the room is there; the switch sets its width, a new src
 		// loads under aria-busy and fits again, a capped frame scrolls the document inside, and right to left it
 		// scales from the right.
-		frameFit: {target: '.frame', steps: [async (out) => {
+		frameFit: {target: '#frame-text-part', steps: [async (out) => {
 			const doc = (high) => '<!doctype html><html><body style="margin: 0"><div style="block-size: ' + high + 'px"></div></body></html>';
 			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<div class="btn-group" role="radiogroup" aria-label="Width" aria-controls="probe-frame"><input class="btn-check" type="radio" name="probe-frame-width" id="probe-frame-640" value="640" checked><label class="btn btn-sm" for="probe-frame-640">640</label><input class="btn-check" type="radio" name="probe-frame-width" id="probe-frame-fill" value="fill"><label class="btn btn-sm" for="probe-frame-fill">Fill</label></div><div class="frame" id="probe-frame" data-width="640" style="inline-size: 400px"><iframe title="Document"></iframe></div>')});
 			const frame = $('.frame', box);
