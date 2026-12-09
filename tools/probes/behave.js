@@ -9077,12 +9077,16 @@ window.REDZ_BEHAVE = (() => {
 				form.elements.probe.value = String(++edits);
 				form.elements.probe.dispatchEvent(new Event('input', {bubbles: true}));
 				$('#save-bar-live .save-bar [data-track-action="save"]').click();
+				// A slow runner settles the refusal later than 400 ms: its field focused is the way opened.
 				await wait(400);
+				await until(() => document.activeElement === form.elements[name], 1600);
 				return form.elements[name];
 			};
 			const drawer = $('#reveal-probe-drawer');
 			const inDrawer = await save('drawer');
-			const seen = {drawer: [$('#reveal-probe-p2').hidden, drawer.open && drawer.matches(':modal'), document.activeElement === inDrawer, ($(':scope > .visually-hidden[role="alert"]', drawer)?.textContent ?? '') !== '']};
+			const words = () => ($(':scope > .visually-hidden[role="alert"]', drawer)?.textContent ?? '') !== '';
+			await until(words, 1000);
+			const seen = {drawer: [$('#reveal-probe-p2').hidden, drawer.open && drawer.matches(':modal'), document.activeElement === inDrawer, words()]};
 			$('[command="close"]', drawer).click();
 			await wait(100);
 			seen.drawer.push(document.activeElement === $('[commandfor="reveal-probe-drawer"][command="show-modal"]'));
