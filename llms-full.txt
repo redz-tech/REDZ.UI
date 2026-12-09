@@ -7694,7 +7694,7 @@ Not carried: pages a "show more" list loaded, which are data - ask the server fo
 
 A swap goes in at once when nothing in the region is in use. It waits while what it would take out holds a menu, a popover or a dialog that is open - or one opened from a button in it - a [tracked form](save-bar.md) with changes, or words being composed with an input method, and tries again as each of those ends: no timer. A newer swap of the same region overtakes a waiting one, which answers `false`; so does an aborted `signal`. Typing in a field does not hold a swap: its words, caret and focus are carried.
 
-Elements with an id are parts. A part whose new copy is equal to the copy the last swap brought - the first time, to the part as it stands - stays as it is: its menu open, its spinner turning, its focus. Where the browser moves a node alive (`moveBefore`: Chrome 133, Firefox 144) such a part never holds a swap; elsewhere, Safari among them, it is moved as any node is and holds the swap like the rest.
+Elements with an id are parts. A part whose new copy is equal to the copy the last swap brought - the first time, to the part as it stands - stays as it is: its menu open, its spinner turning, its focus. A box the library builds over its fields - a [time input](form.md#form-time), a [date-input](calendar.md#calendar-date) or a date-pick, a [PIN pad](pin.md) - is one part, by its own id or its first field's, and nothing in it is a part of its own: it stays whole, its value and focus with it, or comes new whole. Where the browser moves a node alive (`moveBefore`: Chrome 133, Firefox 144) such a part never holds a swap; elsewhere, Safari among them, it is moved as any node is and holds the swap like the rest.
 
 ## From code
 

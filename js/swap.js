@@ -3,16 +3,18 @@
 // Document, an Element or a TrustedHTML, never a string of markup: when it holds an element with the region's id, that
 // element's children are taken, else all of it; its scripts are dropped; its nodes are taken, not copied. Elements with
 // an id are parts: a part whose new copy equals the one the last swap brought - or the live part itself, the first time
-// - stays as it is, moved alive where the browser can (moveBefore), else moved as any node is. The swap waits until what
-// it takes out or moves is calm - no menu, popover or dialog open in it or opened from it, no tracked form with changes
-// (js/track.js), no words being composed - and tries again as those end, never on a timer; a newer swap of the region
-// overtakes a waiting one, which answers false, as an aborted signal does; a swap done answers true. What the person
-// set is carried to the new parts by id: a filter's choice and a search's words (js/filter.js), a table's sort
-// (js/sort.js), the checks of a selection (js/select.js), the selected tab, an open details, a --toggle region or tree
-// group, the scroll of the region, of its scroll boxes - by id, else by place among its .table-scroll - and of the
-// window, and the focus with a field's words and caret: by id, else the button with the same commandfor, or the same
-// aria-controls and command, else a field of the same name and value, else the first control of its nearest part,
-// else the region. A field of a tracked form is never written. The region then fires redz:swap.
+// - stays as it is, moved alive where the browser can (moveBefore), else moved as any node is. A box the library builds
+// over its fields - a time-input, a date-input, a date-pick, a pin - is one part, by its own id or its first field's,
+// and nothing in it is a part of its own: it stays whole or comes new whole. The swap waits until what it takes out or
+// moves is calm - no menu, popover or dialog open in it or opened from it, no tracked form with changes (js/track.js),
+// no words being composed - and tries again as those end, never on a timer; a newer swap of the region overtakes a
+// waiting one, which answers false, as an aborted signal does; a swap done answers true. What the person set is carried
+// to the new parts by id: a filter's choice and a search's words (js/filter.js), a table's sort (js/sort.js), the
+// checks of a selection (js/select.js), the selected tab, an open details, a --toggle region or tree group, the scroll
+// of the region, of its scroll boxes - by id, else by place among its .table-scroll - and of the window, and the focus
+// with a field's words and caret: by id, else the button with the same commandfor, or the same aria-controls and
+// command, else a field of the same name and value, else the first control of its nearest part, else the region. A
+// field of a tracked form is never written. The region then fires redz:swap.
 // REDZ.ui.swap(source, {signal}) puts each top element of the source with an id into its namesake on the page.
 import {filterRegion} from './filter.js';
 import {sort} from './sort.js';
@@ -23,22 +25,27 @@ import {track} from './track.js';
 
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const TOGGLES = 'button[command="--toggle"][aria-controls]';
+const BUILT = '.time-input, .date-input, .date-pick, .pin';
 // The copy of each live part the last swap brought.
 const copies = new WeakMap();
 // The swap each region waits with: its next try and its answer.
 const waiting = new Map();
 let composing = null;
 
-/** The elements with an id in the node, itself first. */
-const keyed = (node) => [...(node.id ? [node] : []), ...(node.querySelectorAll?.('[id]') ?? [])];
+/** What a part goes by: its id, or a built box's first field's. */
+const keyOf = (element) => element.id || (element.matches(BUILT) ? element.querySelector('input[id]')?.id ?? '' : '');
+
+/** The parts in the node, none inside a built box. */
+const keyed = (node) => [...node.querySelectorAll('[id], ' + BUILT)].filter((element) => keyOf(element) !== '' && !element.parentElement?.closest(BUILT));
 
 /** Whether the field is one a tracked form holds. */
 const tracked = (field) => field.closest('form[data-track]') !== null && field.closest('[data-track="off"]') === null;
 
 /** The live part of the region that stays for the new part: its namesake, unchanged since the server last sent it. */
 const liveOf = (region, next) => {
-	const live = document.getElementById(next.id);
-	return live !== null && live !== region && region.contains(live) && live.localName === next.localName && (copies.get(live) ?? live).isEqualNode(next) ? live : null;
+	const field = document.getElementById(keyOf(next));
+	const live = next.id === '' ? field?.parentElement?.closest(BUILT) ?? null : field;
+	return live !== null && live !== region && region.contains(live) && live.localName === next.localName && !live.parentElement?.closest(BUILT) && (copies.get(live) ?? live).isEqualNode(next) ? live : null;
 };
 
 /** The new parts mapped to the live parts that stay for them, none inside another. */

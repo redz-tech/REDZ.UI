@@ -16,7 +16,8 @@
 // picked sets the time. Input fires on each change of the time; change once per completed choice - a time picked from
 // the list, the focus leaving the field. A script that sets the input's value, a tracked form's Discard and the form's
 // reset draw it again - a value set after the reset stays -; the parts follow its disabled and readonly, and its focus()
-// and autofocus reach the hours.
+// and autofocus reach the hours. A label that takes the place of the field's own - a swap kept the box and brought the
+// label new - names the face again.
 import {follow} from './menu-place.js';
 import {text} from './text.js';
 import {validityWords} from './validity.js';
@@ -384,7 +385,7 @@ const build = (box) => {
 	if (list !== null) {
 		face.after(list);
 	}
-	const state = {box, input, face, hours, minutes, period: null, list, f: formatOf(box), pm: null, fresh: null, typed: false, before: '', first: '', committed: '', limits: ''};
+	const state = {box, input, face, hours, minutes, period: null, list, label, f: formatOf(box), pm: null, fresh: null, typed: false, before: '', first: '', committed: '', limits: ''};
 	states.set(box, state);
 	draw(state);
 	state.first = input.value;
@@ -439,11 +440,26 @@ const build = (box) => {
 	});
 };
 
-/** Builds the boxes not built yet, draws again the ones whose input a script, a Discard or a reset changed, or whose
- *  pattern changed, and checks again the ones whose bounds changed. */
+/** The label that took the place of the field's own takes its id and its for, so the face is named by it again. */
+const relabel = (state) => {
+	const id = state.input.id;
+	const fresh = state.box.closest('label') ?? (id === '' ? null : document.querySelector('label[for="' + CSS.escape(id) + '"]'));
+	if (fresh !== null) {
+		fresh.id ||= state.label.id;
+		fresh.htmlFor = state.label.htmlFor;
+		state.face.setAttribute('aria-labelledby', fresh.id);
+	}
+	state.label = fresh ?? undefined;
+};
+
+/** Builds the boxes not built yet, names again the ones whose label was put in anew, draws again the ones whose input a
+ *  script, a Discard or a reset changed, or whose pattern changed, and checks again the ones whose bounds changed. */
 const start = () => {
 	for (const box of document.querySelectorAll(BOX)) {
 		const state = states.get(box);
+		if (state?.label?.isConnected === false) {
+			relabel(state);
+		}
 		if (state === undefined) {
 			build(box);
 		} else if (state.input.value !== valueOf(state) || state.hours.disabled !== state.input.disabled || state.hours.readOnly !== state.input.readOnly || state.f.pattern !== formatOf(box).pattern) {

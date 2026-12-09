@@ -8148,6 +8148,55 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a swap into an open dialog (itself, its part with its Close, the dialog open, its words, then a popover open in it: waits, swaps once closed) ' + say([...swapped, early, late]));
 			}
 		}]},
+		// A box the library builds over its fields - a time-input, a date-input, a pin - is one part by its field's id:
+		// unchanged, it stays whole, its face and the value set in it, and the label the swap brings new names it again;
+		// changed, it comes new whole and builds. The swap kept the live field, hidden by its build, and put it in the new
+		// box, which then found no field to build over (tourism's order, 0.48.0).
+		swapFields: {target: '#swap-servers', steps: [async (out) => {
+			const region = Object.assign(document.createElement('div'), {id: 'probe-fields'});
+			const markup = (time, to) => '<label for="probe-fields-time">Start</label><div class="time-input"><input class="form-control" type="time" id="probe-fields-time" value="' + time + '"></div>'
+				+ '<label for="probe-fields-from">Stay</label><div class="date-input"><input type="date" id="probe-fields-from" value="2026-03-02"><input type="date" id="probe-fields-to" value="' + to + '"></div>'
+				+ '<label for="probe-fields-pin">PIN</label><div class="pin"><input class="form-control" type="password" id="probe-fields-pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>';
+			const fragment = (time, to) => document.createRange().createContextualFragment(trusted(markup(time, to)));
+			const boxes = () => [$('#probe-fields .time-input'), $('#probe-fields .date-input'), $('#probe-fields .pin')];
+			const faces = () => boxes().map((box) => $(':scope > .time-input-face, :scope > .date-input-face, :scope > .pin-keypad', box));
+			// Each box: its face, its inputs' types and values, the words of the label naming something in it, and whether
+			// what its face is named by stands on the page.
+			const look = () => boxes().map((box, i) => {
+				const label = $$('#probe-fields label').find((one) => one.htmlFor !== '' && box.contains(document.getElementById(one.htmlFor)));
+				const by = faces()[i]?.getAttribute('aria-labelledby');
+				return [faces()[i] !== null, $$(':scope > input[id]', box).map((one) => one.type + ' ' + one.value).join(', '), label?.textContent ?? null, by === null || by === undefined || document.getElementById(by)?.isConnected === true];
+			});
+			region.append(fragment('09:15', '2026-03-04'));
+			document.body.append(region);
+			await wait(50);
+			const steps = [];
+			const swapped = async (time, to) => {
+				const before = faces();
+				const done = await REDZ.ui.swap(region, fragment(time, to));
+				await wait(50);
+				steps.push([done, ...look(), faces().map((face, i) => face !== null && face === before[i])]);
+			};
+			steps.push(look());
+			await swapped('09:15', '2026-03-04');
+			$('#probe-fields-time').value = '11:45';
+			await wait(50);
+			await swapped('09:15', '2026-03-04');
+			await swapped('10:30', '2026-03-05');
+			await swapped('10:30', '2026-03-06');
+			region.remove();
+			const time = (value) => [true, 'hidden ' + value, 'Start', true];
+			const days = (to) => [true, 'hidden 2026-03-02, hidden ' + to, 'Stay', true];
+			const pin = [true, 'password ', 'PIN', true];
+			const want = [
+				[time('09:15'), days('2026-03-04'), pin],
+				[true, time('09:15'), days('2026-03-04'), pin, [false, false, false]],
+				[true, time('11:45'), days('2026-03-04'), pin, [true, true, true]],
+				[true, time('10:30'), days('2026-03-05'), pin, [false, false, true]],
+				[true, time('10:30'), days('2026-03-06'), pin, [true, false, true]],
+			];
+			want.forEach((one, i) => say(steps[i]) === say(one) || out.push('a time-input, a date-input and a pin of a swapped region, ' + ['as built', 'after a first swap, built anew', 'after an unchanged swap, kept whole with the time set in it', 'after both changed, built anew', 'after the second day alone changed, the time kept'][i] + ' (the swap\'s answer, each box: face, inputs, label, name on the page; faces kept): ' + say(steps[i])));
+		}]},
 		comboboxLater: {target: '#combobox-one', steps: [async (out) => {
 			const late = $('#combobox-one').cloneNode(true);
 			for (const element of [late, ...$$('*', late)]) {

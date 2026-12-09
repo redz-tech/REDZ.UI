@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- `REDZ.ui.swap()` leaves no time-input or date-input without its face (the tourism pack's order). A field with an id
+  whose copy had not changed stayed alive, already hidden by its box's build, and went into the box the server sent
+  anew, which then found no field to build over: the field was gone from the screen, and a period whose other day had
+  changed was drawn as one day. A box the library builds over its fields - a time-input, a date-input, a date-pick, a
+  pin - is now one part, by its own id or its first field's: unchanged, it stays whole, its face, its value and its
+  focus; changed, it comes new whole and builds. A label the swap brings anew names a time-input or a date-input it
+  kept, as the one it replaced did. A pin's field kept the same way would also have answered its last digit twice.
+
 ## 0.48.0 - 2026-12-09
 
 ### Added

@@ -34,7 +34,8 @@
 // ISO date; the up and down arrows step it a day; one that reads as no day or cannot be picked is refused in the page's
 // words. A script that sets an input's value, a tracked form's Discard and the form's reset draw it again; a
 // date-input's face follows its inputs' disabled and required. A value a script sets after the form's reset stays; an
-// input's focus() and autofocus reach what stands for it - its part, its end's day, the face or the day in reach.
+// input's focus() and autofocus reach what stands for it - its part, its end's day, the face or the day in reach. A
+// label that takes the place of a date-input's own - a swap kept the box and brought the label new - names it again.
 import {ask} from '../js/answer.js';
 import {langAt, locales, text, textCount} from '../js/text.js';
 
@@ -1377,11 +1378,30 @@ const redraw = (state, moved) => {
 	drawFace(state);
 };
 
-/** Builds the boxes not built yet, and draws again the ones whose inputs, settings or counts changed. */
+/** The label that took the place of a date-input's own takes its id and its for, so the face and the months are named
+ *  by it again, the months' title in its words. */
+const relabel = (state) => {
+	const old = state.label;
+	const id = (state.timed?.inputs ?? state.inputs)[0].id;
+	const fresh = state.box.closest('label') ?? (id === '' ? null : document.querySelector('label[for="' + CSS.escape(id) + '"]'));
+	if (fresh !== null) {
+		fresh.id ||= old.id;
+		fresh.htmlFor = old.htmlFor;
+		[state.panel, state.face].forEach((named) => named.getAttribute('aria-labelledby') === old.id && named.setAttribute('aria-labelledby', fresh.id));
+		state.panel.querySelector('.date-input-title').textContent = fresh.textContent.trim();
+	}
+	state.label = fresh ?? undefined;
+};
+
+/** Builds the boxes not built yet, names again the date-inputs whose label was put in anew, and draws again the boxes
+ *  whose inputs, settings or counts changed. */
 const start = (records = []) => {
 	const page = records.some((record) => PAGE.includes(record.attributeName) && !record.target.matches?.(BOXES));
 	for (const box of document.querySelectorAll(BOXES)) {
 		const state = states.get(box);
+		if (state?.label?.isConnected === false) {
+			relabel(state);
+		}
 		if (state === undefined) {
 			if (!box.matches('.date-input .date-pick')) {
 				box.classList.contains('date-input') ? buildInput(box) : buildPick(box);
