@@ -716,6 +716,36 @@
 			flex-basis: calc(100% - 1rem - var(--redz-space-16));
 		}
 
+		/* A list row's actions stand at the end of its title line, the head wrapping beside them, so every card of a list
+		   has them in one place; a row of fields keeps its actions after the fields, on a line of their own at the card's
+		   end, where Tab reaches them. */
+		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions) > :is(.table-check, th, .table-actions) {
+			order: -2;
+		}
+
+		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions) > th {
+			flex: 1 1 0;
+			min-inline-size: 50%;
+		}
+
+		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))) > .table-actions {
+			align-self: flex-start;
+			margin-block: calc((1lh - var(--redz-control-height-sm)) / 2);
+			margin-inline-start: auto;
+		}
+
+		/* The line ends after them: an empty item a line wide, its row gap taken back. */
+		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions)::after {
+			content: "";
+			flex-basis: 100%;
+			order: -1;
+			margin-block-start: calc(-1 * var(--redz-space-12));
+		}
+
+		.table-stack > :is(tbody, tfoot) > tr:not(.table-group, .table-detail):has(> td:not(.table-check, .table-actions) :is(input, select, textarea)) > .table-actions {
+			flex: 1 1 100%;
+		}
+
 		.table.table-stack > :is(tbody, tfoot) > .table-detail > td {
 			padding: 0 0 var(--redz-space-12);
 			border: 0;
@@ -875,6 +905,36 @@
 
 		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail) > .table-check + th {
 			flex-basis: calc(100% - 1rem - var(--redz-space-16));
+		}
+
+		/* A list row's actions stand at the end of its title line, the head wrapping beside them, so every card of a list
+		   has them in one place; a row of fields keeps its actions after the fields, on a line of their own at the card's
+		   end, where Tab reaches them. */
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions) > :is(.table-check, th, .table-actions) {
+			order: -2;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions) > th {
+			flex: 1 1 0;
+			min-inline-size: 50%;
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))) > .table-actions {
+			align-self: flex-start;
+			margin-block: calc((1lh - var(--redz-control-height-sm)) / 2);
+			margin-inline-start: auto;
+		}
+
+		/* The line ends after them: an empty item a line wide, its row gap taken back. */
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail, :has(> td:not(.table-check, .table-actions) :is(input, select, textarea))):has(> .table-actions)::after {
+			content: "";
+			flex-basis: 100%;
+			order: -1;
+			margin-block-start: calc(-1 * var(--redz-space-12));
+		}
+
+		.table-stack:where([data-stacked]) > :is(tbody, tfoot) > tr:not(.table-group, .table-detail):has(> td:not(.table-check, .table-actions) :is(input, select, textarea)) > .table-actions {
+			flex: 1 1 100%;
 		}
 
 		.table.table-stack:where([data-stacked]) > :is(tbody, tfoot) > .table-detail > td {

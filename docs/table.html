@@ -814,6 +814,31 @@
 		&lt;/tbody&gt;
 	&lt;/table&gt;
 &lt;/section&gt;</code></pre></div>
+					<p>A row's <code>table-actions</code> take a place by what the row is. In a list to act on - no field outside the check and the actions - they stand at the end of the card's title line, the head wrapping beside them, so every card of the list has them in one place; in a row of fields they keep a line of their own at the card's end, after the fields they save, where Tab reaches them, as in the rates above.</p>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="table-stacked-actions">
+						<section class="card max-w-360" aria-labelledby="table-stacked-actions-title">
+							<div class="card-header"><h2 class="fs-14" id="table-stacked-actions-title">Closed for booking</h2></div>
+							<table class="table table-stack">
+								<thead><tr><th scope="col">Place</th><th scope="col">Since</th><th scope="col">By</th><th scope="col">Reason</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+								<tbody>
+									<tr><th scope="row">Night market</th><td>December 3</td><td>Sample A.</td><td>The square is under repair</td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Night market"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+									<tr><th scope="row">Silver waterfall</th><td>November 28</td><td>Sample B.</td><td>The trail is closed for the rains</td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Silver waterfall"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+									<tr><th scope="row">North island</th><td>December 1</td><td>Sample A.</td><td></td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: North island"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+								</tbody>
+							</table>
+						</section>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;section class="card max-w-360" aria-labelledby="table-stacked-actions-title"&gt;
+	&lt;div class="card-header"&gt;&lt;h2 class="fs-14" id="table-stacked-actions-title"&gt;Closed for booking&lt;/h2&gt;&lt;/div&gt;
+	&lt;table class="table table-stack"&gt;
+		&lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Place&lt;/th&gt;&lt;th scope="col"&gt;Since&lt;/th&gt;&lt;th scope="col"&gt;By&lt;/th&gt;&lt;th scope="col"&gt;Reason&lt;/th&gt;&lt;th scope="col"&gt;&lt;span class="visually-hidden"&gt;Actions&lt;/span&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+		&lt;tbody&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;Night market&lt;/th&gt;&lt;td&gt;December 3&lt;/td&gt;&lt;td&gt;Sample A.&lt;/td&gt;&lt;td&gt;The square is under repair&lt;/td&gt;&lt;td class="table-actions"&gt;&lt;button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Night market"&gt;&lt;i class="bi bi-x-lg" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;Silver waterfall&lt;/th&gt;&lt;td&gt;November 28&lt;/td&gt;&lt;td&gt;Sample B.&lt;/td&gt;&lt;td&gt;The trail is closed for the rains&lt;/td&gt;&lt;td class="table-actions"&gt;&lt;button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Silver waterfall"&gt;&lt;i class="bi bi-x-lg" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+			&lt;tr&gt;&lt;th scope="row"&gt;North island&lt;/th&gt;&lt;td&gt;December 1&lt;/td&gt;&lt;td&gt;Sample A.&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td class="table-actions"&gt;&lt;button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: North island"&gt;&lt;i class="bi bi-x-lg" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+		&lt;/tbody&gt;
+	&lt;/table&gt;
+&lt;/section&gt;</code></pre></div>
 					<p>A head's words wrap where the table is short of room, so a table of short values under long heads stays a table - here in a 640 px card, where heads on one line would turn it into cards: while the room allows, each column is as wide as its longest line and nothing wraps. The heads stand on the bottom line, by their column's values, and a sort's mark stays with its last word; <code>text-nowrap</code> keeps a head on one line.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="table-head-wrap">
 						<section class="card max-w-640" aria-labelledby="table-head-wrap-title">
@@ -967,7 +992,7 @@
 						<section class="vstack gap-12" aria-labelledby="table-tokens">
 							<h2 id="table-tokens">Tokens</h2>
 							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/table.css"><code>css/components/table.css</code></a>. It declares <code>--redz-row-bg</code>, <code>--redz-table-head-border</code>, <code>--redz-table-head-weight</code>, <code>--redz-table-shade-flip</code>, <code>--redz-table-fade-start</code>, <code>--redz-table-fade-end</code>, <code>--redz-table-shade-side</code>, <code>--redz-table-shade-at</code>, <code>--redz-row-tint</code>, <code>--redz-row-mark</code> on its root, never on rows or items.</p>
-							<p>It reads the theme's <code>--redz-sticky-top</code>, <code>--redz-space-12</code>, <code>--redz-space-8</code>, <code>--redz-row-pad</code>, <code>--redz-border</code>, <code>--redz-table-head-bg</code>, <code>--redz-bg</code>, <code>--redz-table-head-text</code>, <code>--redz-text-muted</code>, <code>--redz-fs-12</code>, <code>--redz-text</code>, <code>--redz-fs-14</code>, <code>--redz-space-16</code>, <code>--redz-shadow-strength</code>, <code>--redz-table-bar-gap</code>, <code>--redz-space-4</code>, <code>--redz-table-bar-size</code>, <code>--redz-table-bar-at</code>, <code>--redz-bg-page</code>, <code>--redz-table-scroll-size</code>, <code>--redz-border-strong</code>, <code>--redz-row-hover</code>, <code>--redz-primary</code>, <code>--redz-radius-12</code>, <code>--redz-font-mono</code>, <code>--redz-primary-subtle</code>, <code>--redz-primary-fill</code>, <code>--redz-secondary-subtle</code>, <code>--redz-secondary-fill</code>, <code>--redz-success-subtle</code>, <code>--redz-success-fill</code>, <code>--redz-info-subtle</code>, <code>--redz-info-fill</code>, <code>--redz-warning-subtle</code>, <code>--redz-warning-fill</code>, <code>--redz-danger-subtle</code>, <code>--redz-danger-fill</code>.</p>
+							<p>It reads the theme's <code>--redz-sticky-top</code>, <code>--redz-space-12</code>, <code>--redz-space-8</code>, <code>--redz-row-pad</code>, <code>--redz-border</code>, <code>--redz-table-head-bg</code>, <code>--redz-bg</code>, <code>--redz-table-head-text</code>, <code>--redz-text-muted</code>, <code>--redz-fs-12</code>, <code>--redz-text</code>, <code>--redz-fs-14</code>, <code>--redz-space-16</code>, <code>--redz-shadow-strength</code>, <code>--redz-table-bar-gap</code>, <code>--redz-space-4</code>, <code>--redz-table-bar-size</code>, <code>--redz-table-bar-at</code>, <code>--redz-bg-page</code>, <code>--redz-table-scroll-size</code>, <code>--redz-border-strong</code>, <code>--redz-row-hover</code>, <code>--redz-primary</code>, <code>--redz-radius-12</code>, <code>--redz-font-mono</code>, <code>--redz-primary-subtle</code>, <code>--redz-primary-fill</code>, <code>--redz-secondary-subtle</code>, <code>--redz-secondary-fill</code>, <code>--redz-success-subtle</code>, <code>--redz-success-fill</code>, <code>--redz-info-subtle</code>, <code>--redz-info-fill</code>, <code>--redz-warning-subtle</code>, <code>--redz-warning-fill</code>, <code>--redz-danger-subtle</code>, <code>--redz-danger-fill</code>, <code>--redz-control-height-sm</code>.</p>
 						</section>
 
 						<section class="vstack gap-12" aria-labelledby="table-from-bootstrap">

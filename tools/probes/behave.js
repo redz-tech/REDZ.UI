@@ -7547,6 +7547,32 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a frame of 400 px with a document of 640 px and 300 px, grown by 200 px, widened to 800 px, switched to fill, given a new document of 100 px, capped at 160 px and turned right to left holds [the frame\'s height, the document\'s height and width on the screen, aria-busy]: ' + say(seen) + ', not ' + say(want));
 			}
 		}]},
+		// A stacked list row's actions stand at the end of its title line, centred on its first line and clear of the head,
+		// whatever the cells after them; a row of fields keeps its actions after the fields, at the card's end.
+		stackActions: {target: '.table-stack', steps: [async (out) => {
+			const act = (name) => '<td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Remove: ' + name + '"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td>';
+			const box = Object.assign(document.createElement('section'), {className: 'card max-w-360', innerHTML: trusted('<table class="table table-stack"><thead><tr><th scope="col">Place</th><th scope="col">Since</th><th scope="col">Reason</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>'
+				+ '<tr><th scope="row">Short</th><td>Dec 3</td><td>Repair</td>' + act('Short') + '</tr>'
+				+ '<tr><th scope="row">A place whose name is long enough to wrap beside its action</th><td>November 28</td><td>The trail is closed for the rains until spring</td>' + act('Long') + '</tr>'
+				+ '<tr><th scope="row">Fields</th><td><input class="form-control form-control-sm w-120" type="text" value="34.10" aria-label="Buy: Fields"></td><td>Kept</td><td class="table-actions"><button class="btn btn-sm" type="button">Save</button></td></tr>'
+				+ '</tbody></table>')});
+			document.body.append(box);
+			await wait(150);
+			// [on the title line, after every other cell, at the card's inline end, over the head]
+			const seen = $$('tbody > tr', box).map((row) => {
+				const style = getComputedStyle(row);
+				const head = $('th', row);
+				const line = parseFloat(getComputedStyle(head).lineHeight);
+				const [h, a, r] = [head, $('.table-actions', row), row].map((one) => one.getBoundingClientRect());
+				const end = style.direction === 'rtl' ? Math.abs(a.left - r.left - parseFloat(style.paddingLeft)) <= 1 : Math.abs(r.right - parseFloat(style.paddingRight) - a.right) <= 1;
+				return [Math.abs((a.top + a.bottom) / 2 - (h.top + line / 2)) <= 2, $$('td:not(.table-actions)', row).every((one) => a.top >= one.getBoundingClientRect().bottom - 1), end, Math.min(h.right, a.right) - Math.max(h.left, a.left) > 0.5 && Math.min(h.bottom, a.bottom) - Math.max(h.top, a.top) > 0.5];
+			});
+			box.remove();
+			const want = [[true, false, true, false], [true, false, true, false], [false, true, true, false]];
+			if (say(seen) !== say(want)) {
+				out.push('a stacked list\'s rows, short and long, and a row of fields in a 360 px card hold their actions [on the title line, after every other cell, at the card\'s end, over the head]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
 		// A drawer and a dialog scroll in their body alone: a check hidden far down the body scrolls with it, not the
 		// layer, and a table's head sticks at the body's top edge, past its padding, whatever the page's sticky bar.
 		layerScroll: {target: '.drawer', steps: [async (out) => {

@@ -417,6 +417,22 @@ Rates with four fields, a switch and two buttons in a row need more room as a ta
 </section>
 ```
 
+A row's `table-actions` take a place by what the row is. In a list to act on - no field outside the check and the actions - they stand at the end of the card's title line, the head wrapping beside them, so every card of the list has them in one place; in a row of fields they keep a line of their own at the card's end, after the fields they save, where Tab reaches them, as in the rates above.
+
+```html
+<section class="card max-w-360" aria-labelledby="table-stacked-actions-title">
+	<div class="card-header"><h2 class="fs-14" id="table-stacked-actions-title">Closed for booking</h2></div>
+	<table class="table table-stack">
+		<thead><tr><th scope="col">Place</th><th scope="col">Since</th><th scope="col">By</th><th scope="col">Reason</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+		<tbody>
+			<tr><th scope="row">Night market</th><td>December 3</td><td>Sample A.</td><td>The square is under repair</td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Night market"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+			<tr><th scope="row">Silver waterfall</th><td>November 28</td><td>Sample B.</td><td>The trail is closed for the rains</td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: Silver waterfall"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+			<tr><th scope="row">North island</th><td>December 1</td><td>Sample A.</td><td></td><td class="table-actions"><button class="btn btn-sm btn-icon btn-text" type="button" aria-label="Open for booking: North island"><i class="bi bi-x-lg" aria-hidden="true"></i></button></td></tr>
+		</tbody>
+	</table>
+</section>
+```
+
 A head's words wrap where the table is short of room, so a table of short values under long heads stays a table - here in a 640 px card, where heads on one line would turn it into cards: while the room allows, each column is as wide as its longest line and nothing wraps. The heads stand on the bottom line, by their column's values, and a sort's mark stays with its last word; `text-nowrap` keeps a head on one line.
 
 ```html
@@ -493,7 +509,7 @@ A row's tone says the state of its record: `table-danger` failed, `table-warning
 
 From [`css/components/table.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/table.css). It declares `--redz-row-bg`, `--redz-table-head-border`, `--redz-table-head-weight`, `--redz-table-shade-flip`, `--redz-table-fade-start`, `--redz-table-fade-end`, `--redz-table-shade-side`, `--redz-table-shade-at`, `--redz-row-tint`, `--redz-row-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-sticky-top`, `--redz-space-12`, `--redz-space-8`, `--redz-row-pad`, `--redz-border`, `--redz-table-head-bg`, `--redz-bg`, `--redz-table-head-text`, `--redz-text-muted`, `--redz-fs-12`, `--redz-text`, `--redz-fs-14`, `--redz-space-16`, `--redz-shadow-strength`, `--redz-table-bar-gap`, `--redz-space-4`, `--redz-table-bar-size`, `--redz-table-bar-at`, `--redz-bg-page`, `--redz-table-scroll-size`, `--redz-border-strong`, `--redz-row-hover`, `--redz-primary`, `--redz-radius-12`, `--redz-font-mono`, `--redz-primary-subtle`, `--redz-primary-fill`, `--redz-secondary-subtle`, `--redz-secondary-fill`, `--redz-success-subtle`, `--redz-success-fill`, `--redz-info-subtle`, `--redz-info-fill`, `--redz-warning-subtle`, `--redz-warning-fill`, `--redz-danger-subtle`, `--redz-danger-fill`.
+It reads the theme's `--redz-sticky-top`, `--redz-space-12`, `--redz-space-8`, `--redz-row-pad`, `--redz-border`, `--redz-table-head-bg`, `--redz-bg`, `--redz-table-head-text`, `--redz-text-muted`, `--redz-fs-12`, `--redz-text`, `--redz-fs-14`, `--redz-space-16`, `--redz-shadow-strength`, `--redz-table-bar-gap`, `--redz-space-4`, `--redz-table-bar-size`, `--redz-table-bar-at`, `--redz-bg-page`, `--redz-table-scroll-size`, `--redz-border-strong`, `--redz-row-hover`, `--redz-primary`, `--redz-radius-12`, `--redz-font-mono`, `--redz-primary-subtle`, `--redz-primary-fill`, `--redz-secondary-subtle`, `--redz-secondary-fill`, `--redz-success-subtle`, `--redz-success-fill`, `--redz-info-subtle`, `--redz-info-fill`, `--redz-warning-subtle`, `--redz-warning-fill`, `--redz-danger-subtle`, `--redz-danger-fill`, `--redz-control-height-sm`.
 
 ## From Bootstrap 5.3
 

@@ -30,6 +30,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ### Changed
 - The main script's budget is 65 KB gzipped, on the owner's word: room for the packages on demand.
+- A stacked row's `table-actions` take a place by what the row is (REDZ CMS's order, the owner's pick C): in a list
+  to act on, with no field outside the check and the actions, they stand at the end of the card's title line, the head
+  wrapping beside them; in a row of fields they keep a line of their own at the card's end, after the fields they
+  save. They flowed after the last cell like any other, beside a value in one card and alone under the cells in the
+  next.
 
 ### Fixed
 - A link in an `app-banner` reads as a link on every tone: it takes the banner's text color and keeps its underline,
