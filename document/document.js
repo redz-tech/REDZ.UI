@@ -364,7 +364,11 @@ const build = () => {
 	};
 	parts.pages.addEventListener('pointerup', lift);
 	parts.pages.addEventListener('pointercancel', lift);
+	// The close event comes a task after the window shuts: a window opened again by then keeps its document.
 	dialog.addEventListener('close', () => {
+		if (dialog.open) {
+			return;
+		}
 		now.asked.abort();
 		seen.disconnect();
 		if (parts.menu.matches(':popover-open')) {

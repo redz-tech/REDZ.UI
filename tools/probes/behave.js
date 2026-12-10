@@ -2595,7 +2595,7 @@ window.REDZ_BEHAVE = (() => {
 			const [whole, part, none] = $$('#document-links a[data-document]');
 			const at = location.href;
 			whole.click();
-			await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+			await until(() => $$('dialog.document[open] .document-page').length === 3 && $('dialog.document .document-count').textContent !== '', 4000);
 			const win = $('dialog.document');
 			if (win === null) {
 				out.push('a link with data-document opens no window');
@@ -2747,11 +2747,20 @@ window.REDZ_BEHAVE = (() => {
 			const link = $('#document-links a[data-document]');
 			const printing = window.print;
 			let printed = 0;
+			let state = [];
 			window.print = () => {
 				printed += 1;
+				const win = $('dialog.document');
+				state = [win?.open, $$('.document-page', win ?? document.body).length, $$('dialog.document').length, $('.document-pages', win ?? document.body)?.textContent];
 				dispatchEvent(new Event('beforeprint'));
+				state.push($$('.document-paper').length);
 			};
 			try {
+				// Closed and opened again in one task: the close event that comes a task later must not stop the new
+				// document's door.
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				$('dialog.document').close();
 				link.click();
 				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
 				const win = $('dialog.document');
@@ -2763,7 +2772,7 @@ window.REDZ_BEHAVE = (() => {
 				seen.push($('.document-paper') === null);
 				win.close();
 				if (say(seen) !== say([1, ['wide trip-sheet-1.png', 'wide trip-sheet-2.png', 'tall trip-sheet-3.png'], true])) {
-					out.push('Print gives ' + say(seen) + ' (prints, the paper, gone after)');
+					out.push('Print gives ' + say(seen) + ' (prints, the paper, gone after); at the print the window was open, its pages, the windows, the papers: ' + say(state));
 				}
 			} finally {
 				window.print = printing;
