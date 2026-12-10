@@ -7024,8 +7024,11 @@ window.REDZ_BEHAVE = (() => {
 			frame.style.cssText = 'position: fixed; inset: 0; inline-size: 800px; block-size: 600px; visibility: hidden';
 			const sheet = document.querySelector('link[rel="stylesheet"][href*="redz-ui"]').href;
 			document.body.append(frame);
-			const rows = ['', ...tones].map((tone) => '<tr' + (tone === '' ? '' : ' class="table-' + tone + '"') + '><td>A tour</td><td><span class="text-muted">A note</span></td></tr>' + (tone === '' ? '' : '<tr class="table-detail"><td colspan="2">More</td></tr>')).join('');
-			frame.srcdoc = trusted('<!doctype html><html data-theme="light"><link rel="stylesheet" href="' + sheet + '"><body class="region"><table class="table"><tbody>' + rows + '</tbody></table>');
+			const rows = ['', ...tones].map((tone) => '<tr' + (tone === '' ? '' : ' class="table-' + tone + '"') + '><td>A tour</td><td><span class="text-muted">A note</span> <input class="check" type="checkbox" aria-label="Pick"></td></tr>' + (tone === '' ? '' : '<tr class="table-detail"><td colspan="2">More</td></tr>')).join('');
+			// The same rows striped, each the first of its body, with a menu open on them, which gives a row the hover's ground
+			// without a pointer: the darkest ground a toned row takes.
+			const held = tones.map((tone) => '<tbody><tr class="table-' + tone + '"><td>A tour</td><td><span class="text-muted">A note</span> <input class="check" type="checkbox" aria-label="Pick"> <button type="button" commandfor="none" aria-expanded="true">Menu</button></td></tr></tbody>').join('');
+			frame.srcdoc = trusted('<!doctype html><html data-theme="light"><link rel="stylesheet" href="' + sheet + '"><body class="region"><table class="table"><tbody>' + rows + '</tbody></table><table class="table table-striped held">' + held + '</table>');
 			await new Promise((done) => {
 				frame.onload = done;
 			});
@@ -7052,18 +7055,41 @@ window.REDZ_BEHAVE = (() => {
 				};
 				const plain = ground(inside.querySelector('tbody > tr:not([class])'));
 				const seen = {};
+				// A striped row's ground: its tint under the stripe, an inset shadow over the cell.
+				const striped = (row) => {
+					const stripe = view.getComputedStyle(row.cells[1]).boxShadow.match(/^(?:[a-z-]+\([^)]*\)|#\w+|[a-z]+)/)?.[0] ?? 'none';
+					rgb(ground(row));
+					if (stripe === 'none') {
+						return null;
+					}
+					paint.fillStyle = stripe;
+					paint.fillRect(0, 0, 1, 1);
+					return 'rgb(' + [...paint.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(',') + ')';
+				};
+				const ratio = (back, color) => {
+					const [hi, lo] = [luminance(back), luminance(color)].sort((x, y) => y - x);
+					return (hi + 0.05) / (lo + 0.05);
+				};
+				// The muted words 4.5:1 and the strong border (a check's box, a field's frame, a product's own line) 3:1 on the row.
+				const faint = (row, back, when) => {
+					const muted = ratio(back, view.getComputedStyle(row.querySelector('.text-muted')).color);
+					const strong = ratio(back, view.getComputedStyle(row.querySelector('.check')).borderTopColor);
+					return [muted < 4.5 ? 'the muted text at ' + muted.toFixed(2) + ' : 1' + when : '', strong < 3 ? 'the strong border at ' + strong.toFixed(2) + ' : 1' + when : ''];
+				};
 				for (const tone of tones) {
 					const row = inside.querySelector('tr.table-' + tone);
 					const here = ground(row);
 					seen[tone] = here;
-					const muted = view.getComputedStyle(row.querySelector('.text-muted')).color;
-					const [hi, lo] = [luminance(here), luminance(muted)].sort((x, y) => y - x);
-					const ratio = (hi + 0.05) / (lo + 0.05);
+					const hold = view.matchMedia('(hover: hover)').matches ? inside.querySelector('.held tr.table-' + tone) : null;
+					const under = hold === null ? null : striped(hold);
 					const wrong = [
 						view.getComputedStyle(row.cells[0], '::before').content === 'none' ? 'no mark' : '',
 						rgb(ground(row.nextElementSibling)) !== rgb(here) ? 'its detail row on ' + rgb(ground(row.nextElementSibling)) : '',
-						ratio < 4.5 ? 'the muted text at ' + ratio.toFixed(2) + ' : 1' : '',
+						...faint(row, here, ''),
 						apart(here, plain) < 0.03 ? apart(here, plain).toFixed(3) + ' from a plain row' : '',
+						hold !== null && rgb(ground(hold)) === rgb(here) ? 'no hover ground with a menu open' : '',
+						hold !== null && under === null ? 'no stripe on a striped row' : '',
+						...(under === null ? [] : faint(hold, under, ' striped, under the pointer')),
 					].filter(Boolean);
 					if (wrong.length > 0) {
 						out.push('the ' + theme + ' table-' + tone + ' row on ' + rgb(here) + ': ' + wrong.join(', '));

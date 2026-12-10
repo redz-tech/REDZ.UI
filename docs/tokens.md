@@ -7,7 +7,7 @@ The custom properties on `:root` that the components read: colors by role in pai
 ## How they are made
 
 - Colors by role: `--redz-text`, `-muted`, `-faint`; `--redz-bg-page`, `--redz-bg`, `-raised`, `-hover`; a tone, its `-subtle` fill and its `-contrast` text for primary, secondary, success, danger, warning and info. `--redz-focus` is the primary tone's `-fill` and `--redz-link` its `-text` unless a theme gives them their own - a white-label palette sets the links' color in `--redz-link` alone, or gives it as `data-brand-link`, below. The product's mark, `app-mark`, has a pair of its own, `--redz-app-mark-bg` and `--redz-app-mark-fg`: the red of the REDZ logo, `#cd3428`, with white words at 5.1:1 in both themes, or under `data-brand` the tone and its `-contrast` words. A project gives its mark another color by setting the pair on `:root` in its own stylesheet.
-- Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme - computed in OKLCH and written as checked hex.
+- Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme, on a toned table row too - Bootstrap 6's palette written in OKLCH, its ratios checked in sRGB.
 - A component declares a few properties of its own on its root and never on rows or items: hundreds of properties on small elements slow every style recalculation.
 
 ## A white label from one color

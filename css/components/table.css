@@ -493,12 +493,14 @@
 		--redz-row-mark: var(--redz-primary-fill);
 	}
 
-	/* A tone's subtle with a tenth of its colour in the light theme, the subtle whole in the dark: the tones read apart in both;
-	   its muted words halfway from the faint to the body's, which hold 4.5:1 on every tone's tint. */
+	/* A tone's subtle with a tenth of its colour in the light theme, the subtle whole in the dark, 85% over the ground: the
+	   tones read apart in both; its muted words halfway from the faint to the body's, which hold 4.5:1 on every tone's tint,
+	   and its strong border, the faint grey, 12% of the way to the body's words, which holds 3:1 on it, striped too. */
 	:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active),
 	:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active) + .table-detail {
-		--redz-row-bg: light-dark(color-mix(in oklab, var(--redz-row-tint) 90%, var(--redz-row-mark)), var(--redz-row-tint));
+		--redz-row-bg: color-mix(in oklab, light-dark(color-mix(in oklab, var(--redz-row-tint) 90%, var(--redz-row-mark)), var(--redz-row-tint)) 85%, var(--redz-bg));
 		--redz-text-muted: color-mix(in oklab, var(--redz-text) 50%, var(--redz-text-faint));
+		--redz-border-strong: color-mix(in oklab, var(--redz-text-faint) 88%, var(--redz-text));
 	}
 
 	.table tr:is([aria-selected="true"], :has(> .table-check :checked)),
@@ -521,7 +523,7 @@
 		.table:not(.table-static) > tbody > tr:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active):not(.table-static, [aria-selected="true"], :has(> .table-check :checked)):has(+ .table-detail:hover, + .table-detail :is(:popover-open, [commandfor][aria-expanded="true"])),
 		.table:not(.table-static) > tbody > tr:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active):not(.table-static, [aria-selected="true"], :has(> .table-check :checked)) + .table-detail:is(:hover, :has(:popover-open, [commandfor][aria-expanded="true"])),
 		.table:not(.table-static) > tbody > tr:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active):not(.table-static, [aria-selected="true"], :has(> .table-check :checked)):is(:hover, :has(:popover-open, [commandfor][aria-expanded="true"])) + .table-detail {
-			--redz-row-bg: light-dark(color-mix(in oklab, var(--redz-row-tint) 84%, var(--redz-row-mark)), color-mix(in oklab, var(--redz-row-tint) 88%, var(--redz-row-mark)));
+			--redz-row-bg: color-mix(in oklab, light-dark(color-mix(in oklab, var(--redz-row-tint) 84%, var(--redz-row-mark)), color-mix(in oklab, var(--redz-row-tint) 88%, var(--redz-row-mark))) 85%, var(--redz-bg));
 		}
 	}
 

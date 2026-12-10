@@ -4,6 +4,14 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A toned table row's tint lies 85% over the ground, and in the row the strong border, `--redz-border-strong` - a check's
+  box, a field's frame, a product's own line on it -, moves 12% of the way to the body's words: on 0.49.0's tints it fell
+  to 2.56:1 under the pointer in the light theme, now it holds 3.3:1 at worst, at rest and under the pointer, 3.1:1 on a
+  striped row, in both themes, and the tones still read apart.
+
 ## 0.49.0 - 2026-12-10
 
 ### Changed

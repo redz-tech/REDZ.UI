@@ -7,7 +7,7 @@
 	<h2 id="tokens-rules">How they are made</h2>
 	<ul>
 		<li>Colors by role: <code>--redz-text</code>, <code>-muted</code>, <code>-faint</code>; <code>--redz-bg-page</code>, <code>--redz-bg</code>, <code>-raised</code>, <code>-hover</code>; a tone, its <code>-subtle</code> fill and its <code>-contrast</code> text for primary, secondary, success, danger, warning and info. <code>--redz-focus</code> is the primary tone's <code>-fill</code> and <code>--redz-link</code> its <code>-text</code> unless a theme gives them their own - a white-label palette sets the links' color in <code>--redz-link</code> alone, or gives it as <code>data-brand-link</code>, below. The product's mark, <code>app-mark</code>, has a pair of its own, <code>--redz-app-mark-bg</code> and <code>--redz-app-mark-fg</code>: the red of the REDZ logo, <code>#cd3428</code>, with white words at 5.1:1 in both themes, or under <code>data-brand</code> the tone and its <code>-contrast</code> words. A project gives its mark another color by setting the pair on <code>:root</code> in its own stylesheet.</li>
-		<li>Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme - computed in OKLCH and written as checked hex.</li>
+		<li>Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme, on a toned table row too - Bootstrap 6's palette written in OKLCH, its ratios checked in sRGB.</li>
 		<li>A component declares a few properties of its own on its root and never on rows or items: hundreds of properties on small elements slow every style recalculation.</li>
 	</ul>
 </section>
