@@ -10,7 +10,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - A title's tooltip that a keyboard's focus or a tap showed lets a press through to what lies under it (the tourism
   pack's report): a focused button's tooltip over a toast took the tap meant for its Undo, which hid the tooltip and
   did nothing else. One a mouse or a pen showed, or came onto the element of, still takes the pointer, so it can rest
-  there (WCAG 1.4.13).
+  there (WCAG 1.4.13). After a touch, a mouse's hover counts once the mouse moves: WebKit hovers as a mouse where a
+  finger lifted when the page draws a titled button there, and that tooltip took the next tap too.
 
 ## 0.48.1 - 2026-12-09
 

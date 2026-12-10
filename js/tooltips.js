@@ -3,9 +3,10 @@
 // or around it, 0 for none, at once on a keyboard's focus, but not when the focus comes back from a closed layer - and
 // hides when the pointer or the focus leaves, on Escape, on a scroll that moves the element, or a click; a box
 // elsewhere scrolling leaves it. The pointer may rest on a tooltip a mouse or a pen showed, or came onto the element
-// of; one a keyboard's focus or a tap showed lets a press through to what lies under it. While hovered, the title is
-// held back so the browser does not show its own as well; an element whose only name was its title is named by it
-// meanwhile. The tooltip is hidden from screen readers: they say the title already.
+// of; one a keyboard's focus or a tap showed lets a press through to what lies under it. After a touch a mouse's hover
+// counts once the mouse moves: the engine's own hover where a finger lifted, as the page moves under it, shows nothing.
+// While hovered, the title is held back so the browser does not show its own as well; an element whose only name was
+// its title is named by it meanwhile. The tooltip is hidden from screen readers: they say the title already.
 // A tap or a click on a control that cannot run (aria-disabled) shows its title for three seconds and says it.
 import {announce} from './say.js';
 
@@ -16,6 +17,7 @@ let shown = null;
 let pending = null;
 let timer = 0;
 let placed = null;
+let touched = false;
 const held = new WeakMap();
 
 /** The element whose title the node shows, inside data-tooltips; null when none. An iframe's title is its name. */
@@ -118,8 +120,13 @@ const hide = () => {
 	}
 };
 
-document.addEventListener('pointerover', (event) => {
-	const owner = event.pointerType === 'touch' ? null : ownerOf(event.target);
+/** Whether the pointer is a finger's, or the mouse's that a touch left where it lifted: the engine's own hover there, as
+ *  the page moves under it, is no person's. */
+const touchOf = (event) => event.pointerType === 'touch' || (touched && event.pointerType === 'mouse');
+
+/** A mouse or a pen on a title: its tooltip after the wait. */
+const over = (event) => {
+	const owner = touchOf(event) ? null : ownerOf(event.target);
 	if (owner !== null && owner === shown) {
 		tip.style.pointerEvents = '';
 	}
@@ -135,6 +142,15 @@ document.addEventListener('pointerover', (event) => {
 		show(owner, true);
 	} else {
 		timer = setTimeout(() => show(owner, true), +wait);
+	}
+};
+
+document.addEventListener('pointerover', over);
+// The mouse's first move of its own after a touch hovers what it is on.
+document.addEventListener('pointermove', (event) => {
+	if (touched && event.pointerType !== 'touch' && (event.movementX !== 0 || event.movementY !== 0)) {
+		touched = false;
+		over(event);
 	}
 });
 
@@ -154,7 +170,7 @@ document.addEventListener('pointerup', (event) => {
 });
 
 document.addEventListener('pointerout', (event) => {
-	const owner = event.pointerType === 'touch' ? null : ownerOf(event.target);
+	const owner = touchOf(event) ? null : ownerOf(event.target);
 	const into = event.relatedTarget;
 	if (owner !== null && (owner === shown || owner === pending) && !owner.contains(into) && !(tip?.contains(into) ?? false)) {
 		hide();
@@ -187,7 +203,10 @@ document.addEventListener('keydown', (event) => {
 	}
 }, true);
 
-document.addEventListener('pointerdown', hide, true);
+document.addEventListener('pointerdown', (event) => {
+	touched = event.pointerType === 'touch';
+	hide();
+}, true);
 addEventListener('scroll', () => {
 	const box = (shown ?? pending)?.getBoundingClientRect();
 	if (box !== undefined && (Math.abs(box.top - placed.top) >= 2 || Math.abs(box.left - placed.left) >= 2)) {

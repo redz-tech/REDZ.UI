@@ -6667,6 +6667,30 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a tooltip takes the pointer only when a pointer showed it, as ' + say(got) + ', not ' + say(want) + ' - shown by a tap; a click where it stands reaching the button under it; shown by a hover, pointable; by Tab, not; the mouse on its element, pointable');
 			}
 		}},
+		// After a touch, a mouse's hover the engine makes where the finger lifted - WebKit's, as a row drawn again put a
+		// titled button there - shows no tooltip; the mouse's first move of its own does (tourism's walk, Playwright
+		// WebKit at 390 px, on 057ad7a).
+		tipGhost: {target: '#tooltip-now', steps: [async (out) => {
+			const [first, second] = $$('#tooltip-now button');
+			const open = () => $('#redz-tooltip')?.matches(':popover-open') ?? false;
+			const fire = (el, type, init) => el.dispatchEvent(new PointerEvent(type, {bubbles: true, ...init}));
+			fire(first, 'pointerdown', {pointerType: 'touch'});
+			fire(first, 'pointerup', {pointerType: 'touch'});
+			fire(second, 'pointerover', {pointerType: 'mouse'});
+			await wait(50);
+			const ghost = open();
+			// An engine whose PointerEvent takes no movement from its init cannot play the mouse's own move.
+			const moves = new PointerEvent('pointermove', {movementX: 3}).movementX === 3;
+			fire(second, 'pointermove', {pointerType: 'mouse', movementX: 3});
+			await wait(50);
+			const moved = !moves || open();
+			fire(second, 'pointerout', {pointerType: 'mouse', relatedTarget: document.body});
+			fire(document.body, 'pointerdown', {pointerType: 'mouse'});
+			await wait(50);
+			if (ghost || !moved || open()) {
+				out.push('after a touch, a mouse\'s hover the engine made ' + (ghost ? 'shows' : 'shows no') + ' tooltip, the mouse\'s own move ' + (moved ? 'shows' : 'shows no') + ' tooltip, and leaving ' + (open() ? 'keeps it' : 'hides it'));
+			}
+		}]},
 		railTip: {target: '.app-sidebar .app-link', walk: async function* (out) {
 			const rail = $('.app-sidebar');
 			const link = $('.app-sidebar .app-link');
@@ -7895,15 +7919,18 @@ window.REDZ_BEHAVE = (() => {
 			button.append(Object.assign(document.createElement('i'), {className: 'bi bi-pencil'}));
 			host.append(button);
 			document.body.append(host);
+			// A mouse's press first: after an earlier check's touch, a mouse's hover counts only once the mouse acts.
+			document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerType: 'mouse'}));
 			button.dispatchEvent(new PointerEvent('pointerover', {bubbles: true, pointerType: 'mouse'}));
 			await wait(900);
+			const showed = $('#redz-tooltip')?.matches(':popover-open') ?? false;
 			button.setAttribute('title', 'New words');
 			button.dispatchEvent(new PointerEvent('pointerout', {bubbles: true, pointerType: 'mouse'}));
 			await wait(100);
 			const kept = button.getAttribute('title');
 			host.remove();
-			if (kept !== 'New words') {
-				out.push('a title the page changed while its tooltip showed comes back as ' + say(kept));
+			if (!showed || kept !== 'New words') {
+				out.push('a title the page changed while its tooltip ' + (showed ? 'showed' : 'never showed') + ' comes back as ' + say(kept));
 			}
 		}]},
 		// A typed date takes no step from the arrows while a person composes words (IME).
