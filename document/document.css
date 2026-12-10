@@ -1,0 +1,181 @@
+@layer components {
+	/* The document window, js/document.js's: the whole screen on a phone, a large window on a computer, in the page's
+	   theme; the pages as paper in a column that scrolls both ways once zoomed past the width. */
+	.document {
+		--redz-dialog-header-end: var(--redz-space-12);
+		--redz-dialog-header-line: 1px solid var(--redz-border);
+	}
+
+	.document > .dialog-header {
+		padding-block-start: max(var(--redz-space-12), env(safe-area-inset-top));
+		padding-inline: var(--redz-space-16);
+	}
+
+	.document-name {
+		display: grid;
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	.document-name > .dialog-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.document-count {
+		color: var(--redz-text-muted);
+		font-size: var(--redz-fs-12);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.document-zoom {
+		display: flex;
+		align-items: center;
+		gap: var(--redz-space-4);
+	}
+
+	.document-fit {
+		min-inline-size: 4rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.document:not([data-pages]) :is(.document-zoom, .document-print) {
+		display: none;
+	}
+
+	.document-pages {
+		--redz-document-zoom: 1;
+		container-type: inline-size;
+		padding: var(--redz-space-16);
+		background: var(--redz-bg-page);
+		overscroll-behavior: contain;
+		touch-action: pan-x pan-y;
+	}
+
+	.document-pages:focus-visible {
+		outline: 2px solid var(--redz-focus);
+		outline-offset: -2px;
+	}
+
+	.document-page {
+		display: block;
+		inline-size: calc(min(100cqi, 56rem) * var(--redz-document-zoom));
+		max-inline-size: none;
+		block-size: auto;
+		margin: 0 auto var(--redz-space-16);
+		background: #fff;
+		box-shadow: 0 0 0 1px var(--redz-border), var(--redz-shadow-1);
+	}
+
+	.document-note {
+		display: grid;
+		justify-items: center;
+		gap: var(--redz-space-12);
+		max-inline-size: 28rem;
+		margin: var(--redz-space-24) auto;
+		color: var(--redz-text-muted);
+		text-align: center;
+	}
+
+	.document-note > .bi {
+		font-size: 2.5rem;
+	}
+
+	.document-note > p {
+		margin: 0;
+	}
+
+	.document-foot .menu-item[aria-busy="true"] {
+		cursor: progress;
+		opacity: 0.6;
+	}
+
+	@media (width >= 36rem) {
+		.document.dialog-fullscreen {
+			inline-size: min(64rem, calc(100vw - 2rem));
+			block-size: calc(100dvh - 2rem);
+			margin: auto;
+			border: 1px solid var(--redz-border);
+			border-radius: var(--redz-radius-16);
+		}
+
+		.document > .dialog-footer {
+			border-end-start-radius: var(--redz-radius-16);
+			border-end-end-radius: var(--redz-radius-16);
+		}
+	}
+
+	/* On a phone the four buttons share the foot's row, each its icon above its word, 44 px and more to press. */
+	@media (width < 36rem) {
+		.document-foot {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+			gap: var(--redz-space-4);
+			padding: var(--redz-space-8) var(--redz-space-4) max(var(--redz-space-8), env(safe-area-inset-bottom));
+		}
+
+		.document-foot > .btn {
+			flex-direction: column;
+			gap: var(--redz-space-2);
+			min-block-size: 3.25rem;
+			padding-inline: var(--redz-space-4);
+			font-size: var(--redz-fs-12);
+		}
+
+		.document-foot > .btn > span {
+			max-inline-size: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.document-foot > .btn > .bi {
+			font-size: 1.25rem;
+		}
+	}
+
+	@page redz-document-wide {
+		size: landscape;
+	}
+
+	@page redz-document-tall {
+		size: portrait;
+	}
+
+	.document-paper {
+		display: none;
+	}
+
+	/* The paper: the pages alone, a page to a sheet, a wide one on a landscape sheet. */
+	@media print {
+		html:has(> body > .document-paper) {
+			overflow: visible;
+		}
+
+		body:has(> .document-paper) > :not(.document-paper),
+		.document {
+			display: none !important;
+		}
+
+		.document-paper {
+			display: block;
+		}
+
+		.document-paper > img {
+			display: block;
+			inline-size: 100%;
+			block-size: auto;
+			max-block-size: 100vh;
+			object-fit: contain;
+			page: redz-document-tall;
+		}
+
+		.document-paper > img[data-wide] {
+			page: redz-document-wide;
+		}
+
+		.document-paper > img + img {
+			break-before: page;
+		}
+	}
+}

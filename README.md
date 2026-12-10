@@ -223,10 +223,10 @@ the clipboard runs. On a page that requires Trusted Types it makes one policy, `
 `trusted-types` directive; no other package needs one. Its words are the island's `editor.*` texts, which the passport's `editor.texts` lists apart from the
 library's; its soft ceilings are 70 KB of script and 8 KB of styles, gzipped.
 
-## Charts, calendars, document frames, the media library, QR codes and the crop
+## Charts, calendars, document frames, the document window, the media library, QR codes and the crop
 
-Six more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
-`dist/` from its folder, `charts/`, `calendar/`, `frame/`, `media/`, `qr/` and `crop/`, which stay to read:
+Seven more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
+`dist/` from its folder, `charts/`, `calendar/`, `frame/`, `document/`, `media/`, `qr/` and `crop/`, which stay to read:
 - `css/redz-ui-charts.min.css` and the module `js/redz-ui-charts.min.js` - a chart is the table of its numbers
   drawn by CSS: columns stacked by day (`chart`), a row's sparkline of runs (`spark`), a board of lanes over a time
   window (`lanes`). The numbers are `data-v`, `data-at`, `data-from`, `data-to`, `data-median` and `data-now`, shares
@@ -241,6 +241,11 @@ Six more packages, linked on the screens that show them, listed in the passport'
 - `css/redz-ui-frame.min.css` and the module `js/redz-ui-frame.min.js` - a document of the site's own, a letter or an
   invoice, shown whole on a tray (`frame` around a same-origin `iframe`): `data-width` pixels wide or `fill`, as tall as
   the document as it loads and grows, scaled down where the room is narrower; a btn-group of radios switches its width.
+- `css/redz-ui-document.min.css` and the module `js/redz-ui-document.min.js` - a PDF opened over the page, never in
+  place of it: a link to it with `data-document`, the address of the server's door that answers its pages as pictures
+  (`{name, pages: [{src, width, height}], total}`). The pages in a column, zoomed by buttons and fingers; Share hands
+  the page in view or all pages as pictures, or the PDF, to the device's share sheet, and downloads them where it has
+  none; Print prints the pictures. The window GETs only what the link declares, of the same origin.
 - `css/redz-ui-media.min.css` - a folder of images as tiles or rows (`media-grid`, `media-tile`); its view switch is
   `--view` and its reordering `data-reorder`, both in the main script.
 - the module `js/redz-ui-qr.min.js` - draws the QR code of a text into a `qr` tile as one SVG path: `data-qr` in the
@@ -251,9 +256,10 @@ Six more packages, linked on the screens that show them, listed in the passport'
   an `upload` whose input has `data-crop` frames each file before it takes it, and an SVG logo is drawn sharp.
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
-frame 1 KB of each, the media library 2 KB, QR codes 4 KB of script, the crop 2 KB of styles and 10 KB of script.
+frame 1 KB of each, the document window 2 KB of styles and 6 KB of script, the media library 2 KB, QR codes 4 KB of script, the crop 2 KB of styles and 10 KB of script.
 
-A page may leave the calendar, the frame, the charts, the QR codes and the media library to the main script instead:
+A page may leave the calendar, the frame, the document window, the charts, the QR codes and the media library to the
+main script instead:
 `data-packages` on `<html>` names the release's folder, `data-NAME-src` and `data-NAME-href` one package's files, and
 the script links a package the first time its markup is on the page, the stylesheet first - never on a page without
 it, never a second copy, and nothing the page did not name. Markup shown at the first paint is better linked by the

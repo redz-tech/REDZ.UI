@@ -8,7 +8,7 @@
 const root = document.documentElement;
 const at = (name, from) => new URL(name, from ?? document.baseURI).href;
 const folder = root.dataset.packages;
-let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
+let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['document', 'a[data-document]', 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
 	const own = root.dataset[name + ['Href', 'Src'][i]];
 	return own ? at(own) : kind && folder ? at(kind + '/redz-ui-' + name + '.min.' + kind, at(folder.replace(/\/?$/, '/'))) : null;
 })]).filter((one) => one[2] ?? one[3]);

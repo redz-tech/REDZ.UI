@@ -77,8 +77,9 @@ that uses one links its package - `chart`, `spark` and `lanes` need `css/redz-ui
 `date-input` and `date-pick` need `css/redz-ui-calendar.min.css` and .min.js, and `data-crop` needs
 `css/redz-ui-crop.min.css` and .min.js (`data-crop` a paper, `data-crop="avatar"`, `data-crop="photo"`; the page's own
 sizes in `data-crop-max`, `data-crop-quality`, `data-crop-type`), and `frame` needs `css/redz-ui-frame.min.css` and
-.min.js. Markup that comes later - a dialog, a region redrawn - may leave the calendar, the frame, the charts, the QR
-codes and the media library to the main script: `data-packages` on `<html>` names the release's folder, or
+.min.js, and a link to a PDF with `data-document` (the door's address) needs `css/redz-ui-document.min.css` and .min.js
+(`references/document.md`). Markup that comes later - a dialog, a region redrawn - may leave the calendar, the frame,
+the document window, the charts, the QR codes and the media library to the main script: `data-packages` on `<html>` names the release's folder, or
 `data-NAME-src` / `data-NAME-href` one package's files (`references/index.md`, Packages).
 
 ## References - one per page of the docs

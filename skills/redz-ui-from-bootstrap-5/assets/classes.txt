@@ -2695,6 +2695,17 @@ dialog-title
 diff
 divide-x
 divide-y
+document
+document-count
+document-fit
+document-foot
+document-name
+document-note
+document-page
+document-pages
+document-paper
+document-print
+document-zoom
 dot
 dot-chart-1
 dot-chart-2

@@ -72,6 +72,7 @@ Bootstrap 5's class names (Bootstrap 6's where it moved onto the platform), the 
 - [Popovers](docs/popover.md): A small panel that opens beside its button and holds more than a label: a title, a few lines of text, a link. A click outside or Esc closes it; the page under it stays usable.
 - [Tooltips](docs/tooltip.md): A short dark label beside a control. A small button opens it as a toggletip, which a click outside or Esc closes; or an element's own title shows it on hover and focus.
 - [Image viewer](docs/viewer.md): A picture opened large over the page: a link to the full image with data-zoom, and the library does the rest - one modal dialog it makes when first needed, which opens above an open dialog too.
+- [Document window](docs/document.md): A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme.
 
 ## Feedback
 

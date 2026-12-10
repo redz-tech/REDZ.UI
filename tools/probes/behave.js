@@ -2588,6 +2588,187 @@ window.REDZ_BEHAVE = (() => {
 				out.push('opened from a dialog the viewer and the dialog are ' + say(above) + ' open, then ' + say(after) + ' with the focus in the dialog');
 			}
 		}]},
+		// The document window: a link opens it over the page with the door's pages, zooms, closes back to the link; a door
+		// that drew fewer pages says so beside a download, one with none shows no preview and no zoom or print; a press
+		// with Control is the link's; opened from a dialog it covers the dialog and leaves it open.
+		documentWindow: {target: '#document-links', steps: [async (out) => {
+			const [whole, part, none] = $$('#document-links a[data-document]');
+			const at = location.href;
+			whole.click();
+			await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+			const win = $('dialog.document');
+			if (win === null) {
+				out.push('a link with data-document opens no window');
+				return;
+			}
+			const box = $('.document-pages', win);
+			const pages = $$('.document-page', win);
+			const save = $('.document-foot a[download]', win);
+			const opened = {open: win.open, stayed: location.href === at, title: $('.dialog-title', win).textContent, alts: pages.map((page) => page.alt), sizes: pages.map((page) => page.getAttribute('width') + 'x' + page.getAttribute('height')), wide: pages.map((page) => page.hasAttribute('data-wide')), focus: document.activeElement === box, count: $('.document-count', win).textContent, file: [save.getAttribute('href').split('/').pop(), save.download]};
+			const want = {open: true, stayed: true, title: 'Trip sheet - Boat B', alts: ['Page 1 of 3', 'Page 2 of 3', 'Page 3 of 3'], sizes: ['793x560', '793x560', '793x1123'], wide: [true, true, false], focus: true, count: 'Page 1 of 3', file: ['trip-sheet.pdf', 'trip-sheet-boat-b.pdf']};
+			if (say(opened) !== say(want)) {
+				out.push('a link opens the window as ' + say(opened) + ', not ' + say(want));
+			}
+			const width = () => pages[0].offsetWidth;
+			const key = (name) => box.dispatchEvent(new KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true}));
+			const fit = width();
+			$$('.document-zoom > .btn', win).at(-1).click();
+			await settled();
+			const larger = width() / fit;
+			key('-');
+			key('-');
+			await settled();
+			const smaller = width() / fit;
+			const words = $('.document-fit', win).textContent;
+			key('0');
+			await settled();
+			const back = width() / fit;
+			if (Math.abs(larger - 1.25) > 0.01 || Math.abs(smaller - 0.75) > 0.01 || Math.abs(back - 1) > 0.01 || words !== '75% fit to width') {
+				out.push('the zoom gives a page ' + say([larger, smaller, back].map((one) => one.toFixed(2))) + ' of its width and the fit button says "' + words + '"');
+			}
+			const shut = async (link) => {
+				$('.document-foot > .btn', win).click();
+				await until(() => !win.open && document.activeElement === link, 2000);
+				return !win.open && document.activeElement === link;
+			};
+			if (!await shut(whole)) {
+				out.push('Close leaves the window open or the focus off its link');
+			}
+			part.click();
+			await until(() => $$('.document-page', win).length === 2 && $('.document-note', win) !== null, 4000);
+			const cut = [$$('.document-page', win).length, $('.document-note p', win)?.textContent, $('.document-note a[download]', win)?.getAttribute('href').split('/').pop()];
+			await shut(part);
+			if (say(cut) !== say([2, '2 of 3 pages are shown here: the PDF holds them all.', 'trip-sheet.pdf'])) {
+				out.push('a door that drew 2 of 3 pages shows ' + say(cut));
+			}
+			none.click();
+			await until(() => win.open && !box.hasAttribute('aria-busy'), 4000);
+			const shown = (selector) => getComputedStyle($(selector, win)).display !== 'none';
+			const empty = [$$('.document-page', win).length, $('.document-note p', win)?.textContent, shown('.document-zoom'), shown('.document-print'), shown('.document-foot a[download]')];
+			await shut(none);
+			if (say(empty) !== say([0, 'No preview of this document: download it, or share it as a PDF.', false, false, true])) {
+				out.push('a door with no pages shows ' + say(empty) + ' (pages, note, zoom, print, download)');
+			}
+			let followed = null;
+			const watch = (event) => {
+				followed = !event.defaultPrevented;
+				event.preventDefault();
+			};
+			addEventListener('click', watch, {once: true});
+			whole.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}));
+			if (followed !== true || win.open) {
+				out.push('a click with Control does not open the PDF as a link does');
+			}
+			const trip = $('#document-dialog-trip');
+			trip.showModal();
+			const inner = $('a[data-document]', trip);
+			inner.click();
+			await until(() => $$('.document-page', win).length === 3, 4000);
+			const above = [win.open, trip.open, [...document.querySelectorAll(':modal')].at(-1) === win];
+			const left = [await shut(inner), trip.open];
+			trip.close();
+			if (say(above) !== say([true, true, true]) || say(left) !== say([true, true])) {
+				out.push('opened from a dialog the window, the dialog and the window on top are ' + say(above) + ', then closed back to the link with the dialog open ' + say(left));
+			}
+		}]},
+		// The share menu: the page in view, all pages, the PDF; where the device shares files each press hands them to the
+		// sheet within the press - a file still being made is said and taken by the next press -, elsewhere they download.
+		documentShare: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document]');
+			const shared = [];
+			const saved = [];
+			let sheet = true;
+			let hold = false;
+			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
+			const fetching = window.fetch;
+			const clicking = HTMLAnchorElement.prototype.click;
+			define('share', (data) => {
+				shared.push(data.files.map((file) => file.name + ' ' + file.type));
+				return Promise.resolve();
+			});
+			define('canShare', (data) => sheet && data.files.length > 0);
+			window.fetch = (url, options) => (hold && String(url).endsWith('.pdf') ? new Promise(() => {}) : fetching(url, options));
+			HTMLAnchorElement.prototype.click = function () {
+				saved.push(this.download);
+			};
+			const win = () => $('dialog.document');
+			try {
+				link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const share = $('.document-foot .btn-primary', win());
+				const menu = $('#redz-document-menu');
+				const items = () => $$('[role="menuitem"]', menu);
+				hold = true;
+				share.click();
+				await until(() => menu.matches(':popover-open') && !items()[0].hasAttribute('aria-busy'), 4000);
+				const words = items().map((item) => item.textContent);
+				items()[2].click();
+				const early = [shared.length, items()[2].getAttribute('aria-busy'), menu.matches(':popover-open')];
+				menu.hidePopover();
+				hold = false;
+				share.click();
+				await until(() => menu.matches(':popover-open') && items().every((item) => !item.hasAttribute('aria-busy')), 4000);
+				for (const item of items().filter((one) => one.getAttribute('aria-disabled') !== 'true')) {
+					const before = shared.length;
+					item.click();
+					if (shared.length !== before + 1) {
+						out.push('a press of "' + item.textContent + '" did not reach the share sheet within the press');
+					}
+				}
+				const pictures = await readable;
+				const want = [...(pictures ? [['trip-sheet-boat-b-1.png image/png'], ['trip-sheet-boat-b-1.png image/png', 'trip-sheet-boat-b-2.png image/png', 'trip-sheet-boat-b-3.png image/png']] : []), ['trip-sheet-boat-b.pdf application/pdf']];
+				if (say(words) !== say(['This page as a picture', 'All 3 pages as pictures', 'The whole PDF']) || say(early) !== say([0, 'true', true]) || say(pictures ? shared : shared.slice(-1)) !== say(want)) {
+					out.push('the share menu says ' + say(words) + ', a press on a PDF still coming shares ' + say(early) + ' (shared, busy, open), and the presses share ' + say(shared));
+				}
+				sheet = false;
+				menu.hidePopover();
+				share.click();
+				await until(() => menu.matches(':popover-open'), 2000);
+				items()[2].click();
+				if (pictures) {
+					items()[0].click();
+					await until(() => saved.length === 2, 3000);
+				}
+				if (say(saved.toSorted()) !== say(pictures ? ['trip-sheet-boat-b-1.png', 'trip-sheet-boat-b.pdf'] : ['trip-sheet-boat-b.pdf'])) {
+					out.push('where the device shares no files the presses download ' + say(saved));
+				}
+			} finally {
+				delete navigator.share;
+				delete navigator.canShare;
+				window.fetch = fetching;
+				HTMLAnchorElement.prototype.click = clicking;
+				$('#redz-document-menu')?.hidePopover();
+				win()?.close();
+			}
+		}]},
+		// Print: the window's Print waits for every picture, then prints; the paper holds the pages in the page's flow, a
+		// wide one marked, and goes after printing.
+		documentPrint: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document]');
+			const printing = window.print;
+			let printed = 0;
+			window.print = () => {
+				printed += 1;
+				dispatchEvent(new Event('beforeprint'));
+			};
+			try {
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const win = $('dialog.document');
+				$('.document-print', win).click();
+				await until(() => printed > 0, 4000);
+				const paper = $('body > .document-paper');
+				const seen = [printed, $$('img', paper ?? document.createElement('div')).map((image) => (image.hasAttribute('data-wide') ? 'wide' : 'tall') + ' ' + image.getAttribute('src').split('/').pop())];
+				dispatchEvent(new Event('afterprint'));
+				seen.push($('.document-paper') === null);
+				win.close();
+				if (say(seen) !== say([1, ['wide trip-sheet-1.png', 'wide trip-sheet-2.png', 'tall trip-sheet-3.png'], true])) {
+					out.push('Print gives ' + say(seen) + ' (prints, the paper, gone after)');
+				}
+			} finally {
+				window.print = printing;
+			}
+		}]},
 		prompt: {target: '#dialog-prompt-name', steps: [async (out) => {
 			const asked = REDZ.ui.prompt({title: 'Rename the folder', label: 'Name', value: 'Tours 2026', required: true, ok: 'Rename'});
 			await wait(400);

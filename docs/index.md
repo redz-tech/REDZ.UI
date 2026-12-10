@@ -48,9 +48,9 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 ## Packages
 
-What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
+What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [document window](document.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
 
-A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
+A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the document window for a link with `data-document`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
 
 ```html
 <html lang="en" data-packages="redz-ui/">

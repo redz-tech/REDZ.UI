@@ -6,6 +6,23 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- The document window, a package of its own: `css/redz-ui-document.min.css` and `js/redz-ui-document.min.js`, on
+  demand by `data-packages` for a link with `data-document` (the tourism pack's order: a PDF link in a web app added to
+  a phone's home screen replaced the app with the PDF and left no way back, and an Android web view shows none). A
+  link to a PDF with `data-document` - the address of a door that draws its pages, in the ERP a part of the kernel -
+  opens the PDF over the page, in the top layer, over an open dialog too: its pages as pictures in a column, in the
+  page's theme, the whole screen on a phone and a large window on a computer. The door answers one GET of the same
+  origin with `{name, pages: [{src, width, height}], total}`; `total`, when it drew fewer pages than the document has,
+  makes the window say how many it shows beside a download. An empty `pages`, a refusal or an answer of another shape
+  shows that no preview can be had, and the window still downloads and shares the PDF. Zoom by buttons, two fingers, a
+  trackpad's pinch and + and -; Share opens a menu - this page as a picture, all pages as pictures, the whole PDF -
+  whose files are made as it opens, so the press that shares hands them to the device's share sheet at once, and
+  where the device shares no files they download; Download is the PDF by its name; Print prints the pictures, a wide
+  page on a landscape sheet. Words from the page's texts `document.*`. The window GETs only what its link declares, of
+  the same origin, read-only: the door's answer and, for the share sheet, the PDF. Budgets: 2 KB of styles, 6 KB of
+  script.
+
 ### Fixed
 - A toned table row's tint lies 85% over the ground, and in the row the strong border, `--redz-border-strong` - a check's
   box, a field's frame, a product's own line on it -, moves 12% of the way to the body's words: on 0.49.0's tints it fell

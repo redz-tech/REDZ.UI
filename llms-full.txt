@@ -48,9 +48,9 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 ## Packages
 
-What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
+What only some screens show is a package of the release, linked apart beside the two files: the [calendar](calendar.md), [charts](chart.md), the [document frame](frame.md), the [document window](document.md), the [media library](media.md), [QR codes](qr.md), the [photo crop](crop.md), [sign-in](signin.md) and the [editor](editor.md). Each page says which files its package has.
 
-A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
+A page may instead name the release's folder once - the one that holds `css/` and `js/`, as a link would name it - in `data-packages` on `<html>`. The library's script then links a package the first time its markup is on the page, the stylesheet first: the calendar for a `date-input` or a `date-pick`, the frame for a `frame`, the document window for a link with `data-document`, the charts for a `chart`, `chart-rows`, `spark` or `lanes`, the QR codes for `data-qr`, the media library for a `media-grid`. A page without that markup loads nothing of it. The crop, sign-in and the editor are linked by the page that calls them.
 
 ```html
 <html lang="en" data-packages="redz-ui/">
@@ -9038,6 +9038,90 @@ The library has no words of its own; it reads these from the page's island `#red
 From [`css/components/viewer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/viewer.css). It declares `--redz-btn-bg`, `--redz-btn-fg`, `--redz-btn-hover` on its root, never on rows or items.
 
 It reads the theme's `--redz-space-64`, `--redz-space-16`, `--redz-space-24`, `--redz-space-12`, `--redz-fs-14`.
+
+# Document window
+
+A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme.
+
+## A package of the release
+
+The window is linked apart, on the screens that link documents, beside the two files; a screen may leave it to the library's script, [on demand](index.md#index-packages): `data-packages` links it the first time a link with `data-document` is on the page, or `data-document-src` and `data-document-href` name its files.
+
+```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-document.min.css">
+<script type="module" src="redz-ui/js/redz-ui-document.min.js"></script>
+```
+
+## Examples
+
+A link to the PDF carries `data-document`, the address of the server's door that draws its pages, and a `title` that names the window - its words do when it has none. Without the script, or pressed with a modifier key, the link opens the PDF as any link does; with it, the window opens over the page and the page stays where it was. That is the point on a phone: a web app added to the home screen has no browser bar, and a PDF that replaced it would leave no way back.
+
+```html
+<div class="list-group">
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-part.json" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-none.json" title="Trip sheet - Boat B">Trip sheet, no preview</a><span class="text-muted fs-12">PDF only</span></div>
+</div>
+```
+
+### Above a dialog
+
+The window is in the top layer: opened from a dialog, it covers the dialog, and closing it leaves the dialog as it was, the focus back on the link.
+
+```html
+<button class="btn" type="button" commandfor="document-dialog-trip" command="show-modal">Trip 12</button>
+<dialog class="dialog" id="document-dialog-trip" aria-labelledby="document-dialog-trip-title" closedby="any">
+	<div class="dialog-header">
+		<h2 class="dialog-title" id="document-dialog-trip-title">Trip 12, Boat B</h2>
+		<button class="btn btn-icon btn-text" type="button" commandfor="document-dialog-trip" command="close" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+	</div>
+	<div class="dialog-body vstack gap-12">
+		<p>Eight pick-ups, fifteen guests, back at Pier 2 by 17:00.</p>
+		<p><a href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> The trip sheet</a></p>
+	</div>
+</dialog>
+```
+
+## The door
+
+The library draws no PDF: the server does, once, into pictures - a door of its own, such as a part of an app's kernel running Ghostscript. The window asks the door's address once, by a GET of the same origin with the session's cookies and no headers of its own, and the door answers in JSON. The pages' pictures come from the same origin too; their `width` and `height` hold the room of each page before it arrives, so the column does not jump. A first answer may take seconds while the door draws: the window says it is loading until then.
+
+```js
+{"name": "trip-sheet-boat-b.pdf", "pages": [{"src": "trip-sheet-1.png", "width": 794, "height": 560}, …], "total": 3}
+```
+
+| Field | What it is |
+| --- | --- |
+| `name` | The file's name, for a download and a share; without it the link's `download`, then the last part of its `href`. |
+| `pages` | The pages drawn, in order: `src` - the picture's address, relative to the door's -, `width` and `height` in pixels. A wider page prints on a landscape sheet. |
+| `total` | Optional: how many pages the document has, when the door drew fewer - a long one cut short to spare the server. The window says how many it shows, and offers the PDF. |
+
+An empty `pages`, an answer that is not 2xx or not of this shape, a door of another origin, or an empty `data-document` show that no preview can be had: the window still downloads and shares the PDF. A link whose `href` is of another origin is left to the browser.
+
+## Share, Download, Print
+
+- **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The files are made while the menu opens, from the pictures on the screen and one GET of the link's `href`, so the press that shares hands them to the device's share sheet at once: Safari refuses a sheet that waits for a download. A press on a file still being made says so, and the next press shares it. Where the device shares no files - Firefox and Chrome on a computer without the sheet, an app's web view - the files download.
+- **Download** is a link to the PDF with `download` and its name.
+- **Print** prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. Printing the PDF itself fails on phones and in some browsers on a computer; the pictures print everywhere.
+
+## Keyboard and accessibility
+
+- The window is a modal dialog named by its title: the focus starts on the pages, `Tab` stays inside, `Escape` and Close close it, and the focus goes back to the link.
+- The pages scroll by the arrow keys; `+` and `-` zoom, `0` fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.
+- Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.
+
+## Texts
+
+The library has no words of its own; it reads these from the page's island `#redz-ui-text`.
+
+| Key | For | In English |
+| --- | --- | --- |
+| `document.share`, `document.download`, `document.print`, `close` | The foot's buttons | Share, Download, Print, Close |
+| `document.zoom`, `document.zoom_out`, `document.zoom_in`, `document.fit` | The zoom's group and buttons; the fit's words follow its percent, hidden | Zoom, Zoom out, Zoom in, fit to width |
+| `document.pages`, `document.page` | The column of pages; a page's name and the head's count, `{position}` and `{count}` | Pages, Page {position} of {count} |
+| `document.loading`, `document.none`, `document.partial` | While the door answers; no preview; fewer pages drawn, `{count}` and `{total}` | Loading the pages…, No preview of this document: download it, or share it as a PDF., {count} of {total} pages are shown here: the PDF holds them all. |
+| `document.share.page`, `document.share.pages`, `document.share.pdf` | The share menu; `document.share.pages` is a count | This page as a picture, All {count} pages as pictures, The whole PDF |
+| `document.wait`, `downloaded` | A file still being made; a file downloaded, `{name}` | The file is still being made: press again in a moment., Downloaded {name} |
 
 # Alerts
 

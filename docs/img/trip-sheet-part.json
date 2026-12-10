@@ -1,0 +1,16 @@
+{
+	"name": "trip-sheet-boat-b.pdf",
+	"pages": [
+		{
+			"src": "trip-sheet-1.png",
+			"width": 793,
+			"height": 560
+		},
+		{
+			"src": "trip-sheet-2.png",
+			"width": 793,
+			"height": 560
+		}
+	],
+	"total": 3
+}
