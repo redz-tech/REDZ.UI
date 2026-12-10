@@ -11,6 +11,13 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   box, a field's frame, a product's own line on it -, moves 12% of the way to the body's words: on 0.49.0's tints it fell
   to 2.56:1 under the pointer in the light theme, now it holds 3.3:1 at worst, at rest and under the pointer, 3.1:1 on a
   striped row, in both themes, and the tones still read apart.
+- The chosen one of a set - a checked `btn-check`'s label, a button with `aria-current`, the pressed one of a
+  `btn-group` - stood 1.2:1 from the others on a plain or text button, in both themes, with nothing else to tell it
+  (REDZ CMS's report): it is filled with the body's text color under the ground's words, 13:1 and more from the others.
+  An outline tone keeps its color, a solid, subtle or link button its hover, and a toggle alone - a password's eye, a
+  carousel's play - its soft ground, as its icon says which.
+- The dialogs' page says that a `vstack` inside a sheet's body grows with it, as Bootstrap's does: a wrapper that keeps
+  its own height takes `d-flex flex-column`.
 
 ## 0.49.0 - 2026-12-10
 

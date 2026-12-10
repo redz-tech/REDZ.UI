@@ -40,11 +40,14 @@
 		pointer-events: none;
 	}
 
+	/* The chosen one of a set - a checked btn-check, the current one, the pressed one of a group - is told by its fill
+	   alone: a plain button takes the body's text as its ground, far from the others' at 3:1 and more in both themes. */
 	.btn-check:checked + .btn,
-	.btn[aria-current]:not([aria-current="false"]) {
-		border-color: var(--redz-btn-on-bg, transparent);
-		background: var(--redz-btn-on-bg, var(--redz-btn-hover));
-		color: var(--redz-btn-on-fg, var(--redz-btn-hover-fg));
+	.btn[aria-current]:not([aria-current="false"]),
+	.btn-group > .btn[aria-pressed="true"] {
+		border-color: var(--redz-btn-on-bg, var(--redz-text));
+		background: var(--redz-btn-on-bg, var(--redz-text));
+		color: var(--redz-btn-on-fg, var(--redz-bg));
 	}
 
 	.btn-check:focus-visible + .btn {
@@ -101,6 +104,23 @@
 		--redz-btn-bg: var(--redz-info);
 		--redz-btn-fg: var(--redz-info-contrast);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-info) 88%, oklch(from var(--redz-info-contrast) calc(1 - l) 0 0));
+	}
+
+	.btn-primary,
+	.btn-secondary,
+	.btn-success,
+	.btn-danger,
+	.btn-warning,
+	.btn-info,
+	.btn-subtle-primary,
+	.btn-subtle-secondary,
+	.btn-subtle-success,
+	.btn-subtle-danger,
+	.btn-subtle-warning,
+	.btn-subtle-info,
+	.btn-link {
+		--redz-btn-on-bg: var(--redz-btn-hover);
+		--redz-btn-on-fg: var(--redz-btn-hover-fg);
 	}
 
 	.btn-outline-primary,

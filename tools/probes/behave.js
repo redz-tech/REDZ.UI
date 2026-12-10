@@ -7245,6 +7245,43 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a disabled pressed button keeps its pressed ground (plain, outline), a disabled unchecked btn-check its hover off: ' + say(seen));
 			}
 		}]},
+		// The chosen one of a set stands 3:1 from the others in both themes, its words 4.5:1 on it - a checked btn-check, plain
+		// or text, the pressed one of a group, the current one -; a toggle alone keeps the soft ground.
+		chosenFill: {target: '.btn-check', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<div class="btn-group"><input class="btn-check" type="radio" name="probe-chosen-a" id="probe-chosen-a1" checked><label class="btn" for="probe-chosen-a1">A</label><input class="btn-check" type="radio" name="probe-chosen-a" id="probe-chosen-a2"><label class="btn" for="probe-chosen-a2">B</label></div><div class="btn-group"><input class="btn-check" type="radio" name="probe-chosen-b" id="probe-chosen-b1" checked><label class="btn btn-text btn-sm" for="probe-chosen-b1">C</label><input class="btn-check" type="radio" name="probe-chosen-b" id="probe-chosen-b2"><label class="btn btn-text btn-sm" for="probe-chosen-b2">D</label></div><div class="btn-group"><button class="btn" type="button" aria-pressed="true">E</button><button class="btn" type="button" aria-pressed="false">F</button></div><div><a class="btn btn-sm" href="#x" aria-current="page">G</a><a class="btn btn-sm" href="#y">H</a></div><button class="btn" type="button" aria-pressed="true">I</button>')});
+			box.style.cssText = 'background: var(--redz-bg); padding: 8px';
+			document.body.append(box);
+			const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+			const luminance = (color) => rgb(color).split(',').map((v) => lin(Number(v) / 255)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+			const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+			const clear = (color) => color === 'transparent' || color.replace(/\s/g, '').endsWith(',0)');
+			const ground = (el) => {
+				const color = getComputedStyle(el).backgroundColor;
+				return clear(color) ? getComputedStyle(box).backgroundColor : color;
+			};
+			const named = (name) => $$('.btn', box).find((one) => one.textContent === name);
+			const pairs = [['A', 'B'], ['C', 'D'], ['E', 'F'], ['G', 'H']].map((names) => names.map(named));
+			const seen = [];
+			for (const scheme of ['light', 'dark']) {
+				box.style.colorScheme = scheme;
+				await ended($$('.btn', box));
+				await settled();
+				for (const [chosen, other] of pairs) {
+					const apart = ratio(ground(chosen), ground(other));
+					const words = ratio(getComputedStyle(chosen).color, ground(chosen));
+					if (apart < 3 || words < 4.5) {
+						seen.push(scheme + ' ' + chosen.textContent + ': ' + apart.toFixed(2) + ' from ' + other.textContent + ', words ' + words.toFixed(2));
+					}
+				}
+				if (ratio(ground(named('I')), getComputedStyle(box).backgroundColor) >= 3) {
+					seen.push(scheme + ' a toggle alone took a fill: ' + ground(named('I')));
+				}
+			}
+			box.remove();
+			if (seen.length > 0) {
+				out.push('a chosen button stands too close to the others, or a toggle alone is filled: ' + say(seen));
+			}
+		}]},
 		// A field refused by aria-invalid keeps the danger's tone in focus: its border and its ring, drawn over the border,
 		// keep the border's color at rest - a plain field, a chips box, a time, a typed day, a period typed and a day with
 		// its time.
