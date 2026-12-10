@@ -2679,6 +2679,9 @@ window.REDZ_BEHAVE = (() => {
 			const saved = [];
 			let sheet = true;
 			let hold = false;
+			// Where the engine writes no canvas (CI's Safari on this page) the pictures are never asked for: the sheet takes
+			// only the PDF, and no picture is pressed.
+			const pictures = await readable;
 			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
 			const fetching = window.fetch;
 			const clicking = HTMLAnchorElement.prototype.click;
@@ -2686,7 +2689,7 @@ window.REDZ_BEHAVE = (() => {
 				shared.push(data.files.map((file) => file.name + ' ' + file.type));
 				return Promise.resolve();
 			});
-			define('canShare', (data) => sheet && data.files.length > 0);
+			define('canShare', (data) => sheet && data.files.length > 0 && (pictures || data.files.every((file) => file.type === 'application/pdf')));
 			window.fetch = (url, options) => (hold && String(url).endsWith('.pdf') ? new Promise(() => {}) : fetching(url, options));
 			HTMLAnchorElement.prototype.click = function () {
 				saved.push(this.download);
@@ -2708,16 +2711,15 @@ window.REDZ_BEHAVE = (() => {
 				hold = false;
 				share.click();
 				await until(() => menu.matches(':popover-open') && items().every((item) => !item.hasAttribute('aria-busy')), 4000);
-				for (const item of items().filter((one) => one.getAttribute('aria-disabled') !== 'true')) {
+				for (const item of pictures ? items() : items().slice(2)) {
 					const before = shared.length;
 					item.click();
 					if (shared.length !== before + 1) {
 						out.push('a press of "' + item.textContent + '" did not reach the share sheet within the press');
 					}
 				}
-				const pictures = await readable;
 				const want = [...(pictures ? [['trip-sheet-boat-b-1.png image/png'], ['trip-sheet-boat-b-1.png image/png', 'trip-sheet-boat-b-2.png image/png', 'trip-sheet-boat-b-3.png image/png']] : []), ['trip-sheet-boat-b.pdf application/pdf']];
-				if (say(words) !== say(['This page as a picture', 'All 3 pages as pictures', 'The whole PDF']) || say(early) !== say([0, 'true', true]) || say(pictures ? shared : shared.slice(-1)) !== say(want)) {
+				if (say(words) !== say(['This page as a picture', 'All 3 pages as pictures', 'The whole PDF']) || say(early) !== say([0, 'true', true]) || say(shared) !== say(want)) {
 					out.push('the share menu says ' + say(words) + ', a press on a PDF still coming shares ' + say(early) + ' (shared, busy, open), and the presses share ' + say(shared));
 				}
 				sheet = false;
