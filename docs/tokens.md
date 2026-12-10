@@ -6,13 +6,13 @@ The custom properties on `:root` that the components read: colors by role in pai
 
 ## How they are made
 
-- Colors by role: `--redz-text`, `-muted`, `-faint`; `--redz-bg-page`, `--redz-bg`, `-raised`, `-hover`; a tone, its `-subtle` fill and its `-contrast` text for primary, secondary, success, danger, warning and info. `--redz-focus` and `--redz-link` are the primary tone unless a theme gives them their own - a white-label palette sets the links' color in `--redz-link` alone, or gives it as `data-brand-link`, below. The product's mark, `app-mark`, has a pair of its own, `--redz-app-mark-bg` and `--redz-app-mark-fg`: the red of the REDZ logo, `#cd3428`, with white words at 5.1:1 in both themes, or under `data-brand` the tone and its `-contrast` words. A project gives its mark another color by setting the pair on `:root` in its own stylesheet.
+- Colors by role: `--redz-text`, `-muted`, `-faint`; `--redz-bg-page`, `--redz-bg`, `-raised`, `-hover`; a tone, its `-subtle` fill and its `-contrast` text for primary, secondary, success, danger, warning and info. `--redz-focus` is the primary tone's `-fill` and `--redz-link` its `-text` unless a theme gives them their own - a white-label palette sets the links' color in `--redz-link` alone, or gives it as `data-brand-link`, below. The product's mark, `app-mark`, has a pair of its own, `--redz-app-mark-bg` and `--redz-app-mark-fg`: the red of the REDZ logo, `#cd3428`, with white words at 5.1:1 in both themes, or under `data-brand` the tone and its `-contrast` words. A project gives its mark another color by setting the pair on `:root` in its own stylesheet.
 - Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme - computed in OKLCH and written as checked hex.
 - A component declares a few properties of its own on its root and never on rows or items: hundreds of properties on small elements slow every style recalculation.
 
 ## A white label from one color
 
-`data-brand` on `html`, or on one region, makes the primary tone of one color, `--redz-brand`: the library derives the tone, its `-subtle` fill, its `-contrast` text - black or white, whichever reads at 4.5:1 on it, as one of the two always does - the focus ring, the links and the product's mark, in both themes; in the dark one the tone is lightened until it reads on the dark ground. `data-brand="#0a7f5a"` gives the color, which the library sets through the CSSOM after its script loads; a page that knows the color on its server writes `--redz-brand` in its own stylesheet beside the attribute, and nothing waits for the script. Where the tone is text or a line on the ground - a link, a subtle badge, an outline button, `text-primary`, an alert's icon, the focus ring - it is `--redz-primary-text`: in the light theme the color darkened, its hue kept, until its luminance is at most 0.13, which reads at 4.5:1 on white and on its subtle fill - an engine that refuses a color's channel as a divisor, Firefox 132 on the floor, darkens it to a CIE lightness of 40 instead; in the dark theme the tone itself. A button keeps the color as given in its fill - its words identify it. Where the tone fills a state or a value - a checked checkbox, radio or switch, a range, a progress bar, a dot, the current page, step or stat, a row's mark, a picked option's check, a field's changed or invalid mark - it is `--redz-primary-fill`: in the light theme the color darkened, its hue kept, until its luminance is at most 0.25, which holds 3:1 on white, on the page's ground and on a track, and keeps its `-contrast` words at 4.5:1 - Firefox 132 darkens it to a CIE lightness of 56; in the dark theme the tone itself. The other tones follow their own keys the same way: `data-brand-secondary`, `data-brand-success`, `data-brand-info`, `data-brand-warning` and `data-brand-danger` - a company's own red for its errors - each derive that tone, its `-subtle`, `-contrast`, `-text` and `-fill`. `data-brand-link` gives the links a color of their own, `--redz-brand-link`, derived as a tone's `-text` is: darkened in the light theme until it reads at 4.5:1 on white, the color itself lightened to an OKLCH lightness of at least 0.72 in the dark one. Every tone has its `--redz-TONE-text` and `--redz-TONE-fill`, the tone itself unless a brand key derives them. The relative colors it is derived with are on the floor: Chrome 119, Firefox 128, Safari 18.
+`data-brand` on `html`, or on one region, makes the primary tone of one color, `--redz-brand`: the library derives the tone, its `-subtle` fill, its `-contrast` text - black or white, whichever reads at 4.5:1 on it, as one of the two always does - the focus ring, the links and the product's mark, in both themes; in the dark one the tone is lightened until it reads on the dark ground. `data-brand="#0a7f5a"` gives the color, which the library sets through the CSSOM after its script loads; a page that knows the color on its server writes `--redz-brand` in its own stylesheet beside the attribute, and nothing waits for the script. Where the tone is text or a line on the ground - a link, a subtle badge, an outline button, `text-primary`, an alert's icon, the focus ring - it is `--redz-primary-text`: in the light theme the color darkened, its hue kept, until its luminance is at most 0.13, which reads at 4.5:1 on white and on its subtle fill - an engine that refuses a color's channel as a divisor, Firefox 132 on the floor, darkens it to a CIE lightness of 40 instead; in the dark theme the tone itself. A button keeps the color as given in its fill - its words identify it. Where the tone fills a state or a value - a checked checkbox, radio or switch, a range, a progress bar, a dot, the current page, step or stat, a row's mark, a picked option's check, a field's changed or invalid mark - it is `--redz-primary-fill`: in the light theme the color darkened, its hue kept, until its luminance is at most 0.25, which holds 3:1 on white, on the page's ground and on a track, and keeps its `-contrast` words at 4.5:1 - Firefox 132 darkens it to a CIE lightness of 56; in the dark theme the tone itself. The other tones follow their own keys the same way: `data-brand-secondary`, `data-brand-success`, `data-brand-info`, `data-brand-warning` and `data-brand-danger` - a company's own red for its errors - each derive that tone, its `-subtle`, `-contrast`, `-text` and `-fill`. `data-brand-link` gives the links a color of their own, `--redz-brand-link`, derived as a tone's `-text` is: darkened in the light theme until it reads at 4.5:1 on white, the color itself lightened to an OKLCH lightness of at least 0.72 in the dark one. Every tone has its `--redz-TONE-text` and `--redz-TONE-fill`: in the library's own palette a stop of the tone's scale that holds 4.5:1 and 3:1 on every ground, under a brand key derived from its color. The tone itself is a fill under its `-contrast` words, never words or a mark on the ground. The relative colors it is derived with are on the floor: Chrome 119, Firefox 128, Safari 18.
 
 The key may change while the page stands: set on a region after load, `data-brand` derives the tone there at the next frame, and the region's own `data-theme` gives it the other theme. A settings screen that lets a person choose the color asks the library what it will paint: `REDZ.ui.brand(color)` - `REDZ.ui.brand(color, {link})` with a link color of its own - answers for both themes with the tone, the words on it, the links, the focus ring, the fill of a checked box or a bar and the ground under them, each `#rrggbb`, and six contrast ratios, read from the stylesheet the page loads. The words on the tone and the links reach 4.5:1 by themselves, the ring and the fill 3:1; a button keeps the color as given, so `toneOnGround` is the one to warn about - a pale color makes pale buttons. A value that is no color answers `null`.
 
@@ -20,8 +20,8 @@ The key may change while the page stands: set on a region after load, `data-bran
 REDZ.ui.brand('#f4c542')
 // {light: {tone: '#f4c542', text: '#000000', link: '#7b621c', ring: '#7b621c', fill: '#a6852a', ground: '#ffffff',
 //          textOnTone: 12.91, linkOnGround: 5.83, ringOnGround: 5.83, toneOnGround: 1.63, fillOnGround: 3.5, textOnFill: 6},
-//  dark:  {tone: '#f4c542', text: '#000000', link: '#f4c542', ring: '#f4c542', fill: '#f4c542', ground: '#161719',
-//          textOnTone: 12.91, linkOnGround: 11.03, ringOnGround: 11.03, toneOnGround: 11.03, fillOnGround: 11.03, textOnFill: 12.91}}
+//  dark:  {tone: '#f4c542', text: '#000000', link: '#f4c542', ring: '#f4c542', fill: '#f4c542', ground: '#0f1214',
+//          textOnTone: 12.91, linkOnGround: 11.56, ringOnGround: 11.56, toneOnGround: 11.56, fillOnGround: 11.56, textOnFill: 12.91}}
 ```
 
 ```html
@@ -53,45 +53,45 @@ REDZ.ui.brand('#f4c542')
 
 | Token | Value |
 | --- | --- |
-| `--redz-bg` | `light-dark(#ffffff, #161719)` |
-| `--redz-bg-raised` | `light-dark(#ffffff, #212224)` |
-| `--redz-bg-page` | `light-dark(#f5f6f8, #0f0f11)` |
-| `--redz-bg-hover` | `light-dark(#eff0f2, #252629)` |
-| `--redz-text` | `light-dark(#191a1d, #eeeef0)` |
-| `--redz-text-muted` | `light-dark(#595b5f, #acaeb2)` |
-| `--redz-text-faint` | `light-dark(#7e8085, #7f8084)` |
-| `--redz-border` | `light-dark(#e5e6e8, #2d2e30)` |
-| `--redz-border-strong` | `light-dark(#7e8085, #7f8084)` |
-| `--redz-primary` | `light-dark(#006cc9, #64a9f3)` |
-| `--redz-primary-subtle` | `light-dark(#e5f2ff, #1d3249)` |
-| `--redz-primary-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-secondary` | `light-dark(#595b5f, #acaeb2)` |
-| `--redz-secondary-subtle` | `light-dark(#eff0f2, #252629)` |
-| `--redz-secondary-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-success` | `light-dark(#1d7d3e, #66be7b)` |
-| `--redz-success-subtle` | `light-dark(#e3fae6, #1c3422)` |
-| `--redz-success-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-danger` | `light-dark(#c22826, #f17871)` |
-| `--redz-danger-subtle` | `light-dark(#ffeceb, #442321)` |
-| `--redz-danger-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-warning` | `light-dark(#985b0b, #e9b452)` |
-| `--redz-warning-subtle` | `light-dark(#fff2d1, #3e2d15)` |
-| `--redz-warning-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-info` | `light-dark(#0071bb, #5eaceb)` |
-| `--redz-info-subtle` | `light-dark(#e4f3ff, #193043)` |
-| `--redz-info-contrast` | `light-dark(#ffffff, #000000)` |
-| `--redz-primary-text` | `var(--redz-primary)` |
-| `--redz-secondary-text` | `var(--redz-secondary)` |
-| `--redz-success-text` | `var(--redz-success)` |
-| `--redz-danger-text` | `var(--redz-danger)` |
-| `--redz-warning-text` | `var(--redz-warning)` |
-| `--redz-info-text` | `var(--redz-info)` |
-| `--redz-primary-fill` | `var(--redz-primary)` |
-| `--redz-secondary-fill` | `var(--redz-secondary)` |
-| `--redz-success-fill` | `var(--redz-success)` |
-| `--redz-info-fill` | `var(--redz-info)` |
-| `--redz-warning-fill` | `var(--redz-warning)` |
-| `--redz-danger-fill` | `var(--redz-danger)` |
+| `--redz-bg` | `light-dark(#ffffff, oklch(0.18 0.006 245))` |
+| `--redz-bg-raised` | `light-dark(#ffffff, oklch(0.216 0.007 245))` |
+| `--redz-bg-page` | `light-dark(oklch(0.976 0.001 245), oklch(0.144 0.005 245))` |
+| `--redz-bg-hover` | `light-dark(oklch(0.96 0.002 245), oklch(0.264 0.009 245))` |
+| `--redz-text` | `light-dark(oklch(0.216 0.007 245), oklch(0.96 0.002 245))` |
+| `--redz-text-muted` | `light-dark(oklch(0.504 0.017 245), oklch(0.68 0.016 245))` |
+| `--redz-text-faint` | `oklch(0.6 0.02 245)` |
+| `--redz-border` | `light-dark(oklch(0.84 0.008 245), oklch(0.408 0.014 245))` |
+| `--redz-border-strong` | `oklch(0.6 0.02 245)` |
+| `--redz-primary` | `oklch(0.504 0.202 240)` |
+| `--redz-primary-subtle` | `light-dark(oklch(0.96 0.024 240), oklch(0.216 0.086 240))` |
+| `--redz-primary-contrast` | `#ffffff` |
+| `--redz-primary-text` | `light-dark(oklch(0.504 0.202 240), oklch(0.68 0.192 240))` |
+| `--redz-primary-fill` | `oklch(0.6 0.24 240)` |
+| `--redz-secondary` | `light-dark(oklch(0.92 0.004 245), oklch(0.504 0.017 245))` |
+| `--redz-secondary-subtle` | `light-dark(oklch(0.96 0.002 245), oklch(0.312 0.01 245))` |
+| `--redz-secondary-contrast` | `light-dark(oklch(0.216 0.007 245), #ffffff)` |
+| `--redz-secondary-text` | `light-dark(oklch(0.504 0.017 245), oklch(0.68 0.016 245))` |
+| `--redz-secondary-fill` | `oklch(0.6 0.02 245)` |
+| `--redz-success` | `oklch(0.435 0.15 160)` |
+| `--redz-success-subtle` | `light-dark(oklch(0.928 0.044 160), oklch(0.23 0.079 160))` |
+| `--redz-success-contrast` | `#ffffff` |
+| `--redz-success-text` | `light-dark(oklch(0.435 0.15 160), oklch(0.712 0.176 160))` |
+| `--redz-success-fill` | `oklch(0.538 0.185 160)` |
+| `--redz-danger` | `oklch(0.504 0.185 20)` |
+| `--redz-danger-subtle` | `light-dark(oklch(0.92 0.044 20), oklch(0.216 0.079 20))` |
+| `--redz-danger-contrast` | `#ffffff` |
+| `--redz-danger-text` | `light-dark(oklch(0.504 0.185 20), oklch(0.68 0.176 20))` |
+| `--redz-danger-fill` | `oklch(0.6 0.22 20)` |
+| `--redz-warning` | `oklch(0.88 0.24 88)` |
+| `--redz-warning-subtle` | `light-dark(oklch(0.976 0.048 88), oklch(0.264 0.072 88))` |
+| `--redz-warning-contrast` | `oklch(0.216 0.007 245)` |
+| `--redz-warning-text` | `light-dark(oklch(0.458 0.125 88), oklch(0.904 0.192 88))` |
+| `--redz-warning-fill` | `light-dark(oklch(0.598 0.163 88), oklch(0.88 0.24 88))` |
+| `--redz-info` | `oklch(0.69 0.22 220)` |
+| `--redz-info-subtle` | `light-dark(oklch(0.938 0.044 220), oklch(0.248 0.079 220))` |
+| `--redz-info-contrast` | `oklch(0.216 0.007 245)` |
+| `--redz-info-text` | `light-dark(oklch(0.469 0.15 220), oklch(0.752 0.176 220))` |
+| `--redz-info-fill` | `light-dark(oklch(0.58 0.185 220), oklch(0.69 0.22 220))` |
 | `--redz-chart-1` | `light-dark(#2a78d6, #3987e5)` |
 | `--redz-chart-2` | `light-dark(#eb6834, #d95926)` |
 | `--redz-chart-3` | `light-dark(#1baf7a, #199e70)` |
@@ -100,8 +100,8 @@ REDZ.ui.brand('#f4c542')
 | `--redz-chart-6` | `light-dark(#008300, #008300)` |
 | `--redz-chart-7` | `light-dark(#6250d6, #9085e9)` |
 | `--redz-chart-8` | `light-dark(#e34948, #e66767)` |
-| `--redz-focus` | `var(--redz-primary)` |
-| `--redz-link` | `var(--redz-primary)` |
+| `--redz-focus` | `oklch(0.6 0.24 240)` |
+| `--redz-link` | `light-dark(oklch(0.504 0.202 240), oklch(0.68 0.192 240))` |
 | `--redz-app-mark-bg` | `#cd3428` |
 | `--redz-app-mark-fg` | `#ffffff` |
 | `--redz-shadow-strength` | `1` |
@@ -120,7 +120,7 @@ REDZ.ui.brand('#f4c542')
 | `--redz-row-pad` | `0.625rem` |
 | `--redz-motion` | `150ms` |
 | `--redz-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |
-| `--redz-form-select-chevron` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23595b5f'%3E%3Cpath d='M1.6 4.6a.6.6 0 0 1 .85 0L8 10.15l5.55-5.55a.6.6 0 1 1 .85.85l-5.98 5.97a.6.6 0 0 1-.84 0L1.6 5.45a.6.6 0 0 1 0-.85'/%3E%3C/svg%3E")` |
+| `--redz-form-select-chevron` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%235d666e'%3E%3Cpath d='M1.6 4.6a.6.6 0 0 1 .85 0L8 10.15l5.55-5.55a.6.6 0 1 1 .85.85l-5.98 5.97a.6.6 0 0 1-.84 0L1.6 5.45a.6.6 0 0 1 0-.85'/%3E%3C/svg%3E")` |
 | `--redz-star` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -1.5 19 19'%3E%3Cpath d='M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z'/%3E%3C/svg%3E")` |
 | `--redz-color-fg` | `color(from var(--redz-color) xyz-d65 calc(clamp(0, (0.1791 - y) * 100000, 1) * 0.9505) clamp(0, (0.1791 - y) * 100000, 1) calc(clamp(0, (0.1791 - y) * 100000, 1) * 1.0891))` |
 | `--redz-space-0` | `0` |

@@ -37,7 +37,7 @@
 	}
 
 	.site-card > strong {
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 	}
 
 	.site-code {
@@ -269,17 +269,17 @@
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
 		border-radius: 50%;
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 		animation: docs-hop 0.9s ease-in-out infinite;
 	}
 
 	.docs-dots > span:nth-child(2) {
-		background: var(--redz-info);
+		background: var(--redz-info-fill);
 		animation-delay: 0.15s;
 	}
 
 	.docs-dots > span:nth-child(3) {
-		background: var(--redz-danger);
+		background: var(--redz-danger-fill);
 		animation-delay: 0.3s;
 	}
 

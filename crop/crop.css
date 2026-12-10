@@ -35,7 +35,7 @@
 	.crop .btn-primary {
 		--redz-btn-bg: var(--redz-primary);
 		--redz-btn-fg: var(--redz-primary-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-primary) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-primary) 88%, oklch(from var(--redz-primary-contrast) calc(1 - l) 0 0));
 	}
 
 	/* Cancel beside the title and the hint under it, both starting on one line. */
@@ -160,7 +160,7 @@
 	}
 
 	.crop-handle[aria-pressed="true"]::before {
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 	}
 
 	.crop-handle:focus-visible {

@@ -192,4 +192,4 @@ The bar's height in pixels stands in `--redz-save-bar-height` on the root while 
 
 From [`css/components/save-bar.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/save-bar.css), which declares no custom property of its own.
 
-It reads the theme's `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-space-16`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-muted`, `--redz-fs-12`, `--redz-warning`, `--redz-warning-subtle`, `--redz-danger`, `--redz-danger-subtle`, `--redz-success`, `--redz-success-subtle`.
+It reads the theme's `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-space-16`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-muted`, `--redz-fs-12`, `--redz-warning-fill`, `--redz-warning-subtle`, `--redz-warning-text`, `--redz-danger-fill`, `--redz-danger-subtle`, `--redz-danger-text`, `--redz-success-fill`, `--redz-success-subtle`, `--redz-success-text`.

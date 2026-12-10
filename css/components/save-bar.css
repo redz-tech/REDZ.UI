@@ -29,32 +29,32 @@
 	}
 
 	:is(.save-bar-dirty, .save-bar[data-state="dirty"], .save-bar[data-state="saving"]) {
-		border-color: color-mix(in oklab, var(--redz-warning) 45%, transparent);
+		border-color: color-mix(in oklab, var(--redz-warning-fill) 45%, transparent);
 		background: var(--redz-warning-subtle);
 	}
 
 	:is(.save-bar-dirty, .save-bar[data-state="dirty"], .save-bar[data-state="saving"]) .save-bar-text {
-		color: var(--redz-warning);
+		color: var(--redz-warning-text);
 		font-weight: 600;
 	}
 
 	.save-bar[data-state="error"] {
-		border-color: color-mix(in oklab, var(--redz-danger) 45%, transparent);
+		border-color: color-mix(in oklab, var(--redz-danger-fill) 45%, transparent);
 		background: var(--redz-danger-subtle);
 	}
 
 	.save-bar[data-state="error"] .save-bar-text {
-		color: var(--redz-danger);
+		color: var(--redz-danger-text);
 		font-weight: 600;
 	}
 
 	.save-bar[data-state="saved"] {
-		border-color: color-mix(in oklab, var(--redz-success) 45%, transparent);
+		border-color: color-mix(in oklab, var(--redz-success-fill) 45%, transparent);
 		background: var(--redz-success-subtle);
 	}
 
 	.save-bar[data-state="saved"] .save-bar-text {
-		color: var(--redz-success);
+		color: var(--redz-success-text);
 		font-weight: 600;
 	}
 

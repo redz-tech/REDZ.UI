@@ -207,7 +207,7 @@
 	}
 
 	.app-link[aria-current="page"] .bi {
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 	}
 
 	.app-main {

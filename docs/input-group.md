@@ -128,4 +128,4 @@ The menu sits in the group beside its button; the group joins only what it shows
 
 From [`css/components/input-group.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/input-group.css). It declares `--redz-btn-bg`, `--redz-btn-fg`, `--redz-btn-hover`, `--redz-btn-hover-fg`, `--redz-group-bg`, `--redz-group-fg`, `--redz-group-hover`, `--redz-group-hover-fg` on its root, never on rows or items.
 
-It reads the theme's `--redz-control-height-float`, `--redz-primary-subtle`, `--redz-primary`, `--redz-text`, `--redz-border-strong`, `--redz-bg-page`, `--redz-text-muted`, `--redz-bg-hover`, `--redz-space-8`, `--redz-space-12`, `--redz-radius-8`, `--redz-control-height-sm`, `--redz-radius-6`, `--redz-fs-12`.
+It reads the theme's `--redz-control-height-float`, `--redz-primary-subtle`, `--redz-primary-text`, `--redz-primary`, `--redz-text`, `--redz-border-strong`, `--redz-bg-page`, `--redz-text-muted`, `--redz-bg-hover`, `--redz-space-8`, `--redz-space-12`, `--redz-radius-8`, `--redz-control-height-sm`, `--redz-radius-6`, `--redz-fs-12`.

@@ -493,10 +493,12 @@
 		--redz-row-mark: var(--redz-primary-fill);
 	}
 
-	/* A tone's subtle with a tenth of its colour in the light theme, the subtle whole in the dark: the tones read apart in both. */
+	/* A tone's subtle with a tenth of its colour in the light theme, the subtle whole in the dark: the tones read apart in both;
+	   its muted words halfway from the faint to the body's, which hold 4.5:1 on every tone's tint. */
 	:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active),
 	:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active) + .table-detail {
 		--redz-row-bg: light-dark(color-mix(in oklab, var(--redz-row-tint) 90%, var(--redz-row-mark)), var(--redz-row-tint));
+		--redz-text-muted: color-mix(in oklab, var(--redz-text) 50%, var(--redz-text-faint));
 	}
 
 	.table tr:is([aria-selected="true"], :has(> .table-check :checked)),

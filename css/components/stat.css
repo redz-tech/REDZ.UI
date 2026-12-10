@@ -94,11 +94,11 @@
 	}
 
 	.stat-delta:is([data-trend="up"]:not([data-good="down"]), [data-trend="down"][data-good="down"]) {
-		color: var(--redz-success);
+		color: var(--redz-success-text);
 	}
 
 	.stat-delta:is([data-trend="down"]:not([data-good="down"]), [data-trend="up"][data-good="down"]) {
-		color: var(--redz-danger);
+		color: var(--redz-danger-text);
 	}
 
 	.stat[aria-busy="true"] .stat-value {

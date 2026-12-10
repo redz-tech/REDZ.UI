@@ -158,27 +158,27 @@
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="primary"] {
-		--redz-series: var(--redz-primary);
+		--redz-series: var(--redz-primary-fill);
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="success"] {
-		--redz-series: var(--redz-success);
+		--redz-series: var(--redz-success-fill);
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="warning"] {
-		--redz-series: var(--redz-warning);
+		--redz-series: var(--redz-warning-fill);
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="danger"] {
-		--redz-series: var(--redz-danger);
+		--redz-series: var(--redz-danger-fill);
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="info"] {
-		--redz-series: var(--redz-info);
+		--redz-series: var(--redz-info-fill);
 	}
 
 	:is(.chart :is(th, td), .chart-rows tr)[data-tone="secondary"] {
-		--redz-series: var(--redz-secondary);
+		--redz-series: var(--redz-secondary-fill);
 	}
 
 	/* A column of chart-values is its number's line above its bar: the number never sits on the bar, whatever the font. */
@@ -343,7 +343,7 @@
 		inline-size: 4px;
 		block-size: max(2px, calc(var(--v, 0) * 100%));
 		border-radius: 1px;
-		background: var(--redz-success);
+		background: var(--redz-success-fill);
 	}
 
 	.spark-lg > i {
@@ -351,15 +351,15 @@
 	}
 
 	.spark > [data-state="running"] {
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 	}
 
 	.spark > [data-state="timeout"] {
-		background: var(--redz-warning);
+		background: var(--redz-warning-fill);
 	}
 
 	.spark > [data-state="failed"] {
-		background: var(--redz-danger);
+		background: var(--redz-danger-fill);
 	}
 
 	.chart-line > thead {
@@ -480,19 +480,19 @@
 	}
 
 	.spark-strip > [data-tone="success"] {
-		background: var(--redz-success);
+		background: var(--redz-success-fill);
 	}
 
 	.spark-strip > [data-tone="warning"] {
-		background: var(--redz-warning);
+		background: var(--redz-warning-fill);
 	}
 
 	.spark-strip > [data-tone="danger"] {
-		background: var(--redz-danger);
+		background: var(--redz-danger-fill);
 	}
 
 	.spark-strip > [data-tone="info"] {
-		background: var(--redz-info);
+		background: var(--redz-info-fill);
 	}
 
 	@container (inline-size < 560px) {
@@ -587,7 +587,7 @@
 		position: absolute;
 		inset-block: -1px;
 		inset-inline-start: calc(var(--now, 0) * 100%);
-		border-inline-start: 2px solid var(--redz-danger);
+		border-inline-start: 2px solid var(--redz-danger-fill);
 		opacity: 0.7;
 		pointer-events: none;
 	}
@@ -635,7 +635,7 @@
 		inset-inline-start: calc(var(--at, 0) * 100%);
 		inline-size: 2px;
 		border-radius: 1px;
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 		opacity: 0.75;
 	}
 
@@ -657,7 +657,7 @@
 		border: 1px solid color-mix(in oklab, var(--redz-primary) 40%, var(--redz-border));
 		border-radius: 3px;
 		background: repeating-linear-gradient(115deg, var(--redz-primary-subtle) 0 6px, var(--redz-bg-page) 6px 12px);
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 		font-size: 0.625rem;
 		font-weight: 600;
 		line-height: 1;

@@ -5,7 +5,7 @@
 		inline-size: 5em;
 		block-size: 1em;
 		vertical-align: -0.125em;
-		background: linear-gradient(to right, var(--redz-warning) calc(var(--v, 0) * 100%), var(--redz-border-strong) 0);
+		background: linear-gradient(to right, var(--redz-warning-fill) calc(var(--v, 0) * 100%), var(--redz-border-strong) 0);
 		mask: var(--redz-star) 0 0 / 1em 1em repeat-x;
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
@@ -49,7 +49,7 @@
 
 	.rating-input > :is(label:has(~ input:checked), input:checked + label),
 	.rating-input:hover > label {
-		--redz-rating-fill: var(--redz-warning);
+		--redz-rating-fill: var(--redz-warning-fill);
 	}
 
 	.rating-input:hover > label:hover ~ label {

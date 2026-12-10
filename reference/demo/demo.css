@@ -34,7 +34,7 @@
 	.demo-lang-old {
 		border-color: transparent;
 		background: var(--redz-warning-subtle);
-		color: var(--redz-warning);
+		color: var(--redz-warning-text);
 	}
 
 	.demo-lang-machine {

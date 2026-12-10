@@ -6,6 +6,24 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Changed
+- The colors are Bootstrap 6's (6.0.0-alpha.2): its palette in OKLCH, its blues, greens, reds, yellow and sky blue, its
+  greys, grounds and subtle fills, in both themes. Where a pair of Bootstrap 6's own falls under WCAG AA, the library
+  takes a stop of the same scale that holds it: white words on a darker blue, green and red button; a field's border,
+  a link and a tone's words a stop darker in the light theme; on the dark theme's raised and hover grounds the muted
+  words and the field's border a stop lighter. Every pair the library draws still reads at 4.5:1, every border, mark
+  and focus ring at 3:1. The warning and the info tones are filled light with dark words; the secondary tone is a light
+  grey with dark words in the light theme. The values of the tokens change, not their names: a project that set its
+  own keeps them.
+- A tone's solid color is now only a fill under its `-contrast` words. Where the library drew it as words, a line or
+  a mark - the save bar, a stat's change, a toast's mark, the rating's stars, a chart's series, the calendar's rings,
+  the editor's outlines and marks, `border-TONE`, `edge-top-TONE`, `edge-start-TONE` - it takes the tone's `-text` or
+  `-fill`, which also follow a white label's colors there. A failed or kept step's words, drawn in the tone's `-fill`,
+  take its `-text`.
+- A solid button's hover moves its fill away from its words, so they read better on hover in either theme; it went
+  toward the body's text, which lightened a dark fill under white words in the dark theme. A toned table row's muted
+  words lie halfway between the faint and the body's, to hold 4.5:1 on every tone.
+
 ### Fixed
 - A title's tooltip that a keyboard's focus or a tap showed lets a press through to what lies under it (the tourism
   pack's report): a focused button's tooltip over a toast took the tap meant for its Undo, which hid the tooltip and

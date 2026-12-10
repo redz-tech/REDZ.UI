@@ -5,7 +5,7 @@ import {escape, trusted} from './clean.js';
 import {caretGet, caretPut, fieldAt, topAt} from './caret.js';
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
-const COLORS = [['color.none', '', '--redz-text'], ['color.primary', 'text-primary', '--redz-primary'], ['color.secondary', 'text-secondary', '--redz-secondary'], ['color.success', 'text-success', '--redz-success'], ['color.danger', 'text-danger', '--redz-danger'], ['color.warning', 'text-warning', '--redz-warning'], ['color.info', 'text-info', '--redz-info']];
+const COLORS = [['color.none', '', '--redz-text'], ['color.primary', 'text-primary', '--redz-primary-text'], ['color.secondary', 'text-secondary', '--redz-secondary-text'], ['color.success', 'text-success', '--redz-success-text'], ['color.danger', 'text-danger', '--redz-danger-text'], ['color.warning', 'text-warning', '--redz-warning-text'], ['color.info', 'text-info', '--redz-info-text']];
 const FORMATS = [['format.paragraph', 'p'], ['format.heading2', 'h2'], ['format.heading3', 'h3'], ['format.heading4', 'h4'], ['format.quote', 'blockquote'], ['format.code', 'pre']];
 const ALIGN = [['align.start', 'text-start', 'text-left'], ['align.center', 'text-center', 'text-center'], ['align.end', 'text-end', 'text-right']];
 

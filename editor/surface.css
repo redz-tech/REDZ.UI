@@ -51,7 +51,7 @@
 		inset-inline: 0;
 		inset-block-start: -1px;
 		block-size: 2px;
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 		opacity: 0.4;
 	}
 
@@ -75,7 +75,7 @@
 	}
 
 	[data-editor-field]:focus {
-		outline: 2px solid var(--redz-primary);
+		outline: 2px solid var(--redz-primary-fill);
 		outline-offset: 1px;
 	}
 
@@ -85,7 +85,7 @@
 	}
 
 	[data-editor-picked] {
-		outline: 2px solid var(--redz-primary);
+		outline: 2px solid var(--redz-primary-fill);
 		outline-offset: 3px;
 	}
 
@@ -98,7 +98,7 @@
 		padding-inline: var(--redz-space-4);
 		border-radius: var(--redz-radius-4);
 		background: var(--redz-warning-subtle);
-		color: var(--redz-warning);
+		color: var(--redz-warning-text);
 		font-size: var(--redz-fs-11);
 		font-weight: 600;
 		line-height: 1rem;
@@ -140,22 +140,22 @@
 	}
 
 	[data-editor-now] {
-		outline: 2px solid var(--redz-primary);
+		outline: 2px solid var(--redz-primary-fill);
 		outline-offset: 1px;
 	}
 
 	[data-editor-added] {
-		outline: 2px dashed var(--redz-success);
+		outline: 2px dashed var(--redz-success-fill);
 		outline-offset: 4px;
 	}
 
 	[data-editor-show-who] > [data-editor-who] {
 		position: relative;
-		box-shadow: -6px 0 0 var(--redz-bg), -9px 0 0 var(--redz-info);
+		box-shadow: -6px 0 0 var(--redz-bg), -9px 0 0 var(--redz-info-fill);
 	}
 
 	[data-editor-show-who] > [data-editor-who]:dir(rtl) {
-		box-shadow: 6px 0 0 var(--redz-bg), 9px 0 0 var(--redz-info);
+		box-shadow: 6px 0 0 var(--redz-bg), 9px 0 0 var(--redz-info-fill);
 	}
 
 	[data-editor-show-who] > [data-editor-who]::after {
@@ -169,12 +169,12 @@
 
 	[data-editor-state="stale"],
 	[data-editor-state="missing"] {
-		box-shadow: -6px 0 0 var(--redz-bg), -9px 0 0 var(--redz-warning);
+		box-shadow: -6px 0 0 var(--redz-bg), -9px 0 0 var(--redz-warning-fill);
 	}
 
 	[data-editor-state="stale"]:dir(rtl),
 	[data-editor-state="missing"]:dir(rtl) {
-		box-shadow: 6px 0 0 var(--redz-bg), 9px 0 0 var(--redz-warning);
+		box-shadow: 6px 0 0 var(--redz-bg), 9px 0 0 var(--redz-warning-fill);
 	}
 
 	.editor-strip {

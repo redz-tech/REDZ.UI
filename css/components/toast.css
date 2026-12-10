@@ -77,23 +77,23 @@
 	}
 
 	.toast-primary {
-		--redz-toast-mark: var(--redz-primary);
+		--redz-toast-mark: var(--redz-primary-fill);
 	}
 
 	.toast-success {
-		--redz-toast-mark: var(--redz-success);
+		--redz-toast-mark: var(--redz-success-fill);
 	}
 
 	.toast-danger {
-		--redz-toast-mark: var(--redz-danger);
+		--redz-toast-mark: var(--redz-danger-fill);
 	}
 
 	.toast-warning {
-		--redz-toast-mark: var(--redz-warning);
+		--redz-toast-mark: var(--redz-warning-fill);
 	}
 
 	.toast-info {
-		--redz-toast-mark: var(--redz-info);
+		--redz-toast-mark: var(--redz-info-fill);
 	}
 
 	@media print {

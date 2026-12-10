@@ -56,7 +56,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 
 From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-end`, `--redz-toast-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary`, `--redz-success`, `--redz-danger`, `--redz-warning`, `--redz-info`.
+It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
 
 ## From Bootstrap 5.3
 

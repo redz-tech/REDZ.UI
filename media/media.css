@@ -17,8 +17,8 @@
 	}
 
 	.media-tile:has(> .media-tile-check:checked) {
-		border-color: var(--redz-primary);
-		box-shadow: inset 0 0 0 1px var(--redz-primary);
+		border-color: var(--redz-primary-fill);
+		box-shadow: inset 0 0 0 1px var(--redz-primary-fill);
 	}
 
 	label.media-tile {

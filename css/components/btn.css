@@ -70,37 +70,37 @@
 	.btn-primary {
 		--redz-btn-bg: var(--redz-primary);
 		--redz-btn-fg: var(--redz-primary-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-primary) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-primary) 88%, oklch(from var(--redz-primary-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-secondary {
 		--redz-btn-bg: var(--redz-secondary);
 		--redz-btn-fg: var(--redz-secondary-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-secondary) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-secondary) 88%, oklch(from var(--redz-secondary-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-success {
 		--redz-btn-bg: var(--redz-success);
 		--redz-btn-fg: var(--redz-success-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-success) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-success) 88%, oklch(from var(--redz-success-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-danger {
 		--redz-btn-bg: var(--redz-danger);
 		--redz-btn-fg: var(--redz-danger-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-danger) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-danger) 88%, oklch(from var(--redz-danger-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-warning {
 		--redz-btn-bg: var(--redz-warning);
 		--redz-btn-fg: var(--redz-warning-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-warning) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-warning) 88%, oklch(from var(--redz-warning-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-info {
 		--redz-btn-bg: var(--redz-info);
 		--redz-btn-fg: var(--redz-info-contrast);
-		--redz-btn-hover: color-mix(in oklab, var(--redz-info) 88%, var(--redz-text));
+		--redz-btn-hover: color-mix(in oklab, var(--redz-info) 88%, oklch(from var(--redz-info-contrast) calc(1 - l) 0 0));
 	}
 
 	.btn-outline-primary,
@@ -159,42 +159,42 @@
 		--redz-btn-bg: var(--redz-primary-subtle);
 		--redz-btn-fg: var(--redz-primary-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-primary-subtle) 85%, var(--redz-primary));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-primary) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-primary-text) 70%, var(--redz-text));
 	}
 
 	.btn-subtle-secondary {
 		--redz-btn-bg: var(--redz-secondary-subtle);
 		--redz-btn-fg: var(--redz-secondary-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-secondary-subtle) 85%, var(--redz-secondary));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-secondary) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-secondary-text) 70%, var(--redz-text));
 	}
 
 	.btn-subtle-success {
 		--redz-btn-bg: var(--redz-success-subtle);
 		--redz-btn-fg: var(--redz-success-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-success-subtle) 85%, var(--redz-success));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-success) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-success-text) 70%, var(--redz-text));
 	}
 
 	.btn-subtle-danger {
 		--redz-btn-bg: var(--redz-danger-subtle);
 		--redz-btn-fg: var(--redz-danger-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-danger-subtle) 85%, var(--redz-danger));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-danger) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-danger-text) 70%, var(--redz-text));
 	}
 
 	.btn-subtle-warning {
 		--redz-btn-bg: var(--redz-warning-subtle);
 		--redz-btn-fg: var(--redz-warning-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-warning-subtle) 85%, var(--redz-warning));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-warning) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-warning-text) 70%, var(--redz-text));
 	}
 
 	.btn-subtle-info {
 		--redz-btn-bg: var(--redz-info-subtle);
 		--redz-btn-fg: var(--redz-info-text);
 		--redz-btn-hover: color-mix(in oklab, var(--redz-info-subtle) 85%, var(--redz-info));
-		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-info) 70%, var(--redz-text));
+		--redz-btn-hover-fg: color-mix(in oklab, var(--redz-info-text) 70%, var(--redz-text));
 	}
 
 	.btn-text {

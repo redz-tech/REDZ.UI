@@ -67,7 +67,7 @@
 	}
 
 	.editor-tool[aria-pressed="true"]:hover {
-		background: color-mix(in oklab, var(--redz-primary), var(--redz-text) 16%);
+		background: color-mix(in oklab, var(--redz-primary), oklch(from var(--redz-primary-contrast) calc(1 - l) 0 0) 16%);
 		color: var(--redz-primary-contrast);
 	}
 
@@ -99,7 +99,7 @@
 	.editor-tool-insert {
 		gap: var(--redz-space-4);
 		background: var(--redz-primary-subtle);
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 	}
 
 	.editor-tool-insert .editor-tool-caret {
@@ -162,7 +162,7 @@
 	}
 
 	.editor-choice.editor-swatches > button[aria-pressed="true"] {
-		outline: 2px solid var(--redz-primary);
+		outline: 2px solid var(--redz-primary-fill);
 		outline-offset: 1px;
 	}
 
@@ -331,7 +331,7 @@
 	.editor-drop {
 		block-size: 3px;
 		border-radius: 2px;
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 		pointer-events: none;
 	}
 
@@ -479,7 +479,7 @@
 
 	.editor-icons > button[aria-pressed="true"] {
 		background: var(--redz-primary-subtle);
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 	}
 
 	.editor-past {
@@ -502,7 +502,7 @@
 	}
 
 	.editor-issue > .bi {
-		color: var(--redz-warning);
+		color: var(--redz-warning-text);
 	}
 
 	.editor-issue > span:first-of-type {
@@ -570,7 +570,7 @@
 	}
 
 	.editor-review > .bi {
-		color: var(--redz-primary);
+		color: var(--redz-primary-text);
 	}
 
 	.editor-review-say {
@@ -650,7 +650,7 @@
 	.editor-pad-grid > button[aria-checked="true"]::after {
 		inline-size: 1rem;
 		block-size: 1rem;
-		background: var(--redz-primary);
+		background: var(--redz-primary-fill);
 	}
 
 	.editor-pad-grid > button:disabled::after {

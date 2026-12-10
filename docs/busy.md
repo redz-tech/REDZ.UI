@@ -56,7 +56,7 @@ The example's picture is three dots drawn by the page's CSS; an inline SVG stand
   <svg class="dots" viewBox="0 0 60 20" width="96" height="32"><circle cx="10" cy="10" r="7"/><circle cx="30" cy="10" r="7"/><circle cx="50" cy="10" r="7"/></svg>
 </div>
 
-.dots circle { transform-box: fill-box; transform-origin: center; fill: var(--redz-primary); animation: hop 0.9s ease-in-out infinite; }
+.dots circle { transform-box: fill-box; transform-origin: center; fill: var(--redz-primary-fill); animation: hop 0.9s ease-in-out infinite; }
 .dots circle:nth-child(2) { animation-delay: 0.15s; }
 .dots circle:nth-child(3) { animation-delay: 0.3s; }
 @keyframes hop { 0%, 100% { scale: 0.55; opacity: 0.45; } 50% { scale: 1; opacity: 1; } }

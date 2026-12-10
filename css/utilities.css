@@ -389,32 +389,32 @@
 	.border-2 { border-width: 2px; }
 	.border-4 { border-width: 4px; }
 	.border-strong { border-color: var(--redz-border-strong); }
-	.border-primary { border-color: var(--redz-primary); }
-	.border-secondary { border-color: var(--redz-secondary); }
-	.border-success { border-color: var(--redz-success); }
-	.border-danger { border-color: var(--redz-danger); }
-	.border-warning { border-color: var(--redz-warning); }
-	.border-info { border-color: var(--redz-info); }
-	.border-primary-subtle { border-color: color-mix(in oklab, var(--redz-primary) 35%, var(--redz-border)); }
-	.border-secondary-subtle { border-color: color-mix(in oklab, var(--redz-secondary) 35%, var(--redz-border)); }
-	.border-success-subtle { border-color: color-mix(in oklab, var(--redz-success) 35%, var(--redz-border)); }
-	.border-danger-subtle { border-color: color-mix(in oklab, var(--redz-danger) 35%, var(--redz-border)); }
-	.border-warning-subtle { border-color: color-mix(in oklab, var(--redz-warning) 35%, var(--redz-border)); }
-	.border-info-subtle { border-color: color-mix(in oklab, var(--redz-info) 35%, var(--redz-border)); }
+	.border-primary { border-color: var(--redz-primary-fill); }
+	.border-secondary { border-color: var(--redz-secondary-fill); }
+	.border-success { border-color: var(--redz-success-fill); }
+	.border-danger { border-color: var(--redz-danger-fill); }
+	.border-warning { border-color: var(--redz-warning-fill); }
+	.border-info { border-color: var(--redz-info-fill); }
+	.border-primary-subtle { border-color: color-mix(in oklab, var(--redz-primary-fill) 35%, var(--redz-border)); }
+	.border-secondary-subtle { border-color: color-mix(in oklab, var(--redz-secondary-fill) 35%, var(--redz-border)); }
+	.border-success-subtle { border-color: color-mix(in oklab, var(--redz-success-fill) 35%, var(--redz-border)); }
+	.border-danger-subtle { border-color: color-mix(in oklab, var(--redz-danger-fill) 35%, var(--redz-border)); }
+	.border-warning-subtle { border-color: color-mix(in oklab, var(--redz-warning-fill) 35%, var(--redz-border)); }
+	.border-info-subtle { border-color: color-mix(in oklab, var(--redz-info-fill) 35%, var(--redz-border)); }
 	.edge-top-color { border-block-start: 3px solid var(--redz-color); }
-	.edge-top-primary { border-block-start: 3px solid var(--redz-primary); }
-	.edge-top-secondary { border-block-start: 3px solid var(--redz-secondary); }
-	.edge-top-success { border-block-start: 3px solid var(--redz-success); }
-	.edge-top-danger { border-block-start: 3px solid var(--redz-danger); }
-	.edge-top-warning { border-block-start: 3px solid var(--redz-warning); }
-	.edge-top-info { border-block-start: 3px solid var(--redz-info); }
+	.edge-top-primary { border-block-start: 3px solid var(--redz-primary-fill); }
+	.edge-top-secondary { border-block-start: 3px solid var(--redz-secondary-fill); }
+	.edge-top-success { border-block-start: 3px solid var(--redz-success-fill); }
+	.edge-top-danger { border-block-start: 3px solid var(--redz-danger-fill); }
+	.edge-top-warning { border-block-start: 3px solid var(--redz-warning-fill); }
+	.edge-top-info { border-block-start: 3px solid var(--redz-info-fill); }
 	.edge-start-color { border-inline-start: 3px solid var(--redz-color); }
-	.edge-start-primary { border-inline-start: 3px solid var(--redz-primary); }
-	.edge-start-secondary { border-inline-start: 3px solid var(--redz-secondary); }
-	.edge-start-success { border-inline-start: 3px solid var(--redz-success); }
-	.edge-start-danger { border-inline-start: 3px solid var(--redz-danger); }
-	.edge-start-warning { border-inline-start: 3px solid var(--redz-warning); }
-	.edge-start-info { border-inline-start: 3px solid var(--redz-info); }
+	.edge-start-primary { border-inline-start: 3px solid var(--redz-primary-fill); }
+	.edge-start-secondary { border-inline-start: 3px solid var(--redz-secondary-fill); }
+	.edge-start-success { border-inline-start: 3px solid var(--redz-success-fill); }
+	.edge-start-danger { border-inline-start: 3px solid var(--redz-danger-fill); }
+	.edge-start-warning { border-inline-start: 3px solid var(--redz-warning-fill); }
+	.edge-start-info { border-inline-start: 3px solid var(--redz-info-fill); }
 	.edge-top-chart-1 { border-block-start: 3px solid var(--redz-chart-1); }
 	.edge-top-chart-2 { border-block-start: 3px solid var(--redz-chart-2); }
 	.edge-top-chart-3 { border-block-start: 3px solid var(--redz-chart-3); }

@@ -47,11 +47,11 @@
 	}
 
 	.step-list > [data-state="failed"] {
-		color: var(--redz-danger-fill);
+		color: var(--redz-danger-text);
 	}
 
 	.step-list > [data-state="kept"] {
-		color: var(--redz-warning-fill);
+		color: var(--redz-warning-text);
 	}
 
 	.step-list > :is([data-state="warning"], [data-state="info"], [data-state="ask"]) {

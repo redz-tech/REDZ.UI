@@ -2177,7 +2177,7 @@ window.REDZ_BEHAVE = (() => {
 			const left = $$('div[hidden][data-brand]').length;
 			const yellow = attempt('of #f4c542', () => REDZ.ui.brand('#f4c542')) ?? null;
 			const facts = yellow === null ? null : [yellow.light.tone, yellow.light.text, yellow.light.ground, yellow.dark.ground, yellow.light.toneOnGround, yellow.light.textOnTone >= 4.5, yellow.light.linkOnGround >= 4.5, yellow.light.ringOnGround >= 3, yellow.dark.textOnTone >= 4.5, yellow.dark.linkOnGround >= 4.5, yellow.dark.ringOnGround >= 3, yellow.light.fillOnGround >= 3, yellow.light.textOnFill >= 3];
-			if (say(facts) !== say(['#f4c542', '#000000', '#ffffff', '#161719', 1.63, true, true, true, true, true, true, true, true]) || left !== 0) {
+			if (say(facts) !== say(['#f4c542', '#000000', '#ffffff', '#0f1214', 1.63, true, true, true, true, true, true, true, true]) || left !== 0) {
 				out.push('REDZ.ui.brand(#f4c542) answers ' + say(yellow) + ' and leaves ' + left + ' regions');
 			}
 			const region = $$('#tokens-brand-region [data-brand]')[1];
@@ -2264,7 +2264,7 @@ window.REDZ_BEHAVE = (() => {
 			// The dark logo's field shows it on the dark page's ground in either theme; the plain field stays on white.
 			const ground = (id) => getComputedStyle($(id + ' .upload-list > li')).backgroundColor;
 			const look = [ground('#upload-image'), ground('#upload-image-dark'), getComputedStyle($('#upload-image-dark [data-file-remove]')).colorScheme];
-			if (say(look) !== say(['rgb(255, 255, 255)', 'rgb(15, 15, 17)', 'dark'])) {
+			if (say(look) !== say(['rgb(255, 255, 255)', 'oklch(0.144 0.005 245)', 'dark'])) {
 				out.push('the image fields stand on ' + say(look));
 			}
 		}]},
@@ -7017,7 +7017,7 @@ window.REDZ_BEHAVE = (() => {
 		// Every row tone in both themes: its mark on the first cell, its ground passed to its detail row, the muted text on
 		// it at 4.5 : 1 at least, and the tones apart from each other and from a plain row by an OKLab distance of 0.03 -
 		// diluted to 55 % over the ground they stood 0.025 apart in the dark theme, one brown. The primary and the info
-		// tone are the same blue by their tokens and are not held apart.
+		// tone, blue and sky blue, stand 0.028 apart in the light theme and are not held apart.
 		rowTones: {target: 'tr.table-danger', steps: [async (out) => {
 			const tones = ['primary', 'secondary', 'success', 'info', 'warning', 'danger'];
 			const frame = document.createElement('iframe');

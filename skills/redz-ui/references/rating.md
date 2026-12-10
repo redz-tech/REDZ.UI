@@ -44,4 +44,4 @@ Stars that show a mark out of five - an average of reviews, a guide's score - an
 
 From [`css/components/rating.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/rating.css). It declares `--redz-rating-fill`, `--redz-warning`, `--redz-border-strong` on its root, never on rows or items.
 
-It reads the theme's `--redz-star`, `--redz-radius-6`, `--redz-focus`.
+It reads the theme's `--redz-warning-fill`, `--redz-star`, `--redz-radius-6`, `--redz-focus`.
