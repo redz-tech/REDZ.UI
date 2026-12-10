@@ -3528,8 +3528,10 @@ window.REDZ_BEHAVE = (() => {
 			const region = REDZ.ui.busy(card, new Promise((done) => {
 				close = done;
 			}));
-			await wait(500);
-			const words = [$('.busy-words', card)?.textContent, $$('body > .visually-hidden[role="status"]').some((one) => one.textContent === 'Preparing the download…')];
+			// A loaded engine says the words later than a moment: they are read once said, within 2 s.
+			const wordsNow = () => [$('.busy-words', card)?.textContent, $$('body > .visually-hidden[role="status"]').some((one) => one.textContent === 'Preparing the download…')];
+			await until(() => say(wordsNow()) === say(['Preparing the download…', true]), 2000);
+			const words = wordsNow();
 			close();
 			await region;
 			const cell = $('#busy-cell-state');
@@ -3539,6 +3541,7 @@ window.REDZ_BEHAVE = (() => {
 			}));
 			const early = cell.querySelector('.busy-ring') === null;
 			await wait(500);
+			await until(() => cell.querySelector('.busy-ring') !== null, 1500);
 			const ring = [cell.querySelector('.busy-ring') !== null, $('.visually-hidden', cell)?.textContent, $$('body > .visually-hidden[role="status"]').some((one) => one.textContent === 'Checking')];
 			check();
 			await marked;
@@ -6610,6 +6613,58 @@ window.REDZ_BEHAVE = (() => {
 			yield {hover: [2, 2]};
 			if (waits || !now || words !== 'Duplicate' || tries !== 'none') {
 				out.push('data-tooltip-delay: a title of the default wait shows ' + (waits ? 'at once' : 'later') + ', one of 0 ' + (now ? 'at once' : 'later') + ', saying ' + say(words) + ', its position-try-fallbacks ' + say(tries));
+			}
+		}},
+		// A tooltip a tap or a keyboard's focus showed lets a press through to what lies under it: a toast's Undo under a
+		// focused button's tooltip took no tap (tourism's walk, WebKit at 390 px, 0.48.1). One a mouse's hover showed takes
+		// the pointer, which may rest on it (WCAG 1.4.13), and so does one the focus showed once the mouse comes onto its
+		// element.
+		tipPass: {target: '#tooltip-now', walk: async function* (out) {
+			const [before, owner] = $$('#tooltip-now button');
+			const publish = $('#tooltip-title [aria-disabled="true"][title]');
+			const tip = () => $('#redz-tooltip');
+			const open = () => tip()?.matches(':popover-open') ?? false;
+			const middle = (el) => {
+				const box = el.getBoundingClientRect();
+				return [Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)];
+			};
+			const onTip = () => open() && tip().contains(document.elementFromPoint(...middle(tip())));
+			owner.scrollIntoView({block: 'center', behavior: 'instant'});
+			await settled();
+			yield {hover: [2, 2]};
+			// A tap on a control that cannot run shows its title; a button under the tooltip, as a toast's, takes a click.
+			publish.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerType: 'touch'}));
+			await until(open);
+			const tapped = open();
+			const under = Object.assign(document.createElement('button'), {className: 'btn', type: 'button', textContent: 'Undo'});
+			const pressed = [];
+			under.addEventListener('click', () => pressed.push('Undo'));
+			const box = tip()?.getBoundingClientRect() ?? new DOMRect(0, 0, 40, 20);
+			Object.assign(under.style, {position: 'fixed', left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px', margin: '0', zIndex: '9999'});
+			document.body.append(under);
+			const covered = onTip();
+			yield {click: middle(under)};
+			await until(() => pressed.length > 0, 600);
+			const through = [covered, pressed.join()];
+			under.remove();
+			yield {hover: middle(owner)};
+			await until(open);
+			const hovered = onTip();
+			yield {hover: [2, 2]};
+			await until(() => !open());
+			// Firefox's WebDriver Tab moves the focus without making it visible, so no tooltip shows there.
+			before.focus();
+			yield {key: 'Tab'};
+			await until(open, 600);
+			const keyed = owner.matches(':focus-visible') && onTip();
+			yield {hover: middle(owner)};
+			const came = onTip();
+			yield {hover: [2, 2]};
+			document.activeElement?.blur();
+			const got = {tapped, through, hovered, keyed, came};
+			const want = {tapped: true, through: [false, 'Undo'], hovered: true, keyed: false, came: true};
+			if (say(got) !== say(want)) {
+				out.push('a tooltip takes the pointer only when a pointer showed it, as ' + say(got) + ', not ' + say(want) + ' - shown by a tap; a click where it stands reaching the button under it; shown by a hover, pointable; by Tab, not; the mouse on its element, pointable');
 			}
 		}},
 		railTip: {target: '.app-sidebar .app-link', walk: async function* (out) {

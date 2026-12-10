@@ -1,10 +1,11 @@
 // REDZ.UI, tooltips from titles: inside an element with data-tooltips (<html> for the whole page) an element's own
-// title shows as the library's tooltip - after a short hover by a mouse or a pen, data-tooltip-delay ms on that element or
-// around it, 0 for none, at once on a keyboard's focus, but not
-// when the focus comes back from a closed layer - and hides when the pointer or the focus leaves, on Escape, on a scroll
-// that moves the element, or a click; a box elsewhere scrolling leaves it. The pointer may rest on the tooltip itself. While hovered, the title is held back so the browser does not
-// show its own as well; an element whose only
-// name was its title is named by it meanwhile. The tooltip is hidden from screen readers: they say the title already.
+// title shows as the library's tooltip - after a short hover by a mouse or a pen, data-tooltip-delay ms on that element
+// or around it, 0 for none, at once on a keyboard's focus, but not when the focus comes back from a closed layer - and
+// hides when the pointer or the focus leaves, on Escape, on a scroll that moves the element, or a click; a box
+// elsewhere scrolling leaves it. The pointer may rest on a tooltip a mouse or a pen showed, or came onto the element
+// of; one a keyboard's focus or a tap showed lets a press through to what lies under it. While hovered, the title is
+// held back so the browser does not show its own as well; an element whose only name was its title is named by it
+// meanwhile. The tooltip is hidden from screen readers: they say the title already.
 // A tap or a click on a control that cannot run (aria-disabled) shows its title for three seconds and says it.
 import {announce} from './say.js';
 
@@ -75,9 +76,10 @@ const release = (owner) => {
 	}
 };
 
-/** Shows the tooltip above the element, or below where there is no room, its start edge on the element's; on a folded rail, beside it.
- *  The script places it, so none of the tooltip's anchor rules run on it. */
-const show = (owner) => {
+/** Shows the tooltip above the element, or below where there is no room, its start edge on the element's; on a folded
+ *  rail, beside it. The script places it, so none of the tooltip's anchor rules run on it. It takes the pointer only
+ *  when a pointer showed it. */
+const show = (owner, pointer = false) => {
 	const words = (held.get(owner)?.title ?? owner.getAttribute('title') ?? '').trim();
 	pending = null;
 	if (words === '') {
@@ -88,7 +90,7 @@ const show = (owner) => {
 	if (!one.matches(':popover-open')) {
 		one.showPopover();
 	}
-	Object.assign(one.style, {margin: '0', positionArea: 'none', positionTryFallbacks: 'none'});
+	Object.assign(one.style, {margin: '0', positionArea: 'none', positionTryFallbacks: 'none', pointerEvents: pointer ? '' : 'none'});
 	shown = owner;
 	const box = owner.getBoundingClientRect();
 	placed = box;
@@ -118,6 +120,9 @@ const hide = () => {
 
 document.addEventListener('pointerover', (event) => {
 	const owner = event.pointerType === 'touch' ? null : ownerOf(event.target);
+	if (owner !== null && owner === shown) {
+		tip.style.pointerEvents = '';
+	}
 	if (owner === null || owner === shown || owner === pending) {
 		return;
 	}
@@ -127,9 +132,9 @@ document.addEventListener('pointerover', (event) => {
 	placed = owner.getBoundingClientRect();
 	const wait = owner.closest('[data-tooltip-delay]')?.dataset.tooltipDelay ?? DELAY;
 	if (+wait === 0) {
-		show(owner);
+		show(owner, true);
 	} else {
-		timer = setTimeout(() => show(owner), +wait);
+		timer = setTimeout(() => show(owner, true), +wait);
 	}
 });
 
@@ -143,7 +148,7 @@ document.addEventListener('pointerup', (event) => {
 	if (event.pointerType !== 'touch') {
 		hold(owner);
 	}
-	show(owner);
+	show(owner, event.pointerType !== 'touch');
 	announce(words);
 	timer = setTimeout(hide, TAPPED);
 });

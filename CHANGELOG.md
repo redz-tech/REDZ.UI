@@ -4,6 +4,14 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A title's tooltip that a keyboard's focus or a tap showed lets a press through to what lies under it (the tourism
+  pack's report): a focused button's tooltip over a toast took the tap meant for its Undo, which hid the tooltip and
+  did nothing else. One a mouse or a pen showed, or came onto the element of, still takes the pointer, so it can rest
+  there (WCAG 1.4.13).
+
 ## 0.48.1 - 2026-12-09
 
 ### Fixed

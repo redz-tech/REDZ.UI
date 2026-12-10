@@ -8959,6 +8959,7 @@ A click or a tap on a control that cannot run - `aria-disabled="true"` with a ti
 - The button names its tooltip in `aria-describedby`, so a screen reader says the answer with the question, closed or open - opening a popover says nothing of its words.
 - A tooltip from a title is the title itself to a screen reader: the element keeps its title on focus, and the tooltip is hidden from assistive technology. While a mouse rests on the element the title is held back, so the browser does not show its own as well; an icon button named only by its title keeps that name meanwhile.
 - It stays while the pointer rests on it, hides on `Esc` without moving the focus, and never opens for a touch, which has no hover: on a phone, what a title says must be on the screen too.
+- A tooltip a keyboard's focus or a tap showed lets a press through to what lies under it - a toast's Undo, a row's button; one a mouse or a pen showed, or came onto the element of, takes the pointer, so it can rest there.
 - The label is the page's text color on the page color reversed: 4.5:1 in both themes, an outline in forced colors.
 
 ## Tokens
