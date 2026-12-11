@@ -7,6 +7,12 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 ## Unreleased
 
 ### Fixed
+- A `table-group-divider` line between a plain row and a toned one stood at 2.89:1 on a danger row's tint in the light
+  theme (the tourism pack's walk of 0.50.0, 2026-12-11: its sales journal's line between orders, where an order's last
+  row is plain and the next order's first is toned): 0.50.0 darkened the strong border inside a toned row only, so the
+  line on a plain row's cells kept the page's. The line beside a toned row, above it or below, now takes the toned
+  row's strong border, in a wide table and a stacked one, where the line is the next body's. Check dividerTones: red
+  on 0.50.0's stylesheet in Chrome 159 (2.89:1, the pack's figure, wide and stacked).
 - The document window opened by a tap or a click rang its pages with the focus ring, and closed so the link (the
   tourism pack's report through redz-build, 2026-12-11: WebKit at 390 px). Safari focuses no link or button by a press,
   so it took the script's focus that followed for a key's; the native focus of a modal dialog, on its first focusable

@@ -2806,6 +2806,9 @@ window.REDZ_BEHAVE = (() => {
 			};
 			const wished = [];
 			const rings = [];
+			// From no focus, as after a tap on a page: a link focused before the window opens has the focus given back by the
+			// modal itself as it closes, with the browser's guess, before the script's.
+			document.activeElement?.blur();
 			try {
 				for (const how of ['pointer', 'key']) {
 					const opening = asked.length;
@@ -7349,6 +7352,66 @@ window.REDZ_BEHAVE = (() => {
 		}]},
 		// Under a finger a check alone in a table's column answers in the cell, never past it: 44 px around it spilled out
 		// of a narrow column and scrolled the table sideways. A stacked table's cells are no columns (stackCheck).
+		// A group's line beside a toned row - the last row above it toned, or the first below it - holds 3:1 on both its sides,
+		// in both themes, in a wide table and a stacked one: a line between a plain row and a toned one sat at 2.89:1 on the
+		// toned row's tint in the light theme (the tourism pack's sales journal, 2026-12-11).
+		dividerTones: {target: '.table-group-divider', steps: [async (out) => {
+			const tones = ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'active'];
+			const sheet = document.querySelector('link[rel="stylesheet"][href*="redz-ui"]').href;
+			const row = (tone) => '<tr' + (tone === '' ? '' : ' class="table-' + tone + '"') + '><td>A tour</td><td>A note</td></tr>';
+			const pairs = tones.flatMap((tone) => [['', tone], [tone, '']]);
+			const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+			const luminance = (color) => {
+				const [r, g, b] = rgb(color).split(',').map((v) => lin(Number(v) / 255));
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const ratio = (back, color) => {
+				const [hi, lo] = [luminance(back), luminance(color)].sort((x, y) => y - x);
+				return (hi + 0.05) / (lo + 0.05);
+			};
+			const low = [];
+			for (const [layout, width] of [['wide', 800], ['stacked', 390]]) {
+				const frame = document.createElement('iframe');
+				frame.style.cssText = 'position: fixed; inset: 0; inline-size: ' + width + 'px; block-size: 600px; visibility: hidden';
+				document.body.append(frame);
+				const tables = pairs.map(([above, below]) => '<table class="table' + (layout === 'stacked' ? ' table-stack' : '') + '"><thead><tr><th>Tour</th><th>Note</th></tr></thead><tbody>' + row('') + row(above) + '</tbody><tbody class="table-group-divider">' + row(below) + row('') + '</tbody></table>').join('');
+				frame.srcdoc = trusted('<!doctype html><html data-theme="light"><link rel="stylesheet" href="' + sheet + '"><body class="region">' + tables + '</body></html>');
+				await new Promise((done) => {
+					frame.onload = done;
+				});
+				const inside = frame.contentDocument;
+				const view = frame.contentWindow;
+				// The ground a part is seen on: its own, else the nearest painted one around it.
+				const ground = (part) => {
+					for (let one = part; one !== null; one = one.parentElement) {
+						const color = view.getComputedStyle(one).backgroundColor;
+						if (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') {
+							return color;
+						}
+					}
+					return 'rgb(255, 255, 255)';
+				};
+				for (const theme of ['light', 'dark']) {
+					inside.documentElement.dataset.theme = theme;
+					await settled();
+					inside.querySelectorAll('table').forEach((table, at) => {
+						const [first, second] = [table.tBodies[0].rows[1], table.tBodies[1].rows[0]];
+						// The line: the end border of the last row's cells in a wide table, the second body's start border in a stacked one.
+						const [part, side] = layout === 'wide' ? [first.cells[0], 'Bottom'] : [table.tBodies[1], 'Top'];
+						const style = view.getComputedStyle(part);
+						const line = style['border' + side + 'Color'];
+						const least = Math.min(ratio(ground(first.cells[0]), line), ratio(ground(second.cells[0]), line));
+						if (parseFloat(style['border' + side + 'Width']) < 2 || least < 3) {
+							low.push(theme + ' ' + layout + ' ' + (pairs[at][0] || 'plain') + '/' + (pairs[at][1] || 'plain') + ' ' + style['border' + side + 'Width'] + ' ' + least.toFixed(2));
+						}
+					});
+				}
+				frame.remove();
+			}
+			if (low.length > 0) {
+				out.push('a group\'s line between a plain row and a toned one (above/below, width, the lower ratio of its two sides) stands below 3:1 or 2px: ' + low.join(', '));
+			}
+		}]},
 		checkCell: {target: '.table td > .check:only-child', steps: [async (out) => {
 			if (!matchMedia('(pointer: coarse)').matches) {
 				return;

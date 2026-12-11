@@ -342,6 +342,16 @@
 		border-block-end: 2px solid var(--redz-border-strong);
 	}
 
+	/* A group's line beside a toned row, above it or below, is the toned row's strong border: 3:1 on its tint too. */
+	.table > :has(+ .table-group-divider > tr:first-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active)) > tr:last-child > :is(th, td) {
+		border-block-end-color: color-mix(in oklab, var(--redz-text-faint) 88%, var(--redz-text));
+	}
+
+	.table-stack > :is(tbody, tfoot):has(> tr:last-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active, :is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active) + .table-detail)) + .table-group-divider,
+	.table-stack > :is(tbody, tfoot) + .table-group-divider:has(> tr:first-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active)) {
+		border-block-start-color: color-mix(in oklab, var(--redz-text-faint) 88%, var(--redz-text));
+	}
+
 	.table-title {
 		color: var(--redz-text);
 		font-weight: 600;
