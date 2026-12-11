@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.50.1 - 2026-12-11
 
 ### Fixed
 - A `table-group-divider` line between a plain row and a toned one stood at 2.89:1 on a danger row's tint in the light
@@ -12,7 +12,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   row is plain and the next order's first is toned): 0.50.0 darkened the strong border inside a toned row only, so the
   line on a plain row's cells kept the page's. The line beside a toned row, above it or below, now takes the toned
   row's strong border, in a wide table and a stacked one, where the line is the next body's. Check dividerTones: red
-  on 0.50.0's stylesheet in Chrome 159 (2.89:1, the pack's figure, wide and stacked).
+  on 0.50.0's stylesheet in Chrome 159 (2.89:1, the pack's figure, wide and stacked), clean in Chrome 159, 130 and
+  136, Firefox 162 and Safari Technology Preview 27.
 - The document window opened by a tap or a click rang its pages with the focus ring, and closed so the link (the
   tourism pack's report through redz-build, 2026-12-11: WebKit at 390 px). Safari focuses no link or button by a press,
   so it took the script's focus that followed for a key's; the native focus of a modal dialog, on its first focusable
@@ -20,7 +21,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   modal's focus (`autofocus`, `tabindex="-1"`, as WAI-ARIA's dialog pattern places it on a long one), the script
   moves it on to the pages, and both of its moves ask `focusVisible` of the last press: a ring after a key's, none
   after a pointer's. Chrome before 145 and Safari before 18.4 have no `focusVisible` and keep their own guess. Check
-  documentFocus.
+  documentFocus: red on 0.50.0's script in Safari Technology Preview 27 (the pages and the link rang after a pointer)
+  and Chrome 159, clean in both and in Firefox 162.
 
 ## 0.50.0 - 2026-12-11
 
