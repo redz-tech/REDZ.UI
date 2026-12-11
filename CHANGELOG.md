@@ -4,6 +4,16 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A `table-group-divider` line left out a cell of the group above that spans rows to the group's end: under it the
+  row's faint 1px line stayed, at 1.26-1.63:1 (the tourism pack's journal on 0.50.1, 2026-12-11: an order of several
+  bookings carries its first cells as `rowspan` cells in its first row, and the line broke under them). The line is
+  drawn under the last row's cells and under every cell whose `rowspan` is the rows left to the group's end, up to 20,
+  beside a toned row as 0.50.1 drew it; a cell that ends before keeps the row's line. Check dividerSpans: red on 0.50.1's
+  stylesheet in Chrome 159 (1px faint under a span of 2, 3 and 9 rows, beside a danger row too, both themes).
+
 ## 0.50.1 - 2026-12-11
 
 ### Fixed

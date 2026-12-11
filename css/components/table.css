@@ -338,13 +338,15 @@
 		border-block-end: 0;
 	}
 
-	.table > :has(+ .table-group-divider) > tr:last-child > :is(th, td) {
-		border-block-end: 2px solid var(--redz-border-strong);
+	/* The group's line under the last row's cells and under a cell that spans rows to the group's end, its rowspan the
+	   rows left (to 20). */
+	.table > :has(+ .table-group-divider) > tr > :is(tr:last-child > :is(th, td), tr:nth-last-child(2) > [rowspan="2"], tr:nth-last-child(3) > [rowspan="3"], tr:nth-last-child(4) > [rowspan="4"], tr:nth-last-child(5) > [rowspan="5"], tr:nth-last-child(6) > [rowspan="6"], tr:nth-last-child(7) > [rowspan="7"], tr:nth-last-child(8) > [rowspan="8"], tr:nth-last-child(9) > [rowspan="9"], tr:nth-last-child(10) > [rowspan="10"], tr:nth-last-child(11) > [rowspan="11"], tr:nth-last-child(12) > [rowspan="12"], tr:nth-last-child(13) > [rowspan="13"], tr:nth-last-child(14) > [rowspan="14"], tr:nth-last-child(15) > [rowspan="15"], tr:nth-last-child(16) > [rowspan="16"], tr:nth-last-child(17) > [rowspan="17"], tr:nth-last-child(18) > [rowspan="18"], tr:nth-last-child(19) > [rowspan="19"], tr:nth-last-child(20) > [rowspan="20"]) {
+		border-block-end: 2px solid var(--redz-table-group-divider, var(--redz-border-strong));
 	}
 
 	/* A group's line beside a toned row, above it or below, is the toned row's strong border: 3:1 on its tint too. */
-	.table > :has(+ .table-group-divider > tr:first-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active)) > tr:last-child > :is(th, td) {
-		border-block-end-color: color-mix(in oklab, var(--redz-text-faint) 88%, var(--redz-text));
+	.table > :has(+ .table-group-divider > tr:first-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active)) {
+		--redz-table-group-divider: color-mix(in oklab, var(--redz-text-faint) 88%, var(--redz-text));
 	}
 
 	.table-stack > :is(tbody, tfoot):has(> tr:last-child:is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active, :is(.table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-active) + .table-detail)) + .table-group-divider,

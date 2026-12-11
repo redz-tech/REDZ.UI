@@ -7412,6 +7412,52 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a group\'s line between a plain row and a toned one (above/below, width, the lower ratio of its two sides) stands below 3:1 or 2px: ' + low.join(', '));
 			}
 		}]},
+		// A cell that spans rows to its group's end takes the group's line as the last row's own cells do - beside a toned
+		// row too -; one that ends before keeps the row's line (the tourism pack's journal on 0.50.1, 2026-12-11: an
+		// order's first cells, spanning all its bookings, kept the faint 1px line under the divider).
+		dividerSpans: {target: '.table-group-divider', steps: [async (out) => {
+			const sheet = document.querySelector('link[rel="stylesheet"][href*="redz-ui"]').href;
+			const cells = (list) => list.map((one) => '<td' + (one.startsWith('*') ? ' rowspan="' + one.slice(1, 2) + '"' : '') + '>' + one + '</td>').join('');
+			const group = (rows, tone = '') => '<tbody class="table-group-divider"><tr' + (tone === '' ? '' : ' class="table-' + tone + '"') + '>' + cells(['B', 'b']) + '</tr></tbody>';
+			const body = (rows) => '<tbody>' + rows.map((row) => '<tr>' + cells(row) + '</tr>').join('') + '</tbody>';
+			// Each table: its first body's rows, the tone of the next group's first row, the spanning cell's words and whether it reaches the end.
+			const cases = [
+				[[['*2A', '1'], ['2']], '', '*2A', true],
+				[[['x', '1'], ['*3C', '2'], ['3'], ['4']], '', '*3C', true],
+				[[['*9L', '1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9']], '', '*9L', true],
+				[[['*2A', '1'], ['2']], 'danger', '*2A', true],
+				[[['*2D', '1'], ['2'], ['E', '3']], '', '*2D', false],
+			];
+			const frame = document.createElement('iframe');
+			frame.style.cssText = 'position: fixed; inset: 0; inline-size: 800px; block-size: 600px; visibility: hidden';
+			document.body.append(frame);
+			frame.srcdoc = trusted('<!doctype html><html data-theme="light"><link rel="stylesheet" href="' + sheet + '"><body class="region">' + cases.map(([rows, tone]) => '<table class="table">' + body(rows) + group(rows, tone) + '</table>').join('') + '</body></html>');
+			await new Promise((done) => {
+				frame.onload = done;
+			});
+			const inside = frame.contentDocument;
+			const view = frame.contentWindow;
+			const line = (cell) => view.getComputedStyle(cell).borderBottomWidth + ' ' + rgb(view.getComputedStyle(cell).borderBottomColor);
+			const wrong = [];
+			for (const theme of ['light', 'dark']) {
+				inside.documentElement.dataset.theme = theme;
+				await settled();
+				inside.querySelectorAll('table').forEach((table, at) => {
+					const [, tone, words, reaches] = cases[at];
+					const spanning = [...table.tBodies[0].querySelectorAll('td')].find((cell) => cell.textContent === words);
+					const last = table.tBodies[0].rows[table.tBodies[0].rows.length - 1].cells[0];
+					const inner = view.getComputedStyle(table.tBodies[0].rows[0].cells[table.tBodies[0].rows[0].cells.length - 1]);
+					const want = reaches ? line(last) : inner.borderBottomWidth + ' ' + rgb(inner.borderBottomColor);
+					if (line(spanning) !== want || (reaches && !line(last).startsWith('2px'))) {
+						wrong.push(theme + ' ' + words + (tone === '' ? '' : ' over ' + tone) + ': ' + line(spanning) + ', not ' + want);
+					}
+				});
+			}
+			frame.remove();
+			if (wrong.length > 0) {
+				out.push('a cell spanning rows draws the line at its end as ' + wrong.join('; '));
+			}
+		}]},
 		checkCell: {target: '.table td > .check:only-child', steps: [async (out) => {
 			if (!matchMedia('(pointer: coarse)').matches) {
 				return;

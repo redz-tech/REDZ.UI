@@ -7200,7 +7200,7 @@ A check in a `label` in its `table-check` cell is pressed anywhere in the cell -
 
 ### Stripes, borders and groups
 
-`table-striped` shades every other row, `table-striped-columns` every other column - under the hover's light and a row's tone alike; `table-group-divider` on a `tbody` draws a stronger line above it. `table-bordered` draws the lines between columns and, outside a card, the table's own frame; `table-borderless` takes the lines between rows away.
+`table-striped` shades every other row, `table-striped-columns` every other column - under the hover's light and a row's tone alike; `table-group-divider` on a `tbody` draws a stronger line above it, across the whole width: under the last row of the group before, and under a cell of that group that spans rows to its end - its `rowspan` the rows left, up to 20. `table-bordered` draws the lines between columns and, outside a card, the table's own frame; `table-borderless` takes the lines between rows away.
 
 ```html
 <section class="card" aria-labelledby="table-variants-title">
@@ -7608,7 +7608,7 @@ A row's tone says the state of its record: `table-danger` failed, `table-warning
 
 ## Tokens
 
-From [`css/components/table.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/table.css). It declares `--redz-row-bg`, `--redz-table-head-border`, `--redz-table-head-weight`, `--redz-table-shade-flip`, `--redz-table-fade-start`, `--redz-table-fade-end`, `--redz-table-shade-side`, `--redz-table-shade-at`, `--redz-row-tint`, `--redz-row-mark`, `--redz-text-muted`, `--redz-border-strong` on its root, never on rows or items.
+From [`css/components/table.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/table.css). It declares `--redz-row-bg`, `--redz-table-head-border`, `--redz-table-head-weight`, `--redz-table-shade-flip`, `--redz-table-fade-start`, `--redz-table-fade-end`, `--redz-table-shade-side`, `--redz-table-shade-at`, `--redz-table-group-divider`, `--redz-row-tint`, `--redz-row-mark`, `--redz-text-muted`, `--redz-border-strong` on its root, never on rows or items.
 
 It reads the theme's `--redz-sticky-top`, `--redz-space-12`, `--redz-space-8`, `--redz-row-pad`, `--redz-border`, `--redz-table-head-bg`, `--redz-bg`, `--redz-table-head-text`, `--redz-fs-12`, `--redz-text`, `--redz-fs-14`, `--redz-space-16`, `--redz-shadow-strength`, `--redz-table-bar-gap`, `--redz-space-4`, `--redz-table-bar-size`, `--redz-table-bar-at`, `--redz-bg-page`, `--redz-table-scroll-size`, `--redz-row-hover`, `--redz-primary`, `--redz-radius-12`, `--redz-text-faint`, `--redz-font-mono`, `--redz-primary-subtle`, `--redz-primary-fill`, `--redz-secondary-subtle`, `--redz-secondary-fill`, `--redz-success-subtle`, `--redz-success-fill`, `--redz-info-subtle`, `--redz-info-fill`, `--redz-warning-subtle`, `--redz-warning-fill`, `--redz-danger-subtle`, `--redz-danger-fill`, `--redz-control-height-sm`.
 
