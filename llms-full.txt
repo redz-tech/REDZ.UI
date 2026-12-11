@@ -9106,7 +9106,7 @@ An empty `pages`, an answer that is not 2xx or not of this shape, a door of anot
 
 ## Keyboard and accessibility
 
-- The window is a modal dialog named by its title: the focus starts on the pages, `Tab` stays inside, `Escape` and Close close it, and the focus goes back to the link.
+- The window is a modal dialog named by its title: the focus starts on the pages, `Tab` stays inside, `Escape` and Close close it, and the focus goes back to the link - ringed when a key opened or closed the window, not a tap or a click.
 - The pages scroll by the arrow keys; `+` and `-` zoom, `0` fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.
 - Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.
 

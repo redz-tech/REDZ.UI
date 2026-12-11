@@ -24,6 +24,16 @@ let win = null;
 let parts = null;
 let now = null;
 let zoom = 1;
+/** Whether the focus the window moves shows its ring: after a key's press yes, after a pointer's no, before either the browser's guess. */
+let ring;
+addEventListener('pointerdown', () => {
+	ring = false;
+}, true);
+addEventListener('keydown', (event) => {
+	if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+		ring = true;
+	}
+}, true);
 
 /** The URL of the same origin as the page, or null. */
 const own = (url) => {
@@ -186,7 +196,7 @@ const open = (link, href, door) => {
 	if (!win.open) {
 		win.showModal();
 	}
-	parts.pages.focus({preventScroll: true});
+	parts.pages.focus({preventScroll: true, focusVisible: ring});
 	const asked = now;
 	if (door === null) {
 		draw([], 0);
@@ -291,7 +301,7 @@ addEventListener('afterprint', () => document.querySelectorAll('.document-paper'
 const build = () => {
 	const button = (name, words, ...more) => make('button', {class: 'btn', type: 'button'}, icon(name), make('span', {}, words), ...more);
 	parts = {
-		title: make('h2', {class: 'dialog-title', id: 'redz-document-title'}),
+		title: make('h2', {class: 'dialog-title', id: 'redz-document-title', tabindex: '-1', autofocus: ''}),
 		count: make('span', {class: 'document-count'}),
 		out: make('button', {class: 'btn btn-icon btn-text', type: 'button', 'aria-label': text('document.zoom_out')}, icon('zoom-out')),
 		fit: make('button', {class: 'btn btn-text btn-sm document-fit', type: 'button'}, make('span', {}, '100%'), make('span', {class: 'visually-hidden'}, ' ' + text('document.fit'))),
@@ -375,7 +385,7 @@ const build = () => {
 			parts.menu.hidePopover();
 		}
 		if (now.link.isConnected) {
-			now.link.focus();
+			now.link.focus({focusVisible: ring});
 		}
 	});
 	document.body.append(dialog);

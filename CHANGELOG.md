@@ -4,6 +4,18 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- The document window opened by a tap or a click rang its pages with the focus ring, and closed so the link (the
+  tourism pack's report through redz-build, 2026-12-11: WebKit at 390 px). Safari focuses no link or button by a press,
+  so it took the script's focus that followed for a key's; the native focus of a modal dialog, on its first focusable
+  part, came first besides, and a second focus of the same part changes nothing. The window's title now takes the
+  modal's focus (`autofocus`, `tabindex="-1"`, as WAI-ARIA's dialog pattern places it on a long one), the script
+  moves it on to the pages, and both of its moves ask `focusVisible` of the last press: a ring after a key's, none
+  after a pointer's. Chrome before 145 and Safari before 18.4 have no `focusVisible` and keep their own guess. Check
+  documentFocus.
+
 ## 0.50.0 - 2026-12-11
 
 ### Added

@@ -2780,6 +2780,54 @@ window.REDZ_BEHAVE = (() => {
 				window.print = printing;
 			}
 		}]},
+		// The focus the window moves - to the pages as it opens, back to the link as it closes - asks its ring after a key's
+		// press and none after a pointer's: Safari focuses no link or button by a press, so its own guess rang the pages
+		// after a tap. The modal's own focus lands elsewhere first, as a second focus of the part it chose changes nothing.
+		// Where the engine takes focusVisible and the page has the focus, the ring is seen too.
+		documentFocus: {target: '#document-links', steps: [async (out) => {
+			let known = false;
+			document.createElement('div').focus({get focusVisible() {
+				known = true;
+				return false;
+			}});
+			const link = $('#document-links a[data-document]');
+			const asked = [];
+			const focus = HTMLElement.prototype.focus;
+			HTMLElement.prototype.focus = function (options) {
+				if (this === link || this.matches('.document-pages')) {
+					asked.push([this === link ? 'link' : 'pages', options?.focusVisible]);
+				}
+				return focus.call(this, options);
+			};
+			const since = (who, from) => asked.slice(from).filter(([one]) => one === who).map(([, visible]) => visible);
+			const press = (target, how) => {
+				target.dispatchEvent(how === 'key' ? new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}) : new PointerEvent('pointerdown', {bubbles: true, pointerType: 'touch'}));
+				target.click();
+			};
+			const wished = [];
+			const rings = [];
+			try {
+				for (const how of ['pointer', 'key']) {
+					const opening = asked.length;
+					press(link, how);
+					await until(() => document.activeElement?.matches('dialog.document[open] .document-pages') && since('pages', opening).length > 0, 4000);
+					rings.push($('dialog.document .document-pages').matches(':focus-visible'));
+					const closing = asked.length;
+					press($('dialog.document .document-foot > .btn'), how);
+					await until(() => !$('dialog.document').open && document.activeElement === link && since('link', closing).length > 0, 2000);
+					rings.push(link.matches(':focus-visible'));
+					wished.push(since('pages', opening)[0], since('link', closing).at(-1));
+				}
+			} finally {
+				HTMLElement.prototype.focus = focus;
+			}
+			if (say(wished) !== say([false, false, true, true])) {
+				out.push('the pages and the link are focused with focusVisible ' + say(wished) + ' after a pointer, then a key, not [false,false,true,true]');
+			}
+			if (known && document.hasFocus() && say(rings) !== say([false, false, true, true])) {
+				out.push('the pages and the link ring ' + say(rings) + ' after a pointer, then a key, not [false,false,true,true]');
+			}
+		}]},
 		prompt: {target: '#dialog-prompt-name', steps: [async (out) => {
 			const asked = REDZ.ui.prompt({title: 'Rename the folder', label: 'Name', value: 'Tours 2026', required: true, ok: 'Rename'});
 			await wait(400);
