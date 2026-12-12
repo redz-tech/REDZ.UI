@@ -497,43 +497,53 @@ function BUILD__Passport(): string
 }
 
 /**
- * The names of the object literal that opens at the byte: its keys, written out or short, outside strings and nested
- * brackets. A spread names none it can tell.
+ * The parts of the list that opens at the byte, to the bracket that closes it: split at its own commas, or at the
+ * separator given, outside strings and nested brackets. A type's list nests by its angle brackets too, an arrow's aside.
  * @return list<string>
  */
-function BUILD__ObjectKeys(string $js, int $at): array
+function BUILD__Parts(string $text, int $at, bool $types = false, string $comma = ','): array
 {
 	$depth = 0;
 	$part = '';
 	$parts = [];
-	for ($i = $at, $length = strlen($js); $i < $length; $i++) {
-		$char = $js[$i];
+	for ($i = $at, $length = strlen($text); $i < $length; $i++) {
+		$char = $text[$i];
 		if ($char === '\'' || $char === '"' || $char === '`') {
 			$end = $i + 1;
-			while ($end < $length && $js[$end] !== $char) {
-				$end += $js[$end] === '\\' ? 2 : 1;
+			while ($end < $length && $text[$end] !== $char) {
+				$end += $text[$end] === '\\' ? 2 : 1;
 			}
-			$part .= substr($js, $i, $end - $i + 1);
+			$part .= substr($text, $i, $end - $i + 1);
 			$i = $end;
 			continue;
 		}
-		if (str_contains('([{', $char)) {
+		if (str_contains($types ? '([{<' : '([{', $char)) {
 			$depth++;
-		} elseif (str_contains(')]}', $char)) {
+		} elseif (str_contains($types ? ')]}>' : ')]}', $char) && !($char === '>' && $text[$i - 1] === '=')) {
 			if ($depth === 0) {
 				$parts[] = $part;
 				break;
 			}
 			$depth--;
-		} elseif ($char === ',' && $depth === 0) {
+		} elseif ($char === $comma && $depth === 0) {
 			$parts[] = $part;
 			$part = '';
 			continue;
 		}
 		$part .= $char;
 	}
+	return $parts;
+}
+
+/**
+ * The names of the object literal that opens at the byte: its keys, written out or short, outside strings and nested
+ * brackets. A spread names none it can tell.
+ * @return list<string>
+ */
+function BUILD__ObjectKeys(string $js, int $at): array
+{
 	$names = [];
-	foreach ($parts as $one) {
+	foreach (BUILD__Parts($js, $at) as $one) {
 		if (trim($one) === '') {
 			continue;
 		}
@@ -922,6 +932,80 @@ function BUILD__TypeMembers(string $dts, string $interface): ?array
 	return [$names, $nested];
 }
 
+/** A declaration file's text without its comments. */
+function BUILD__TypeText(string $file): string
+{
+	return (string)preg_replace(['~/\*.*?\*/~s', '~^\s*//.*$~m'], '', (string)file_get_contents(BUILD_ROOT . '/' . $file));
+}
+
+/**
+ * The options a call of REDZ.ui reads by name are the ones its declaration types: where the function a script puts in
+ * REDZ.ui takes a parameter apart in its own signature - ({title = '', text = ''} = {}) -, the names it reads are the
+ * members of the interfaces, or of the object type, the declaration file gives that parameter, and no others. Options a
+ * function reads from a whole object are past this check. Answers what is wrong.
+ * @return list<string>
+ */
+function BUILD__OptionsCheck(): array
+{
+	$all = implode("\n", array_map(fn(array $type): string => BUILD__TypeText($type['source']), BUILD_TYPES));
+	$open = '{ui: {...globalThis.REDZ?.ui, ';
+	$names = fn(array $parts, string $after): array => array_values(array_filter(array_map(fn(string $part): ?string => preg_match('~^\s*([A-Za-z_$][\w$]*)' . $after . '~', $part, $name) === 1 ? $name[1] : null, $parts)));
+	$wrong = [];
+	foreach (BUILD_TYPES as $type) {
+		$js = $type['sets'] === null ? '' : (string)file_get_contents(BUILD_ROOT . '/' . $type['sets']);
+		$at = strpos($js, $open);
+		if ($at === false) {
+			continue;
+		}
+		$calls = preg_match('~^interface RedzUi \{\n(.*?)^\}~ms', BUILD__TypeText($type['source']), $block) === 1 ? $block[1] : '';
+		$end = strpos($js, '}}', $at);
+		preg_match_all('~(?<![\w$.])([A-Za-z_$][\w$]*)(?:: ([A-Za-z_$][\w$]*))?(?=[,}])~', substr($js, $at + strlen($open), $end === false ? null : $end + 1 - $at - strlen($open)), $set, PREG_SET_ORDER);
+		foreach ($set as $one) {
+			$key = $one[1];
+			$sign = '~^(?:export )?const ' . preg_quote($one[2] ?? $key, '~') . ' = (?:async )?\(~m';
+			$file = $type['sets'];
+			$source = $js;
+			if (preg_match($sign, $source, $found, PREG_OFFSET_CAPTURE) !== 1) {
+				if (preg_match('~^import \{[^}]*\b' . preg_quote($one[2] ?? $key, '~') . '\b[^}]*\} from \'(\.\.?/[^\']+)\';~m', $js, $from) !== 1) {
+					continue;
+				}
+				$file = str_starts_with($from[1], './') ? dirname($type['sets']) . '/' . substr($from[1], 2) : substr($from[1], 3);
+				$source = is_file(BUILD_ROOT . '/' . $file) ? (string)file_get_contents(BUILD_ROOT . '/' . $file) : '';
+				if (preg_match($sign, $source, $found, PREG_OFFSET_CAPTURE) !== 1) {
+					continue;
+				}
+			}
+			foreach (BUILD__Parts($source, $found[0][1] + strlen($found[0][0])) as $index => $parameter) {
+				$brace = strpos($parameter, '{');
+				if ($brace === false || ltrim($parameter)[0] !== '{') {
+					continue;
+				}
+				$read = $names(BUILD__Parts($parameter, $brace + 1), '');
+				$typed = [];
+				preg_match_all('~^\t+' . preg_quote($key, '~') . '(?:<[^>\n]*>)?\(~m', $calls, $declared, PREG_OFFSET_CAPTURE);
+				foreach ($declared[0] as [$call, $offset]) {
+					$given = BUILD__Parts($calls, $offset + strlen($call), true)[$index] ?? '';
+					preg_match_all('~\{(?:[^{}]|(?R))*\}~', $given, $objects);
+					foreach ($objects[0] as $object) {
+						$typed = [...$typed, ...$names(BUILD__Parts($object, 1, true, ';'), '\??[:(]')];
+					}
+					preg_match_all('~\bRedz\w+~', (string)preg_replace('~\{(?:[^{}]|(?R))*\}~', '', $given), $named);
+					foreach ($named[0] as $interface) {
+						$typed = [...$typed, ...(BUILD__TypeMembers($all, $interface)[0] ?? [])];
+					}
+				}
+				foreach (array_diff($read, $typed) as $name) {
+					$wrong[] = $type['source'] . ' types no ' . $name . ' among the options of REDZ.ui.' . $key . ', which ' . $file . ' reads';
+				}
+				foreach (array_diff(array_unique($typed), $read) as $name) {
+					$wrong[] = $type['source'] . ' types ' . $name . ' among the options of REDZ.ui.' . $key . ', which ' . $file . ' does not read';
+				}
+			}
+		}
+	}
+	return $wrong;
+}
+
 /**
  * The declaration files held to the scripts: each one's RedzUi members are the names its script puts in REDZ.ui, an
  * object's names too, and RedzTrack's are BUILD_TRACK's calls; RedzEventMap names every redz:* event a script fires -
@@ -931,7 +1015,7 @@ function BUILD__TypeMembers(string $dts, string $interface): ?array
  */
 function BUILD__TypesCheck(): array
 {
-	$strip = fn(string $file): string => (string)preg_replace(['~/\*.*?\*/~s', '~^\s*//.*$~m'], '', (string)file_get_contents(BUILD_ROOT . '/' . $file));
+	$strip = BUILD__TypeText(...);
 	$wrong = [];
 	$declared = [];
 	foreach (BUILD_TYPES as $type) {
@@ -1293,7 +1377,7 @@ function BUILD__Main(array $argv): int
 	$check = in_array('--check', $argv, true);
 	$alone = $check && in_array('--files', $argv, true);
 	$vocab = BUILD__Vocabulary();
-	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__StackCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__FocusCheck(), ...BUILD__ChecksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
+	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__StackCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__FocusCheck(), ...BUILD__ChecksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__OptionsCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
 	if ($wrong !== []) {
 		fwrite(STDERR, implode("\n", $wrong) . "\n");
 		return 1;

@@ -4,6 +4,16 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- `js/redz-ui.d.ts` typed no `minlength` and `maxlength` for `REDZ.ui.prompt()`, which takes them since 0.51.0: an
+  editor marked `REDZ.ui.prompt({maxlength: 64})` as an unknown property (REDZ CMS on 0.51.0, 2026-12-12). Both are
+  typed, as numbers. The build held the declaration files to the scripts by the calls' names alone; it now holds the
+  options too: where a function of `REDZ.ui` takes a parameter apart in its own signature - `prompt`, `confirm`,
+  `toast`, `download`, `brand`, `qr` -, the names it reads are the ones its declaration types, and no others. Red on
+  0.51.0's declaration file by those two names, and on a difference planted either way in each of the six.
+
 ## 0.51.0 - 2026-12-12
 
 The document window made to work in an app added to a phone's Home Screen. What it stands on was measured, not

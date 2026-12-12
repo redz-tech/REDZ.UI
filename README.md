@@ -204,7 +204,8 @@ event from the event's name; PhpStorm reads it from the listener's annotation,
 `/** @param {RedzEventMap['redz:save']} event */`, so the names `RedzEventMap` and `RedzSaveDetail` stay. Each is a global
 script with no import or export: a project gives `REDZ` and `REDZ.ui` its own members in a file of its own by declaring
 `interface Redz` or `interface RedzUi` again. The build holds them to the scripts: every member `js/index.js` and a
-package put in `REDZ.ui`, and every event a script fires, is declared.
+package put in `REDZ.ui`, and every event a script fires, is declared, and the options a call reads by name in its own
+signature are the ones typed for it.
 
 ## The editor
 

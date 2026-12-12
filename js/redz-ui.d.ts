@@ -4,7 +4,7 @@
 // script, no import or export: a project adds its own members to REDZ and REDZ.ui by declaring interface Redz or
 // interface RedzUi again, and a package's file - js/redz-ui-editor.d.ts, js/redz-ui-qr.d.ts - adds its call the same
 // way. tools/build.php holds it to the scripts: every member js/index.js puts in REDZ.ui and every event a script
-// fires is declared here.
+// fires is declared here, and the options a call reads by name in its own signature are the ones typed for it.
 
 /** The tone of a message: its colour and its icon. */
 type RedzTone = 'info' | 'success' | 'warning' | 'danger';
@@ -102,6 +102,10 @@ interface RedzPrompt {
 	type?: string;
 	inputmode?: string;
 	pattern?: string;
+	/** The least length of the field's text; the browser counts it in UTF-16 code units. */
+	minlength?: number;
+	/** The most the field takes, counted as minlength is. */
+	maxlength?: number;
 	/** The input's min; for a day also today, now or a count of days from today such as +1, counted in the page's time zone. */
 	min?: string;
 	/** The input's max, read as min is. */
