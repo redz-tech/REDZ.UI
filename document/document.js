@@ -4,7 +4,11 @@
 // document's own page, or the PDF itself -; data-document, the door that draws the pages: one GET with the session's
 // cookies, answered by {name, pages: [{src, width, height}], total} - each page's picture at src, width and height its
 // pixels; total, when the door drew fewer pages than the document has, how many it has -; data-document-pdf, the PDF's
-// address when the href is not it. An empty data-document or an empty pages show that no preview can be had; a door
+// address when the href is not it. A door that draws the document in more than one format adds {format, formats:
+// [{format, door, pdf}]} - each format a size and a turn, a4-portrait, with its own door's and PDF's addresses - and
+// mm: [w, h] to each page, its sheet's size: a strip under the head then offers the sizes and the turns, a choice asks
+// that format's door, shows its pages, takes its PDF and says the change on the link, redz:document-format, for the
+// page to keep. An empty data-document or an empty pages show that no preview can be had; a door
 // that does not answer so within twenty seconds is said, with a button that asks again. The window is named by the
 // link's title, else its words; the file by the door's name, else the link's download, else the PDF address's last
 // part. The head zooms - its buttons, two fingers, the wheel with Control (a trackpad's pinch), + and - on the pages,
@@ -14,13 +18,16 @@
 // the press and shared while the press still lives (about five seconds in every engine), and one that comes later is
 // kept and said, for one more press; where the device shares no files, they download. Download is a link to the PDF;
 // in an app added to the Home Screen of an iPhone or iPad, where such a link shows the file with no way back, it hands
-// the PDF to the sheet (Save to Files). Print prints the pictures, a page to a sheet, a wide one on a landscape sheet,
-// and watches that printing began: where print() starts nothing - that app on some versions, a page Safari took from
-// its back-forward cache - the PDF goes to the sheet, whose Print prints it. A PDF fetched for the sheet is checked to
-// be one: a sign-in page answered in its place is said, not shared. While open the window holds one entry of its own
-// in the history, so that the device's Back closes the window and leaves the page. A press made before this script is
-// alive is held from the head (js/hold-head.js) and opens here. Its words are the page's texts document.*, close and
-// downloaded. A link of another origin, or pressed with a modifier key, is left to the browser.
+// the PDF to the sheet (Save to Files). Print on a computer whose browser shows PDFs itself prints the PDF from a frame
+// of the window, loaded once the pages are shown: Safari, Chrome and Firefox print it at its own size, turned onto the
+// dialog's sheet where it is wider - Safari never takes a sheet's size from a page's CSS. Before the frame holds it,
+// and on a phone or a tablet, Print prints the pictures, a page to a sheet, each sheet its page's size where the door
+// gives it, and watches that printing began: where print() starts nothing - that app on some versions, a page Safari
+// took from its back-forward cache - the PDF goes to the sheet, whose Print prints it. A PDF fetched for the sheet is
+// checked to be one: a sign-in page answered in its place is said, not shared. While open the window holds one entry
+// of its own in the history, so that the device's Back closes the window and leaves the page. A press made before this
+// script is alive is held from the head (js/hold-head.js) and opens here. Its words are the page's texts document.*,
+// close and downloaded. A link of another origin, or pressed with a modifier key, is left to the browser.
 import {announce} from '../js/say.js';
 import {text, textCount} from '../js/text.js';
 import {focus, pressed} from '../js/focus.js';
@@ -32,6 +39,11 @@ const STEP = 0.25;
 /** How long the door may take, how long printing may take to begin, when a picture that failed is asked again by itself, how long the window's words stay. */
 const DOOR = 20000;
 const WATCH = 2000;
+/** How long a frame's PDF is given after its load before Print trusts it: WebKit's view of a PDF in a frame holds no
+ *  document for a moment, and prints it turned or blank meanwhile. */
+const SETTLE = 300;
+/** A format: a size, then its turn. */
+const FORMAT = /^([a-z][a-z0-9]*)-(portrait|landscape)$/;
 const AGAIN = [1000, 3000];
 const SAID = 8000;
 /** The mark of the window's own entry in the history. */
@@ -75,6 +87,13 @@ const sharesFiles = (type) => typeof navigator.share === 'function' && navigator
 /** Whether the page runs as an app added to the Home Screen of an iPhone or iPad: a link to a file, with download or
  *  without, shows the file there with no way back, and only the share sheet takes one. */
 const installed = () => navigator.standalone === true && navigator.maxTouchPoints > 0;
+
+/** Whether the device prints a frame's PDF as the PDF: a computer. iOS and iPadOS draw a frame's PDF as one picture of
+ *  its first page, and an Android browser's frame is not known to print it: they print the pictures. */
+const framesPrint = () => !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+/** A size as people write it: a4 as A4, letter as Letter. */
+const sizeName = (size) => (/^[a-z]\d+$/.test(size) ? size.toUpperCase() : size[0].toUpperCase() + size.slice(1));
 
 /** Says words in the window, under its head, and to a screen reader; '' takes them away. */
 const tell = (words) => {
@@ -210,7 +229,9 @@ const note = (name, words, ...more) => make('div', {class: 'document-note'}, ico
 const saver = (attributes = {}) => {
 	const link = make('a', {class: 'btn', href: now?.pdf ?? '#', download: now?.name ?? '', ...attributes}, icon('download'), make('span', {}, text('document.download')));
 	link.addEventListener('click', (event) => {
-		if (installed()) {
+		if (now?.drawing) {
+			event.preventDefault();
+		} else if (installed()) {
 			event.preventDefault();
 			tell('');
 			within(link, pdfFiles, send);
@@ -266,6 +287,9 @@ const draw = (pages, total) => {
 	}
 };
 
+/** The door's answer in its shape, for the open document, within the time. */
+const knock = (door, asked) => fetch(door, {credentials: 'same-origin', signal: AbortSignal.any([asked.asked.signal, AbortSignal.timeout(DOOR)])}).then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error('HTTP ' + answer.status)))).then((answer) => shape(answer, door) ?? Promise.reject(new Error('not {name, pages: [{src, width, height}], total}')));
+
 /** Asks the door for the open document's pages; an answer that is not theirs within the time is said, with a button
  *  that asks again and, when the link leads to the document's own page, a link to it. */
 const ask = (door) => {
@@ -274,11 +298,15 @@ const ask = (door) => {
 	box.setAttribute('aria-busy', 'true');
 	box.replaceChildren(note('hourglass-split', text('document.loading')));
 	win.removeAttribute('data-pages');
-	fetch(door, {credentials: 'same-origin', signal: AbortSignal.any([asked.asked.signal, AbortSignal.timeout(DOOR)])}).then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error('HTTP ' + answer.status)))).then((answer) => shape(answer, door) ?? Promise.reject(new Error('not {name, pages: [{src, width, height}], total}'))).then((found) => {
+	knock(door, asked).then((found) => {
 		if (asked === now) {
 			now.name = nameOf(found.name, now.name);
 			parts.download.download = now.name;
+			now.format = found.format;
+			now.formats = found.formats;
 			draw(found.pages, found.total);
+			paper();
+			frame();
 		}
 	}, (error) => {
 		if (asked !== now || asked.asked.signal.aborted) {
@@ -292,16 +320,138 @@ const ask = (door) => {
 	});
 };
 
-/** The door's answer, when it has the shape: {name, pages: [{src, width, height}], total}; null otherwise. */
+/** The door's answer, when it has the shape: {name, pages: [{src, width, height, mm}], total, format, formats}; null
+ *  otherwise. A page's mm, its sheet's size, is kept when it is two sizes; the formats when each has a format of a size
+ *  and a turn, once, and a door and a PDF of the page's origin, and format is one of them - else neither. */
 const shape = (answer, door) => {
 	if (answer === null || typeof answer !== 'object' || !Array.isArray(answer.pages)) {
 		return null;
 	}
-	const pages = answer.pages.map((page) => ({src: own(new URL(String(page?.src ?? ''), door).href)?.href, width: Number(page?.width), height: Number(page?.height)}));
+	const at = (address) => {
+		try {
+			return typeof address === 'string' && address.trim() !== '' ? own(new URL(address, door).href) : null;
+		} catch {
+			return null;
+		}
+	};
+	const pages = answer.pages.map((page) => ({src: at(page?.src)?.href, width: Number(page?.width), height: Number(page?.height), mm: Array.isArray(page?.mm) && page.mm.length === 2 && page.mm.every((side) => Number(side) > 0) ? page.mm.map(Number) : null}));
 	if (pages.some((page) => !page.src || !(page.width > 0) || !(page.height > 0))) {
 		return null;
 	}
-	return {name: typeof answer.name === 'string' ? answer.name.trim() : '', pages, total: Number.isInteger(answer.total) ? answer.total : 0};
+	const formats = Array.isArray(answer.formats) ? answer.formats.map((one) => ({format: typeof one?.format === 'string' ? one.format : '', door: at(one?.door)?.href, pdf: at(one?.pdf)?.href})) : [];
+	const usable = formats.every((one) => FORMAT.test(one.format) && one.door && one.pdf) && new Set(formats.map((one) => one.format)).size === formats.length && formats.some((one) => one.format === answer.format);
+	return {name: typeof answer.name === 'string' ? answer.name.trim() : '', pages, total: Number.isInteger(answer.total) ? answer.total : 0, format: usable ? answer.format : '', formats: usable ? formats : []};
+};
+
+/** The strip of the formats the door draws, under the head: the sizes, then the two turns where the size shown has
+ *  both; hidden for a door of one format. Drawn anew for each format shown, the focus kept on the choice it was on. */
+const paper = () => {
+	const strip = parts.format;
+	const held = strip.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined;
+	strip.hidden = now.formats.length < 2;
+	if (strip.hidden) {
+		strip.replaceChildren();
+		return;
+	}
+	const [, size, turn] = FORMAT.exec(now.format);
+	const has = (format) => now.formats.some((one) => one.format === format);
+	const choice = (format, key, words, ...more) => {
+		const button = make('button', {class: 'btn btn-sm', type: 'button', 'aria-pressed': String(format === now.format), 'data-choice': key}, ...more, make('span', {}, words));
+		button.addEventListener('click', () => choose(format));
+		return button;
+	};
+	const group = (id, words, ...choices) => [make('span', {class: 'document-format-label', id}, words), make('div', {class: 'btn-group', role: 'group', 'aria-labelledby': id}, ...choices)];
+	const sizes = [...new Set(now.formats.map((one) => FORMAT.exec(one.format)[1]))];
+	strip.replaceChildren(
+		...group('redz-document-paper', text('document.paper'), ...sizes.map((one) => choice(has(one + '-' + turn) ? one + '-' + turn : now.formats.find((listed) => listed.format.startsWith(one + '-')).format, one, sizeName(one)))),
+		...(has(size + '-portrait') && has(size + '-landscape') ? group('redz-document-turn', text('document.orientation'), choice(size + '-portrait', 'portrait', text('document.orientation.portrait'), icon('file-text')), choice(size + '-landscape', 'landscape', text('document.orientation.landscape'), icon('file-text'))) : []));
+	if (held !== undefined) {
+		focus(strip.querySelector('[data-choice="' + held + '"]') ?? strip.querySelector('[aria-pressed="true"]'));
+	}
+};
+
+/** Holds the strip and the foot's actions while another format is drawn, its pages dimmed: they keep the format shown
+ *  until the new one comes. */
+const hold = (on) => {
+	now.drawing = on;
+	on ? parts.pages.setAttribute('aria-busy', 'true') : parts.pages.removeAttribute('aria-busy');
+	for (const part of [...parts.format.querySelectorAll('button'), parts.print, parts.download, parts.share]) {
+		on ? part.setAttribute('aria-disabled', 'true') : part.removeAttribute('aria-disabled');
+	}
+};
+
+/** Draws the document in the format: asks its door, and when its pages come shows them, takes its PDF for Download,
+ *  Share and Print and says the change on the link, redz:document-format, for the page to keep. A door that fails is
+ *  said, and the format shown stays. */
+const choose = (format) => {
+	const to = now.formats.find((one) => one.format === format);
+	if (to === undefined || format === now.format || now.drawing) {
+		return;
+	}
+	const asked = now;
+	const previous = now.format;
+	tell('');
+	hold(true);
+	knock(to.door, asked).then((found) => {
+		if (asked !== now) {
+			return;
+		}
+		hold(false);
+		now.pdf = to.pdf;
+		now.file = null;
+		now.pictures = [];
+		now.name = nameOf(found.name, now.name);
+		now.format = found.format || format;
+		now.formats = found.formats.length > 0 ? found.formats : now.formats;
+		parts.download.href = now.pdf;
+		parts.download.download = now.name;
+		draw(found.pages, found.total);
+		paper();
+		frame();
+		if (now.link.isConnected) {
+			now.link.dispatchEvent(new CustomEvent('redz:document-format', {bubbles: true, detail: {format: now.format, previous}}));
+		}
+	}, (error) => {
+		if (asked !== now || asked.asked.signal.aborted) {
+			return;
+		}
+		hold(false);
+		console.error('REDZ.UI: the document door ' + to.door + ' gave no pages', error);
+		tell(text('document.failed'));
+	});
+};
+
+/** The window's frame, empty: one of its own for each PDF, whose first load leaves no entry in the history. */
+const blank = () => {
+	const holder = make('iframe', {class: 'document-print-frame', title: '', tabindex: '-1', inert: ''});
+	parts.frame?.replaceWith(holder);
+	parts.frame = holder;
+	return holder;
+};
+
+/** The PDF shown, in the window's frame, for Print on a computer to print it as the PDF: trusted a moment after its
+ *  load, when it holds a PDF - Firefox's viewer, of another origin, does not say - and not a sign-in page answered in
+ *  its place. Loaded once the pages are shown, so that they never wait for it, and only where the browser shows a PDF
+ *  itself: one set to download PDFs would save the file at every opening. */
+const frame = () => {
+	const asked = now;
+	now.framed = false;
+	if (!framesPrint() || installed() || navigator.pdfViewerEnabled !== true) {
+		blank();
+		return;
+	}
+	const holder = blank();
+	holder.onload = () => setTimeout(() => {
+		let type = null;
+		try {
+			type = holder.contentDocument?.contentType ?? null;
+		} catch {
+		}
+		if (asked === now) {
+			now.framed = holder.src === now.pdf && win.open && (type === null || type === 'application/pdf');
+		}
+	}, SETTLE);
+	holder.src = now.pdf;
 };
 
 /** The last part of the path, decoded where it can be. */
@@ -364,11 +514,13 @@ const leave = () => {
 const open = (link, href, pdf, door) => {
 	win ??= build();
 	now?.asked.abort();
-	now = {link, href: href.href, pdf: pdf.href, name: nameOf(link.getAttribute('download'), lastOf(pdf)), title: link.title.trim() || link.textContent.trim(), pages: [], pictures: [], file: null, at: 0, asked: new AbortController()};
+	now = {link, href: href.href, pdf: pdf.href, name: nameOf(link.getAttribute('download'), lastOf(pdf)), title: link.title.trim() || link.textContent.trim(), pages: [], pictures: [], file: null, at: 0, asked: new AbortController(), format: '', formats: [], drawing: false, framed: false};
 	parts.title.textContent = now.title;
 	parts.count.textContent = '';
 	parts.download.href = now.pdf;
 	parts.download.download = now.name;
+	paper();
+	hold(false);
 	tell('');
 	zoomTo(1);
 	if (!win.open) {
@@ -442,19 +594,32 @@ const printPdf = () => {
 	});
 };
 
-/** Prints the pictures once every one is loaded, within the press, and watches that printing began: where it did
- *  not, the PDF is printed through the sheet, now and from then on. */
+/** Prints the PDF from the window's frame where it holds it; else the pictures once every one is loaded, within the
+ *  press, and watches that printing began: where it did not, the PDF is printed through the sheet, now and from then
+ *  on. */
 const printAll = () => {
 	tell('');
+	if (now.drawing) {
+		return;
+	}
 	if (paperless) {
 		printPdf();
 		return;
+	}
+	if (now.framed) {
+		try {
+			parts.frame.contentWindow.print();
+			return;
+		} catch (error) {
+			console.error('REDZ.UI: the document\'s PDF could not be printed from its frame', error);
+		}
 	}
 	const all = images();
 	for (const image of all) {
 		image.loading = 'eager';
 	}
 	within(parts.print, () => Promise.all(all.map((image) => image.decode().catch(() => null))), () => {
+		const asked = now;
 		let began = false;
 		const begin = () => {
 			began = true;
@@ -463,12 +628,24 @@ const printAll = () => {
 		print();
 		setTimeout(() => {
 			removeEventListener('beforeprint', begin);
-			if (!began && win.open) {
+			if (!began && win.open && asked === now) {
 				paperless = true;
 				printPdf();
 			}
 		}, WATCH);
 	});
+};
+
+/** Each sheet of the paper its page's size, with no margin of the print's, where the door gives the sizes: Chrome and
+ *  Firefox then print a page at its own size, centred on the dialog's paper. A sheet of the page's own, not a style
+ *  element, which a page's Content Security Policy may refuse. */
+const sheets = new CSSStyleSheet();
+const sized = (on) => {
+	const tall = now?.pages.find((page) => page.width <= page.height)?.mm;
+	const wide = now?.pages.find((page) => page.width > page.height)?.mm;
+	const rule = (name, mm) => (mm ? '@page ' + name + ' { size: ' + mm[0] + 'mm ' + mm[1] + 'mm; margin: 0; }' : '');
+	sheets.replaceSync(on ? rule('redz-document-tall', tall) + rule('redz-document-wide', wide) : '');
+	document.adoptedStyleSheets = [...document.adoptedStyleSheets.filter((one) => one !== sheets), ...(on ? [sheets] : [])];
 };
 
 // The paper: the pictures in the page's flow, not in the top layer, so that every engine breaks them onto sheets. A
@@ -481,9 +658,13 @@ addEventListener('beforeprint', () => {
 			copy.toggleAttribute('data-wide', image.hasAttribute('data-wide'));
 			return copy;
 		})));
+		sized(true);
 	}
 });
-addEventListener('afterprint', () => document.querySelectorAll('.document-paper').forEach((paper) => paper.remove()));
+addEventListener('afterprint', () => {
+	document.querySelectorAll('.document-paper').forEach((paper) => paper.remove());
+	sized(false);
+});
 
 /** The window, made on first need. */
 const build = () => {
@@ -495,6 +676,8 @@ const build = () => {
 		fit: make('button', {class: 'btn btn-text btn-sm document-fit', type: 'button'}, make('span', {}, '100%'), make('span', {class: 'visually-hidden'}, ' ' + text('document.fit'))),
 		into: make('button', {class: 'btn btn-icon btn-text', type: 'button', 'aria-label': text('document.zoom_in')}, icon('zoom-in')),
 		say: make('p', {class: 'document-say'}),
+		format: make('div', {class: 'document-format', hidden: ''}),
+
 		pages: make('div', {class: 'dialog-body document-pages', tabindex: '0', role: 'region', 'aria-label': text('document.pages')}),
 		menu: make('div', {class: 'menu', id: 'redz-document-menu', popover: '', role: 'menu', 'aria-label': text('document.share')}),
 		close: button('x-lg', text('close')),
@@ -510,9 +693,13 @@ const build = () => {
 	parts.share.setAttribute('aria-expanded', 'false');
 	const dialog = make('dialog', {class: 'dialog dialog-fullscreen document', id: 'redz-document', 'aria-labelledby': 'redz-document-title', closedby: 'any'},
 		make('div', {class: 'dialog-header'}, make('div', {class: 'document-name'}, parts.title, parts.count), make('div', {class: 'document-zoom', role: 'group', 'aria-label': text('document.zoom')}, parts.out, parts.fit, parts.into)),
+		parts.format,
 		parts.say,
 		parts.pages,
-		make('div', {class: 'dialog-footer document-foot'}, parts.close, parts.print, parts.download, parts.share, parts.menu));
+		make('div', {class: 'dialog-footer document-foot'}, parts.close, parts.print, parts.download, parts.share, parts.menu),
+		blank());
+	// While another format is drawn the share menu waits too.
+	parts.share.addEventListener('click', (event) => now.drawing && event.preventDefault());
 	parts.out.addEventListener('click', () => zoomTo(Math.round((zoom - STEP) / STEP) * STEP));
 	parts.into.addEventListener('click', () => zoomTo(Math.round((zoom + STEP) / STEP) * STEP));
 	parts.fit.addEventListener('click', () => zoomTo(1));
@@ -572,6 +759,8 @@ const build = () => {
 		now.asked.abort();
 		seen.disconnect();
 		tell('');
+		now.framed = false;
+		blank();
 		if (parts.menu.matches(':popover-open')) {
 			parts.menu.hidePopover();
 		}

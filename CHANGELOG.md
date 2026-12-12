@@ -6,7 +6,41 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- The document window draws a document in the formats its door offers (the tourism pack's order, 2026-12-13: a
+  voucher on A5 or A4, upright or turned, the choice kept by the company). The door's answer may name them -
+  `format`, and `formats: [{format, door, pdf}]`, each a size and a turn such as `a5-landscape` with its own door's
+  and PDF's addresses, which the server makes as it likes: the library names no query parameter - and give each page
+  its sheet's size, `mm: [w, h]`. With two formats and more a strip under the head offers the sizes (A4, A5, Letter)
+  and, where the size shown is drawn both ways, Portrait and Landscape (texts `document.paper`,
+  `document.orientation`, `document.orientation.portrait`, `document.orientation.landscape`). A choice asks that
+  format's door, its pages dimmed and the strip and the foot waiting meanwhile, then shows the new pages, takes that
+  format's PDF for Download, Share and Print, keeps the focus on the choice, and fires `redz:document-format` on the
+  link, bubbling, `detail` `{format, previous}`, for the page to keep; a door that fails is said and the format stays.
+  An answer whose formats are not all of that shape, of the page's origin, shows no strip. The docs' Voucher V-104
+  shows three formats. Checks documentFormat and documentFrame: red on 0.51.0's script in Chrome 159 (no strip, no
+  frame).
+
+### Changed
+- Print on a computer prints the PDF itself. Measured by hand first, on the owner's Mac with a printer: Safari 27.2
+  never takes a sheet's size or turn from a page's CSS - its dialog keeps its own paper - and printed the pictures
+  scaled, an A4 landscape page at 71%, an A5 portrait one enlarged; the PDF in a frame it printed at its own size,
+  the 100 mm line 100.5 mm, turned onto the sheet where wider, with no headers. Chrome and Firefox printed the frame's
+  PDF at its own size too. So the window loads the PDF into an inert frame of its own once the pages are shown, and
+  Print prints it there, within the press - where the browser shows PDFs itself (`navigator.pdfViewerEnabled`): one
+  set to download them would save the file at every opening. The frame is trusted 300 ms after its load, when it holds
+  a PDF and not a sign-in page answered in its place. The PDF's address must answer inline and let the page's own
+  origin frame it. Before that, on a phone or a tablet - iOS draws a frame's PDF as one picture of its first page -,
+  and with no frame, Print prints the pictures, each sheet its page's size with no margin where the door gives `mm`:
+  Chrome and Firefox then print a page at its own size on the dialog's paper. The document's script grew from 5.8 to
+  7.2 KB gz: its budget from 6 to 8 KB.
+
 ### Fixed
+- A print that started nothing, its window closed and another document opened within the two seconds the window
+  watches: the watch took the new document for one that cannot print and sent its next Print to the share sheet. It
+  watches only the document it printed now. documentPrint: red on 0.51.0's script in Chrome 159.
+- README.md gave the crop's script a budget of 10 KB, 11 since 0.51.0, and named no budget of the sign-in and the
+  proof: the build holds the README's sentence of the packages' budgets to its own now, as it held the main ones.
 - In Safari a document of one page printed on two, the second blank, from a window taller than the page area (the
   tourism pack's job order on 0.51.0, 2026-12-13, Safari on macOS). Measured by printing to PDF through the system's
   WebKit, as Safari prints: its print gives viewport units the window's height and media queries the window's width,

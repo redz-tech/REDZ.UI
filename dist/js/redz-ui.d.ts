@@ -297,6 +297,8 @@ interface RedzSaveDetail {
 /** The redz:* events, each on its widget, bubbling to the document and the window. PhpStorm does not take a listener's
  *  event from these maps: it reads it from the listener's annotation, @param {RedzEventMap['redz:save']} event. */
 interface RedzEventMap {
+	/** The document window drew its document in another format, on the link that opened it: the page keeps the choice. */
+	'redz:document-format': CustomEvent<{format: string; previous: string}>;
 	/** A form to save; an inline edit shows the saved text a promise answers, a tracked form's answer becomes redz:saved's value. */
 	'redz:save': CustomEvent<RedzAsk<RedzSaveDetail>>;
 	/** A tracked form saved: what was sent is its saved state. */

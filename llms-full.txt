@@ -9064,6 +9064,7 @@ A link carries `data-document`, the address of the server's door that draws the 
 	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
 	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet-part.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
 	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-none.json" title="Trip sheet - Boat B">Trip sheet, no preview</a><span class="text-muted fs-12">PDF only</span></div>
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/voucher-a5-landscape.pdf" data-document="img/voucher-a5-landscape.json" data-document-pdf="img/voucher-a5-landscape.pdf" title="Voucher V-104">Voucher V-104, three formats</a><span class="text-muted fs-12">A5, A4</span></div>
 </div>
 ```
 
@@ -9114,10 +9115,24 @@ The library draws no PDF: the server does, once, into pictures - a door of its o
 | Field | What it is |
 | --- | --- |
 | `name` | The file's name, for a download and a share; without it the link's `download`, then the last part of its `href`. |
-| `pages` | The pages drawn, in order: `src` - the picture's address, relative to the door's -, `width` and `height` in pixels. A wider page prints on a landscape sheet. |
+| `pages` | The pages drawn, in order: `src` - the picture's address, relative to the door's -, `width` and `height` in pixels, and optional `mm`, the sheet's width and height in millimetres, `[210, 297]`. A wider page prints on a landscape sheet; with `mm` each sheet is its page's size. |
 | `total` | Optional: how many pages the document has, when the door drew fewer - a long one cut short to spare the server. The window says how many it shows, and offers the PDF. |
+| `format`, `formats` | Optional, together: the formats the door draws the document in, below. `formats` lists each as `{format, door, pdf}`; `format` is the one of these pages. |
 
 An empty `pages` or an empty `data-document` show that no preview can be had: the window says so, and still downloads and shares the PDF. An answer that is not 2xx or not of this shape - a sign-in page, when the session ended -, or none within twenty seconds, is said as a failure, with a button that asks the door again and, when the `href` is the document's page, a link to it. A page's picture that fails to come is asked again by itself, twice, and then offers the same button under its place.
+
+## Formats
+
+A door that draws the document on more than one sheet - a voucher on A5 or on A4, upright or turned - lists them. A format is a size and a turn, `a5-landscape`, `a4-portrait`: a size of letters and digits, then `portrait` or `landscape`. Each comes with its own two addresses, which the server makes as it likes - the library names no query parameter -, of the page's origin and relative to the door's, as a picture's are:
+
+```js
+{"name": "voucher-v-104.pdf", "format": "a5-landscape",
+ "formats": [{"format": "a5-landscape", "door": "voucher?format=a5-landscape&pages", "pdf": "voucher?format=a5-landscape"},
+             {"format": "a4-portrait", "door": "voucher?format=a4-portrait&pages", "pdf": "voucher?format=a4-portrait"}],
+ "pages": [{"src": "voucher-1.png", "width": 794, "height": 559, "mm": [210, 148]}]}
+```
+
+With two formats and more, a strip under the window's head offers them: the sizes - A4, A5, Letter, as the size is written -, then Portrait and Landscape where the size shown is drawn both ways. A choice asks that format's door; its pages are dimmed and the strip and the foot's buttons wait until the answer comes. Then the window shows the new pages, takes that format's PDF for Download, Share and Print, and fires `redz:document-format` on the link, bubbling, `detail` `{format, previous}`: the page keeps the choice, for the next time, by its own request. A door that fails is said under the head, and the format shown stays. An answer whose formats are not all of this shape, or whose `format` is none of them, shows no strip.
 
 ## Share, Download, Print
 
@@ -9125,7 +9140,7 @@ Each action ends where the device can take it. The window asks no library and no
 
 - **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download.
 - **Download** is a link to the PDF with `download` and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press.
-- **Print** prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.
+- **Print**, on a computer, prints the PDF itself: the window loads it into a frame of its own once the pages are shown, and Safari, Chrome and Firefox print it at its own size, turned onto the sheet the dialog holds where it is wider - Safari never takes a sheet's size or turn from a page's CSS, so a printed picture could not be. The PDF's address must answer it inline, not as an attachment, and let the page's own origin frame it: `X-Frame-Options: SAMEORIGIN` or `frame-ancestors 'self'`, and the page's `frame-src` allow `'self'`. Before the frame holds the PDF, and on a phone or a tablet - iOS draws a PDF in a frame as one picture of its first page -, Print prints the pictures, a page to a sheet, a wide page on a landscape sheet, each sheet its page's size with no margin where the door gives `mm`, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.
 
 The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared under the document's name.
 
@@ -9136,6 +9151,7 @@ The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page 
 - What the window has to say - a file ready for one more press, a print that goes through the sheet, a failure - stands under its head for a few seconds and is read to a screen reader.
 - The pages scroll by the arrow keys; `+` and `-` zoom, `0` fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.
 - Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.
+- The strip of formats is two groups of toggle buttons, named Paper and Orientation; the format shown is pressed. While a choice is drawn the buttons say they are unavailable, and the focus stays on the choice when the new pages come.
 
 ## Texts
 
@@ -9150,6 +9166,7 @@ The library has no words of its own; it reads these from the page's island `#red
 | `document.failed`, `document.retry`, `document.open` | A door, a picture or a file that did not come; the button that asks again; the link to the document's page | The document could not be loaded., Try again, Open the document's page |
 | `document.share.page`, `document.share.pages`, `document.share.pdf` | The share menu; `document.share.pages` is a count | This page as a picture, All {count} pages as pictures, The whole PDF |
 | `document.ready`, `downloaded` | A file that came after its press ended; a file downloaded, `{name}` | The file is ready: press again., Downloaded {name} |
+| `document.paper`, `document.orientation`, `document.orientation.portrait`, `document.orientation.landscape` | The strip of formats: its two labels, and the turns | Paper, Orientation, Portrait, Landscape |
 | `document.print.sheet`, `document.print.none` | Printing goes through the share sheet; no printing and no sheet here | Choose Print in the share sheet., Printing does not start in this browser: download the PDF and print it. |
 
 # Alerts

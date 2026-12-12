@@ -2700,12 +2700,15 @@ document-again
 document-count
 document-fit
 document-foot
+document-format
+document-format-label
 document-name
 document-note
 document-page
 document-pages
 document-paper
 document-print
+document-print-frame
 document-say
 document-ways
 document-zoom

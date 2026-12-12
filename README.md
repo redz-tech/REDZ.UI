@@ -248,7 +248,9 @@ Seven more packages, linked on the screens that show them, listed in the passpor
   document's own page. The pages in a column, zoomed by buttons and fingers; Share hands the page in view or all pages
   as pictures, or the PDF, to the device's share sheet, and downloads them where it has none; Download and Print end
   where the device can take them - through the share sheet in an app on an iPhone's Home Screen, where a link to a file
-  has no way back and `print()` may do nothing; the device's Back closes the window. A press made before the script is
+  has no way back and `print()` may do nothing; on a computer Print prints the PDF itself from a frame, at its own size;
+  a door that draws several formats (`format`, `formats: [{format, door, pdf}]`, a page's `mm`) gets a strip of paper
+  sizes and turns, and a choice fires `redz:document-format` on the link; the device's Back closes the window. A press made before the script is
   alive is held from the head (`js/hold-head.js`, in `js/floor.min.js`) and opens the same window. The window GETs
   only what the link declares, of the same origin.
 - `css/redz-ui-media.min.css` - a folder of images as tiles or rows (`media-grid`, `media-tile`); its view switch is
@@ -261,7 +263,9 @@ Seven more packages, linked on the screens that show them, listed in the passpor
   an `upload` whose input has `data-crop` frames each file before it takes it, and an SVG logo is drawn sharp.
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
-frame 1 KB of each, the document window 2 KB of styles and 6 KB of script, the media library 2 KB, QR codes 4 KB of script, the crop 2 KB of styles and 10 KB of script.
+frame 1 KB of each, the document window 2 KB of styles and 8 KB of script, the media library 2 KB, QR codes 4 KB of
+script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
+script.
 
 A page may leave the calendar, the frame, the document window, the charts, the QR codes and the media library to the
 main script instead:

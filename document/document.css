@@ -86,6 +86,43 @@
 		margin: 0;
 	}
 
+	/* The strip of the formats the door draws, under the head: the sizes, then the turns, a landscape sheet's icon turned. */
+	.document-format {
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--redz-space-8) var(--redz-space-12);
+		padding: var(--redz-space-8) var(--redz-space-16);
+		border-block-end: 1px solid var(--redz-border);
+	}
+
+	.document-format-label {
+		color: var(--redz-text-muted);
+		font-size: var(--redz-fs-12);
+	}
+
+	.document-format [data-choice="landscape"] > .bi {
+		rotate: 90deg;
+	}
+
+	/* The pages of the format shown, while another is drawn. */
+	.document-pages[aria-busy="true"] > .document-page {
+		opacity: 0.5;
+	}
+
+	/* The frame that holds the PDF for Print: out of sight, not out of the layout - a frame of no size draws no PDF. */
+	.document-print-frame {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		inline-size: 1px;
+		block-size: 100px;
+		border: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
 	/* The window's words under its head: a file kept for one more press, a print that goes through the sheet. */
 	.document-say {
 		flex: none;

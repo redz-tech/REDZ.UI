@@ -5,6 +5,19 @@
 // whose targets the page has, once, at 1440, light LTR, on the page fresh from its load: REDZ_BEHAVE.targets(), then
 // REDZ_BEHAVE.step(name) until it answers {findings}.
 window.REDZ_BEHAVE = (() => {
+	// The document window's print frame would load the PDF in every check that opens the window, and the browsers of
+	// the probes save a PDF in a frame as a download: its address is kept on the frame, not loaded. documentFrame plays
+	// its load; the PDF a real frame prints is the owner's hand print to check.
+	const frameSrc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src');
+	Object.defineProperty(HTMLIFrameElement.prototype, 'src', {configurable: true, enumerable: true, get() {
+		return this.classList.contains('document-print-frame') ? (this.dataset.probeSrc ?? '') : frameSrc.get.call(this);
+	}, set(value) {
+		if (this.classList.contains('document-print-frame')) {
+			this.dataset.probeSrc = new URL(value, document.baseURI).href;
+		} else {
+			frameSrc.set.call(this, value);
+		}
+	}});
 	const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 	const $ = (selector, root = document) => root.querySelector(selector);
 	const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -2948,6 +2961,7 @@ window.REDZ_BEHAVE = (() => {
 				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
 				const win = $('dialog.document');
 				const said = () => $('.document-say', win).textContent;
+				// The window's frame never loads here: the pictures print.
 				$('.document-print', win).click();
 				await until(() => printed > 0, 4000);
 				const paper = $('body > .document-paper');
@@ -2984,6 +2998,23 @@ window.REDZ_BEHAVE = (() => {
 				if (printed !== 3) {
 					out.push('after a print that began, Print called print() ' + (printed - 2) + ' more times, not 1');
 				}
+				// A print that started nothing, its window closed and opened again before the watch ended: the watch
+				// leaves the new document alone, and its Print prints.
+				silent = true;
+				$('.document-print', win).click();
+				await until(() => printed === 4, 3000);
+				win.close();
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				await wait(2300);
+				silent = false;
+				const before = [shared.length, said()];
+				$('.document-print', win).click();
+				await until(() => printed === 5, 3000);
+				dispatchEvent(new Event('afterprint'));
+				if (say([printed, shared.length - before[0], before[1]]) !== say([5, 0, ''])) {
+					out.push('a document opened while the watch of the last one\'s print ran: its Print printed ' + (printed - 4) + ' times, the watch shared ' + (shared.length - before[0]) + ' files and said "' + before[1] + '" (want 1, 0, "")');
+				}
 				win.close();
 			} finally {
 				window.print = printing;
@@ -2991,6 +3022,177 @@ window.REDZ_BEHAVE = (() => {
 				delete navigator.canShare;
 				delete navigator.userActivation;
 				document.querySelectorAll('.document-paper').forEach((paper) => paper.remove());
+			}
+		}]},
+		// Print on a computer prints the PDF from the window's frame - inert, loaded once the pages are shown, trusted a
+		// moment after its load when it holds a PDF -, before that the pictures, and after a load that brings a page in
+		// the PDF's place, a sign-in page, the pictures again. Closed, the window lets the frame go. A phone or a tablet,
+		// and a browser that downloads PDFs rather than shows them, load no frame.
+		documentFrame: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document]');
+			const computer = !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+			const printing = window.print;
+			let paged = 0;
+			let framed = 0;
+			let type = 'application/pdf';
+			let holder = null;
+			window.print = () => {
+				paged += 1;
+				dispatchEvent(new Event('beforeprint'));
+			};
+			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
+			define('userActivation', {isActive: true});
+			try {
+				define('pdfViewerEnabled', false);
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const downloads = $('dialog.document .document-print-frame').src;
+				$('dialog.document').close();
+				define('pdfViewerEnabled', true);
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const win = $('dialog.document');
+				holder = $('.document-print-frame', win);
+				const loaded = [downloads, holder.inert, holder.src.split('/').pop()];
+				if (say(loaded) !== say(computer ? ['', true, 'trip-sheet.pdf'] : ['', true, ''])) {
+					out.push('the window\'s frame, where PDFs download, then inert and its PDF, is ' + say(loaded) + (computer ? ' on a computer' : ' on a phone or a tablet'));
+				}
+				if (!computer) {
+					win.close();
+					return;
+				}
+				// The frame's window and document stand in for the engine's PDF viewer.
+				Object.defineProperty(holder, 'contentWindow', {configurable: true, get: () => ({print: () => {
+					framed += 1;
+				}})});
+				Object.defineProperty(holder, 'contentDocument', {configurable: true, get: () => ({contentType: type})});
+				holder.dispatchEvent(new Event('load'));
+				$('.document-print', win).click();
+				await until(() => paged > 0, 3000);
+				dispatchEvent(new Event('afterprint'));
+				const early = [framed, paged];
+				await wait(500);
+				$('.document-print', win).click();
+				await wait(300);
+				const late = [framed, paged];
+				type = 'text/html';
+				holder.dispatchEvent(new Event('load'));
+				await wait(500);
+				$('.document-print', win).click();
+				await until(() => paged > 1, 3000);
+				dispatchEvent(new Event('afterprint'));
+				const page = [framed, paged];
+				win.close();
+				await wait(100);
+				const gone = [$('.document-print-frame', win) === holder, $('.document-print-frame', win).src];
+				if (say([early, late, page, gone]) !== say([[0, 1], [1, 1], [1, 2], [false, '']])) {
+					out.push('Print printed the frame and the page ' + say(early) + ' before the frame settled, ' + say(late) + ' after, ' + say(page) + ' after a page loaded in its place, and the closed window kept the frame and its PDF ' + say(gone) + ' (want [0,1], [1,1], [1,2], [false,""])');
+				}
+			} finally {
+				window.print = printing;
+				delete navigator.userActivation;
+				delete navigator.pdfViewerEnabled;
+				if (holder !== null) {
+					delete holder.contentWindow;
+					delete holder.contentDocument;
+				}
+				document.querySelectorAll('.document-paper').forEach((paper) => paper.remove());
+				$('dialog.document')?.close();
+			}
+		}]},
+		// A door of several formats shows the strip under the head: the sizes, then the turns of the size shown. A choice
+		// asks that format's door, holding the strip and the foot meanwhile, then shows its pages, takes its PDF, keeps the
+		// focus on the choice and fires redz:document-format on the link; a door that fails is said and the format stays.
+		// One format, or formats of another origin, show no strip.
+		documentFormat: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document*="voucher"]');
+			const fetching = window.fetch;
+			const erring = console.error;
+			const heard = [];
+			const hear = (event) => heard.push([event.target === link, event.detail.format, event.detail.previous]);
+			let gate = null;
+			let refuse = false;
+			let foreign = false;
+			window.fetch = (...args) => {
+				const url = String(args[0]);
+				if (/voucher-[a-z0-9-]+\.json$/.test(url)) {
+					if (refuse) {
+						return Promise.resolve(new Response('refused', {status: 500}));
+					}
+					if (foreign) {
+						return fetching(...args).then((answer) => answer.json()).then((answer) => new Response(JSON.stringify({...answer, formats: answer.formats.map((one, i) => (i === 1 ? {...one, door: 'https://elsewhere.example/voucher.json'} : one))}), {headers: {'Content-Type': 'application/json'}}));
+					}
+					if (gate !== null) {
+						return gate.then(() => fetching(...args));
+					}
+				}
+				return fetching(...args);
+			};
+			document.addEventListener('redz:document-format', hear);
+			try {
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 1, 4000);
+				const win = $('dialog.document');
+				const strip = () => ($('.document-format', win).hidden ? 'hidden' : $$('.document-format button', win).map((button) => button.textContent.trim() + (button.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+				const shown = () => [$('.document-page', win).getAttribute('src').split('/').pop(), $('.document-foot a[download]', win).getAttribute('href').split('/').pop()];
+				const first = [strip(), ...shown()];
+				// A4: held while its door answers, the focus kept on the choice.
+				let answer = null;
+				gate = new Promise((done) => {
+					answer = done;
+				});
+				const a4 = $$('.document-format button', win).find((button) => button.textContent.trim() === 'A4');
+				a4.focus();
+				a4.click();
+				await wait(100);
+				const held = [$('.document-print', win).getAttribute('aria-disabled'), $('.document-pages', win).getAttribute('aria-busy'), ...shown(), heard.length];
+				gate = null;
+				answer();
+				await until(() => shown()[0] === 'voucher-a4-portrait.png', 4000);
+				const drawn = [strip(), ...shown(), document.activeElement?.dataset.choice, $('.document-print', win).hasAttribute('aria-disabled'), say(heard)];
+				// Back to A5: the turn the A4 was on, portrait.
+				$$('.document-format button', win).find((button) => button.textContent.trim() === 'A5').click();
+				await until(() => shown()[0] === 'voucher-a5-portrait.png', 4000);
+				const back = [strip(), heard.length];
+				// A door that fails: said, the format stays, and the console names the door.
+				const erred = [];
+				console.error = (...words) => erred.push(String(words[0]).includes('voucher-a5-landscape.json'));
+				refuse = true;
+				$$('.document-format button', win).find((button) => button.textContent.trim() === 'Landscape').click();
+				await until(() => $('.document-say', win).textContent !== '', 4000);
+				await wait(300);
+				const failed = [$('.document-say', win).textContent, strip(), ...shown(), heard.length, say(erred)];
+				console.error = erring;
+				refuse = false;
+				win.close();
+				foreign = true;
+				link.click();
+				await until(() => $$('dialog.document[open] .document-page').length === 1, 4000);
+				const elsewhere = strip();
+				foreign = false;
+				$('dialog.document').close();
+				$('#document-links a[data-document]').click();
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const single = strip();
+				$('dialog.document').close();
+				const want = [
+					['A5* A4 Portrait Landscape*', 'voucher-a5-landscape.png', 'voucher-a5-landscape.pdf'],
+					['true', 'true', 'voucher-a5-landscape.png', 'voucher-a5-landscape.pdf', 0],
+					['A5 A4*', 'voucher-a4-portrait.png', 'voucher-a4-portrait.pdf', 'a4', false, say([[true, 'a4-portrait', 'a5-landscape']])],
+					['A5* A4 Portrait* Landscape', 2],
+					['The document could not be loaded.', 'A5* A4 Portrait* Landscape', 'voucher-a5-portrait.png', 'voucher-a5-portrait.pdf', 2, say([true])],
+					'hidden', 'hidden'];
+				const seen = [first, held, drawn, back, failed, elsewhere, single];
+				want.forEach((one, i) => {
+					if (say(seen[i]) !== say(one)) {
+						out.push(['the strip as the window opens', 'while A4 is drawn (Print held, pages busy, the page and PDF shown, events)', 'A4 drawn (strip, page, PDF, focus on, Print held, events)', 'back to A5 (strip, events)', 'a door that fails (said, strip, page, PDF, events)', 'formats of another origin', 'a door of one format'][i] + ': ' + say(seen[i]) + ', not ' + say(one));
+					}
+				});
+			} finally {
+				window.fetch = fetching;
+				console.error = erring;
+				document.removeEventListener('redz:document-format', hear);
+				$('dialog.document')?.close();
 			}
 		}]},
 		// The device's Back closes the window and leaves the page: while open the window holds one entry of its own in the

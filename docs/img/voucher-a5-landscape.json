@@ -1,0 +1,32 @@
+{
+	"name": "voucher-v-104.pdf",
+	"format": "a5-landscape",
+	"formats": [
+		{
+			"format": "a5-landscape",
+			"door": "voucher-a5-landscape.json",
+			"pdf": "voucher-a5-landscape.pdf"
+		},
+		{
+			"format": "a5-portrait",
+			"door": "voucher-a5-portrait.json",
+			"pdf": "voucher-a5-portrait.pdf"
+		},
+		{
+			"format": "a4-portrait",
+			"door": "voucher-a4-portrait.json",
+			"pdf": "voucher-a4-portrait.pdf"
+		}
+	],
+	"pages": [
+		{
+			"src": "voucher-a5-landscape.png",
+			"width": 794,
+			"height": 559,
+			"mm": [
+				210,
+				148
+			]
+		}
+	]
+}

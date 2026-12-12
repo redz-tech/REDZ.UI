@@ -18,6 +18,7 @@
 			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
 			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet-part.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
 			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-none.json" title="Trip sheet - Boat B">Trip sheet, no preview</a><span class="text-muted fs-12">PDF only</span></div>
+			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/voucher-a5-landscape.pdf" data-document="img/voucher-a5-landscape.json" data-document-pdf="img/voucher-a5-landscape.pdf" title="Voucher V-104">Voucher V-104, three formats</a><span class="text-muted fs-12">A5, A4</span></div>
 		</div>
 	</div>
 
@@ -62,11 +63,22 @@
 		<thead><tr><th scope="col">Field</th><th scope="col">What it is</th></tr></thead>
 		<tbody>
 			<tr><td><code>name</code></td><td>The file's name, for a download and a share; without it the link's <code>download</code>, then the last part of its <code>href</code>.</td></tr>
-			<tr><td><code>pages</code></td><td>The pages drawn, in order: <code>src</code> - the picture's address, relative to the door's -, <code>width</code> and <code>height</code> in pixels. A wider page prints on a landscape sheet.</td></tr>
+			<tr><td><code>pages</code></td><td>The pages drawn, in order: <code>src</code> - the picture's address, relative to the door's -, <code>width</code> and <code>height</code> in pixels, and optional <code>mm</code>, the sheet's width and height in millimetres, <code>[210, 297]</code>. A wider page prints on a landscape sheet; with <code>mm</code> each sheet is its page's size.</td></tr>
 			<tr><td><code>total</code></td><td>Optional: how many pages the document has, when the door drew fewer - a long one cut short to spare the server. The window says how many it shows, and offers the PDF.</td></tr>
+			<tr><td><code>format</code>, <code>formats</code></td><td>Optional, together: the formats the door draws the document in, below. <code>formats</code> lists each as <code>{format, door, pdf}</code>; <code>format</code> is the one of these pages.</td></tr>
 		</tbody>
 	</table>
 	<p>An empty <code>pages</code> or an empty <code>data-document</code> show that no preview can be had: the window says so, and still downloads and shares the PDF. An answer that is not 2xx or not of this shape - a sign-in page, when the session ended -, or none within twenty seconds, is said as a failure, with a button that asks the door again and, when the <code>href</code> is the document's page, a link to it. A page's picture that fails to come is asked again by itself, twice, and then offers the same button under its place.</p>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="document-formats">
+	<h2 id="document-formats">Formats</h2>
+	<p>A door that draws the document on more than one sheet - a voucher on A5 or on A4, upright or turned - lists them. A format is a size and a turn, <code>a5-landscape</code>, <code>a4-portrait</code>: a size of letters and digits, then <code>portrait</code> or <code>landscape</code>. Each comes with its own two addresses, which the server makes as it likes - the library names no query parameter -, of the page's origin and relative to the door's, as a picture's are:</p>
+	<pre class="docs-code" tabindex="0"><code>{"name": "voucher-v-104.pdf", "format": "a5-landscape",
+ "formats": [{"format": "a5-landscape", "door": "voucher?format=a5-landscape&amp;pages", "pdf": "voucher?format=a5-landscape"},
+             {"format": "a4-portrait", "door": "voucher?format=a4-portrait&amp;pages", "pdf": "voucher?format=a4-portrait"}],
+ "pages": [{"src": "voucher-1.png", "width": 794, "height": 559, "mm": [210, 148]}]}</code></pre>
+	<p>With two formats and more, a strip under the window's head offers them: the sizes - A4, A5, Letter, as the size is written -, then Portrait and Landscape where the size shown is drawn both ways. A choice asks that format's door; its pages are dimmed and the strip and the foot's buttons wait until the answer comes. Then the window shows the new pages, takes that format's PDF for Download, Share and Print, and fires <code>redz:document-format</code> on the link, bubbling, <code>detail</code> <code>{format, previous}</code>: the page keeps the choice, for the next time, by its own request. A door that fails is said under the head, and the format shown stays. An answer whose formats are not all of this shape, or whose <code>format</code> is none of them, shows no strip.</p>
 </section>
 
 <section class="vstack gap-12" aria-labelledby="document-foot">
@@ -75,7 +87,7 @@
 	<ul>
 		<li><strong>Share</strong> opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download.</li>
 		<li><strong>Download</strong> is a link to the PDF with <code>download</code> and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press.</li>
-		<li><strong>Print</strong> prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.</li>
+		<li><strong>Print</strong>, on a computer, prints the PDF itself: the window loads it into a frame of its own once the pages are shown, and Safari, Chrome and Firefox print it at its own size, turned onto the sheet the dialog holds where it is wider - Safari never takes a sheet's size or turn from a page's CSS, so a printed picture could not be. The PDF's address must answer it inline, not as an attachment, and let the page's own origin frame it: <code>X-Frame-Options: SAMEORIGIN</code> or <code>frame-ancestors 'self'</code>, and the page's <code>frame-src</code> allow <code>'self'</code>. Before the frame holds the PDF, and on a phone or a tablet - iOS draws a PDF in a frame as one picture of its first page -, Print prints the pictures, a page to a sheet, a wide page on a landscape sheet, each sheet its page's size with no margin where the door gives <code>mm</code>, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.</li>
 	</ul>
 	<p>The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared under the document's name.</p>
 </section>
@@ -88,6 +100,7 @@
 		<li>What the window has to say - a file ready for one more press, a print that goes through the sheet, a failure - stands under its head for a few seconds and is read to a screen reader.</li>
 		<li>The pages scroll by the arrow keys; <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.</li>
 		<li>Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.</li>
+		<li>The strip of formats is two groups of toggle buttons, named Paper and Orientation; the format shown is pressed. While a choice is drawn the buttons say they are unavailable, and the focus stays on the choice when the new pages come.</li>
 	</ul>
 </section>
 
@@ -104,6 +117,7 @@
 			<tr><td><code>document.failed</code>, <code>document.retry</code>, <code>document.open</code></td><td>A door, a picture or a file that did not come; the button that asks again; the link to the document's page</td><td>The document could not be loaded., Try again, Open the document's page</td></tr>
 			<tr><td><code>document.share.page</code>, <code>document.share.pages</code>, <code>document.share.pdf</code></td><td>The share menu; <code>document.share.pages</code> is a count</td><td>This page as a picture, All {count} pages as pictures, The whole PDF</td></tr>
 			<tr><td><code>document.ready</code>, <code>downloaded</code></td><td>A file that came after its press ended; a file downloaded, <code>{name}</code></td><td>The file is ready: press again., Downloaded {name}</td></tr>
+			<tr><td><code>document.paper</code>, <code>document.orientation</code>, <code>document.orientation.portrait</code>, <code>document.orientation.landscape</code></td><td>The strip of formats: its two labels, and the turns</td><td>Paper, Orientation, Portrait, Landscape</td></tr>
 			<tr><td><code>document.print.sheet</code>, <code>document.print.none</code></td><td>Printing goes through the share sheet; no printing and no sheet here</td><td>Choose Print in the share sheet., Printing does not start in this browser: download the PDF and print it.</td></tr>
 		</tbody>
 	</table>
