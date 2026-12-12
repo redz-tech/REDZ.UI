@@ -5,6 +5,7 @@
 // page over plain http - a hidden field and the browser's copy command stand in. Like --toggle, it has no commandfor.
 import {text} from './text.js';
 import {announce} from './say.js';
+import {focus} from './focus.js';
 
 const shown = new WeakMap();
 
@@ -30,11 +31,11 @@ const wordsOf = (button) => {
 const byField = (words, button) => {
 	const field = Object.assign(document.createElement('textarea'), {value: words, readOnly: true, className: 'visually-hidden'});
 	([...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body).append(field);
-	field.focus();
+	focus(field);
 	field.select();
 	const done = document.execCommand('copy');
 	field.remove();
-	button.focus();
+	focus(button);
 	return done ? Promise.resolve() : Promise.reject(new Error('copy refused'));
 };
 

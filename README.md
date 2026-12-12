@@ -28,7 +28,7 @@ the latest release at the root, of the main branch under `next/`, and of every r
   fixture checked in real engines, with its Arabic twin (see [Documentation](#documentation)).
 - Two agent skills in `skills/`: building screens with REDZ.UI, and moving a project from Bootstrap 5.3 with a scan
   and a map of every Bootstrap class (see [Skills](#skills)).
-- Budgets held on every commit: the stylesheet at most 41 KB and the script 65 KB, gzipped - the two files a project
+- Budgets held on every commit: the stylesheet at most 41 KB and the script 66 KB, gzipped - the two files a project
   serves.
 
 ## How it reads
@@ -367,8 +367,8 @@ written to `.dev/probes/`; the Probes workflow runs it on every commit in nine p
 merge` - on macOS 15, VoiceOver also on macOS 26, NVDA on Windows Server 2025, with a pinned Chrome for Testing build as
 the current Chrome, as the images' own lag; every release carries its sheet, and the site shows the latest under `checks/`. On a Mac the
 engines run at once, a process each (the engines `safaridriver` drives, Safari, VoiceOver and the simulators, one after
-another; `--serial` runs them all so), and `--pages=docs/menu.html,…` checks only those pages, as the workflow's `pages` input does for a lab
-run. CI checks only what changed since the nearest commit that passed (`php tools/probe.php affected BASE` says what and
+another; `--serial` runs them all so), `--pages=docs/menu.html,…` checks only those pages, as the workflow's `pages` input does for a lab
+run, and `--behave=NAME,…` runs the named behaviour checks alone, on `docs/all.html`. CI checks only what changed since the nearest commit that passed (`php tools/probe.php affected BASE` says what and
 why: nothing for texts and tools, the changed pages alone, or everything; a bundle of `dist/` and the entries that only
 import a new file follow their sources), a commit that passed runs nothing again, and a run whose job GitHub
 never placed on a runner runs its failed jobs once more by itself.

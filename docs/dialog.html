@@ -339,6 +339,7 @@ if (name !== null) {
 					<h2 id="dialog-access">Keyboard and accessibility</h2>
 					<ul>
 						<li><kbd>Tab</kbd> stays inside an open dialog; <kbd>Esc</kbd> closes it; the focus goes back to the button that opened it.</li>
+						<li>A dialog opened by a key shows the ring on the part its focus starts on; opened by a tap or a click it shows none, in Safari too, unless that part is a field that takes text - see <a href="index.html#index-focus">the focus ring</a>.</li>
 						<li>The dialog is named by its title through <code>aria-labelledby</code>. A question that must be answered is <code>role="alertdialog"</code> with its focus on the safe answer.</li>
 						<li>The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.</li>
 						<li>A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.</li>

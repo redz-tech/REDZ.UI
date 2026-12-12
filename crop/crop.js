@@ -26,6 +26,7 @@
 // says so in a toast. In an upload (js/upload.js) the upload asks the crop itself, by crop(file, input), before it
 // takes a file.
 import {text} from '../js/text.js';
+import {focus} from '../js/focus.js';
 
 const WORK = 4096;
 const DETECT = 256;
@@ -844,7 +845,7 @@ export const crop = (file, given = {}) => new Promise((resolve, reject) => {
 		release(view);
 		release(loupe);
 		if (opener?.isConnected) {
-			opener.focus({preventScroll: true});
+			focus(opener, {preventScroll: true});
 		}
 		return true;
 	};
@@ -874,7 +875,7 @@ export const crop = (file, given = {}) => new Promise((resolve, reject) => {
 			return;
 		}
 		handle.setPointerCapture(event.pointerId);
-		handle.focus({preventScroll: true});
+		focus(handle, {preventScroll: true});
 		dragged = false;
 		drag = {i: handle === mover ? -1 : +handle.dataset.index, id: event.pointerId, x: event.clientX, y: event.clientY, from: copy(points)};
 	});

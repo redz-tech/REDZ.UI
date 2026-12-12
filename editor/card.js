@@ -7,6 +7,7 @@ import {nodeAt, unmark, drawTop} from './marks.js';
 import {choices, elementOf, readProp, writeProp} from './props.js';
 import {columnAdd, columnDrop, columnsOf, headToggle, rowAdd, rowDrop, rowsOf} from './parts.js';
 import {FORMS, formNow, toForm} from './forms.js';
+import {focus} from '../js/focus.js';
 
 const ICONS = ['info-circle', 'check-circle', 'exclamation-triangle', 'x-octagon', 'stars', 'star', 'heart', 'person-check', 'cup-hot', 'compass', 'life-preserver', 'sun', 'water', 'camera', 'geo-alt', 'clock', 'shield-check', 'wallet2', 'ticket-perforated', 'map', 'tree', 'bicycle', 'car-front', 'airplane', 'house', 'telephone', 'envelope', 'chat-dots', 'calendar', 'cart', 'gift', 'lightning'];
 
@@ -164,7 +165,7 @@ export const cardOf = (ed) => {
 					if (words !== null && alt.isConnected) {
 						alt.value = words;
 						takes.hidden = false;
-						takes.focus();
+						focus(takes);
 					}
 				};
 				takes.onclick = () => {
@@ -362,7 +363,7 @@ export const cardOf = (ed) => {
 		open = {id: top.getAttribute('data-block'), tab, path};
 		card.showPopover();
 		render();
-		card.querySelector('.editor-card-body button, .editor-card-body input, .editor-card-body textarea, .btn-close')?.focus({preventScroll: true});
+		focus(card.querySelector('.editor-card-body button, .editor-card-body input, .editor-card-body textarea, .btn-close'), {preventScroll: true});
 	};
 	ed.closeCard = () => {
 		tryOff();
@@ -387,7 +388,7 @@ export const cardOf = (ed) => {
 			const at = items.indexOf(document.activeElement);
 			if (at !== -1) {
 				event.preventDefault();
-				items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+				focus(items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]);
 			}
 		}
 	});

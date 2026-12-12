@@ -6,6 +6,8 @@
 // chosen flips its aria-checked, and a menuitemradio checks itself and unchecks the others of its role="group" - or of
 // the menu -; both tell the page in redz:check (detail: item, checked), and the menu stays open for the next one -
 // except for a menuitemradio outside a group, a choice of one, which closes it.
+import {focus} from './focus.js';
+
 const ITEM = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 let from = 'first';
 
@@ -26,7 +28,7 @@ document.addEventListener('toggle', (event) => {
 	const items = itemsOf(menu);
 	const checked = items.find((item) => item.getAttribute('aria-checked') === 'true');
 	// The menu stands beside its button, placed before it opens: its focus never scrolls the page, which Safari did.
-	(from === 'last' ? items.at(-1) : checked ?? items[0])?.focus({preventScroll: true});
+	focus(from === 'last' ? items.at(-1) : checked ?? items[0], {preventScroll: true});
 	from = 'first';
 }, true);
 
@@ -75,7 +77,7 @@ document.addEventListener('keydown', (event) => {
 	}
 	if (to !== null) {
 		event.preventDefault();
-		to.focus();
+		focus(to);
 	}
 }, true);
 

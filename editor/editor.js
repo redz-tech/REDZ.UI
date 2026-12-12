@@ -24,6 +24,7 @@ import {padOf} from './pad.js';
 import {askOf} from './ask.js';
 import {pairOf} from './pair.js';
 import {templates} from './templates.js';
+import {focus, watch} from '../js/focus.js';
 
 const BASE = new URL('..', import.meta.url);
 const LIBRARY = {css: new URL('css/redz-ui.min.css', BASE).href, js: new URL('js/redz-ui.min.js', BASE).href, surface: new URL('css/redz-ui-editor-surface.min.css', BASE).href, passport: new URL('redz-ui.json', BASE).href};
@@ -684,7 +685,7 @@ export const editor = (host, options = {}) => {
 			source = true;
 			stage.hidden = true;
 			area.hidden = false;
-			area.focus();
+			focus(area);
 		}
 		ed.pickNone();
 		ed.mark();
@@ -826,6 +827,7 @@ export const editor = (host, options = {}) => {
 	const ready = () => {
 		const doc = frame.contentDocument;
 		ed.doc = doc;
+		watch(frame.contentWindow);
 		const body = doc.body;
 		body.className = 'prose';
 		body.contentEditable = langOpen() ? 'true' : 'false';
@@ -893,7 +895,7 @@ export const editor = (host, options = {}) => {
 			}
 			if (event.altKey && event.key === 'F10') {
 				event.preventDefault();
-				(ed.toolbar.querySelector('button[tabindex="0"]') ?? ed.toolbar.querySelector('button'))?.focus();
+				focus(ed.toolbar.querySelector('button[tabindex="0"]') ?? ed.toolbar.querySelector('button'));
 			} else if (mod && key === 'z') {
 				event.preventDefault();
 				(event.shiftKey ? ed.redo : ed.undo)();
@@ -1040,7 +1042,7 @@ export const editor = (host, options = {}) => {
 
 	ed.focus = () => {
 		if (source) {
-			area.focus();
+			focus(area);
 		} else if (ed.doc !== null) {
 			ed.focusIn(ed.doc.body);
 		}

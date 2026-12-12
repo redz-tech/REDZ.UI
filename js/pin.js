@@ -7,6 +7,7 @@
 // wrong (red dots and one shake), true leaves it while the page goes on. Left to itself the pad submits the form.
 import {ask} from './answer.js';
 import {text} from './text.js';
+import {focus} from './focus.js';
 
 const ready = new WeakSet();
 
@@ -72,7 +73,7 @@ const setUp = (pin) => {
 				field.value = '';
 				draw();
 				field.setAttribute('aria-invalid', 'true');
-				field.focus();
+				focus(field);
 			}
 		});
 	};

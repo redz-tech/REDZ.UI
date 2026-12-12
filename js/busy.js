@@ -26,6 +26,7 @@ import {announce} from './say.js';
 import {take, leave} from './hold.js';
 import {openerOf} from './commands.js';
 import {toast} from './toast.js';
+import {focus} from './focus.js';
 
 const SHOW = 400;
 const HOLD = 400;
@@ -118,13 +119,13 @@ export const hold = (element, promise) => {
 		}
 		const again = focused.isConnected || focused.id === '' ? focused : document.getElementById(focused.id);
 		if (again !== null && element.contains(again)) {
-			again.focus();
+			focus(again);
 			return;
 		}
 		if (!element.hasAttribute('tabindex')) {
 			element.tabIndex = -1;
 		}
-		element.focus();
+		focus(element);
 	});
 };
 

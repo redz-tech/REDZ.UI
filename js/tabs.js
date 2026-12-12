@@ -15,6 +15,7 @@
 // in later is taken up as it comes, as at load: one selection, the address left as it is, no scroll; a tab added to one
 // leaves the tab order unless it is the selected one.
 import {ask} from './answer.js';
+import {focus} from './focus.js';
 
 const asking = new WeakSet();
 const known = new WeakSet();
@@ -73,7 +74,7 @@ const choose = (tab, write = true) => {
 		if (yes) {
 			select(tab, write);
 		} else if (from !== null && list.contains(document.activeElement)) {
-			from.focus();
+			focus(from);
 		}
 		return yes;
 	});
@@ -190,7 +191,7 @@ document.addEventListener('keydown', (event) => {
 	const to = {[next]: tabs[(at + 1) % tabs.length], [previous]: tabs[(at - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs.at(-1)}[event.key];
 	if (to !== undefined && at !== -1) {
 		event.preventDefault();
-		to.focus();
+		focus(to);
 		if (list.dataset.activation !== 'manual') {
 			choose(to);
 		}

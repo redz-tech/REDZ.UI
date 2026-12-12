@@ -5,6 +5,7 @@
 // caption is the link's title, or its image's alt; Escape, × and a click beside the image close it, and the focus goes
 // back to the link. A press made before this script is alive is held from the head (js/hold-head.js) and opens here.
 import {text} from './text.js';
+import {focus, pressed} from './focus.js';
 
 let viewer = null;
 let links = [];
@@ -48,7 +49,7 @@ const make = () => {
 			step(by);
 		}
 	});
-	viewer.addEventListener('close', () => links[at]?.focus());
+	viewer.addEventListener('close', () => focus(links[at]));
 	document.body.append(viewer);
 };
 
@@ -90,4 +91,7 @@ document.addEventListener('click', (event) => {
 	open(link);
 });
 // A press made before this script was alive, held by js/hold-head.js, opens now.
-globalThis[Symbol.for('redz-ui.hold')]?.take('zoom', open);
+globalThis[Symbol.for('redz-ui.hold')]?.take('zoom', (link, key) => {
+	pressed(key);
+	open(link);
+});

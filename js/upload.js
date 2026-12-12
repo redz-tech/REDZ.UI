@@ -27,6 +27,7 @@ import {ask} from './answer.js';
 import {announce} from './say.js';
 import {locales, text} from './text.js';
 import {toast} from './toast.js';
+import {focus} from './focus.js';
 
 const kept = new WeakMap();
 const files = new WeakMap();
@@ -248,7 +249,7 @@ document.addEventListener('click', (event) => {
 		sync(upload);
 		const next = row.nextElementSibling ?? row.previousElementSibling;
 		drop(row);
-		(next?.querySelector('[data-file-remove]') ?? upload.querySelector('.upload-zone'))?.focus();
+		focus(next?.querySelector('[data-file-remove]') ?? upload.querySelector('.upload-zone'));
 		changed(upload);
 	};
 	if (!row.hasAttribute('data-file-stored')) {

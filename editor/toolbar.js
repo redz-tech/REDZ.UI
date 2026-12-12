@@ -3,6 +3,7 @@
 import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {caretGet, caretPut, fieldAt, topAt} from './caret.js';
+import {focus} from '../js/focus.js';
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 const COLORS = [['color.none', '', '--redz-text'], ['color.primary', 'text-primary', '--redz-primary-text'], ['color.secondary', 'text-secondary', '--redz-secondary-text'], ['color.success', 'text-success', '--redz-success-text'], ['color.danger', 'text-danger', '--redz-danger-text'], ['color.warning', 'text-warning', '--redz-warning-text'], ['color.info', 'text-info', '--redz-info-text']];
@@ -262,6 +263,6 @@ export const toolbarOf = (ed) => {
 		for (const one of toolbar.querySelectorAll(':scope > button')) {
 			one.tabIndex = one === next ? 0 : -1;
 		}
-		next.focus();
+		focus(next);
 	});
 };

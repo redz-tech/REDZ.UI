@@ -21,6 +21,7 @@
 import {follow} from './menu-place.js';
 import {text} from './text.js';
 import {validityWords} from './validity.js';
+import {focus} from './focus.js';
 
 const BOX = '.time-input';
 const states = new WeakMap();
@@ -177,7 +178,7 @@ const half = (state, pm) => {
 
 /** Takes a part whole: the focus, and its next digit replaces it. */
 const take = (state, part) => {
-	part.focus();
+	focus(part);
 	state.fresh = part;
 };
 
@@ -259,7 +260,7 @@ const minutesTyped = (state) => {
 	state.fresh = minute.length === 2 ? minutes : null;
 	write(state);
 	if (minute.length === 2 && state.f.twelve && state.pm === null) {
-		state.period.focus();
+		focus(state.period);
 	}
 };
 
@@ -375,7 +376,7 @@ const build = (box) => {
 		hours.setAttribute('aria-describedby', input.getAttribute('aria-describedby'));
 	}
 	input.type = 'hidden';
-	input.focus = (options) => hours.focus(options);
+	input.focus = (options) => focus(hours, options);
 	hours.autofocus = input.autofocus;
 	input.after(face);
 	// The parts speak through the input alone: their own input and change stop at the frame.

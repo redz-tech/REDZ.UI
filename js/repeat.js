@@ -5,6 +5,8 @@
 // list hold the count: a button that would pass it is aria-disabled. redz:add and redz:remove on the list come first,
 // with the row in detail.row; a page that cancels one keeps the list as it is. Rows with a data-value move by
 // data-reorder as well. Like --toggle, the buttons take no commandfor: the click sends the command event.
+import {focus} from './focus.js';
+
 const ADD = '--add';
 const REMOVE = '--remove';
 const FIELD = 'input:not([type="hidden"]), select, textarea';
@@ -65,7 +67,7 @@ const add = (list) => {
 		last.after(row);
 	}
 	mark(list);
-	focusOf(row)?.focus();
+	focus(focusOf(row));
 };
 
 /** Takes the row away, unless the page cancels redz:remove; the focus to its neighbour or to Add. */
@@ -79,7 +81,7 @@ const remove = (list, row) => {
 	next.set(list, next.get(list) ?? rows.length);
 	row.remove();
 	mark(list);
-	(neighbour === null ? addsOf(list)[0] : focusOf(neighbour))?.focus();
+	focus(neighbour === null ? addsOf(list)[0] : focusOf(neighbour));
 };
 
 document.addEventListener('click', (event) => {

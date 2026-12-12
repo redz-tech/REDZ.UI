@@ -9,6 +9,7 @@
 // "toast.close_all". A toast of a group takes the place of the group's toast before it. The words come from the caller;
 // the buttons' names from the page's texts.
 import {text, textCount} from './text.js';
+import {focus} from './focus.js';
 
 const LIFE = 8000;
 const SHOWN = 3;
@@ -76,7 +77,7 @@ const settle = (stack) => {
 	const [more, all] = bar.children;
 	const open = stack.hasAttribute('data-open');
 	if (folded.length === 0 && bar.contains(document.activeElement)) {
-		returns.get(bar)?.focus();
+		focus(returns.get(bar));
 	}
 	bar.hidden = folded.length === 0;
 	more.textContent = open ? text('toast.fewer') : textCount('toast.more', folded.length);
@@ -137,7 +138,7 @@ document.addEventListener('close', (event) => {
 /** Removes the toast; when it holds the focus, the focus goes back where it came from. */
 const close = (toast) => {
 	if (toast.contains(document.activeElement)) {
-		returns.get(toast)?.focus();
+		focus(returns.get(toast));
 	}
 	const stack = toast.closest('.toast-container');
 	toast.remove();

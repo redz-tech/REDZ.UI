@@ -14,6 +14,7 @@ import {ask} from './answer.js';
 import {busy} from './busy.js';
 import {locales, text, textCount} from './text.js';
 import {announce} from './say.js';
+import {focus} from './focus.js';
 
 const MORE = 'button[command="--more"][aria-controls]';
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), [tabindex]';
@@ -101,7 +102,7 @@ document.addEventListener('click', (event) => {
 		if (target === first && !first.matches(FOCUSABLE)) {
 			first.tabIndex = -1;
 		}
-		target.focus();
+		focus(target);
 		announce(textCount('more.loaded', fresh.length));
 	}, () => {});
 });

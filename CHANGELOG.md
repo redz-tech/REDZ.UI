@@ -53,6 +53,21 @@ all of it works, in a tab and installed.
   print is seen to begin. Without such a sheet the window says to download the PDF.
 - The PDF fetched for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared
   under the document's name.
+- One rule for the ring of every focus that moves (`js/focus.js`): after a key's press the part shows its ring, after
+  a tap or a click none, whatever the browser would guess; a field that takes text shows it always, and a move that
+  points at a part shows it by name - the field a save refused, an inline edit refused. Every `focus()` of the scripts
+  and the packages goes through the module - menus, tabs, the viewer, the save bar, chips, uploads, the calendar, the
+  crop and document windows, the editor's toolbar and cards -, and the build refuses a bare `focus()` beside it; the
+  editor's moves inside its frame, the typing surface, stay its own. The last input is one for the page, a frame of the
+  editor included; a press held from the head hands its own over. Measured first, after real taps in a web app on the
+  iOS 27.2 simulator and in a Safari tab: a script's `focus()` after a tap rings nothing there; a modal dialog's own
+  focus rings its first part, and so does the focus a closing dialog gives back; focusing the same part again changes
+  nothing, and only a blur and a focus without the ring takes it back. So after a pointer's press the browser's own
+  moves, and a page's own `focus()`, lose their ring that way, and the blur and focus it takes reach no other listener:
+  the page sees one focus. A part that has the focus already gets the ring the library asks the same way. Chrome before
+  145 and Safari before 18.4 have no `focusVisible` and keep their guess. The document window's own count of the last
+  input is gone. Two budgets rise with the module: the main script's from 65 to 66 KB gzipped (65.0 now), the crop
+  package's from 10 to 11 (10.0 now).
 
 ### Fixed
 - The document window's Download ended on a file with no way back in an app on an iPhone's or iPad's Home Screen, and
@@ -64,6 +79,28 @@ all of it works, in a tab and installed.
   Files, a page's picture the sheet with Save Image.
 - A press on a document's link, or an image's, before its script was alive followed the link to the file - in the
   installed iOS app, a screen with no way back.
+- A modal dialog opened by a tap rang its first part on an iPhone - Cancel in `REDZ.ui.confirm()`, the first button
+  of a page's own dialog - and the part a closing dialog gave the focus back to rang as well (iOS 27.2, the installed
+  web app and Safari; 0.50.1 covered the document window alone). Check focusRing: red on the previous build's scripts
+  in Chrome 159 with the page focused (a part given the focus back rang after a pointer, another script's ringed focus,
+  a modal's first part and the part it returned the focus to rang, the viewer's link took no ring asked while it had
+  the focus); on the iOS 27.2 simulator, in the installed web app after real taps, Cancel of a confirm and the first
+  button of a page's own dialog rang on the previous build and ring no more, a menu's first item rings on neither.
+  Clean in Chrome 159, Firefox 162, Chrome 130 and Safari Technology Preview 27 on docs/all.html.
+- The document window's entry in the history doubled when the window was opened again the moment it closed, while
+  the step back that takes its entry out was still on its way. Firefox drops a step back that a `pushState` follows
+  (measured in Firefox 162: no `popstate`, both entries kept): a second entry of the window's stood on the first, one
+  Back then closed nothing, and a closed window left an entry behind. Chrome ran the step after the new entry: the
+  window just opened closed by itself. Now nothing is pushed while the step is on its way - the window takes its entry
+  when the step lands, or after a second without it -, an entry the window left under the page is taken up again, not
+  doubled, and a step onto one with no window open goes on out of it. Check documentBack, with a window opened again
+  as it closes: red on the previous build's script in Firefox 162 (after one Back the window stayed open) and in
+  Chrome 159 (the window just opened closed, the next Back left the page). No person presses that fast; the checks
+  did, and the first whole run of docs/all.html in Firefox showed it.
+- The probes held two behaviour checks named `reveal`, so the earlier one - a password field shown and hidden - never
+  ran: it is `passwordReveal` now, clean, and the build refuses two checks of one name.
+- `php tools/probe.php --behave=NAME,…` runs the named behaviour checks alone, on docs/all.html, in each engine named:
+  a check's red and green in a real engine without the page's whole run.
 - With a tracked form changed, a press on an image's `data-zoom` link or a document's link asked "Save and go /
   Discard / Stay" before opening its window, though it leaves no page. Check trackSave: red on 0.50.1's script.
 - A `table-group-divider` line left out a cell of the group above that spans rows to the group's end: under it the

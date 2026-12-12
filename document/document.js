@@ -23,6 +23,7 @@
 // downloaded. A link of another origin, or pressed with a modifier key, is left to the browser.
 import {announce} from '../js/say.js';
 import {text, textCount} from '../js/text.js';
+import {focus, pressed} from '../js/focus.js';
 
 const LINK = 'a[data-document][href]';
 const LEAST = 0.5;
@@ -39,20 +40,12 @@ let win = null;
 let parts = null;
 let now = null;
 let zoom = 1;
-/** Whether the window's entry is in the history; whether print() was seen to start nothing here. */
+/** Whether the window's entry is in the history; the fuse of its step back while that is on its way, else 0; whether
+ *  print() was seen to start nothing here. */
 let entry = false;
+let leaving = 0;
 let paperless = false;
 let told = 0;
-/** Whether the focus the window moves shows its ring: after a key's press yes, after a pointer's no, before either the browser's guess. */
-let ring;
-addEventListener('pointerdown', () => {
-	ring = false;
-}, true);
-addEventListener('keydown', (event) => {
-	if (!event.altKey && !event.ctrlKey && !event.metaKey) {
-		ring = true;
-	}
-}, true);
 
 /** The URL of the same origin as the page, or null. */
 const own = (url) => {
@@ -327,18 +320,43 @@ const nameOf = (...names) => {
 	return /\.[a-z0-9]+$/i.test(name) ? name : name + '.pdf';
 };
 
+/** Whether the history stands on an entry of the window's. */
+const marked = () => history.state?.[MARK] === true;
+
 /** The window's own entry in the history, while it is open: the device's Back closes the window, not the page. The
- *  entry keeps the page's own state beside its mark. */
+ *  entry keeps the page's own state beside its mark; one the window left under the page is taken up again. While the
+ *  step back of a window just closed is on its way nothing is pushed - Firefox drops a step back that a pushState
+ *  follows, and the entries would pile up: the entry is taken when the step lands. */
 const enter = () => {
-	if (entry) {
+	if (entry || leaving !== 0) {
 		return;
 	}
 	const state = history.state;
 	try {
-		history.pushState({...(state !== null && typeof state === 'object' && !Array.isArray(state) ? state : {}), [MARK]: true}, '');
+		if (!marked()) {
+			history.pushState({...(state !== null && typeof state === 'object' && !Array.isArray(state) ? state : {}), [MARK]: true}, '');
+		}
 		entry = true;
 	} catch {
 	}
+};
+
+/** The window's step back landed, or a second went by without it: a window opened again by then takes its entry now,
+ *  and under a closed one another entry the window left goes out as well. */
+const landed = (event) => {
+	clearTimeout(leaving);
+	leaving = 0;
+	if (win?.open) {
+		enter();
+	} else if (event !== undefined && marked()) {
+		leave();
+	}
+};
+
+/** Takes the window's entry out of the history: one step back, which lands a moment later. */
+const leave = () => {
+	leaving = setTimeout(landed, 1000);
+	history.back();
 };
 
 /** Opens the link's document in the window: its page or PDF, the PDF, the door or null. */
@@ -356,7 +374,7 @@ const open = (link, href, pdf, door) => {
 		win.showModal();
 		enter();
 	}
-	parts.pages.focus({preventScroll: true, focusVisible: ring});
+	focus(parts.pages, {preventScroll: true});
 	if (installed()) {
 		// The installed app's Download and, where print() is dead, its Print hand the PDF to the sheet: it comes now.
 		pdfFiles().catch(() => {});
@@ -559,12 +577,12 @@ const build = () => {
 		// Closed by its own means, the window takes its entry out of the history; closed by Back, the entry is gone.
 		if (entry) {
 			entry = false;
-			if (history.state?.[MARK] === true) {
-				history.back();
+			if (marked()) {
+				leave();
 			}
 		}
 		if (now.link.isConnected) {
-			now.link.focus({focusVisible: ring});
+			focus(now.link);
 		}
 	});
 	document.body.append(dialog);
@@ -584,9 +602,16 @@ if (!globalThis[ON]) {
 			event.preventDefault();
 		}
 	});
-	// The device's Back, while the window is open, takes the window's entry: the window closes and the page stays.
-	addEventListener('popstate', () => {
-		if (entry && history.state?.[MARK] !== true) {
+	// The device's Back, while the window is open, takes the window's entry: the window closes and the page stays. A
+	// step onto an entry the window left, with no window open, goes on out of it.
+	addEventListener('popstate', (event) => {
+		if (leaving !== 0) {
+			landed(event);
+		} else if (marked()) {
+			if (!win?.open) {
+				leave();
+			}
+		} else if (entry) {
 			entry = false;
 			if (win?.open) {
 				win.close();
@@ -594,12 +619,12 @@ if (!globalThis[ON]) {
 		}
 	});
 	// An entry left by a window that a reload closed is taken out.
-	if (history.state?.[MARK] === true) {
-		history.back();
+	if (marked()) {
+		leave();
 	}
 	// A press made before this script was alive, held by js/hold-head.js, opens now, its focus ringed when a key made it.
 	globalThis[Symbol.for('redz-ui.hold')]?.take('document', (link, key) => {
-		ring = key;
+		pressed(key);
 		return press(link);
 	});
 }

@@ -3,6 +3,7 @@
 import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {before, caretTo, fieldAt, topAt} from './caret.js';
+import {focus} from '../js/focus.js';
 
 const LINES = {'## ': 'h2', '### ': 'h3', '#### ': 'h4', '> ': 'blockquote', '- ': 'ul', '* ': 'ul', '1. ': 'ol'};
 
@@ -220,6 +221,6 @@ export const typingOf = (ed) => {
 		at = 0;
 		render();
 		palette.showModal();
-		find.focus();
+		focus(find);
 	};
 };

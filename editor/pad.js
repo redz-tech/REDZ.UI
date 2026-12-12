@@ -5,6 +5,7 @@ import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {slotsOf, tokensIn} from './plain.js';
 import {rewriteSlot} from './review.js';
+import {focus} from '../js/focus.js';
 
 const MIDDLE = 1;
 
@@ -116,7 +117,7 @@ export const padOf = (ed) => {
 		told.textContent = say('pad.wait');
 		panel.showPopover();
 		ed.placeBeside(panel, top);
-		pointAt(MIDDLE, MIDDLE).focus();
+		focus(pointAt(MIDDLE, MIDDLE));
 		cancel = ed.aiStop;
 		const answer = await ed.aiAsk({kind: 'tones', blocks: [block]}, (partial) => {
 			if (now === mine) {
@@ -172,7 +173,7 @@ export const padOf = (ed) => {
 			}
 			if (x >= 0 && x < 3 && y >= 0 && y < 3) {
 				choose(x, y);
-				pointAt(x, y).focus();
+				focus(pointAt(x, y));
 			}
 		}
 	});

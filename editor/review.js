@@ -6,6 +6,7 @@ import {changes} from './diff.js';
 import {FIELDS} from './marks.js';
 import {charsOf, putWords, rangeOf, slotsOf, tidy} from './plain.js';
 import {trusted} from './clean.js';
+import {focus} from '../js/focus.js';
 
 /** Writes new words over a slot, changing only the stretches that differ, so the marks around them stay. */
 export const rewriteSlot = (slot, after, lang, factNode) => {
@@ -213,7 +214,7 @@ export const reviewOf = (ed) => {
 		ed.note(sayCount('review.count', hunks.length));
 		paint();
 		if (document.activeElement !== ed.frame) {
-			bar.querySelector('[data-review="yes"]').focus();
+			focus(bar.querySelector('[data-review="yes"]'));
 		}
 	};
 

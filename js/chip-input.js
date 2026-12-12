@@ -18,6 +18,7 @@
 import {chipOf} from './combobox.js';
 import {announce} from './say.js';
 import {locales, text, textCount} from './text.js';
+import {focus} from './focus.js';
 
 const BOX = '.chip-input';
 const ENTRY = BOX + ' > .form-ghost';
@@ -188,7 +189,7 @@ export const left = (entry) => entry.value.trim() !== '' || entry.validity.badIn
  *  entry refused, when one is refused; true otherwise. */
 export const settle = (form) => {
 	const refused = [...form.querySelectorAll(ENTRY)].filter((entry) => left(entry) && (take(entry), entry.hasAttribute('aria-invalid')));
-	refused[0]?.focus();
+	focus(refused[0]);
 	return refused.length === 0;
 };
 
@@ -199,7 +200,7 @@ const remove = (button) => {
 	const values = valuesOf(box);
 	const gone = values.indexOf(button.dataset.value);
 	write(box, values.filter((value, i) => i !== gone));
-	(box.querySelectorAll('.chip-dismiss')[at] ?? entryOf(box)).focus();
+	focus(box.querySelectorAll('.chip-dismiss')[at] ?? entryOf(box));
 	announce(text('chip.removed', {label: labelOf(entryOf(box), button.dataset.value)}));
 };
 
@@ -231,9 +232,9 @@ document.addEventListener('click', (event) => {
 		remove(dismiss);
 	} else if (entry?.matches(ENTRY) && !entry.matches(':disabled')) {
 		take(entry);
-		entry.focus();
+		focus(entry);
 	} else if (target?.matches(BOX)) {
-		entryOf(target)?.focus();
+		focus(entryOf(target));
 	}
 });
 

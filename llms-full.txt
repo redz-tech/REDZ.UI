@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 41 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 65 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 66 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -96,6 +96,8 @@ Menus, tabs, dialogs and their keys need no call: the library listens on the doc
 | `REDZ.ui.toast({title, text, tone, action, persistent})` | Shows a notice; answers a function that closes it. [Toasts](toast.md) |
 | `await REDZ.ui.confirm({title, text, note, sections, ok, cancel, tone, phrase})` | Asks a question in a dialog; answers `true` or `false`. [Dialogs](dialog.md) |
 | `await REDZ.ui.busy(element, promise)` | Marks a button or a region busy until the promise settles. [Busy](busy.md) |
+
+The focus the library moves - into a menu, back to the link of a closed window, onto a new row - shows its ring after a key's press and none after a tap or a click, whatever the browser would guess: Safari focuses no link or button by a press, and takes the focus a script moves next for a key's. A field that takes text shows its ring always, and so does a part the move points at, such as the field a save refused. After a tap or a click the browser's own moves lose the ring the same way - into a modal dialog as it opens, back from it as it closes, in a page's own dialogs too - and so does a page's own `focus()`; the page's listeners see one focus. Chrome before 145 and Safari before 18.4 cannot be asked for a ring and keep their guess.
 
 ## Browsers
 
@@ -8675,6 +8677,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 ## Keyboard and accessibility
 
 - `Tab` stays inside an open dialog; `Esc` closes it; the focus goes back to the button that opened it.
+- A dialog opened by a key shows the ring on the part its focus starts on; opened by a tap or a click it shows none, in Safari too, unless that part is a field that takes text - see [the focus ring](index.md#index-focus).
 - The dialog is named by its title through `aria-labelledby`. A question that must be answered is `role="alertdialog"` with its focus on the safe answer.
 - The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.
 - A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.

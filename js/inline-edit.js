@@ -7,6 +7,7 @@
 // field invalid and the words in its invalid-feedback. Left alone, the value shows the text at once, the field keeps it.
 import {ask} from './answer.js';
 import {busy} from './busy.js';
+import {focus} from './focus.js';
 
 const fieldOf = (form) => form.querySelector('input:not([type="hidden"]), textarea, select');
 const shownOf = (form) => document.getElementById(form.dataset.for || '');
@@ -36,7 +37,7 @@ const open = (form, editor) => {
 		form.showPopover({source: editor});
 	}
 	const field = fieldOf(form);
-	field?.focus();
+	focus(field);
 	if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
 		field.select();
 	}
@@ -51,7 +52,7 @@ const close = (form) => {
 	} else if (form.matches(':popover-open')) {
 		form.hidePopover();
 	}
-	editorsOf(form)[0]?.focus();
+	focus(editorsOf(form)[0]);
 };
 
 /** Puts the field back as it was saved and closes the form. */
@@ -96,7 +97,7 @@ const fail = (form, words) => {
 	feedback.setAttribute('role', 'alert');
 	feedback.textContent = String(words ?? '');
 	feedback.hidden = false;
-	field.focus();
+	focus(field, {focusVisible: true});
 };
 
 /** Asks the page to save the field's value, and finishes as it answers. */

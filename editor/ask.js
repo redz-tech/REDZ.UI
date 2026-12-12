@@ -3,6 +3,7 @@
 import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {plainOf, slotsOf} from './plain.js';
+import {focus} from '../js/focus.js';
 
 const QUESTIONS = ['ask.what', 'ask.price', 'ask.when'];
 
@@ -55,6 +56,6 @@ export const askOf = (ed) => {
 		}
 		render();
 		panel.open();
-		panel.body.querySelector('input').focus();
+		focus(panel.body.querySelector('input'));
 	};
 };

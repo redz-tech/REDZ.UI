@@ -3014,6 +3014,25 @@ window.REDZ_BEHAVE = (() => {
 			if (say(opened) !== say([true, true, true]) || say(backed) !== say([false, false, true]) || say(shut) !== say([false, false, true])) {
 				out.push('the window\'s entry in the history: opened ' + say(opened) + ', after Back ' + say(backed) + ', closed by its button ' + say(shut) + ' (open, marked, the page stays)');
 			}
+			// Opened again the moment it closed, while its step back is on its way: the window keeps one entry, so that one
+			// Back closes it and leaves no entry of the window's behind (Firefox drops a step back that a pushState follows).
+			link.click();
+			await until(() => win.open && marked(), 3000);
+			const closing = new Promise((done) => win.addEventListener('close', done, {once: true}));
+			$('.document-foot > .btn', win).click();
+			await closing;
+			// The step back lands a moment later, seen as a popstate; an engine that dropped it brings none.
+			const stepped = new Promise((done) => addEventListener('popstate', done, {once: true}));
+			link.click();
+			await Promise.race([stepped, wait(1500)]);
+			await until(() => win.open && marked(), 3000);
+			const again = [win.open, marked()];
+			history.back();
+			await until(() => !win.open && !marked(), 3000);
+			const left = [win.open, marked(), location.href === at];
+			if (say(again) !== say([true, true]) || say(left) !== say([false, false, true])) {
+				out.push('a window opened again the moment it closed: open and marked ' + say(again) + ', after one Back ' + say(left) + ' - not [true,true] and [false,false,true]: closed, no entry of the window\'s left, the page stays');
+			}
 		}]},
 		// The head script (js/hold-head.js, in js/floor.min.js) holds a plain press on a document's or an image's link made
 		// before the script that opens it is alive - the link busy, nothing followed - and hands it over when that script
@@ -3033,7 +3052,7 @@ window.REDZ_BEHAVE = (() => {
 				frames.push(frame);
 				const page = frame.contentDocument;
 				page.open();
-				page.write('<!doctype html><html><head><script>var timers = []; var real = setTimeout; window.setTimeout = function (run, ms) { if (ms === 10000) { timers.push(run); return 0; } return real(run, ms); };' + head + '<\/script><script src="' + src + '"><\/script><script>window.took = window[Symbol.for("redz-ui.hold")] ? "there" : "none";<\/script></head><body><a id="doc" href="#doc" data-document="door">doc</a> <a id="page" href="#page" data-document="door" data-document-pdf="file.pdf">page</a> <a id="zoom" href="#zoom" data-zoom>zoom</a>');
+				page.write(trusted('<!doctype html><html><head><script>var timers = []; var real = setTimeout; window.setTimeout = function (run, ms) { if (ms === 10000) { timers.push(run); return 0; } return real(run, ms); };' + head + '<\/script><script src="' + src + '"><\/script><script>window.took = window[Symbol.for("redz-ui.hold")] ? "there" : "none";<\/script></head><body><a id="doc" href="#doc" data-document="door">doc</a> <a id="page" href="#page" data-document="door" data-document-pdf="file.pdf">page</a> <a id="zoom" href="#zoom" data-zoom>zoom</a>'));
 				await until(() => frame.contentWindow.took !== undefined && page.getElementById('zoom') !== null, 5000);
 				if (close) {
 					page.close();
@@ -3165,6 +3184,95 @@ window.REDZ_BEHAVE = (() => {
 			}
 			if (known && document.hasFocus() && say(rings) !== say([false, false, true, true])) {
 				out.push('the pages and the link ring ' + say(rings) + ' after a pointer, then a key, not [false,false,true,true]');
+			}
+		}]},
+		focusRing: {target: '#dialog-confirm-lists', steps: [async (out) => {
+			// One rule for every focus that moves (js/focus.js): the library's own move asks focusVisible of the last input - a
+			// pointer's no, a key's yes -, a part that takes text keeps the browser's ring, and after a pointer's press the
+			// browser's own moves - into a modal dialog, back from it - and another script's lose their ring, the page's
+			// listeners seeing one focus. The rings themselves are read where the page has the focus.
+			let known = false;
+			document.createElement('div').focus({get focusVisible() {
+				known = true;
+				return false;
+			}});
+			const host = Object.assign(document.createElement('div'), {className: 'region'});
+			const button = Object.assign(document.createElement('button'), {type: 'button', textContent: 'Part'});
+			const field = Object.assign(document.createElement('input'), {type: 'text'});
+			field.setAttribute('aria-label', 'Field');
+			const link = Object.assign(document.createElement('a'), {href: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', textContent: 'Picture'});
+			link.setAttribute('data-zoom', '');
+			const modal = document.createElement('dialog');
+			modal.setAttribute('aria-label', 'Probe');
+			const inside = Object.assign(document.createElement('button'), {type: 'button', textContent: 'Inside'});
+			modal.append(inside);
+			host.append(button, field, link, modal);
+			$('#dialog-confirm-lists').append(host);
+			const asked = [];
+			const raw = HTMLElement.prototype.focus;
+			HTMLElement.prototype.focus = function (options) {
+				if (this === button || this === field) {
+					asked.push(options !== undefined && 'focusVisible' in options ? options.focusVisible : 'guess');
+				}
+				return raw.call(this, options);
+			};
+			const by = (how) => document.body.dispatchEvent(how === 'key' ? new KeyboardEvent('keydown', {key: 'Tab', bubbles: true}) : new PointerEvent('pointerdown', {bubbles: true, pointerType: 'touch'}));
+			const seen = [];
+			const hear = (event) => seen.push(event.type);
+			const types = ['blur', 'focusout', 'focus', 'focusin'];
+			types.forEach((type) => document.addEventListener(type, hear, true));
+			const rings = known && document.hasFocus();
+			try {
+				// The library's own move: a region held busy gives the focus back to the part that had it.
+				const back = async (part, how) => {
+					raw.call(part);
+					by(how);
+					const from = asked.length;
+					await REDZ.ui.busy(host, wait(30));
+					await until(() => document.activeElement === part, 2000);
+					return [asked.slice(from), part.matches(':focus-visible')];
+				};
+				const moves = [await back(button, 'pointer'), await back(button, 'key'), await back(field, 'pointer')];
+				if (say(moves.map(([one]) => one)) !== say([[false], [true], ['guess']])) {
+					out.push('a part given the focus back is focused with focusVisible ' + say(moves.map(([one]) => one)) + ' after a pointer, after a key, and a text field after a pointer - not [[false],[true],["guess"]]');
+				}
+				if (rings && say(moves.map(([, ring]) => ring)) !== say([false, true, true])) {
+					out.push('a part given the focus back rings ' + say(moves.map(([, ring]) => ring)) + ' after a pointer, after a key, and a text field after a pointer - not [false,true,true]');
+				}
+				if (rings) {
+					// Another script's focus that rings after a pointer's press, then the modal's own focus on its first part, then the
+					// focus it gives back as it closes.
+					document.activeElement?.blur();
+					by('pointer');
+					seen.length = 0;
+					raw.call(button, {focusVisible: true});
+					const other = [button.matches(':focus-visible'), document.activeElement === button, seen.join(' ')];
+					modal.showModal();
+					const opened = [inside.matches(':focus-visible'), document.activeElement === inside];
+					modal.close();
+					const closed = [button.matches(':focus-visible'), document.activeElement === button];
+					if (say([other, opened, closed]) !== say([[false, true, 'focus focusin'], [false, true], [false, true]])) {
+						out.push('after a pointer\'s press another script\'s ringed focus, a modal\'s first part and the part the modal gives the focus back to ring and hold the focus ' + say([other, opened, closed]) + ' - not [[false,true,"focus focusin"],[false,true],[false,true]]: no ring, the focus kept, one focus seen');
+					}
+					// A part that has the focus already gets the ring asked: the viewer's link, focused by the closing modal after a
+					// pointer, then by the library once a key was pressed.
+					raw.call(link);
+					link.click();
+					await until(() => $('dialog.viewer')?.open, 2000);
+					$('dialog.viewer').close();
+					const before = [document.activeElement === link, link.matches(':focus-visible')];
+					by('key');
+					seen.length = 0;
+					await until(() => link.matches(':focus-visible'), 1000);
+					const after = [document.activeElement === link, link.matches(':focus-visible'), seen.join(' ')];
+					if (say([before, after]) !== say([[true, false], [true, true, '']])) {
+						out.push('the viewer\'s link, focused by the closing modal after a pointer and then by the library after a key, has the focus and rings ' + say([before, after]) + ' - not [[true,false],[true,true,""]]: the ring asked on the part that has the focus, no blur or focus seen');
+					}
+				}
+			} finally {
+				HTMLElement.prototype.focus = raw;
+				types.forEach((type) => document.removeEventListener(type, hear, true));
+				host.remove();
 			}
 		}]},
 		prompt: {target: '#dialog-prompt-name', steps: [async (out) => {
@@ -7127,7 +7235,7 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a busy button, as busy() marks it (aria-busy and aria-disabled), loses its own fill and edge, so on the page floor of a dialog footer it shows only its spinner: ' + lost.join('; '));
 			}
 		}]},
-		reveal: {target: '#form-adorn-password', steps: [async (out) => {
+		passwordReveal: {target: '#form-adorn-password', steps: [async (out) => {
 			const field = $('#form-adorn-password');
 			const button = $('[commandfor="form-adorn-password"][command="--reveal"]');
 			const form = document.createElement('form');
@@ -10028,6 +10136,15 @@ window.REDZ_BEHAVE = (() => {
 			$('#save-bar-live').append(host);
 			await wait(100);
 			const form = $('#reveal-probe');
+			// The move that brings a refused field in points at it: its focus asks the ring by name.
+			const pointed = [];
+			const raw = HTMLElement.prototype.focus;
+			HTMLElement.prototype.focus = function (options) {
+				if (this instanceof HTMLInputElement && this.form === form) {
+					pointed.push(options?.focusVisible);
+				}
+				return raw.call(this, options);
+			};
 			let refusal = null;
 			form.addEventListener('redz:save', (event) => event.detail.respondWith(Promise.reject(refusal)));
 			let edits = 1;
@@ -10064,7 +10181,11 @@ window.REDZ_BEHAVE = (() => {
 			own.addEventListener('command', (event) => event.preventDefault(), {once: true});
 			await save('own');
 			seen.shut = [own.open, document.activeElement === inOwn];
+			HTMLElement.prototype.focus = raw;
 			host.remove();
+			if (pointed.length < 4 || pointed.some((one) => one !== true)) {
+				out.push('a refused field brought into view is focused with focusVisible ' + say(pointed) + ', not true each time: the move points at it');
+			}
 			await wait(100);
 			const want = {drawer: [false, true, true, true, true], region: [false, 'true', true], row: [false, 'true', true], own: [true, false, true], shut: [false, false]};
 			if (say(seen) !== say(want)) {

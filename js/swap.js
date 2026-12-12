@@ -22,6 +22,7 @@ import {selection} from './select.js';
 import {selectTab} from './tabs.js';
 import {openerOf} from './commands.js';
 import {track} from './track.js';
+import {focus} from './focus.js';
 
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const TOGGLES = 'button[command="--toggle"][aria-controls]';
@@ -86,13 +87,13 @@ const note = (region) => {
 		}
 	}
 	const at = document.activeElement;
-	const focus = at !== null && at !== region && region.contains(at) ? at : null;
-	const typed = all('input[id], textarea[id]').filter((field) => (field.matches('[data-filter]') || field === focus) && !tracked(field));
+	const held = at !== null && at !== region && region.contains(at) ? at : null;
+	const typed = all('input[id], textarea[id]').filter((field) => (field.matches('[data-filter]') || field === held) && !tracked(field));
 	const top = region.getBoundingClientRect().top;
 	const anchor = top < 0 ? all('[id]').find((element) => element.getBoundingClientRect().top >= 0) : undefined;
 	let caret = null;
 	try {
-		caret = focus === null ? null : [focus.selectionStart, focus.selectionEnd];
+		caret = held === null ? null : [held.selectionStart, held.selectionEnd];
 	} catch {}
 	return {
 		filters,
@@ -103,7 +104,7 @@ const note = (region) => {
 		opens: [...all('details[id]').map((details) => [details.id, details.open]), ...[...region.querySelectorAll(TOGGLES)].map((button) => document.getElementById(button.getAttribute('aria-controls').trim().split(/\s+/)[0])).filter((target) => target !== null && target.id !== '' && region.contains(target)).map((target) => [target.id, !target.hidden])],
 		scrolls: all('[id], .table-scroll').filter((box) => box.scrollTop !== 0 || box.scrollLeft !== 0).map((box) => [box === region ? '' : box.id || [...region.querySelectorAll('.table-scroll')].indexOf(box), box.scrollTop, box.scrollLeft]),
 		anchor: anchor === undefined ? null : [anchor.id, anchor.getBoundingClientRect().top],
-		focus: focus === null ? null : {id: focus.id, commandfor: focus.getAttribute('commandfor'), controls: focus.getAttribute('aria-controls'), command: focus.getAttribute('command') ?? '', name: focus.getAttribute('name'), value: focus.getAttribute('value') ?? '', part: focus.parentElement.closest('[id]'), caret},
+		focus: held === null ? null : {id: held.id, commandfor: held.getAttribute('commandfor'), controls: held.getAttribute('aria-controls'), command: held.getAttribute('command') ?? '', name: held.getAttribute('name'), value: held.getAttribute('value') ?? '', part: held.parentElement.closest('[id]'), caret},
 	};
 };
 
@@ -185,7 +186,7 @@ const carry = (region, notes, kept) => {
 			region.tabIndex = -1;
 		}
 	}
-	target.focus({preventScroll: true});
+	focus(target, {preventScroll: true});
 	try {
 		if (target.id === was.id && was.caret !== null) {
 			target.setSelectionRange(...was.caret);

@@ -38,6 +38,7 @@
 // label that takes the place of a date-input's own - a swap kept the box and brought the label new - names it again.
 import {ask} from '../js/answer.js';
 import {langAt, locales, text, textCount} from '../js/text.js';
+import {focus} from '../js/focus.js';
 
 const DAY = 86400000;
 const BOXES = '.date-pick, .date-input';
@@ -641,7 +642,7 @@ const draw = (state, keep = false) => {
 	}
 	drawLists(state);
 	if (keep) {
-		state.root.querySelector('td[tabindex="0"]')?.focus();
+		focus(state.root.querySelector('td[tabindex="0"]'));
 	}
 	load(state, isoOf(firsts[0]), isoOf(firsts.at(-1) + 41 * DAY), starts.map((start) => isoOf(start).slice(0, 7)));
 };
@@ -843,7 +844,7 @@ const mount = (box, root, inputs, done, quiet = false) => {
 		if (state.done !== undefined) {
 			state.done();
 		} else if (state.clear.hidden) {
-			state.root.querySelector('td[tabindex="0"]')?.focus();
+			focus(state.root.querySelector('td[tabindex="0"]'));
 		}
 	});
 	quick?.addEventListener('click', (event) => {
@@ -872,7 +873,7 @@ const mount = (box, root, inputs, done, quiet = false) => {
 			const at = chips.indexOf(one);
 			const t = dayOf(one.dataset.day);
 			const next = chips[at + 1] ?? chips[at - 1];
-			next === undefined ? focusOn(state, t, true) : next.focus();
+			next === undefined ? focusOn(state, t, true) : focus(next);
 			state.anchor = null;
 			toggle(state, t, false, next === undefined);
 		}
@@ -918,7 +919,7 @@ const lead = (state, i) => state.panel === undefined ? state.root.querySelector(
 
 /** A box's inputs hand their focus() to what stands for them, and a date-input's input marked autofocus its mark. */
 const hand = (state, inputs) => inputs.forEach((input, i) => {
-	input.focus = (options) => lead(state, i)?.focus(options);
+	input.focus = (options) => focus(lead(state, i), options);
 	if (state.panel !== undefined && input.autofocus) {
 		lead(state, i).autofocus = true;
 	}
@@ -1111,7 +1112,7 @@ const makeFace = (state) => {
 		face.setAttribute('role', 'group');
 		describe(face);
 		face.append(parts[0], dash, parts[1]);
-		face.addEventListener('click', (event) => event.target === face && parts[parts[0].value === '' ? 0 : 1].focus());
+		face.addEventListener('click', (event) => event.target === face && focus(parts[parts[0].value === '' ? 0 : 1]));
 		if (label !== undefined) {
 			face.setAttribute('aria-labelledby', label.id);
 			label.htmlFor = parts[0].id;
@@ -1300,14 +1301,14 @@ const buildInput = (box) => {
 			if (timed !== undefined) {
 				timed.picked = false;
 			}
-			state.root.querySelector('td[tabindex="0"]')?.focus();
+			focus(state.root.querySelector('td[tabindex="0"]'));
 		} else {
 			finish(state);
 			const time = timed === undefined ? null : after(state);
 			if (time !== null) {
-				time.focus();
+				focus(time);
 			} else if (panel.contains(document.activeElement) || document.activeElement === document.body) {
-				(state.parts[0] ?? state.days?.[timed?.from ?? 0] ?? state.face).focus();
+				focus(state.parts[0] ?? state.days?.[timed?.from ?? 0] ?? state.face);
 			}
 			if (timed !== undefined && !box.contains(document.activeElement)) {
 				commit(state, true);

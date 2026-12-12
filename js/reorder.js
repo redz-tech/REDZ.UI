@@ -17,6 +17,7 @@
 import {ask} from './answer.js';
 import {text} from './text.js';
 import {mark} from './toggle.js';
+import {focus} from './focus.js';
 
 let handle = null;
 let drag = null;
@@ -110,7 +111,7 @@ const put = (item, [group, before]) => glide([item.parentElement, group], () => 
 		group.hidden = false;
 		mark(group, true);
 	}
-	handleOf(item)?.focus();
+	focus(handleOf(item));
 	return left;
 });
 

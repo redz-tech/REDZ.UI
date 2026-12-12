@@ -5446,13 +5446,13 @@
 		"css/redz-ui-signin.min.css": "sha256-3CTIOFG1NUwtIT09hyEZt8lw/pTmx2ySgziPHz52wWA=",
 		"css/redz-ui.min.css": "sha256-akVjlEC8IPzmgUxWklXXRKyUxOh7LzSBL/bul/Uhy6Q=",
 		"js/floor.min.js": "sha256-x4bY5tP7havkUXg0/RFWjXCVpxAxmjqzHgzvo271n3U=",
-		"js/redz-ui-calendar.min.js": "sha256-35DJv/ogMw+gtPTVYHMXnKEMDv2QiyRYc8H6Ghj7GE8=",
+		"js/redz-ui-calendar.min.js": "sha256-rW+f7K8E8D5X2dpmZNqscNjtVMUCvkknj2+KLSUW0DQ=",
 		"js/redz-ui-charts.min.js": "sha256-J++ATVfu/FSJCuKXXs/Y+PbxjvTWCfBxhHkh/Ak7l8I=",
 		"js/redz-ui-crop.d.ts": "sha256-SHAGQs2UF1SqNMJC0YYUfUV46cmE5TTGp6RfQ3La/WE=",
-		"js/redz-ui-crop.min.js": "sha256-y8llOqNlK8i9NCeyQumXh6sK39SxpGfU6+6EY6Ddr8Q=",
-		"js/redz-ui-document.min.js": "sha256-c+gDrPubwT4buVHQu+Uv4kKo7qgS+snd4AgH3sKDS8g=",
+		"js/redz-ui-crop.min.js": "sha256-7EQswOwPBGzAiDfE7688e0OaQdI2U5ZXz9q6hew0wV0=",
+		"js/redz-ui-document.min.js": "sha256-ch2DzOmtMoM0yP6t5/yuT59sgIWuj3AB5ag8CkcIJAk=",
 		"js/redz-ui-editor.d.ts": "sha256-j3G8bXJoZ4H4XioOEFbQkhz2bzbk9Gy01X+SETX+JKs=",
-		"js/redz-ui-editor.min.js": "sha256-M7dQPy9/SPI5X/JPKyE1nKPWjVJ9xVh85ZD1scr/AJo=",
+		"js/redz-ui-editor.min.js": "sha256-K/tOVzX65K+U5qBEPQAfHUFNjcIpO6gyCO+/7St7OQo=",
 		"js/redz-ui-frame.min.js": "sha256-PkQW26tct/MYOWV6ReAdD4FEDJl1l6Yq5AZjLqWLBVk=",
 		"js/redz-ui-proof.d.ts": "sha256-0pwed2DMOQKwZ9ydGbsOOIrICpK4I5TfnBxPQpv5tz0=",
 		"js/redz-ui-proof.min.js": "sha256-H72/flGz5nMLgtJ55o4QyJNAgsoWSa9HUeHSkT325j4=",
@@ -5461,6 +5461,6 @@
 		"js/redz-ui-signin.d.ts": "sha256-+KKDqvfvWVmZB1dzRUG6dnlVhmMvOlx2K5vKYKf1MIw=",
 		"js/redz-ui-signin.min.js": "sha256-44mwnK3/RUefgQgFYtOYccP+fIDFsBnOXL72luFPS6I=",
 		"js/redz-ui.d.ts": "sha256-3dDJELXMRlJAAdkG07yiAVoviosqMDydlm2L+Ewz0N0=",
-		"js/redz-ui.min.js": "sha256-nU8VaXKgcciqZhEhznAiWK5+yes9aRC7otw0d2fjqLQ="
+		"js/redz-ui.min.js": "sha256-dQ4050TKjOlG40Lf/f3xL3K7JMQaqfViWPOMq/TfE04="
 	}
 }

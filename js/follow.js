@@ -5,6 +5,8 @@
 // button with command="--follow" and aria-controls naming it shows while the reader is away and something new came
 // in; pressed, it brings the end back, follows again and hides. Boxes on the page, put in later or given data-follow
 // later are followed the same.
+import {focus} from './focus.js';
+
 const FOLLOWED = '[data-follow]';
 const following = new WeakMap();
 const sized = new ResizeObserver((entries) => new Set(entries.map((entry) => entry.target.closest(FOLLOWED))).forEach((box) => box !== null && keep(box)));
@@ -92,7 +94,7 @@ document.addEventListener('click', (event) => {
 		one.hidden = true;
 	});
 	if (box.hasAttribute('tabindex')) {
-		box.focus({preventScroll: true});
+		focus(box, {preventScroll: true});
 	}
 });
 

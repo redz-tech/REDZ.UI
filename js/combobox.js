@@ -13,6 +13,7 @@
 // combobox are another widget's - a phone field's country search - and left alone.
 import {ask} from './answer.js';
 import {locales, text, textCount} from './text.js';
+import {focus} from './focus.js';
 
 const OPTION = '[role="option"]';
 const LIST = ':is(.combobox-list, .palette-list)[role="listbox"]';
@@ -709,7 +710,7 @@ document.addEventListener('click', (event) => {
 			const at = [...box.children].indexOf(dismiss.closest('.chip'));
 			keepFirst(list);
 			hold(list, pairsOf(list).filter((pair, i) => i !== at));
-			(box.children[Math.min(at, box.childElementCount - 1)]?.querySelector('.chip-dismiss') ?? faceOf(list))?.focus();
+			focus(box.children[Math.min(at, box.childElementCount - 1)]?.querySelector('.chip-dismiss') ?? faceOf(list));
 		}
 		return;
 	}
@@ -818,7 +819,7 @@ document.addEventListener('command', (event) => {
 	const input = event.target;
 	if (event.command === '--clear' && input instanceof HTMLInputElement && input.getAttribute('role') === 'combobox' && listOf(input) !== null) {
 		fresh(input);
-		input.focus();
+		focus(input);
 	}
 }, true);
 

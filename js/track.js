@@ -33,6 +33,7 @@ import {announce} from './say.js';
 import {selectTab} from './tabs.js';
 import {locales, text, textCount} from './text.js';
 import {wait} from './wait.js';
+import {focus} from './focus.js';
 
 const FORM = 'form[data-track]';
 const ENTRY = '.chip-input > .form-ghost';
@@ -381,7 +382,7 @@ const conflictOf = (form, field, {text: words, stored}) => {
 				restore(form, new Map([[field.name, stored]]));
 			}
 			paint();
-			entryOf(targetOf(field.controls[0])).focus();
+			focus(entryOf(targetOf(field.controls[0])));
 		});
 		return button;
 	};
@@ -464,7 +465,7 @@ const reveal = async (target) => {
 		if (opener === undefined) {
 			dialog.showModal();
 		} else {
-			opener.focus({preventScroll: true});
+			focus(opener, {preventScroll: true});
 			opener.click();
 		}
 		if (!dialog.open) {
@@ -472,7 +473,7 @@ const reveal = async (target) => {
 		}
 	}
 	target.scrollIntoView({block: 'center'});
-	entryOf(target).focus({preventScroll: true});
+	focus(entryOf(target), {preventScroll: true, focusVisible: true});
 };
 
 /** Reads a refusal: marks the fields it names and reveals the first; its message, whether it named fields, and a
@@ -891,7 +892,7 @@ function undoAll() {
 		}
 	}
 	endUndo();
-	barOf().save.focus();
+	focus(barOf().save);
 }
 
 /** Asks before the forms' changes are left: Save and go, Discard, Stay; a promise of whether to go on. */

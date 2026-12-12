@@ -18,7 +18,8 @@
 // others left unjudged, and ENGINE@PAGE,… runs that engine on its own pages alone (ENGINE@* on all, and so does an
 // engine named bare beside one with pages); outside CI the engines run at once, a process each (the engines safaridriver
 // drives one after another) - at most N at a time with --jobs, in the order named, the next as one ends; one after
-// another with --serial; --dry prints the pages each engine would run, and runs nothing - or
+// another with --serial; --dry prints the pages each engine would run, and runs nothing; --behave=NAME,… runs the named
+// behaviour checks alone, on docs/all.html at 1440, light LTR, in each engine named, and judges nothing else - or
 // php tools/probe.php check [BASE] [--dry] [--jobs=N] - the Mac's run before a commit: the engines of the config's
 // "check" on what changed since BASE (HEAD when none, the files git does not track yet included), 3 at a time - or
 // php tools/probe.php merge [--base=DIR] DIR… - one sheet of the sheets of several runs, as CI's parallel jobs leave them -
@@ -398,6 +399,9 @@ function PROBE__Do(array &$h, string $verb, mixed ...$args): mixed
  *  share alone. */
 function PROBE__EngineRun(string $name, array $engine, string $binary, string $dir, array $run, array &$report): void
 {
+	if ($run['checks'] !== [] && in_array($engine['kind'], ['voiceover', 'nvda'], true)) {
+		throw new RuntimeException('--behave runs behaviour checks, which a screen reader has none of');
+	}
 	if ($engine['kind'] === 'voiceover') {
 		PROBE__VoiceOverRun($name, $dir, $run, $report);
 		return;
@@ -412,6 +416,16 @@ function PROBE__EngineRun(string $name, array $engine, string $binary, string $d
 		'safari' => PROBE__SafariStart($dir, isset($engine['ios']) ? PROBE__IosRuntime($engine) : '', $binary, $engine['app'] ?? 'safari'),
 	};
 	$report['engines'][$name] = ['version' => $h['version'], 'cells' => 0];
+	if ($run['checks'] !== []) {
+		PROBE__LiveStart($name, '', ['normal' => 1, 'docs' => 0, 'print' => 0, 'forced' => 0, 'min' => 0], count($report['findings']));
+		try {
+			PROBE__BehaveCell($h, $name, $run, $report);
+		} finally {
+			PROBE__SlowKeep($h, $name, $report);
+			PROBE__Do($h, 'Stop');
+		}
+		return;
+	}
 	$widths = isset($engine['ios']) ? [0 => 0] : $run['config']['widths'];
 	$pages = count($run['config']['pages']);
 	$combos = count($run['config']['combos']);
@@ -645,6 +659,27 @@ function PROBE__Cell(array &$h, string $name, string $page, string $combo, strin
 	}
 }
 
+/** The behaviour checks --behave names, alone: on the page that holds every check's target, at 1440, light LTR. */
+function PROBE__BehaveCell(array &$h, string $name, array $run, array &$report): void
+{
+	$page = PROBE_BEHAVE_HOME;
+	$height = (int)$run['config']['widths'][1440];
+	$url = $run['base'] . $page . '?theme=light&dir=ltr';
+	PROBE__LiveCell($name, $page, 'light-ltr', 1440, 'normal', count($report['findings']));
+	PROBE__Do($h, 'Load', $url, 1440, $height, 'light', false);
+	$report['engines'][$name]['cells']++;
+	$walked = [];
+	foreach (PROBE__Behave($h, $page, $url, $height, $run, $walked) as $finding) {
+		$finding = $name . ' ' . $page . ' 1440 · light · LTR - ' . $finding;
+		if (!PROBE__FindingAllowed($run['config'], $name, $finding, $page, $report)) {
+			$report['findings'][] = $finding;
+		}
+	}
+	foreach ($walked as $check) {
+		$report['walked'][$page][$check][$name] = true;
+	}
+}
+
 /** One step of a walk's real input: a click, a move of the pointer, keys, typed text or a drag. */
 function PROBE__Input(array &$h, array $input): void
 {
@@ -671,8 +706,14 @@ function PROBE__Input(array &$h, array $input): void
 function PROBE__Behave(array &$h, string $page, string $url, int $height, array $run, array &$walked): array
 {
 	PROBE__Do($h, 'Inject', $run['behave']);
-	$findings = $page === PROBE_BEHAVE_HOME ? array_map(fn(string $check): string => 'the behaviour check "' . $check . '" finds no target', PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.missing()')) : [];
+	$findings = $page === PROBE_BEHAVE_HOME && $run['checks'] === [] ? array_map(fn(string $check): string => 'the behaviour check "' . $check . '" finds no target', PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.missing()')) : [];
 	$checks = PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.targets()');
+	if ($run['checks'] !== []) {
+		foreach (array_diff($run['checks'], $checks) as $check) {
+			$findings[] = 'no behaviour check "' . $check . '" with a target on the page';
+		}
+		$checks = array_values(array_intersect($checks, $run['checks']));
+	}
 	if ($checks === []) {
 		return $findings;
 	}
@@ -2804,7 +2845,7 @@ function PROBE__Parallel(array $config, array $groups, array $options): int
 		while ($waiting !== [] && ($options['jobs'] === 0 || count($running) < $options['jobs'])) {
 			$group = array_key_first($waiting);
 			$names = array_shift($waiting);
-			$command = [PHP_BINARY, '-d', 'xdebug.mode=off', __FILE__, '--serial', '--sheet=' . $root . '/' . $group, ...($options['named'] ? [] : ['--full']), ...($options['pages'] === [] || $options['own'] !== [] ? [] : ['--pages=' . implode(',', $options['pages'])]), ...($options['share'] === '' ? [] : ['--share=' . $options['share']]), ...array_map(fn(string $name): string => isset($options['own'][$name]) ? $name . '@' . ($options['own'][$name] === '*' ? '*' : implode(',', $options['own'][$name])) : $name, $names)];
+			$command = [PHP_BINARY, '-d', 'xdebug.mode=off', __FILE__, '--serial', '--sheet=' . $root . '/' . $group, ...($options['named'] ? [] : ['--full']), ...($options['pages'] === [] || $options['own'] !== [] ? [] : ['--pages=' . implode(',', $options['pages'])]), ...($options['share'] === '' ? [] : ['--share=' . $options['share']]), ...($options['behave'] === [] ? [] : ['--behave=' . implode(',', $options['behave'])]), ...array_map(fn(string $name): string => isset($options['own'][$name]) ? $name . '@' . ($options['own'][$name] === '*' ? '*' : implode(',', $options['own'][$name])) : $name, $names)];
 			$proc = proc_open($command, [0 => ['file', PROBE_NULL, 'r'], 1 => ['file', $root . '/' . $group . '.log', 'a'], 2 => ['file', $root . '/' . $group . '.log', 'a']], $pipes, PROBE_ROOT);
 			if (!is_resource($proc)) {
 				throw new RuntimeException('cannot start the run of ' . implode(', ', $names));
@@ -2885,7 +2926,7 @@ function PROBE__Config(): array
 function PROBE__Main(array $argv): int
 {
 	$config = PROBE__Config();
-	$options = ['pages' => [], 'sheet' => PROBE_SHEET, 'serial' => false, 'jobs' => 0, 'full' => false, 'base' => '', 'share' => '', 'dry' => false];
+	$options = ['pages' => [], 'sheet' => PROBE_SHEET, 'serial' => false, 'jobs' => 0, 'full' => false, 'base' => '', 'share' => '', 'dry' => false, 'behave' => []];
 	$args = [];
 	foreach (array_slice($argv, 1) as $arg) {
 		match (true) {
@@ -2893,6 +2934,7 @@ function PROBE__Main(array $argv): int
 			str_starts_with($arg, '--sheet=') => $options['sheet'] = substr($arg, strlen('--sheet=')),
 			str_starts_with($arg, '--base=') => $options['base'] = substr($arg, strlen('--base=')),
 			str_starts_with($arg, '--share=') => $options['share'] = substr($arg, strlen('--share=')),
+			str_starts_with($arg, '--behave=') => $options['behave'] = preg_split('~[\s,]+~', substr($arg, strlen('--behave=')), -1, PREG_SPLIT_NO_EMPTY),
 			str_starts_with($arg, '--jobs=') => $options['jobs'] = preg_match('~^--jobs=([1-9]\d*)$~', $arg, $m) === 1 ? (int)$m[1] : -1,
 			$arg === '--serial' => $options['serial'] = true,
 			$arg === '--dry' => $options['dry'] = true,
@@ -2902,6 +2944,10 @@ function PROBE__Main(array $argv): int
 		};
 	}
 	$options['named'] = $args !== [] && !$options['full'];
+	if ($options['behave'] !== []) {
+		// The named checks run on the one page that holds every check's target.
+		$options['pages'] = [PROBE_BEHAVE_HOME];
+	}
 	if ($options['jobs'] < 0) {
 		fwrite(STDERR, '--jobs takes N, the most engines that run at once, 1 or more' . "\n");
 		return 2;
@@ -3007,7 +3053,7 @@ function PROBE__Main(array $argv): int
 		$commit = '';
 	}
 	$report = ['when' => gmdate('Y-m-d H:i') . ' UTC', 'commit' => $commit === '' ? 'no commit' : 'commit ' . $commit, 'widths' => array_keys($config['widths']), 'only' => $config['only'] ?? [], 'whole' => $options['whole'], 'share' => $options['share'] === '' ? [] : array_fill_keys($names, [$options['share']]), 'engines' => [], 'skipped' => [], 'findings' => [], 'guarded' => [], 'slow' => [], 'walked' => [], 'spoken' => [], 'read' => [], 'shots' => [], 'used' => []];
-	$run = ['config' => $config, 'page' => (string)file_get_contents(PROBE_PAGE), 'read' => (string)file_get_contents(PROBE_READ), 'behave' => (string)file_get_contents(PROBE_BEHAVE), 'axe' => PROBE__Axe($config['axe']), 'sheet' => $work];
+	$run = ['config' => $config, 'page' => (string)file_get_contents(PROBE_PAGE), 'read' => (string)file_get_contents(PROBE_READ), 'behave' => (string)file_get_contents(PROBE_BEHAVE), 'axe' => PROBE__Axe($config['axe']), 'sheet' => $work, 'checks' => $options['behave']];
 	[$server, $run['base']] = PROBE__ServerStart($tmp);
 	register_shutdown_function(fn() => is_resource($server) && proc_terminate($server));
 	if (function_exists('pcntl_async_signals')) {

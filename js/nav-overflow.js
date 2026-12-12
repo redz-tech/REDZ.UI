@@ -10,6 +10,7 @@
 // and the button's name says which links they are, in the links' own words. A wrapper added to the page later is taken
 // up as it comes.
 import {locales, text} from './text.js';
+import {focus} from './focus.js';
 
 const state = new WeakMap();
 let made = 0;
@@ -60,7 +61,7 @@ export const itemOf = (link, after = () => {}) => {
 		link.click();
 		after();
 		if (link.getClientRects().length > 0) {
-			link.focus();
+			focus(link);
 		}
 	});
 	return item;
@@ -193,7 +194,7 @@ const update = (wrapper) => {
 		own.menu.replaceChildren(...entriesOf(moved, wrapper));
 		if (focused !== -1) {
 			const items = own.menu.querySelectorAll('[role="menuitem"]');
-			(items[focused] ?? items[items.length - 1])?.focus();
+			focus(items[focused] ?? items[items.length - 1]);
 		}
 	}
 	own.moved = moved;

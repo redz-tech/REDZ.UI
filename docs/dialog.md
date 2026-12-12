@@ -165,6 +165,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 ## Keyboard and accessibility
 
 - `Tab` stays inside an open dialog; `Esc` closes it; the focus goes back to the button that opened it.
+- A dialog opened by a key shows the ring on the part its focus starts on; opened by a tap or a click it shows none, in Safari too, unless that part is a field that takes text - see [the focus ring](index.md#index-focus).
 - The dialog is named by its title through `aria-labelledby`. A question that must be answered is `role="alertdialog"` with its focus on the safe answer.
 - The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.
 - A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.

@@ -5,6 +5,7 @@
 // when the page links it; a bound of today, now or a count of days from today counts in the page's time zone there. The
 // dialog is removed when it closes, and the focus goes back where it was.
 import {text} from './text.js';
+import {focus} from './focus.js';
 
 let made = 0;
 
@@ -50,7 +51,7 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 	const yes = Object.assign(document.createElement('button'), {className: 'btn btn-' + tone, type: 'button', textContent: ok || text('confirm.ok')});
 	const take = () => {
 		if ([...field.querySelectorAll('input')].every((one) => one.reportValidity())) {
-			required && input.value === '' ? input.focus() : dialog.close('ok');
+			required && input.value === '' ? focus(input) : dialog.close('ok');
 		}
 	};
 	no.addEventListener('click', () => dialog.close());
