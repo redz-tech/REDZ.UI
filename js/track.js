@@ -7,7 +7,8 @@
 // tracked forms outside a dialog share one save bar, the page's .save-bar[data-track] or one made at the end of
 // .app-main, which names the changes in the page's words, stays at rest while such a form is in view and, shown, puts
 // its height on the root as --redz-save-bar-height, so a field the keys reach stands above it; Save and Discard are
-// never disabled and say when there is nothing to do, Save takes Control+S and Meta+S. Every save - the bar's, a
+// never disabled and say when there is nothing to do, Save takes Control+S and Meta+S, and says the words of
+// data-track-save while the form that carries it is the only changed one. Every save - the bar's, a
 // question's Save and go, REDZ.ui.track.save() - takes the words left in the chips fields' entries first, and a refused
 // one holds it, then fires the cancelable redz:save on each changed form in turn - {form, changed: [{name, label, was,
 // now}], data, submitter, signal} - and, answered with a promise, what was sent becomes the saved state once it
@@ -561,8 +562,10 @@ const paintBar = (forms, changes) => {
 		}
 		return;
 	}
-	const {host, icon, words, undo} = barOf();
+	const {host, icon, words, undo, save} = barOf();
 	const dirty = forms.filter((form) => changes.get(form).length > 0);
+	// The only changed form may name the Save button's words (data-track-save); else they are the page's.
+	save.lastChild.textContent = (dirty.length === 1 ? dirty[0].getAttribute('data-track-save')?.trim() : '') || text('changes.save');
 	const all = dirty.flatMap((form) => changes.get(form));
 	const refusing = dirty.length > 0 ? refusalWords(forms) : '';
 	let [state, shape, said] = ['clean', 'bi-check2-circle', text('changes.none')];
@@ -1003,7 +1006,8 @@ document.addEventListener('click', (event) => {
 		return;
 	}
 	const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-	if (link === null || link.hasAttribute('download') || link.hasAttribute('commandfor') || link.getAttribute('role') === 'tab' || !['', '_self'].includes(link.target)) {
+	// A link that opens in a layer - an image's viewer, a document's window - leaves no page.
+	if (link === null || link.hasAttribute('download') || link.hasAttribute('commandfor') || link.hasAttribute('data-zoom') || link.hasAttribute('data-document') || link.getAttribute('role') === 'tab' || !['', '_self'].includes(link.target)) {
 		return;
 	}
 	const to = new URL(link.href);

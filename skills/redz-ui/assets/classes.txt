@@ -2696,6 +2696,7 @@ diff
 divide-x
 divide-y
 document
+document-again
 document-count
 document-fit
 document-foot
@@ -2705,6 +2706,8 @@ document-page
 document-pages
 document-paper
 document-print
+document-say
+document-ways
 document-zoom
 dot
 dot-chart-1

@@ -6,7 +6,66 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+The document window made to work in an app added to a phone's Home Screen. What it stands on was measured, not
+assumed: a stand page with one button for each mechanism, walked by a UI test in a web app installed on iOS 18.5, 26.0,
+26.4 and 27.2 simulators, and by the DevTools protocol in Chrome 133 on an Android 16 emulator, in a tab and installed.
+In the installed iOS app a link to a same-origin PDF - plain, with `download`, sent as an attachment, with
+`target="_blank"`, by `window.open` - shows the file with no control at all, on every version; `print()` prints on
+18.5, 26.0 and 26.4 and does nothing, without an event, on 27.2; the share sheet takes files on all of them, a PDF's
+with Print and Save to Files; a sheet opens up to four seconds after a press and is refused from the fifth. On Android
+all of it works, in a tab and installed.
+
+### Added
+- `data-document-pdf` on a document's link names the PDF apart, so that the `href` can be the document's own page -
+  plain HTML the server draws, the pictures in a column and a link back: what a press gets when no script takes it,
+  below the floor too. Without the attribute the `href` is the PDF, as in 0.50.
+- A press at any moment opens the same window: `js/floor.min.js`, first in the head, now holds a plain press on a
+  document's link or an image's `data-zoom` link made before the script that opens it is alive - the link busy, nothing
+  followed - and hands it over the moment the script is there. A script that never comes lets the press go: at
+  DOMContentLoaded when nothing on the page can open the link, else after ten seconds; the link is then followed as a
+  link, except to a file inside an app on an iPhone's or iPad's Home Screen, where the press is dropped. The scripts
+  speak through `Symbol.for('redz-ui.hold')`: `expect(kind)`, `take(kind, open)`.
+- The device's Back closes the document window and leaves the page - a phone's Back button, the swipe from the edge, a
+  browser's arrow. While open the window holds one entry of its own in the history, of the page's address, the page's
+  own state kept beside its mark, and takes it out when it closes another way.
+- A door that fails is said, with a way on: an answer that is not 2xx or not of the door's shape - a sign-in page when
+  the session ended -, or none within twenty seconds, shows "The document could not be loaded.", a button that asks
+  again and, when the `href` is the document's page, a link to it. A page's picture that fails is asked again by
+  itself, twice, and then offers the button under its place.
+- The window says what it has to say under its head, for eight seconds, and to a screen reader. New texts:
+  `document.failed`, `document.retry`, `document.open`, `document.ready`, `document.print.sheet`,
+  `document.print.none`.
+- `data-track-save` on a tracked form names the save bar's Save button while that form is the only changed one (the
+  ERP's rules form, whose save opens a review: "Check and apply").
+- `REDZ.ui.prompt({minlength, maxlength})`, passed to the field (REDZ CMS's order, 2026-12-11): the browser counts
+  `maxlength` in UTF-16 code units.
+- A plain `<button type="button">` in an `app-banner`'s words, with no `btn`, reads as the banner's link - its text
+  color, an underline, no box, a focus ring in the text color - on every tone (REDZ CMS's order, 2026-12-12: a press
+  that leaves no page is a button, not a link in disguise).
+
+### Changed
+- The document window's Share makes a file in the press that asks for it and hands it to the sheet while the press
+  still lives; a file that comes later is kept and said - "The file is ready: press again." - and the next press
+  shares it at once. 0.50 made every file as the menu opened, all pages too; now only the page in view and the PDF are.
+  The text `document.wait` is no longer read: a removal, in a minor release while the version is 0.x.
+- Print is watched: where `print()` starts nothing within two seconds, the PDF goes to the share sheet, whose Print
+  prints it, and the window says "Choose Print in the share sheet."; from then on Print goes there at once, until a
+  print is seen to begin. Without such a sheet the window says to download the PDF.
+- The PDF fetched for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared
+  under the document's name.
+
 ### Fixed
+- The document window's Download ended on a file with no way back in an app on an iPhone's or iPad's Home Screen, and
+  so did the download that followed a share that failed: there Download now hands the PDF, fetched as the window
+  opens, to the share sheet (Save to Files), and a share that fails is said. Its Print did nothing there on iOS 27.2,
+  and in a Safari tab once the page came back from the back-forward cache: see Print above. Checks documentInstalled,
+  documentPrint, documentShare, documentBack, documentHold: red on 0.50.1's scripts in Chrome 159; the window itself
+  walked in the installed web app on the iOS 27.2 simulator - Download and Print open the sheet with Print and Save to
+  Files, a page's picture the sheet with Save Image.
+- A press on a document's link, or an image's, before its script was alive followed the link to the file - in the
+  installed iOS app, a screen with no way back.
+- With a tracked form changed, a press on an image's `data-zoom` link or a document's link asked "Save and go /
+  Discard / Stay" before opening its window, though it leaves no page. Check trackSave: red on 0.50.1's script.
 - A `table-group-divider` line left out a cell of the group above that spans rows to the group's end: under it the
   row's faint 1px line stayed, at 1.26-1.63:1 (the tourism pack's journal on 0.50.1, 2026-12-11: an order of several
   bookings carries its first cells as `rowspan` cells in its first row, and the line broke under them). The line is

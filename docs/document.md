@@ -2,7 +2,7 @@
 
 # Document window
 
-A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme.
+A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme. Each of its actions ends where the device can take it, in an app added to a phone's Home Screen too.
 
 ## A package of the release
 
@@ -15,12 +15,12 @@ The window is linked apart, on the screens that link documents, beside the two f
 
 ## Examples
 
-A link to the PDF carries `data-document`, the address of the server's door that draws its pages, and a `title` that names the window - its words do when it has none. Without the script, or pressed with a modifier key, the link opens the PDF as any link does; with it, the window opens over the page and the page stays where it was. That is the point on a phone: a web app added to the home screen has no browser bar, and a PDF that replaced it would leave no way back.
+A link carries `data-document`, the address of the server's door that draws the pages, and a `title` that names the window - its words do when it has none. Pressed, it opens the window over the page and the page stays where it was. That is the point on a phone: a web app added to the Home Screen has no browser bar, and a PDF that replaced the page would leave no way back.
 
 ```html
 <div class="list-group">
-	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
-	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-part.json" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet-part.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
 	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-none.json" title="Trip sheet - Boat B">Trip sheet, no preview</a><span class="text-muted fs-12">PDF only</span></div>
 </div>
 ```
@@ -38,10 +38,28 @@ The window is in the top layer: opened from a dialog, it covers the dialog, and 
 	</div>
 	<div class="dialog-body vstack gap-12">
 		<p>Eight pick-ups, fifteen guests, back at Pier 2 by 17:00.</p>
-		<p><a href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> The trip sheet</a></p>
+		<p><a href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> The trip sheet</a></p>
 	</div>
 </dialog>
 ```
+
+## The link's three addresses
+
+All three are of the page's own origin; a link of another origin, or one pressed with a modifier key, is left to the browser.
+
+```html
+<a href="documents/trip-12" data-document="documents/trip-12/pages" data-document-pdf="documents/trip-12.pdf" title="Trip sheet - Boat B">Trip sheet</a>
+```
+
+| Attribute | What it names |
+| --- | --- |
+| `href` | Where the link leads without the library's script: the document's own page - plain HTML the server draws, the pages' pictures in a column and a link back. It is what a search engine, a script that failed to load and a browser below the floor get. Never give it `target="_blank"`. |
+| `data-document` | The door that draws the pages, below. Empty when the server draws none: the window then shows no preview and still shares, downloads and prints the PDF. |
+| `data-document-pdf` | The PDF's address. Without it the `href` is taken as the PDF - the shape of 0.50, which still works, but leads a press that no script takes to the file itself: in an app on an iPhone's Home Screen that is a screen with no way back. |
+
+### A press at any moment
+
+A link on the screen can be pressed before the script that opens it is alive - on a slow network, seconds before. `js/floor.min.js`, [first in the head](index.md#index-browsers), holds such a press: the link turns busy, nothing is followed, and the window opens the moment its script is there - the same window as a press a minute later. It holds a press on an image's [`data-zoom`](viewer.md) link the same way. A script that never comes lets the press go after ten seconds, and the link is followed as a link - except to a file inside an app on an iPhone's or iPad's Home Screen, where the press is dropped.
 
 ## The door
 
@@ -57,17 +75,23 @@ The library draws no PDF: the server does, once, into pictures - a door of its o
 | `pages` | The pages drawn, in order: `src` - the picture's address, relative to the door's -, `width` and `height` in pixels. A wider page prints on a landscape sheet. |
 | `total` | Optional: how many pages the document has, when the door drew fewer - a long one cut short to spare the server. The window says how many it shows, and offers the PDF. |
 
-An empty `pages`, an answer that is not 2xx or not of this shape, a door of another origin, or an empty `data-document` show that no preview can be had: the window still downloads and shares the PDF. A link whose `href` is of another origin is left to the browser.
+An empty `pages` or an empty `data-document` show that no preview can be had: the window says so, and still downloads and shares the PDF. An answer that is not 2xx or not of this shape - a sign-in page, when the session ended -, or none within twenty seconds, is said as a failure, with a button that asks the door again and, when the `href` is the document's page, a link to it. A page's picture that fails to come is asked again by itself, twice, and then offers the same button under its place.
 
 ## Share, Download, Print
 
-- **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The files are made while the menu opens, from the pictures on the screen and one GET of the link's `href`, so the press that shares hands them to the device's share sheet at once: Safari refuses a sheet that waits for a download. A press on a file still being made says so, and the next press shares it. Where the device shares no files - Firefox and Chrome on a computer without the sheet, an app's web view - the files download.
-- **Download** is a link to the PDF with `download` and its name.
-- **Print** prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. Printing the PDF itself fails on phones and in some browsers on a computer; the pictures print everywhere.
+Each action ends where the device can take it. The window asks no library and no plug-in: it uses the device's share sheet, its downloads and its printing, and falls from one to the next by what the device answers.
+
+- **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download.
+- **Download** is a link to the PDF with `download` and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press.
+- **Print** prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.
+
+The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared under the document's name.
 
 ## Keyboard and accessibility
 
 - The window is a modal dialog named by its title: the focus starts on the pages, `Tab` stays inside, `Escape` and Close close it, and the focus goes back to the link - ringed when a key opened or closed the window, not a tap or a click.
+- The device's Back closes the window and leaves the page: a phone's Back button, the swipe from the edge, a browser's arrow. While open, the window holds one entry of its own in the history, of the page's address, and takes it out when it closes another way.
+- What the window has to say - a file ready for one more press, a print that goes through the sheet, a failure - stands under its head for a few seconds and is read to a screen reader.
 - The pages scroll by the arrow keys; `+` and `-` zoom, `0` fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.
 - Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.
 
@@ -81,5 +105,7 @@ The library has no words of its own; it reads these from the page's island `#red
 | `document.zoom`, `document.zoom_out`, `document.zoom_in`, `document.fit` | The zoom's group and buttons; the fit's words follow its percent, hidden | Zoom, Zoom out, Zoom in, fit to width |
 | `document.pages`, `document.page` | The column of pages; a page's name and the head's count, `{position}` and `{count}` | Pages, Page {position} of {count} |
 | `document.loading`, `document.none`, `document.partial` | While the door answers; no preview; fewer pages drawn, `{count}` and `{total}` | Loading the pages…, No preview of this document: download it, or share it as a PDF., {count} of {total} pages are shown here: the PDF holds them all. |
+| `document.failed`, `document.retry`, `document.open` | A door, a picture or a file that did not come; the button that asks again; the link to the document's page | The document could not be loaded., Try again, Open the document's page |
 | `document.share.page`, `document.share.pages`, `document.share.pdf` | The share menu; `document.share.pages` is a count | This page as a picture, All {count} pages as pictures, The whole PDF |
-| `document.wait`, `downloaded` | A file still being made; a file downloaded, `{name}` | The file is still being made: press again in a moment., Downloaded {name} |
+| `document.ready`, `downloaded` | A file that came after its press ended; a file downloaded, `{name}` | The file is ready: press again., Downloaded {name} |
+| `document.print.sheet`, `document.print.none` | Printing goes through the share sheet; no printing and no sheet here | Choose Print in the share sheet., Printing does not start in this browser: download the PDF and print it. |

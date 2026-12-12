@@ -3,7 +3,7 @@
 // set, in the page's order: the arrow keys (mirrored right to left) and the viewer's buttons step through it, wrapping,
 // and the count says where it is - the page's texts viewer.prev, viewer.next and viewer.count, close for its ×. The
 // caption is the link's title, or its image's alt; Escape, × and a click beside the image close it, and the focus goes
-// back to the link.
+// back to the link. A press made before this script is alive is held from the head (js/hold-head.js) and opens here.
 import {text} from './text.js';
 
 let viewer = null;
@@ -68,12 +68,8 @@ const show = (place) => {
 /** Steps through the set. */
 const step = (by) => show(at + by);
 
-document.addEventListener('click', (event) => {
-	const link = event.target instanceof Element ? event.target.closest('a[data-zoom][href]') : null;
-	if (link === null || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-		return;
-	}
-	event.preventDefault();
+/** Opens the viewer on the link's image, among its set. */
+const open = (link) => {
 	if (viewer === null) {
 		make();
 	}
@@ -83,4 +79,15 @@ document.addEventListener('click', (event) => {
 	if (!viewer.open) {
 		viewer.showModal();
 	}
+};
+
+document.addEventListener('click', (event) => {
+	const link = event.target instanceof Element ? event.target.closest('a[data-zoom][href]') : null;
+	if (link === null || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+		return;
+	}
+	event.preventDefault();
+	open(link);
 });
+// A press made before this script was alive, held by js/hold-head.js, opens now.
+globalThis[Symbol.for('redz-ui.hold')]?.take('zoom', open);

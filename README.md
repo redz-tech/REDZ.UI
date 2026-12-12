@@ -242,10 +242,14 @@ Seven more packages, linked on the screens that show them, listed in the passpor
   invoice, shown whole on a tray (`frame` around a same-origin `iframe`): `data-width` pixels wide or `fill`, as tall as
   the document as it loads and grows, scaled down where the room is narrower; a btn-group of radios switches its width.
 - `css/redz-ui-document.min.css` and the module `js/redz-ui-document.min.js` - a PDF opened over the page, never in
-  place of it: a link to it with `data-document`, the address of the server's door that answers its pages as pictures
-  (`{name, pages: [{src, width, height}], total}`). The pages in a column, zoomed by buttons and fingers; Share hands
-  the page in view or all pages as pictures, or the PDF, to the device's share sheet, and downloads them where it has
-  none; Print prints the pictures. The window GETs only what the link declares, of the same origin.
+  place of it: a link with `data-document`, the address of the server's door that answers its pages as pictures
+  (`{name, pages: [{src, width, height}], total}`), and `data-document-pdf`, the PDF's address, its `href` the
+  document's own page. The pages in a column, zoomed by buttons and fingers; Share hands the page in view or all pages
+  as pictures, or the PDF, to the device's share sheet, and downloads them where it has none; Download and Print end
+  where the device can take them - through the share sheet in an app on an iPhone's Home Screen, where a link to a file
+  has no way back and `print()` may do nothing; the device's Back closes the window. A press made before the script is
+  alive is held from the head (`js/hold-head.js`, in `js/floor.min.js`) and opens the same window. The window GETs
+  only what the link declares, of the same origin.
 - `css/redz-ui-media.min.css` - a folder of images as tiles or rows (`media-grid`, `media-tile`); its view switch is
   `--view` and its reordering `data-reorder`, both in the main script.
 - the module `js/redz-ui-qr.min.js` - draws the QR code of a text into a `qr` tile as one SVG path: `data-qr` in the

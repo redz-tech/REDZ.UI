@@ -2657,7 +2657,46 @@ window.REDZ_BEHAVE = (() => {
 			addEventListener('click', watch, {once: true});
 			whole.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}));
 			if (followed !== true || win.open) {
-				out.push('a click with Control does not open the PDF as a link does');
+				out.push('a click with Control is not left to the browser, as a link\'s is');
+			}
+			const leads = [whole.getAttribute('href'), whole.dataset.documentPdf, none.getAttribute('href'), none.dataset.documentPdf];
+			if (say(leads) !== say(['img/trip-sheet.html', 'img/trip-sheet.pdf', 'img/trip-sheet.pdf', undefined])) {
+				out.push('the first link and the one without a preview lead to ' + say(leads) + ' (href, data-document-pdf of each)');
+			}
+			// A door that answers a sign-in page is said, with a button that asks again and a link to the document's page;
+			// asked again, it draws. A picture that fails is asked again by itself, twice, then offers the button.
+			const fetching = window.fetch;
+			const erring = console.error;
+			let lost = true;
+			window.fetch = (url, options) => (lost && String(url).endsWith('trip-sheet.json') ? Promise.resolve(new Response('<!doctype html><title>Sign in</title>', {headers: {'Content-Type': 'text/html'}})) : fetching(url, options));
+			console.error = () => {};
+			try {
+				whole.click();
+				await until(() => $('.document-ways', win) !== null, 4000);
+				const failed = [$('.document-note p', win)?.textContent, $$('.document-ways > *', win).map((one) => one.textContent), $('.document-ways a', win)?.getAttribute('href').split('/').pop(), box.hasAttribute('aria-busy'), shown('.document-foot a[download]')];
+				lost = false;
+				$('.document-ways button', win)?.click();
+				await until(() => $$('.document-page', win).length === 3, 4000);
+				if (say(failed) !== say(['The document could not be loaded.', ['Try again', 'Open the document\'s page'], 'trip-sheet.html', false, true]) || $$('.document-page', win).length !== 3) {
+					out.push('a door that answers a sign-in page shows ' + say(failed) + ' (words, ways, the page, busy, download), and asked again draws ' + $$('.document-page', win).length + ' pages');
+				}
+				const last = $$('.document-page', win).at(-1);
+				const sources = [];
+				new MutationObserver(() => sources.push(1)).observe(last, {attributes: true, attributeFilter: ['src']});
+				last.dispatchEvent(new Event('error'));
+				last.dispatchEvent(new Event('error'));
+				const early = $('.document-again', win) === null;
+				last.dispatchEvent(new Event('error'));
+				const offered = $('.document-again', win)?.textContent;
+				$('.document-again', win)?.click();
+				await settled();
+				if (!early || offered !== 'Try again' || $('.document-again', win) !== null || sources.length < 1) {
+					out.push('a picture that fails offers its button early: ' + !early + ', then "' + offered + '", which stays after a press: ' + ($('.document-again', win) !== null) + ', the picture asked again ' + sources.length + ' times');
+				}
+			} finally {
+				window.fetch = fetching;
+				console.error = erring;
+				await shut(whole);
 			}
 			const trip = $('#document-dialog-trip');
 			trip.showModal();
@@ -2671,89 +2710,231 @@ window.REDZ_BEHAVE = (() => {
 				out.push('opened from a dialog the window, the dialog and the window on top are ' + say(above) + ', then closed back to the link with the dialog open ' + say(left));
 			}
 		}]},
-		// The share menu: the page in view, all pages, the PDF; where the device shares files each press hands them to the
-		// sheet within the press - a file still being made is said and taken by the next press -, elsewhere they download.
+		// Share: a press makes its files and hands them to the device's sheet within the press; a file that comes after the
+		// press ended is kept and said, and one more press shares it at once; without a sheet the files download; an answer
+		// that is not a PDF is said, not shared.
 		documentShare: {target: '#document-links', steps: [async (out) => {
 			const link = $('#document-links a[data-document]');
 			const shared = [];
 			const saved = [];
 			let sheet = true;
-			let hold = false;
-			// Where the engine writes no canvas (CI's Safari on this page) the pictures are never asked for: the sheet takes
-			// only the PDF, and no picture is pressed.
+			let active = true;
+			let holding = false;
+			let held = null;
+			let fake = false;
+			// Where the engine writes no canvas (CI's Safari on this page) no picture is pressed.
 			const pictures = await readable;
 			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
 			const fetching = window.fetch;
 			const clicking = HTMLAnchorElement.prototype.click;
+			const erring = console.error;
 			define('share', (data) => {
 				shared.push(data.files.map((file) => file.name + ' ' + file.type));
 				return Promise.resolve();
 			});
 			define('canShare', (data) => sheet && data.files.length > 0 && (pictures || data.files.every((file) => file.type === 'application/pdf')));
-			window.fetch = (url, options) => (hold && String(url).endsWith('.pdf') ? new Promise(() => {}) : fetching(url, options));
+			define('userActivation', {get isActive() {
+				return active;
+			}});
+			window.fetch = (url, options) => {
+				if (!String(url).endsWith('.pdf')) {
+					return fetching(url, options);
+				}
+				if (fake) {
+					return Promise.resolve(new Response('<!doctype html><title>Sign in</title>', {headers: {'Content-Type': 'text/html'}}));
+				}
+				return holding ? new Promise((done) => {
+					held = () => done(fetching(url, options));
+				}) : fetching(url, options);
+			};
 			HTMLAnchorElement.prototype.click = function () {
 				saved.push(this.download);
 			};
+			console.error = () => {};
 			const win = () => $('dialog.document');
-			try {
+			const menu = () => $('#redz-document-menu');
+			const items = () => $$('[role="menuitem"]', menu());
+			const said = () => $('.document-say', win()).textContent;
+			const share = () => $('.document-foot .btn-primary', win());
+			const fresh = async () => {
+				win()?.close();
+				await wait(60);
 				link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
 				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
-				const share = $('.document-foot .btn-primary', win());
-				const menu = $('#redz-document-menu');
-				const items = () => $$('[role="menuitem"]', menu);
-				hold = true;
-				share.click();
-				await until(() => menu.matches(':popover-open') && !items()[0].hasAttribute('aria-busy'), 4000);
+			};
+			const offer = async () => {
+				share().click();
+				await until(() => menu().matches(':popover-open'), 2000);
+			};
+			try {
+				await fresh();
+				holding = true;
+				await offer();
 				const words = items().map((item) => item.textContent);
 				items()[2].click();
-				const early = [shared.length, items()[2].getAttribute('aria-busy'), menu.matches(':popover-open')];
-				menu.hidePopover();
-				hold = false;
-				share.click();
-				await until(() => menu.matches(':popover-open') && items().every((item) => !item.hasAttribute('aria-busy')), 4000);
-				for (const item of pictures ? items() : items().slice(2)) {
-					const before = shared.length;
-					item.click();
-					if (shared.length !== before + 1) {
-						out.push('a press of "' + item.textContent + '" did not reach the share sheet within the press');
+				await settled();
+				const early = [shared.length, share().getAttribute('aria-busy'), menu().matches(':popover-open')];
+				held?.();
+				await until(() => shared.length === 1, 3000);
+				const came = [shared.length, share().hasAttribute('aria-busy'), said()];
+				if (say(words) !== say(['This page as a picture', 'All 3 pages as pictures', 'The whole PDF']) || say(early) !== say([0, 'true', false]) || say(came) !== say([1, false, ''])) {
+					out.push('the share menu says ' + say(words) + '; a press on a PDF still coming leaves ' + say(early) + ' (shared, the button busy, the menu open), and when it comes within the press ' + say(came) + ' (shared, busy, said)');
+				}
+				// The PDF comes after the press ended: kept and said; the next press shares it at once.
+				await fresh();
+				held = null;
+				await offer();
+				items()[2].click();
+				active = false;
+				await until(() => held !== null, 2000);
+				held();
+				await until(() => said() !== '', 3000);
+				const late = [shared.length, said()];
+				active = true;
+				await offer();
+				items()[2].click();
+				await until(() => shared.length === 2, 1000);
+				if (say(late) !== say([1, 'The file is ready: press again.']) || shared.length !== 2) {
+					out.push('a PDF that comes after its press ended gives ' + say(late) + ' (shared, said), and the next press shares ' + (shared.length - 1) + ' more');
+				}
+				holding = false;
+				if (pictures) {
+					for (const at of [0, 1]) {
+						const before = shared.length;
+						await offer();
+						items()[at].click();
+						await until(() => shared.length === before + 1, 4000);
 					}
 				}
-				const want = [...(pictures ? [['trip-sheet-boat-b-1.png image/png'], ['trip-sheet-boat-b-1.png image/png', 'trip-sheet-boat-b-2.png image/png', 'trip-sheet-boat-b-3.png image/png']] : []), ['trip-sheet-boat-b.pdf application/pdf']];
-				if (say(words) !== say(['This page as a picture', 'All 3 pages as pictures', 'The whole PDF']) || say(early) !== say([0, 'true', true]) || say(shared) !== say(want)) {
-					out.push('the share menu says ' + say(words) + ', a press on a PDF still coming shares ' + say(early) + ' (shared, busy, open), and the presses share ' + say(shared));
+				const want = [['trip-sheet-boat-b.pdf application/pdf'], ['trip-sheet-boat-b.pdf application/pdf'], ...(pictures ? [['trip-sheet-boat-b-1.png image/png'], ['trip-sheet-boat-b-1.png image/png', 'trip-sheet-boat-b-2.png image/png', 'trip-sheet-boat-b-3.png image/png']] : [])];
+				if (say(shared) !== say(want)) {
+					out.push('the presses share ' + say(shared) + ', not ' + say(want));
 				}
 				sheet = false;
-				menu.hidePopover();
-				share.click();
-				await until(() => menu.matches(':popover-open'), 2000);
+				await offer();
 				items()[2].click();
 				if (pictures) {
+					await offer();
 					items()[0].click();
-					await until(() => saved.length === 2, 3000);
 				}
+				await until(() => saved.length === (pictures ? 2 : 1), 3000);
 				if (say(saved.toSorted()) !== say(pictures ? ['trip-sheet-boat-b-1.png', 'trip-sheet-boat-b.pdf'] : ['trip-sheet-boat-b.pdf'])) {
 					out.push('where the device shares no files the presses download ' + say(saved));
+				}
+				sheet = true;
+				fake = true;
+				await fresh();
+				const before = shared.length;
+				await offer();
+				items()[2].click();
+				await until(() => said() !== '', 3000);
+				if (said() !== 'The document could not be loaded.' || shared.length !== before) {
+					out.push('a sign-in page answered in place of the PDF says "' + said() + '" and shares ' + (shared.length - before) + ' files');
 				}
 			} finally {
 				delete navigator.share;
 				delete navigator.canShare;
+				delete navigator.userActivation;
 				window.fetch = fetching;
 				HTMLAnchorElement.prototype.click = clicking;
-				$('#redz-document-menu')?.hidePopover();
+				console.error = erring;
+				menu()?.matches(':popover-open') && menu().hidePopover();
 				win()?.close();
 			}
 		}]},
-		// Print: the window's Print waits for every picture, then prints; the paper holds the pages in the page's flow, a
-		// wide one marked, and goes after printing.
+		// In an app added to the Home Screen of an iPhone or iPad a link to a file shows it with no way back: Download hands
+		// the PDF, fetched as the window opens, to the sheet; a sheet that fails is said, and nothing downloads.
+		documentInstalled: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document]');
+			const shared = [];
+			const saved = [];
+			const asked = [];
+			let fails = false;
+			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
+			const fetching = window.fetch;
+			const clicking = HTMLAnchorElement.prototype.click;
+			const erring = console.error;
+			define('share', (data) => {
+				shared.push(data.files.map((file) => file.name + ' ' + file.type));
+				return fails ? Promise.reject(new Error('the sheet failed')) : Promise.resolve();
+			});
+			define('canShare', (data) => data.files.length > 0);
+			define('userActivation', {isActive: true});
+			define('standalone', true);
+			define('maxTouchPoints', 5);
+			window.fetch = (url, options) => {
+				String(url).endsWith('.pdf') && asked.push(1);
+				return fetching(url, options);
+			};
+			HTMLAnchorElement.prototype.click = function () {
+				saved.push(this.download);
+			};
+			console.error = () => {};
+			const win = () => $('dialog.document');
+			const press = () => {
+				const event = new MouseEvent('click', {bubbles: true, cancelable: true});
+				addEventListener('click', (one) => one.preventDefault(), {once: true});
+				const taken = !$('.document-foot a[download]', win()).dispatchEvent(event);
+				return taken;
+			};
+			try {
+				link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+				const early = asked.length;
+				press();
+				await until(() => shared.length === 1, 3000);
+				fails = true;
+				press();
+				await until(() => $('.document-say', win()).textContent !== '', 3000);
+				const failed = [$('.document-say', win()).textContent, saved.length];
+				if (early !== 1 || say(shared[0]) !== say(['trip-sheet-boat-b.pdf application/pdf']) || say(failed) !== say(['The document could not be loaded.', 0])) {
+					out.push('in an installed app the window fetched the PDF ' + early + ' times as it opened, Download shared ' + say(shared[0]) + ', and a sheet that fails gives ' + say(failed) + ' (said, downloads)');
+				}
+				delete navigator.standalone;
+				let own = null;
+				addEventListener('click', (event) => {
+					own = event.defaultPrevented;
+					event.preventDefault();
+				}, {once: true});
+				$('.document-foot a[download]', win()).dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+				if (own !== false) {
+					out.push('outside an installed app Download is not left a link with download');
+				}
+			} finally {
+				for (const name of ['share', 'canShare', 'userActivation', 'standalone', 'maxTouchPoints']) {
+					delete navigator[name];
+				}
+				window.fetch = fetching;
+				HTMLAnchorElement.prototype.click = clicking;
+				console.error = erring;
+				win()?.close();
+			}
+		}]},
+		// Print: the window's Print waits for every picture, prints within the press and watches that printing began; the
+		// paper holds the pages in the page's flow, a wide one marked, and goes after printing. A print() that starts
+		// nothing sends the PDF to the sheet and says so, at once from then on; without a sheet that is said.
 		documentPrint: {target: '#document-links', steps: [async (out) => {
 			const link = $('#document-links a[data-document]');
 			const printing = window.print;
+			const shared = [];
+			let sheet = true;
+			let silent = false;
 			let printed = 0;
 			let state = [];
+			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
+			define('share', (data) => {
+				shared.push(data.files.map((file) => file.name));
+				return Promise.resolve();
+			});
+			define('canShare', (data) => sheet && data.files.length > 0);
+			define('userActivation', {isActive: true});
 			window.print = () => {
 				printed += 1;
+				if (silent) {
+					return;
+				}
 				const win = $('dialog.document');
-				state = [win?.open, $$('.document-page', win ?? document.body).length, $$('dialog.document').length, $('.document-pages', win ?? document.body)?.textContent];
+				state = [win?.open, $$('.document-page', win ?? document.body).length, $$('dialog.document').length];
 				dispatchEvent(new Event('beforeprint'));
 				state.push($$('.document-paper').length);
 			};
@@ -2766,18 +2947,173 @@ window.REDZ_BEHAVE = (() => {
 				link.click();
 				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
 				const win = $('dialog.document');
+				const said = () => $('.document-say', win).textContent;
 				$('.document-print', win).click();
 				await until(() => printed > 0, 4000);
 				const paper = $('body > .document-paper');
 				const seen = [printed, $$('img', paper ?? document.createElement('div')).map((image) => (image.hasAttribute('data-wide') ? 'wide' : 'tall') + ' ' + image.getAttribute('src').split('/').pop())];
 				dispatchEvent(new Event('afterprint'));
 				seen.push($('.document-paper') === null);
-				win.close();
-				if (say(seen) !== say([1, ['wide trip-sheet-1.png', 'wide trip-sheet-2.png', 'tall trip-sheet-3.png'], true])) {
-					out.push('Print gives ' + say(seen) + ' (prints, the paper, gone after); at the print the window was open, its pages, the windows, the papers: ' + say(state));
+				await wait(2300);
+				seen.push(shared.length, said());
+				if (say(seen) !== say([1, ['wide trip-sheet-1.png', 'wide trip-sheet-2.png', 'tall trip-sheet-3.png'], true, 0, ''])) {
+					out.push('Print gives ' + say(seen) + ' (prints, the paper, gone after, shared, said); at the print the window was open, its pages, the windows, the papers: ' + say(state));
 				}
+				silent = true;
+				$('.document-print', win).click();
+				await until(() => shared.length === 1, 5000);
+				const dead = [printed, shared[0], said()];
+				$('.document-print', win).click();
+				await until(() => shared.length === 2, 2000);
+				const next = [printed, shared.length];
+				sheet = false;
+				$('.document-print', win).click();
+				await settled();
+				const none = said();
+				if (say(dead) !== say([2, ['trip-sheet-boat-b.pdf'], 'Choose Print in the share sheet.']) || say(next) !== say([2, 2]) || none !== 'Printing does not start in this browser: download the PDF and print it.') {
+					out.push('a print() that starts nothing gives ' + say(dead) + ' (prints, shared, said), the next press ' + say(next) + ' (prints, shared), and without a sheet says "' + none + '"');
+				}
+				// A print that begins clears the verdict: the next press prints again.
+				dispatchEvent(new Event('beforeprint'));
+				dispatchEvent(new Event('afterprint'));
+				silent = false;
+				sheet = true;
+				$('.document-print', win).click();
+				await until(() => printed === 3, 3000);
+				dispatchEvent(new Event('afterprint'));
+				if (printed !== 3) {
+					out.push('after a print that began, Print called print() ' + (printed - 2) + ' more times, not 1');
+				}
+				win.close();
 			} finally {
 				window.print = printing;
+				delete navigator.share;
+				delete navigator.canShare;
+				delete navigator.userActivation;
+				document.querySelectorAll('.document-paper').forEach((paper) => paper.remove());
+			}
+		}]},
+		// The device's Back closes the window and leaves the page: while open the window holds one entry of its own in the
+		// history, and takes it out when it closes another way.
+		documentBack: {target: '#document-links', steps: [async (out) => {
+			const link = $('#document-links a[data-document]');
+			const at = location.href;
+			const marked = () => history.state?.['redz-ui.document'] === true;
+			link.click();
+			await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
+			const win = $('dialog.document');
+			const opened = [win.open, marked(), location.href === at];
+			history.back();
+			await until(() => !win.open, 3000);
+			const backed = [win.open, marked(), location.href === at];
+			link.click();
+			await until(() => win.open && marked(), 3000);
+			$('.document-foot > .btn', win).click();
+			await until(() => !win.open && !marked(), 3000);
+			const shut = [win.open, marked(), location.href === at];
+			if (say(opened) !== say([true, true, true]) || say(backed) !== say([false, false, true]) || say(shut) !== say([false, false, true])) {
+				out.push('the window\'s entry in the history: opened ' + say(opened) + ', after Back ' + say(backed) + ', closed by its button ' + say(shut) + ' (open, marked, the page stays)');
+			}
+		}]},
+		// The head script (js/hold-head.js, in js/floor.min.js) holds a plain press on a document's or an image's link made
+		// before the script that opens it is alive - the link busy, nothing followed - and hands it over when that script
+		// takes the kind; a kind nobody expects by DOMContentLoaded, or an expected one after its time, is followed as a
+		// link, except to a raw file in an app on an iPhone's Home Screen. Each case in a frame of its own.
+		documentHold: {target: '#document-links', steps: [async (out) => {
+			const src = $('script[src*="floor.min.js"]')?.src;
+			if (src === undefined) {
+				out.push('the page links no js/floor.min.js to hold a press');
+				return;
+			}
+			const HOLD = Symbol.for('redz-ui.hold');
+			const frames = [];
+			// A page of three links under the head script: its ten-second timers are kept for the check to run.
+			const bench = async (head, close = true) => {
+				const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), {title: 'bench', style: 'position:fixed;inset-block-end:0;inset-inline-end:0;inline-size:320px;block-size:120px;opacity:0;pointer-events:none'}));
+				frames.push(frame);
+				const page = frame.contentDocument;
+				page.open();
+				page.write('<!doctype html><html><head><script>var timers = []; var real = setTimeout; window.setTimeout = function (run, ms) { if (ms === 10000) { timers.push(run); return 0; } return real(run, ms); };' + head + '<\/script><script src="' + src + '"><\/script><script>window.took = window[Symbol.for("redz-ui.hold")] ? "there" : "none";<\/script></head><body><a id="doc" href="#doc" data-document="door">doc</a> <a id="page" href="#page" data-document="door" data-document-pdf="file.pdf">page</a> <a id="zoom" href="#zoom" data-zoom>zoom</a>');
+				await until(() => frame.contentWindow.took !== undefined && page.getElementById('zoom') !== null, 5000);
+				if (close) {
+					page.close();
+					await until(() => page.readyState !== 'loading', 3000);
+					await wait(30);
+				}
+				const inside = frame.contentWindow;
+				const press = (id, more = {detail: 1}) => {
+					const event = new inside.MouseEvent('click', {bubbles: true, cancelable: true, ...more});
+					const link = page.getElementById(id);
+					link.addEventListener('click', (one) => one.preventDefault(), {once: true});
+					// The head script listens on the window, first: the page's own first listener sees what it did.
+					let held = null;
+					page.addEventListener('click', (one) => {
+						held = one.defaultPrevented;
+					}, {once: true, capture: true});
+					link.dispatchEvent(event);
+					return [held, link.getAttribute('aria-busy')];
+				};
+				return {inside, page, press, hash: () => inside.location.hash, expect: (kind) => inside[HOLD].expect(kind), take: (kind, opener) => inside[HOLD].take(kind, opener), fire: () => inside.timers.splice(0).forEach((run) => run())};
+			};
+			try {
+				// Before the page is parsed everything is held; a kind nobody expects by then is followed, and passes after.
+				const a = await bench('', false);
+				const before = a.press('zoom');
+				a.page.close();
+				await until(() => a.hash() === '#zoom', 3000);
+				const dropped = [a.hash(), a.page.getElementById('zoom').getAttribute('aria-busy')];
+				const after = a.press('zoom');
+				if (say(before) !== say([true, 'true']) || say(dropped) !== say(['#zoom', null]) || say(after) !== say([false, null])) {
+					out.push('a press before the page is parsed is held ' + say(before) + ' (prevented, busy); nobody expecting it, it is followed ' + say(dropped) + ' (the address, busy), and a later press passes ' + say(after));
+				}
+				// An expected kind is held after the parse, a modifier's press is not; the script that takes it opens the link.
+				const b = await bench('');
+				b.expect('document');
+				const modified = b.press('doc', {detail: 1, ctrlKey: true});
+				const keyed = b.press('doc', {detail: 0});
+				const opened = [];
+				b.take('document', (link, key) => {
+					opened.push(link.id, key);
+					return true;
+				});
+				const taken = [b.page.getElementById('doc').getAttribute('aria-busy'), b.hash()];
+				const alive = b.press('doc');
+				if (say(modified) !== say([false, null]) || say(keyed) !== say([true, 'true']) || say(opened) !== say(['doc', true]) || say(taken) !== say([null, '']) || say(alive) !== say([false, null])) {
+					out.push('with the script expected, a press with Control is held ' + say(modified) + ', a key\'s press ' + say(keyed) + '; taken, the opener got ' + say(opened) + ' (link, by key), the link is ' + say(taken) + ' (busy, the address), and a press with the script alive is held ' + say(alive));
+				}
+				// The script that never comes: after its time the link is followed, and its later presses pass.
+				const c = await bench('');
+				c.expect('document');
+				const waiting = c.press('doc');
+				c.fire();
+				await until(() => c.hash() === '#doc', 2000);
+				const late = [c.hash(), c.page.getElementById('doc').getAttribute('aria-busy'), c.press('doc')[0]];
+				if (say(waiting) !== say([true, 'true']) || say(late) !== say(['#doc', null, false])) {
+					out.push('a script that never comes: the press is held ' + say(waiting) + ', and after its time ' + say(late) + ' (the address, busy, a later press held)');
+				}
+				// The opener that leaves the link to the browser: followed.
+				const d = await bench('');
+				d.expect('document');
+				d.press('doc');
+				d.take('document', () => false);
+				await until(() => d.hash() === '#doc', 2000);
+				// In an app on an iPhone's Home Screen a raw file is never followed, the document's page is.
+				const e = await bench('Object.defineProperty(navigator, "standalone", {value: true, configurable: true});');
+				e.expect('document');
+				e.press('doc');
+				e.fire();
+				await wait(60);
+				const raw = [e.hash(), e.page.getElementById('doc').getAttribute('aria-busy')];
+				const f = await bench('Object.defineProperty(navigator, "standalone", {value: true, configurable: true});');
+				f.expect('document');
+				f.press('page');
+				f.fire();
+				await until(() => f.hash() === '#page', 2000);
+				if (d.hash() !== '#doc' || say(raw) !== say(['', null]) || f.hash() !== '#page') {
+					out.push('an opener that refuses the link leaves the address "' + d.hash() + '", not "#doc"; in an installed app a raw file\'s link after its time gives ' + say(raw) + ' (the address, busy), and the document page\'s the address "' + f.hash() + '"');
+				}
+			} finally {
+				frames.forEach((frame) => frame.remove());
 			}
 		}]},
 		// The focus the window moves - to the pages as it opens, back to the link as it closes - asks its ring after a key's
@@ -2844,8 +3180,20 @@ window.REDZ_BEHAVE = (() => {
 			input(field, 'Tours 2027');
 			field.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
 			const answer = await Promise.race([asked, wait(500).then(() => 'unanswered')]);
+			const bounded = REDZ.ui.prompt({title: 'Name the key', minlength: 2, maxlength: 64});
+			await wait(100);
+			const lengths = [$('dialog[open] input').getAttribute('minlength'), $('dialog[open] input').maxLength];
+			$('dialog[open] .dialog-footer > .btn:first-child').click();
+			await bounded;
+			if (say(lengths) !== say(['2', 64])) {
+				out.push('a prompt with minlength 2 and maxlength 64 gives its field ' + say(lengths));
+			}
 			const plain = REDZ.ui.prompt({title: 'Plain?'});
 			await wait(100);
+			const free = [$('dialog[open] input').hasAttribute('minlength'), $('dialog[open] input').hasAttribute('maxlength')];
+			if (say(free) !== say([false, false])) {
+				out.push('a prompt without lengths gives its field minlength and maxlength: ' + say(free));
+			}
 			$('dialog[open] .dialog-footer > .btn:first-child').click();
 			if (say(start) !== say([true, 0, 10, 'Name']) || !empty || answer !== 'Tours 2027' || await plain !== null || $('dialog[open]') !== null) {
 				out.push('a prompt starts ' + say(start) + ', ' + (empty ? 'stays' : 'closes') + ' empty though required, answers ' + say(answer) + ', and Cancel does not answer null');
@@ -9288,6 +9636,49 @@ window.REDZ_BEHAVE = (() => {
 				out.push('REDZ.ui.flash lights the field, animates it, says its words and goes in 2 s: ' + say(seen));
 			}
 		}},
+		// A tracked form names the bar's Save words while it is the only changed one; a link that opens in a layer - an
+		// image's, a document's - leaves no page, so it asks nothing while a form is changed.
+		trackSave: {target: '#save-bar-live', steps: [async (out) => {
+			const form = $('#save-bar-form');
+			const bar = $('#save-bar-live .save-bar[data-track]');
+			const save = () => $('[data-track-action="save"]', bar).textContent;
+			const was = form.elements.name.value;
+			const put = async (value) => {
+				form.elements.name.value = value;
+				form.elements.name.dispatchEvent(new Event('input', {bubbles: true}));
+				await wait(120);
+			};
+			const link = Object.assign(document.createElement('a'), {href: new URL('img/lagoon.svg', location.href).href, textContent: 'A picture'});
+			link.dataset.zoom = '';
+			try {
+				form.dataset.trackSave = 'Check and apply';
+				await put(was + ' 2');
+				const named = save();
+				delete form.dataset.trackSave;
+				await put(was + ' 3');
+				const plain = save();
+				form.dataset.trackSave = 'Check and apply';
+				await put(was);
+				const rest = save();
+				if (say([named, plain, rest]) !== say(['Check and apply', 'Save', 'Save'])) {
+					out.push('the bar\'s Save says ' + say([named, plain, rest]) + ' for the only changed form with data-track-save, without it, and with nothing changed');
+				}
+				await put(was + ' 4');
+				$('#save-bar-live').append(link);
+				link.click();
+				await wait(300);
+				const open = $$('dialog[open]').map((dialog) => dialog.className.split(' ')[0]);
+				$('dialog.viewer[open]')?.close();
+				$$('dialog[open]').filter((dialog) => !dialog.id.startsWith('save-bar-')).forEach((dialog) => dialog.close());
+				if (say(open) !== say(['viewer'])) {
+					out.push('with a form changed, a press on an image\'s link opens ' + say(open) + ', not the viewer alone');
+				}
+			} finally {
+				delete form.dataset.trackSave;
+				link.remove();
+				await put(was);
+			}
+		}]},
 		track: {target: '#save-bar-live', steps: [async (out) => {
 			const form = $('#save-bar-form');
 			const bar = $('#save-bar-live .save-bar[data-track]');
@@ -9524,6 +9915,31 @@ window.REDZ_BEHAVE = (() => {
 			}
 			frame.remove();
 		}},
+		// A plain button in a banner's words reads as the banner's link: its color, an underline, no box of its own, the
+		// banner's font, and a focus ring in the text color.
+		bannerButton: {target: '#app-banner-tones', steps: [async (out) => {
+			const link = $('#app-banner-tones .app-banner a');
+			const button = $('#app-banner-tones .app-banner button:not(.btn)');
+			if (link === null || button === null) {
+				out.push('the banners show no link and no plain button to compare');
+				return;
+			}
+			const look = (one) => {
+				const style = getComputedStyle(one);
+				const banner = getComputedStyle(one.closest('.app-banner'));
+				return [style.color === banner.color, style.textDecorationLine, style.backgroundColor, style.borderTopWidth, style.paddingLeft, style.fontSize === banner.fontSize, style.fontWeight === banner.fontWeight, style.textUnderlineOffset === getComputedStyle(link).textUnderlineOffset];
+			};
+			const [as, is] = [look(link), look(button)];
+			button.focus({focusVisible: true});
+			const ring = [getComputedStyle(button).outlineColor === getComputedStyle(button).color, getComputedStyle(button).cursor];
+			button.blur();
+			if (say(is) !== say(as) || say(as) !== say([true, 'underline', 'rgba(0, 0, 0, 0)', '0px', '0px', true, true, true]) || ring[1] !== 'pointer') {
+				out.push('a plain button in a banner reads ' + say(is) + ', its link ' + say(as) + ' (the banner\'s color, the line, background, border, padding, the banner\'s size and weight, the line\'s offset), cursor ' + ring[1]);
+			}
+			if (document.hasFocus() && !ring[0]) {
+				out.push('a focused plain button in a banner does not ring in its text color');
+			}
+		}]},
 		bannerStack: {target: '#app-banner-tones', steps: [async (out) => {
 			// Banners in a grid of the page's own, not the shell's, stand one under another: the shell's banner area is the
 			// shell's alone, and in any other grid it put them all in one cell.

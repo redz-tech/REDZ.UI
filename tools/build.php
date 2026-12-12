@@ -30,7 +30,7 @@ const BUILD_TRACK = [
 	'selectors' => ['form' => 'form[data-track]', 'changed' => '[data-changed]', 'bar' => '.save-bar[data-state]', 'error' => '.invalid-feedback[data-track-error]', 'conflict' => '.alert-warning[data-track-conflict]', 'action' => '[data-track-action]'],
 	'states' => ['clean', 'dirty', 'saving', 'saved', 'error'],
 	'actions' => ['save', 'discard', 'undo', 'keep', 'take'],
-	'attributes' => ['data-track', 'data-track-label', 'data-changed', 'data-secret', 'data-clear', 'data-state', 'data-track-action', 'data-track-error', 'data-track-conflict', 'aria-invalid', 'aria-describedby'],
+	'attributes' => ['data-track', 'data-track-label', 'data-track-save', 'data-changed', 'data-secret', 'data-clear', 'data-state', 'data-track-action', 'data-track-error', 'data-track-conflict', 'aria-invalid', 'aria-describedby'],
 	'events' => ['redz:save', 'redz:saved', 'redz:discard'],
 	'api' => ['refresh', 'baseline', 'reset', 'dirty', 'changed', 'save'],
 	'properties' => ['--redz-save-bar-height'],
@@ -52,8 +52,9 @@ const BUILD_CHIPS = [
 ];
 // What a project links first, as the passport names it, from the version's folder.
 const BUILD_MAIN = ['css' => 'css/redz-ui.min.css', 'js' => 'js/redz-ui.min.js', 'floor' => 'js/floor.min.js'];
-// The plain script js/floor.min.js runs after the floor's tests: the change of pages, opted in before the stylesheets come.
-const BUILD_FLOOR_AFTER = 'js/transition-head.js';
+// The plain scripts js/floor.min.js runs after the floor's tests: the change of pages, opted in before the stylesheets
+// come, and the presses held until the script that opens their window is alive.
+const BUILD_FLOOR_AFTER = ['js/transition-head.js', 'js/hold-head.js'];
 // The editor, a package of its own: its stylesheet, its module, and the marks of the frame it edits in.
 const BUILD_EDITOR = ['css' => 'css/redz-ui-editor.min.css', 'js' => 'js/redz-ui-editor.min.js', 'surface' => 'css/redz-ui-editor-surface.min.css'];
 // The packages a screen links beside the two files when it shows what they draw: a module by js, a classic script that
@@ -382,7 +383,7 @@ function BUILD__FloorJs(): string
 	$tests = json_decode((string)file_get_contents(BUILD_ROOT . '/tools/floor/tests.json'), true, 512, JSON_THROW_ON_ERROR)['tests'];
 	$lines = array_map(fn(array $test): string => "\t\t\t" . $test['test'], $tests);
 	return BUILD_DIST_HEAD . "\n" . MIN__JsSafe("(function () {\n\tvar below = true;\n\ttry {\n\t\tbelow = !(\n" . implode(" &&\n", $lines) . "\n\t\t);\n\t} catch (error) {\n\t\tbelow = true;\n\t}\n"
-		. "\tif (below) {\n\t\tdocument.documentElement.setAttribute('data-floor', 'below');\n\t}\n})();\n" . (string)file_get_contents(BUILD_ROOT . '/' . BUILD_FLOOR_AFTER)) . "\n";
+		. "\tif (below) {\n\t\tdocument.documentElement.setAttribute('data-floor', 'below');\n\t}\n})();\n" . implode('', array_map(static fn(string $file): string => (string)file_get_contents(BUILD_ROOT . '/' . $file), BUILD_FLOOR_AFTER))) . "\n";
 }
 
 /**

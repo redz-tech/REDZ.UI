@@ -14,6 +14,8 @@ let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.fra
 })]).filter((one) => one[2] ?? one[3]);
 
 if (wait.length > 0) {
+	// A press on a package's link made before its script is alive is held from the head (js/hold-head.js): it is on its way.
+	wait.forEach(([name]) => globalThis[Symbol.for('redz-ui.hold')]?.expect(name));
 	const watch = new MutationObserver(() => link());
 	const link = () => {
 		if (document.querySelector(wait.map((one) => one[1]).join()) === null) {

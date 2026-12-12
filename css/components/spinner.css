@@ -19,8 +19,32 @@
 		animation: spinner-grow 0.75s linear infinite;
 	}
 
+	/* A link held while the script that opens its window comes (js/hold-head.js): busy, a turning ring after its words;
+	   a picture's link dims its picture. */
+	a[aria-busy="true"] {
+		cursor: progress;
+	}
+
+	a[aria-busy="true"]:not(.btn, :has(> img))::after {
+		content: "";
+		display: inline-block;
+		inline-size: 0.75em;
+		block-size: 0.75em;
+		margin-inline-start: 0.4em;
+		border: 2px solid currentColor;
+		border-inline-end-color: transparent;
+		border-radius: 50%;
+		vertical-align: -0.05em;
+		animation: spinner-turn 0.7s linear infinite;
+	}
+
+	a[aria-busy="true"] > img {
+		opacity: 0.6;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.spinner-border {
+		.spinner-border,
+		a[aria-busy="true"]:not(.btn, :has(> img))::after {
 			animation-duration: 1.4s;
 		}
 
@@ -33,6 +57,12 @@
 		.spinner-border {
 			forced-color-adjust: none;
 			border-color: CanvasText;
+			border-inline-end-color: transparent;
+		}
+
+		a[aria-busy="true"]:not(.btn, :has(> img))::after {
+			forced-color-adjust: none;
+			border-color: LinkText;
 			border-inline-end-color: transparent;
 		}
 

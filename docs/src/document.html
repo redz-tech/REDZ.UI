@@ -1,6 +1,6 @@
 <header class="vstack gap-8">
 	<h1>Document window</h1>
-	<p class="docs-lead">A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme.</p>
+	<p class="docs-lead">A PDF opened over the page, never in place of it: its pages as pictures in a column, zoomed by buttons and fingers, with Share, Download and Print at its foot - on a phone the whole screen, on a computer a large window, in the page's theme. Each of its actions ends where the device can take it, in an app added to a phone's Home Screen too.</p>
 </header>
 
 <section class="vstack gap-12" aria-labelledby="document-package">
@@ -12,11 +12,11 @@
 
 <section class="vstack gap-16" aria-labelledby="document-examples">
 	<h2 id="document-examples">Examples</h2>
-	<p>A link to the PDF carries <code>data-document</code>, the address of the server's door that draws its pages, and a <code>title</code> that names the window - its words do when it has none. Without the script, or pressed with a modifier key, the link opens the PDF as any link does; with it, the window opens over the page and the page stays where it was. That is the point on a phone: a web app added to the home screen has no browser bar, and a PDF that replaced it would leave no way back.</p>
+	<p>A link carries <code>data-document</code>, the address of the server's door that draws the pages, and a <code>title</code> that names the window - its words do when it has none. Pressed, it opens the window over the page and the page stays where it was. That is the point on a phone: a web app added to the Home Screen has no browser bar, and a PDF that replaced the page would leave no way back.</p>
 	<div class="docs-example" id="document-links">
 		<div class="list-group">
-			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
-			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-part.json" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
+			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, Boat B</a><span class="text-muted fs-12">3 pages</span></div>
+			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.html" data-document="img/trip-sheet-part.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B">Trip sheet, the first pages drawn</a><span class="text-muted fs-12">2 of 3 pages</span></div>
 			<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" data-document="img/trip-sheet-none.json" title="Trip sheet - Boat B">Trip sheet, no preview</a><span class="text-muted fs-12">PDF only</span></div>
 		</div>
 	</div>
@@ -32,10 +32,26 @@
 			</div>
 			<div class="dialog-body vstack gap-12">
 				<p>Eight pick-ups, fifteen guests, back at Pier 2 by 17:00.</p>
-				<p><a href="img/trip-sheet.pdf" data-document="img/trip-sheet.json" title="Trip sheet - Boat B"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> The trip sheet</a></p>
+				<p><a href="img/trip-sheet.html" data-document="img/trip-sheet.json" data-document-pdf="img/trip-sheet.pdf" title="Trip sheet - Boat B"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> The trip sheet</a></p>
 			</div>
 		</dialog>
 	</div>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="document-link">
+	<h2 id="document-link">The link's three addresses</h2>
+	<p>All three are of the page's own origin; a link of another origin, or one pressed with a modifier key, is left to the browser.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;a href="documents/trip-12" data-document="documents/trip-12/pages" data-document-pdf="documents/trip-12.pdf" title="Trip sheet - Boat B"&gt;Trip sheet&lt;/a&gt;</code></pre>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">Attribute</th><th scope="col">What it names</th></tr></thead>
+		<tbody>
+			<tr><td><code>href</code></td><td>Where the link leads without the library's script: the document's own page - plain HTML the server draws, the pages' pictures in a column and a link back. It is what a search engine, a script that failed to load and a browser below the floor get. Never give it <code>target="_blank"</code>.</td></tr>
+			<tr><td><code>data-document</code></td><td>The door that draws the pages, below. Empty when the server draws none: the window then shows no preview and still shares, downloads and prints the PDF.</td></tr>
+			<tr><td><code>data-document-pdf</code></td><td>The PDF's address. Without it the <code>href</code> is taken as the PDF - the shape of 0.50, which still works, but leads a press that no script takes to the file itself: in an app on an iPhone's Home Screen that is a screen with no way back.</td></tr>
+		</tbody>
+	</table>
+	<h3 id="document-early">A press at any moment</h3>
+	<p>A link on the screen can be pressed before the script that opens it is alive - on a slow network, seconds before. <code>js/floor.min.js</code>, <a href="index.html#index-browsers">first in the head</a>, holds such a press: the link turns busy, nothing is followed, and the window opens the moment its script is there - the same window as a press a minute later. It holds a press on an image's <a href="viewer.html"><code>data-zoom</code></a> link the same way. A script that never comes lets the press go after ten seconds, and the link is followed as a link - except to a file inside an app on an iPhone's or iPad's Home Screen, where the press is dropped.</p>
 </section>
 
 <section class="vstack gap-12" aria-labelledby="document-door">
@@ -50,22 +66,26 @@
 			<tr><td><code>total</code></td><td>Optional: how many pages the document has, when the door drew fewer - a long one cut short to spare the server. The window says how many it shows, and offers the PDF.</td></tr>
 		</tbody>
 	</table>
-	<p>An empty <code>pages</code>, an answer that is not 2xx or not of this shape, a door of another origin, or an empty <code>data-document</code> show that no preview can be had: the window still downloads and shares the PDF. A link whose <code>href</code> is of another origin is left to the browser.</p>
+	<p>An empty <code>pages</code> or an empty <code>data-document</code> show that no preview can be had: the window says so, and still downloads and shares the PDF. An answer that is not 2xx or not of this shape - a sign-in page, when the session ended -, or none within twenty seconds, is said as a failure, with a button that asks the door again and, when the <code>href</code> is the document's page, a link to it. A page's picture that fails to come is asked again by itself, twice, and then offers the same button under its place.</p>
 </section>
 
 <section class="vstack gap-12" aria-labelledby="document-foot">
 	<h2 id="document-foot">Share, Download, Print</h2>
+	<p>Each action ends where the device can take it. The window asks no library and no plug-in: it uses the device's share sheet, its downloads and its printing, and falls from one to the next by what the device answers.</p>
 	<ul>
-		<li><strong>Share</strong> opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The files are made while the menu opens, from the pictures on the screen and one GET of the link's <code>href</code>, so the press that shares hands them to the device's share sheet at once: Safari refuses a sheet that waits for a download. A press on a file still being made says so, and the next press shares it. Where the device shares no files - Firefox and Chrome on a computer without the sheet, an app's web view - the files download.</li>
-		<li><strong>Download</strong> is a link to the PDF with <code>download</code> and its name.</li>
-		<li><strong>Print</strong> prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. Printing the PDF itself fails on phones and in some browsers on a computer; the pictures print everywhere.</li>
+		<li><strong>Share</strong> opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download.</li>
+		<li><strong>Download</strong> is a link to the PDF with <code>download</code> and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press.</li>
+		<li><strong>Print</strong> prints the pictures, a page to a sheet, a wide page on a landscape sheet, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.</li>
 	</ul>
+	<p>The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared under the document's name.</p>
 </section>
 
 <section class="vstack gap-12" aria-labelledby="document-access">
 	<h2 id="document-access">Keyboard and accessibility</h2>
 	<ul>
 		<li>The window is a modal dialog named by its title: the focus starts on the pages, <kbd>Tab</kbd> stays inside, <kbd>Escape</kbd> and Close close it, and the focus goes back to the link - ringed when a key opened or closed the window, not a tap or a click.</li>
+		<li>The device's Back closes the window and leaves the page: a phone's Back button, the swipe from the edge, a browser's arrow. While open, the window holds one entry of its own in the history, of the page's address, and takes it out when it closes another way.</li>
+		<li>What the window has to say - a file ready for one more press, a print that goes through the sheet, a failure - stands under its head for a few seconds and is read to a screen reader.</li>
 		<li>The pages scroll by the arrow keys; <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> fits the width again, as the button between the zoom buttons does. Two fingers and a trackpad's pinch zoom where they point. Zoomed past the width, the pages scroll sideways too: a screen that needs it.</li>
 		<li>Each page's picture is named "Page 2 of 3"; the head says which page is most in view. Every button is 44 px and more to press on a phone.</li>
 	</ul>
@@ -81,8 +101,10 @@
 			<tr><td><code>document.zoom</code>, <code>document.zoom_out</code>, <code>document.zoom_in</code>, <code>document.fit</code></td><td>The zoom's group and buttons; the fit's words follow its percent, hidden</td><td>Zoom, Zoom out, Zoom in, fit to width</td></tr>
 			<tr><td><code>document.pages</code>, <code>document.page</code></td><td>The column of pages; a page's name and the head's count, <code>{position}</code> and <code>{count}</code></td><td>Pages, Page {position} of {count}</td></tr>
 			<tr><td><code>document.loading</code>, <code>document.none</code>, <code>document.partial</code></td><td>While the door answers; no preview; fewer pages drawn, <code>{count}</code> and <code>{total}</code></td><td>Loading the pages…, No preview of this document: download it, or share it as a PDF., {count} of {total} pages are shown here: the PDF holds them all.</td></tr>
+			<tr><td><code>document.failed</code>, <code>document.retry</code>, <code>document.open</code></td><td>A door, a picture or a file that did not come; the button that asks again; the link to the document's page</td><td>The document could not be loaded., Try again, Open the document's page</td></tr>
 			<tr><td><code>document.share.page</code>, <code>document.share.pages</code>, <code>document.share.pdf</code></td><td>The share menu; <code>document.share.pages</code> is a count</td><td>This page as a picture, All {count} pages as pictures, The whole PDF</td></tr>
-			<tr><td><code>document.wait</code>, <code>downloaded</code></td><td>A file still being made; a file downloaded, <code>{name}</code></td><td>The file is still being made: press again in a moment., Downloaded {name}</td></tr>
+			<tr><td><code>document.ready</code>, <code>downloaded</code></td><td>A file that came after its press ended; a file downloaded, <code>{name}</code></td><td>The file is ready: press again., Downloaded {name}</td></tr>
+			<tr><td><code>document.print.sheet</code>, <code>document.print.none</code></td><td>Printing goes through the share sheet; no printing and no sheet here</td><td>Choose Print in the share sheet., Printing does not start in this browser: download the PDF and print it.</td></tr>
 		</tbody>
 	</table>
 </section>

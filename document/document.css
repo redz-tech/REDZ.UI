@@ -86,9 +86,32 @@
 		margin: 0;
 	}
 
-	.document-foot .menu-item[aria-busy="true"] {
-		cursor: progress;
-		opacity: 0.6;
+	/* The window's words under its head: a file kept for one more press, a print that goes through the sheet. */
+	.document-say {
+		flex: none;
+		margin: 0;
+		padding: var(--redz-space-8) var(--redz-space-16);
+		border-block-end: 1px solid var(--redz-border);
+		background: var(--redz-info-subtle);
+		font-size: var(--redz-fs-14);
+	}
+
+	.document-say:empty {
+		display: none;
+	}
+
+	/* What a door that gave no pages offers: ask again, the document's own page. */
+	.document-ways {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--redz-space-8);
+	}
+
+	/* The button under a picture that did not come. */
+	.document-again {
+		display: flex;
+		margin: 0 auto var(--redz-space-16);
 	}
 
 	@media (width >= 36rem) {

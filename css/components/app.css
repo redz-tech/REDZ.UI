@@ -259,13 +259,25 @@
 		vertical-align: -0.1875em;
 	}
 
-	/* A link reads as one in the banner's own text color on every tone, its focus ring too. */
-	.app-banner a {
+	/* A link reads as one in the banner's own text color on every tone, its focus ring too; a plain button in the
+	   banner's words - a press that leaves no page - reads as that link. */
+	.app-banner :is(a, button:not(.btn)) {
 		color: inherit;
 		text-decoration-line: underline;
 	}
 
-	.app-banner a:focus-visible {
+	.app-banner button:not(.btn) {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		font: inherit;
+		text-decoration-thickness: from-font;
+		text-underline-offset: 0.15em;
+		appearance: none;
+	}
+
+	.app-banner :is(a, button:not(.btn)):focus-visible {
 		outline-color: currentColor;
 	}
 

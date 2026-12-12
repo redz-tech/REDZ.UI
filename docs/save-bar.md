@@ -141,6 +141,7 @@ A tracked form in a dialog keeps its own button, which takes `Control` `S` when 
 - One field per name: a radio group, checkboxes of one name, a `select multiple` and a combobox's list each count once. A checkbox or a switch after a hidden field of its name - `<input type="hidden" name="shown" value="0">`, sent while the box is unchecked - is one checkbox field: its value is the box's, or the hidden one's while unchecked, and its change and its refusal show on the box's row. A disabled field is compared too, by its value. Words typed in a chips field's entry and not yet taken are a change of that field.
 - The saved state is read one task after `DOMContentLoaded` - after the page's own scripts, so a field a script formats at load is already in it - and one task after a tracked form lands later. A value typed back to the saved one is no change; a field added or removed since is one.
 - `data-track="off"` on a control or a fieldset leaves it out. Hidden fields are compared but never marked. A field's words in the bar are its `data-track-label`, else its label, its group's legend or its combobox's label.
+- `data-track-save` on a form names the bar's Save button while that form is the only changed one - "Check and apply" for a form whose save opens a review -; with two changed forms, or none, the button says the page's `changes.save` again.
 - A value set by code: `REDZ.ui.track.refresh(form)` draws the change, `REDZ.ui.track.baseline(form)` takes what the form holds as saved - a dialog refilled for another record.
 
 ## Saving
@@ -162,7 +163,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 ## Discarding and leaving
 
 - Discard puts the saved values back, each with `input` and `change` so whatever a field drives follows, empties the chips fields' entries, fires `redz:discard` on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.
-- While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. The browser's own question guards the rest, and only while something is changed.
+- While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's `data-zoom`, a document's `data-document` - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.
 - An `input type="password"` with `data-secret` keeps the stored value while it is empty. A button with `command="--clear"` for it and `data-clear` clears it: the field is disabled and emptied, `aria-pressed="true"`, and the form sends the name `data-clear` gives as `1`.
 
 ## For a page's probes
@@ -176,7 +177,7 @@ The bar's height in pixels stands in `--redz-save-bar-height` on the root while 
 | Selectors | `form[data-track]`, `[data-changed]`, `.save-bar[data-state]`, `.invalid-feedback[data-track-error]`, `.alert-warning[data-track-conflict]`, `[data-track-action]` |
 | The bar's states | `clean`, `dirty`, `saving`, `saved`, `error` |
 | Actions | `save`, `discard`, `undo`, `keep`, `take` |
-| Attributes | `data-track`, `data-track-label`, `data-changed`, `data-secret`, `data-clear`, `data-state`, `data-track-action`, `data-track-error`, `data-track-conflict`, `aria-invalid`, `aria-describedby` |
+| Attributes | `data-track`, `data-track-label`, `data-track-save`, `data-changed`, `data-secret`, `data-clear`, `data-state`, `data-track-action`, `data-track-error`, `data-track-conflict`, `aria-invalid`, `aria-describedby` |
 | Events | `redz:save`, `redz:saved`, `redz:discard` |
 | `REDZ.ui.track` | `refresh`, `baseline`, `reset`, `dirty`, `changed`, `save` |
 | Custom property | `--redz-save-bar-height` |

@@ -1,15 +1,15 @@
 // REDZ.UI, prompt: REDZ.ui.prompt() asks for one value in a modal dialog and answers it, or null - Escape and the cancel
 // button answer null. The field takes the focus with its text selected; Enter answers once the field is valid - its
-// required, pattern and type held by the browser's own checks; the buttons' words come from the caller or the page's
-// texts. A time is asked in the library's time input, a date or a day and its time in the calendar package's date-input
+// required, pattern, type, minlength and maxlength held by the browser's own checks; the buttons' words come from the
+// caller or the page's texts. A time is asked in the library's time input, a date or a day and its time in the calendar package's date-input
 // when the page links it; a bound of today, now or a count of days from today counts in the page's time zone there. The
 // dialog is removed when it closes, and the focus goes back where it was.
 import {text} from './text.js';
 
 let made = 0;
 
-/** Asks: {title, text, label, value, placeholder, type, inputmode, pattern, min, max, required, ok, cancel, tone}; a promise of the value or null. */
-export const prompt = ({title = '', text: detail = '', label = '', value = '', placeholder = '', type = 'text', inputmode = '', pattern = '', min = '', max = '', required = false, ok = '', cancel = '', tone = 'primary'} = {}) => new Promise((answer) => {
+/** Asks: {title, text, label, value, placeholder, type, inputmode, pattern, minlength, maxlength, min, max, required, ok, cancel, tone}; a promise of the value or null. */
+export const prompt = ({title = '', text: detail = '', label = '', value = '', placeholder = '', type = 'text', inputmode = '', pattern = '', minlength = '', maxlength = '', min = '', max = '', required = false, ok = '', cancel = '', tone = 'primary'} = {}) => new Promise((answer) => {
 	const id = 'redz-prompt-' + ++made;
 	const dialog = Object.assign(document.createElement('dialog'), {className: 'dialog dialog-sm'});
 	dialog.setAttribute('aria-labelledby', id + '-title');
@@ -32,6 +32,11 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 	const box = kind === undefined ? input : Object.assign(document.createElement('div'), {className: kind});
 	if (box !== input) {
 		box.append(input);
+	}
+	for (const [name, length] of [['minlength', minlength], ['maxlength', maxlength]]) {
+		if (length !== '') {
+			input.setAttribute(name, String(length));
+		}
 	}
 	for (const [name, bound] of [['min', min], ['max', max]]) {
 		if (bound !== '') {
