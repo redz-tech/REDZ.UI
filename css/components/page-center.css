@@ -65,4 +65,10 @@
 		display: flex;
 		gap: var(--redz-space-8);
 	}
+
+	@media print {
+		.page-center {
+			min-block-size: 0;
+		}
+	}
 }

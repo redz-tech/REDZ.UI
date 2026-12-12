@@ -13,6 +13,13 @@
 		overflow-x: clip;
 	}
 
+	/* On paper the page is as tall as what it holds: Safari's print reads the window's height for 100dvh. */
+	@media print {
+		body {
+			min-block-size: 0;
+		}
+	}
+
 	h1,
 	h2,
 	h3,

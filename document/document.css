@@ -169,10 +169,17 @@
 		display: none;
 	}
 
-	/* The paper: the pages alone, a page to a sheet, a wide one on a landscape sheet. */
+	/* The paper: the pages alone, a page to a sheet, a wide one on a landscape sheet. A picture is at most as tall as
+	   the page area by a chain of percentages: Safari's print gives viewport units the window's height. */
 	@media print {
 		html:has(> body > .document-paper) {
 			overflow: visible;
+		}
+
+		html:has(> body > .document-paper),
+		body:has(> .document-paper),
+		.document-paper {
+			block-size: 100%;
 		}
 
 		body:has(> .document-paper) > :not(.document-paper),
@@ -188,7 +195,7 @@
 			display: block;
 			inline-size: 100%;
 			block-size: auto;
-			max-block-size: 100vh;
+			max-block-size: 100%;
 			object-fit: contain;
 			page: redz-document-tall;
 		}

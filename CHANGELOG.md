@@ -7,6 +7,19 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 ## Unreleased
 
 ### Fixed
+- In Safari a document of one page printed on two, the second blank, from a window taller than the page area (the
+  tourism pack's job order on 0.51.0, 2026-12-13, Safari on macOS). Measured by printing to PDF through the system's
+  WebKit, as Safari prints: its print gives viewport units the window's height and media queries the window's width,
+  where Chrome and Firefox give the page area's. So the window's paper capped each picture at a window's height, and the
+  body's `min-block-size: 100dvh` made every short page a window tall - a blank sheet after it. On paper the body, `app`
+  and `page-center` keep no viewport minimum now, and a document's picture is at most the page area tall by a chain of
+  percentages, which every engine resolves against the page. With them: a portrait document with a landscape page
+  printed that page on two sheets in Chrome and Firefox too, with the print's margins; and from a window 64rem wide or
+  more Safari printed the side navigation, its print rule outweighed by the screen's. On 0.51.0's stylesheets 16 of 36
+  documents of one and three pages - A4 and Letter, margins none, even or wider at top and bottom, a window 700 and
+  1300 px tall - printed wrong in WebKit, 6 in Chrome 159 and in Firefox 162, and a short page, an `app` page and a
+  `page-center` page printed two sheets in WebKit from the taller window; now every one prints one picture a sheet, as
+  many sheets as pages, in all three and in Chrome 130.
 - `js/redz-ui.d.ts` typed no `minlength` and `maxlength` for `REDZ.ui.prompt()`, which takes them since 0.51.0: an
   editor marked `REDZ.ui.prompt({maxlength: 64})` as an unknown property (REDZ CMS on 0.51.0, 2026-12-12). Both are
   typed, as numbers. The build held the declaration files to the scripts by the calls' names alone; it now holds the

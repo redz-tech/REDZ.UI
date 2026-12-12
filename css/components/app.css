@@ -466,11 +466,13 @@
 	@media print {
 		.app {
 			display: block;
+			min-block-size: 0;
 		}
 
 		.app-banner,
 		.app-header,
-		.app-sidebar,
+		.app-sidebar:not(:popover-open),
+		.app-sidebar:popover-open,
 		.app > .app-credit {
 			display: none;
 		}
