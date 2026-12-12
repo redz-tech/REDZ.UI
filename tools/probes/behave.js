@@ -3027,7 +3027,7 @@ window.REDZ_BEHAVE = (() => {
 		// Print on a computer prints the PDF from the window's frame - inert, loaded once the pages are shown, trusted a
 		// moment after its load when it holds a PDF -, before that the pictures, and after a load that brings a page in
 		// the PDF's place, a sign-in page, the pictures again. Closed, the window lets the frame go. A phone or a tablet,
-		// and a browser that downloads PDFs rather than shows them, load no frame.
+		// and a browser that downloads PDFs rather than shows them, load no frame. WebKit draws the frame not at all.
 		documentFrame: {target: '#document-links', steps: [async (out) => {
 			const link = $('#document-links a[data-document]');
 			const computer = !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -3053,9 +3053,10 @@ window.REDZ_BEHAVE = (() => {
 				await until(() => $$('dialog.document[open] .document-page').length === 3, 4000);
 				const win = $('dialog.document');
 				holder = $('.document-print-frame', win);
-				const loaded = [downloads, holder.inert, holder.src.split('/').pop()];
-				if (say(loaded) !== say(computer ? ['', true, 'trip-sheet.pdf'] : ['', true, ''])) {
-					out.push('the window\'s frame, where PDFs download, then inert and its PDF, is ' + say(loaded) + (computer ? ' on a computer' : ' on a phone or a tablet'));
+				const webkit = CSS.supports('font', '-apple-system-body');
+				const loaded = [downloads, holder.inert, holder.src.split('/').pop(), getComputedStyle(holder).display === 'none'];
+				if (say(loaded) !== say([...(computer ? ['', true, 'trip-sheet.pdf'] : ['', true, '']), webkit])) {
+					out.push('the window\'s frame, where PDFs download, then inert, its PDF and not drawn, is ' + say(loaded) + (computer ? ' on a computer' : ' on a phone or a tablet') + (webkit ? ' in WebKit' : ''));
 				}
 				if (!computer) {
 					win.close();
@@ -3100,7 +3101,8 @@ window.REDZ_BEHAVE = (() => {
 				$('dialog.document')?.close();
 			}
 		}]},
-		// A door of several formats shows the strip under the head: the sizes, then the turns of the size shown. A choice
+		// A door of several formats shows the strip under the head: the sizes, then the turns, the one the size shown lacks
+		// unavailable. A choice
 		// asks that format's door, holding the strip and the foot meanwhile, then shows its pages, takes its PDF, keeps the
 		// focus on the choice and fires redz:document-format on the link; a door that fails is said and the format stays.
 		// One format, or formats of another origin, show no strip.
@@ -3133,7 +3135,7 @@ window.REDZ_BEHAVE = (() => {
 				link.click();
 				await until(() => $$('dialog.document[open] .document-page').length === 1, 4000);
 				const win = $('dialog.document');
-				const strip = () => ($('.document-format', win).hidden ? 'hidden' : $$('.document-format button', win).map((button) => button.textContent.trim() + (button.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+				const strip = () => ($('.document-format', win).hidden ? 'hidden' : $$('.document-format button', win).map((button) => button.textContent.trim() + (button.disabled ? '-' : '') + (button.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
 				const shown = () => [$('.document-page', win).getAttribute('src').split('/').pop(), $('.document-foot a[download]', win).getAttribute('href').split('/').pop()];
 				const first = [strip(), ...shown()];
 				// A4: held while its door answers, the focus kept on the choice.
@@ -3178,7 +3180,7 @@ window.REDZ_BEHAVE = (() => {
 				const want = [
 					['A5* A4 Portrait Landscape*', 'voucher-a5-landscape.png', 'voucher-a5-landscape.pdf'],
 					['true', 'true', 'voucher-a5-landscape.png', 'voucher-a5-landscape.pdf', 0],
-					['A5 A4*', 'voucher-a4-portrait.png', 'voucher-a4-portrait.pdf', 'a4', false, say([[true, 'a4-portrait', 'a5-landscape']])],
+					['A5 A4* Portrait* Landscape-', 'voucher-a4-portrait.png', 'voucher-a4-portrait.pdf', 'a4', false, say([[true, 'a4-portrait', 'a5-landscape']])],
 					['A5* A4 Portrait* Landscape', 2],
 					['The document could not be loaded.', 'A5* A4 Portrait* Landscape', 'voucher-a5-portrait.png', 'voucher-a5-portrait.pdf', 2, say([true])],
 					'hidden', 'hidden'];

@@ -9132,7 +9132,7 @@ A door that draws the document on more than one sheet - a voucher on A5 or on A4
  "pages": [{"src": "voucher-1.png", "width": 794, "height": 559, "mm": [210, 148]}]}
 ```
 
-With two formats and more, a strip under the window's head offers them: the sizes - A4, A5, Letter, as the size is written -, then Portrait and Landscape where the size shown is drawn both ways. A choice asks that format's door; its pages are dimmed and the strip and the foot's buttons wait until the answer comes. Then the window shows the new pages, takes that format's PDF for Download, Share and Print, and fires `redz:document-format` on the link, bubbling, `detail` `{format, previous}`: the page keeps the choice, for the next time, by its own request. A door that fails is said under the head, and the format shown stays. An answer whose formats are not all of this shape, or whose `format` is none of them, shows no strip.
+With two formats and more, a strip under the window's head offers them: the sizes - A4, A5, Letter, as the size is written -, then Portrait and Landscape, the one the size shown is not drawn in unavailable. A choice asks that format's door; its pages are dimmed and the strip and the foot's buttons wait until the answer comes. Then the window shows the new pages, takes that format's PDF for Download, Share and Print, and fires `redz:document-format` on the link, bubbling, `detail` `{format, previous}`: the page keeps the choice, for the next time, by its own request. A door that fails is said under the head, and the format shown stays. An answer whose formats are not all of this shape, or whose `format` is none of them, shows no strip.
 
 ## Share, Download, Print
 

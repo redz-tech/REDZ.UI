@@ -97,6 +97,14 @@
 		border-block-end: 1px solid var(--redz-border);
 	}
 
+	/* A label and its buttons wrap as one, onto a line of their own on a phone. */
+	.document-format-group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--redz-space-8);
+	}
+
 	.document-format-label {
 		color: var(--redz-text-muted);
 		font-size: var(--redz-fs-12);
@@ -111,7 +119,9 @@
 		opacity: 0.5;
 	}
 
-	/* The frame that holds the PDF for Print: out of sight, not out of the layout - a frame of no size draws no PDF. */
+	/* The frame that holds the PDF for Print: out of sight, not out of the layout - Chrome and Firefox draw no PDF in a
+	   frame of no size. Safari prints a frame's PDF that is not drawn, and draws one beside a top layer's scrolling
+	   region wrongly: the region showed off its place over the strip in Safari 27.2 - so it draws none there. */
 	.document-print-frame {
 		position: fixed;
 		inset-block-start: 0;
@@ -121,6 +131,12 @@
 		border: 0;
 		opacity: 0;
 		pointer-events: none;
+	}
+
+	@supports (font: -apple-system-body) {
+		.document-print-frame {
+			display: none;
+		}
 	}
 
 	/* The window's words under its head: a file kept for one more press, a print that goes through the sheet. */

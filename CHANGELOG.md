@@ -12,8 +12,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   `format`, and `formats: [{format, door, pdf}]`, each a size and a turn such as `a5-landscape` with its own door's
   and PDF's addresses, which the server makes as it likes: the library names no query parameter - and give each page
   its sheet's size, `mm: [w, h]`. With two formats and more a strip under the head offers the sizes (A4, A5, Letter)
-  and, where the size shown is drawn both ways, Portrait and Landscape (texts `document.paper`,
-  `document.orientation`, `document.orientation.portrait`, `document.orientation.landscape`). A choice asks that
+  and Portrait and Landscape, the turn the size shown is not drawn in unavailable (texts `document.paper`,
+  `document.orientation`, `document.orientation.portrait`, `document.orientation.landscape`); a label wraps with its
+  buttons, onto a line of their own on a phone. A choice asks that
   format's door, its pages dimmed and the strip and the foot waiting meanwhile, then shows the new pages, takes that
   format's PDF for Download, Share and Print, keeps the focus on the choice, and fires `redz:document-format` on the
   link, bubbling, `detail` `{format, previous}`, for the page to keep; a door that fails is said and the format stays.
@@ -30,7 +31,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   Print prints it there, within the press - where the browser shows PDFs itself (`navigator.pdfViewerEnabled`): one
   set to download them would save the file at every opening. The frame is trusted 300 ms after its load, when it holds
   a PDF and not a sign-in page answered in its place. The PDF's address must answer inline and let the page's own
-  origin frame it. Before that, on a phone or a tablet - iOS draws a frame's PDF as one picture of its first page -,
+  origin frame it. In Safari the frame is not drawn at all: it prints one that is not, and one drawn beside the
+  window's scrolling pages drew them off their place, over the strip and past the window's edge, once a format was
+  chosen (Safari 27.2 on the owner's screen; the same on the system's WebKit shot by its window's own pixels, which a
+  snapshot and WebDriver, painting anew, miss). Before that, on a phone or a tablet - iOS draws a frame's PDF as one picture of its first page -,
   and with no frame, Print prints the pictures, each sheet its page's size with no margin where the door gives `mm`:
   Chrome and Firefox then print a page at its own size on the dialog's paper. The document's script grew from 5.8 to
   7.2 KB gz: its budget from 6 to 8 KB.

@@ -343,8 +343,9 @@ const shape = (answer, door) => {
 	return {name: typeof answer.name === 'string' ? answer.name.trim() : '', pages, total: Number.isInteger(answer.total) ? answer.total : 0, format: usable ? answer.format : '', formats: usable ? formats : []};
 };
 
-/** The strip of the formats the door draws, under the head: the sizes, then the two turns where the size shown has
- *  both; hidden for a door of one format. Drawn anew for each format shown, the focus kept on the choice it was on. */
+/** The strip of the formats the door draws, under the head: the sizes, then the two turns, one the size shown is not
+ *  drawn in unavailable; hidden for a door of one format. Drawn anew for each format shown, the focus kept on the
+ *  choice it was on. */
 const paper = () => {
 	const strip = parts.format;
 	const held = strip.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined;
@@ -357,14 +358,15 @@ const paper = () => {
 	const has = (format) => now.formats.some((one) => one.format === format);
 	const choice = (format, key, words, ...more) => {
 		const button = make('button', {class: 'btn btn-sm', type: 'button', 'aria-pressed': String(format === now.format), 'data-choice': key}, ...more, make('span', {}, words));
+		button.disabled = !has(format);
 		button.addEventListener('click', () => choose(format));
 		return button;
 	};
-	const group = (id, words, ...choices) => [make('span', {class: 'document-format-label', id}, words), make('div', {class: 'btn-group', role: 'group', 'aria-labelledby': id}, ...choices)];
+	const group = (id, words, ...choices) => make('div', {class: 'document-format-group'}, make('span', {class: 'document-format-label', id}, words), make('div', {class: 'btn-group', role: 'group', 'aria-labelledby': id}, ...choices));
 	const sizes = [...new Set(now.formats.map((one) => FORMAT.exec(one.format)[1]))];
 	strip.replaceChildren(
-		...group('redz-document-paper', text('document.paper'), ...sizes.map((one) => choice(has(one + '-' + turn) ? one + '-' + turn : now.formats.find((listed) => listed.format.startsWith(one + '-')).format, one, sizeName(one)))),
-		...(has(size + '-portrait') && has(size + '-landscape') ? group('redz-document-turn', text('document.orientation'), choice(size + '-portrait', 'portrait', text('document.orientation.portrait'), icon('file-text')), choice(size + '-landscape', 'landscape', text('document.orientation.landscape'), icon('file-text'))) : []));
+		group('redz-document-paper', text('document.paper'), ...sizes.map((one) => choice(has(one + '-' + turn) ? one + '-' + turn : now.formats.find((listed) => listed.format.startsWith(one + '-')).format, one, sizeName(one)))),
+		group('redz-document-turn', text('document.orientation'), choice(size + '-portrait', 'portrait', text('document.orientation.portrait'), icon('file-text')), choice(size + '-landscape', 'landscape', text('document.orientation.landscape'), icon('file-text'))));
 	if (held !== undefined) {
 		focus(strip.querySelector('[data-choice="' + held + '"]') ?? strip.querySelector('[aria-pressed="true"]'));
 	}
