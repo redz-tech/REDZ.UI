@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.51.0 - 2026-12-12
 
 The document window made to work in an app added to a phone's Home Screen. What it stands on was measured, not
 assumed: a stand page with one button for each mechanism, walked by a UI test in a web app installed on iOS 18.5, 26.0,
@@ -92,7 +92,7 @@ all of it works, in a tab and installed.
   (measured in Firefox 162: no `popstate`, both entries kept): a second entry of the window's stood on the first, one
   Back then closed nothing, and a closed window left an entry behind. Chrome ran the step after the new entry: the
   window just opened closed by itself. Now nothing is pushed while the step is on its way - the window takes its entry
-  when the step lands, or after a second without it -, an entry the window left under the page is taken up again, not
+  when the step lands, or after three seconds without it -, an entry the window left under the page is taken up again, not
   doubled, and a step onto one with no window open goes on out of it. Check documentBack, with a window opened again
   as it closes: red on the previous build's script in Firefox 162 (after one Back the window stayed open) and in
   Chrome 159 (the window just opened closed, the next Back left the page). No person presses that fast; the checks

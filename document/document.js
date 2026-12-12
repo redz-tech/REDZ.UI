@@ -341,8 +341,9 @@ const enter = () => {
 	}
 };
 
-/** The window's step back landed, or a second went by without it: a window opened again by then takes its entry now,
- *  and under a closed one another entry the window left goes out as well. */
+/** The window's step back landed, or three seconds went by without it - dropped, as a page's own navigation drops
+ *  it: a window opened again by then takes its entry now, and under a closed one another entry the window left goes
+ *  out as well. */
 const landed = (event) => {
 	clearTimeout(leaving);
 	leaving = 0;
@@ -355,7 +356,7 @@ const landed = (event) => {
 
 /** Takes the window's entry out of the history: one step back, which lands a moment later. */
 const leave = () => {
-	leaving = setTimeout(landed, 1000);
+	leaving = setTimeout(landed, 3000);
 	history.back();
 };
 

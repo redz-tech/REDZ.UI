@@ -3024,7 +3024,7 @@ window.REDZ_BEHAVE = (() => {
 			// The step back lands a moment later, seen as a popstate; an engine that dropped it brings none.
 			const stepped = new Promise((done) => addEventListener('popstate', done, {once: true}));
 			link.click();
-			await Promise.race([stepped, wait(1500)]);
+			await Promise.race([stepped, wait(4000)]);
 			await until(() => win.open && marked(), 3000);
 			const again = [win.open, marked()];
 			history.back();
