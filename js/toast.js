@@ -1,7 +1,8 @@
 // REDZ.UI, notices: REDZ.ui.toast() shows a toast in the stack .toast-container, in one of its two live regions that
 // are on the page from the start - role="status", role="alert" for danger - above the save bar while it shows, or,
-// while a modal dialog is open, in the topmost one's own stack above its footer, since everything outside a modal is
-// inert; as the dialog closes, its toasts go on in the stack below it, out of the live regions, which said them once.
+// while a modal dialog is open, in the topmost one's own stack, since everything outside a modal is inert: at the
+// screen's corner as the page's, while it meets no part of the dialog, else docked inside it above its footer; as the
+// dialog closes, its toasts go on in the stack below it, out of the live regions, which said them once.
 // Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger and a toast with an
 // action stay until closed. A stack shows three: the newest, errors before the rest and the one holding the focus
 // always; the others fold behind a bar at its top, outside the live regions - a button that opens the whole stack,
@@ -92,6 +93,41 @@ const feet = new ResizeObserver((entries) => {
 	}
 });
 
+/** Docks a modal's stack inside it, above its footer, where it would meet the dialog at the screen's corner: each time
+ *  the stack, the dialog or the window changes size, and as the dialog's opening ends. The corner is where the page's
+ *  stack stands, the dialog as it is laid out; while the dialog opens, its scale or its slide holds the stack inside it
+ *  whatever its place, so it stands docked meanwhile. */
+const dock = (stack) => {
+	const dialog = stack.parentElement;
+	const page = document.body.querySelector(':scope > .toast-container');
+	if (!(dialog instanceof HTMLDialogElement) || !dialog.open || page === null) {
+		return;
+	}
+	const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+	const {left, right} = page.getBoundingClientRect();
+	const bottom = document.documentElement.clientHeight - rem;
+	const top = bottom - stack.offsetHeight;
+	const moving = dialog.getAnimations().length > 0;
+	const meets = moving || left < dialog.offsetLeft + dialog.offsetWidth && right > dialog.offsetLeft && top < dialog.offsetTop + dialog.offsetHeight && bottom > dialog.offsetTop;
+	if (meets !== stack.hasAttribute('data-docked')) {
+		stack.toggleAttribute('data-docked', meets);
+		// Docked or not, the stack has another width: it is watched again a frame later, so that raises no loop error.
+		room.unobserve(stack);
+		requestAnimationFrame(() => room.observe(stack));
+	}
+};
+
+const room = new ResizeObserver((entries) => {
+	for (const {target} of entries) {
+		const stack = target.matches('.toast-container') ? target : target.querySelector(':scope > .toast-container');
+		if (stack !== null) {
+			dock(stack);
+		}
+	}
+});
+
+addEventListener('resize', () => document.querySelectorAll('dialog[open] > .toast-container').forEach(dock), {passive: true});
+
 /** The topmost open modal dialog, else the body: where a toast can be seen and reached. */
 const scopeOf = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
 
@@ -107,6 +143,13 @@ const regionIn = (scope, role) => {
 		if (foot !== null) {
 			own.style.setProperty(FOOT, foot.getBoundingClientRect().height + 'px');
 			feet.observe(foot);
+		}
+		if (own !== null) {
+			room.observe(stack);
+			room.observe(own);
+			for (const type of ['transitionend', 'transitioncancel']) {
+				own.addEventListener(type, (event) => event.target === own && dock(stack));
+			}
 		}
 	}
 	for (const each of ['status', 'alert']) {

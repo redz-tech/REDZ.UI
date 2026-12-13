@@ -4,6 +4,18 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- A modal's toasts on a computer stand at the screen's corner beside the dialog, as the page's do, and dock inside it
+  above its footer only where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone,
+  a narrow window (the owner's pick, 2026-12-13). Since 0.41.0 they stood inside every modal above its footer, and in a
+  short dialog they covered the end of its body - the buttons of its last rows - until closed. The stack stays in the
+  dialog, so it is not inert and its live regions speak; the corner is where the page's stack stands, measured against
+  the dialog as it is laid out, each time the stack, the dialog or the window changes size; while the dialog's opening
+  runs its scale holds a fixed stack inside it, so it stands docked until the opening ends. Check toastCorner: red on
+  0.52.1 in Chrome 159, a toast with Undo over both rows' buttons of a short dialog, in either direction.
+
 ## 0.52.1 - 2026-12-13
 
 ### Fixed

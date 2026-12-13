@@ -1,6 +1,7 @@
 @layer components {
 	/* The page's stack stands above the save bar while it shows (js/track.js puts its height on the root); a modal
-	   dialog's stands inside it at its end, above its footer, whose height js/toast.js puts on the dialog. */
+	   dialog's stands at the screen's corner too, and where it would meet the dialog js/toast.js docks it inside at its
+	   end, above its footer, whose height it puts on the dialog. */
 	.toast-container {
 		--redz-toast-end: max(var(--redz-space-16), calc(var(--redz-save-bar-height, -100vh) + var(--redz-space-12) + var(--redz-space-8)));
 		position: fixed;
@@ -19,6 +20,10 @@
 	}
 
 	dialog > .toast-container {
+		--redz-toast-end: var(--redz-space-16);
+	}
+
+	dialog > .toast-container[data-docked] {
 		--redz-toast-end: calc(var(--redz-dialog-footer-height, 0px) + var(--redz-space-16));
 		position: absolute;
 		inline-size: min(24rem, calc(100% - 2rem));
@@ -31,7 +36,7 @@
 		pointer-events: auto;
 	}
 
-	dialog > .toast-container[data-open] {
+	dialog > .toast-container[data-docked][data-open] {
 		max-block-size: calc(100% - var(--redz-toast-end) - var(--redz-space-16));
 	}
 

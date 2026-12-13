@@ -10376,6 +10376,55 @@ window.REDZ_BEHAVE = (() => {
 				out.push('toasts in a drawer cover its footer\'s ' + say(foot) + '; a toast while a second modal opens on top stands ' + say(placed) + ' (toasts in the top one, its footer\'s covered buttons) - not above the footer, in the topmost modal');
 			}
 		}]},
+		// A short modal's toasts stand at the screen's corner, beside it, as the page's: inside, above its footer, they
+		// covered the end buttons of its last rows. One that would meet the dialog there, a dialog as wide as the window,
+		// docks inside above the footer. Both sides.
+		toastCorner: {target: '#dialog-edit-note', steps: [async (out) => {
+			const open = (wide) => {
+				const one = Object.assign(document.createElement('dialog'), {className: 'dialog'});
+				one.setAttribute('aria-label', 'Guests');
+				if (wide) {
+					one.style.cssText = 'inline-size: calc(100vw - 1rem); max-inline-size: none; block-size: calc(100dvh - 1rem); max-block-size: none';
+				}
+				one.innerHTML = trusted('<div class="dialog-body"><p>Guest one <button class="btn btn-sm" type="button">Edit</button></p><p>Guest two <button class="btn btn-sm" type="button">Edit</button></p></div>'
+					+ '<div class="dialog-footer"><button class="btn" type="button">Cancel</button><button class="btn btn-primary" type="button">Done</button></div>');
+				document.body.append(one);
+				one.showModal();
+				return one;
+			};
+			const covered = (root) => $$('button', root).filter((button) => {
+				const box = button.getBoundingClientRect();
+				const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+				return at !== null && !button.contains(at);
+			}).map((button) => button.textContent.trim());
+			const seen = {};
+			for (const [name, dir, wide] of [['ltr', 'ltr', false], ['rtl', 'rtl', false], ['wide', 'ltr', true]]) {
+				document.documentElement.dir = dir;
+				const dialog = open(wide);
+				await wait(400);
+				// The dialog's opening runs out first: a window out of sight - Safari Technology Preview's here - runs none.
+				dialog.getAnimations().forEach((one) => one.finish());
+				const end = REDZ.ui.toast({title: 'Saved', tone: 'success', action: {label: 'Undo', run: () => null}});
+				await until(() => $('.toast', dialog) !== null);
+				await wait(300);
+				const toast = $('.toast', dialog);
+				const a = toast?.getBoundingClientRect();
+				const b = dialog.getBoundingClientRect();
+				const apart = a !== undefined && (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+				const side = a === undefined ? null : (a.left + a.right) / 2 > innerWidth / 2 ? 'right' : 'left';
+				const foot = $('.dialog-footer', dialog).getBoundingClientRect();
+				seen[name] = wide ? {docked: toast?.parentElement.closest('.toast-container')?.hasAttribute('data-docked') ?? null, above: a !== undefined && a.bottom <= foot.top + 1, covered: covered(dialog)} : {apart, side, covered: covered(dialog)};
+				end();
+				dialog.close();
+				dialog.remove();
+			}
+			document.documentElement.dir = 'ltr';
+			await wait(50);
+			const want = {ltr: {apart: true, side: 'right', covered: []}, rtl: {apart: true, side: 'left', covered: []}, wide: {docked: true, above: true, covered: []}};
+			if (say(seen) !== say(want)) {
+				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog');
+			}
+		}]},
 		toastBar: {target: '#save-bar-live', steps: [async (out) => {
 			// The page's stack stands above the save bar while it shows: 8 px over the bar, which stands 12 px over the foot.
 			const name = $('#save-bar-form').elements.name;
