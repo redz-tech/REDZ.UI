@@ -6431,6 +6431,28 @@ window.REDZ_BEHAVE = (() => {
 		// picks and shows its counts, and says each other month in redz:month; a date-input opens its month below the face,
 		// as a sheet on a phone, closes on a day picked, refuses a day out of bounds and follows a script's value; its face
 		// is short or names the day, its counts take a tone, words and a note, and its redz:month waits for the month.
+		// A date-pick out of sight - in a closed dialog - draws the day in reach alone, and its other days as the dialog
+		// opens, before the dialog shows: two closed months cost a day screen 50 ms of its load in WebKit.
+		pickLate: {target: '#calendar-pick-period', steps: [async (out) => {
+			const dialog = Object.assign(document.createElement('dialog'), {className: 'dialog'});
+			dialog.setAttribute('aria-label', 'Late');
+			dialog.innerHTML = trusted('<div class="dialog-body"><div class="date-pick"><input type="date" name="probe-late" aria-label="Day" value="2026-03-10"></div></div>');
+			document.body.append(dialog);
+			await until(() => $('.date-pick-grid td', dialog) !== null);
+			await settled();
+			const drawn = () => $$('.date-pick-grid td', dialog).filter((cell) => cell.hasAttribute('data-day')).length;
+			const before = [drawn(), $('.date-pick-grid td[tabindex="0"]', dialog)?.dataset.day ?? null];
+			dialog.showModal();
+			await Promise.resolve();
+			const open = drawn();
+			await settled();
+			const seen = {before, open, after: [drawn(), $('.date-pick-grid td[data-day="2026-03-31"]', dialog)?.getAttribute('aria-label')?.includes('2026') ?? false]};
+			dialog.close();
+			dialog.remove();
+			if (say(seen) !== say({before: [1, '2026-03-10'], open: 42, after: [42, true]})) {
+				out.push('a date-pick in a closed dialog: ' + say(seen) + ' - the day in reach alone drawn while closed, every day as it opens, before the next frame');
+			}
+		}]},
 		datePick: {target: '#calendar-pick-period', walk: async function* (out) {
 			const pick = $('#calendar-pick-period .date-pick');
 			const [from, to] = $$('input', pick);

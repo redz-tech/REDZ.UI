@@ -36,6 +36,8 @@
 // date-input's face follows its inputs' disabled and required. A value a script sets after the form's reset stays; an
 // input's focus() and autofocus reach what stands for it - its part, its end's day, the face or the day in reach. A
 // label that takes the place of a date-input's own - a swap kept the box and brought the label new - names it again.
+// A box out of sight as the page loads - in a closed dialog, popover or details, or under hidden - draws the day in
+// reach alone, and its other days as it opens.
 import {ask} from '../js/answer.js';
 import {langAt, locales, text, textCount} from '../js/text.js';
 import {focus} from '../js/focus.js';
@@ -46,6 +48,9 @@ const LETTERS = 'djmnYyMFDl';
 const PAGE = ['data-date-format', 'data-first-day', 'data-calendar', 'data-time-zone', 'data-weekend', 'data-typing', 'data-count-icon', 'lang'];
 const touch = matchMedia('(pointer: coarse)');
 const states = new WeakMap();
+// Out of sight: what closes a box's months, and the boxes that drew the day in reach alone.
+const CLOSED = 'dialog:not([open]), [popover]:not(:popover-open), details:not([open]), [hidden]';
+const late = new Set();
 const rules = new Map();
 const names = new Map();
 let made = 0;
@@ -566,6 +571,12 @@ const draw = (state, keep = false) => {
 		});
 		block.grid.querySelectorAll('td').forEach((cell, i) => {
 			const t = firsts[b] + i * DAY;
+			if (state.late && t !== state.focus && !state.lit.has(cell)) {
+				return;
+			}
+			if (state.late) {
+				state.lit.add(cell);
+			}
 			const [number, count] = cell.children;
 			if (many && monthOf(t) !== starts[b]) {
 				cell.setAttribute('data-blank', '');
@@ -905,9 +916,44 @@ const mount = (box, root, inputs, done, quiet = false) => {
 			finish(state);
 		}
 	});
+	if (root.closest(CLOSED) !== null) {
+		later(state);
+	}
 	draw(state);
 	return state;
 };
+
+// A box out of sight draws its other days as it opens: a dialog or a popover before it shows, where the engine tells,
+// else as its open or hidden changes, before the next frame.
+const opened = new MutationObserver(() => late.forEach((state) => state.root.closest(CLOSED) === null && wake(state)));
+
+/** Draws a box's other days, out of sight no more: a date-input's months draw as their panel opens anyway. */
+const wake = (state) => {
+	state.late = false;
+	late.delete(state);
+	if (state.panel === undefined) {
+		draw(state);
+	}
+	if (late.size === 0) {
+		opened.disconnect();
+	}
+};
+
+/** Keeps a box out of sight to the day in reach until it opens. */
+const later = (state) => {
+	state.late = true;
+	state.lit = new Set();
+	if (late.size === 0) {
+		opened.observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ['open', 'hidden']});
+	}
+	late.add(state);
+};
+
+document.addEventListener('beforetoggle', (event) => {
+	if (event.newState === 'open' && event.target instanceof Element) {
+		late.forEach((state) => event.target.contains(state.root) && wake(state));
+	}
+}, true);
 
 /** The inputs of a box: its one input of several days, else its one or two input type="date" - or, in a date-input,
  *  input type="datetime-local". */

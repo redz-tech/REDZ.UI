@@ -25,6 +25,13 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   With the package stylesheets linked in the head as well (README, packages on demand), 455, 101 and 1340. Checks
   stackQuiet and stackSkipped: red on 0.52.0's script in Chrome 159, `data-stacked` taken off and put back six times for
   three words and a skipped table measured.
+- A calendar out of sight as the page loads - a `date-pick` in a closed dialog, popover or details, or under `hidden`,
+  and every `date-input`'s closed months - draws the day in reach alone, and its other days as it opens: a dialog or a
+  popover before it shows, where the engine tells (`beforetoggle`), else as its `open` or `hidden` changes, before the
+  next frame; the day in reach keeps its place in the order of focus and its name meanwhile (the tourism pack's order,
+  2026-12-13: two closed months drawn at load on its day screen). Measured in Playwright: a closed month built in 22 ms
+  in WebKit against 33, two months in 21 against 47, in Chrome 6 against 34 and 7 against 67. Check pickLate: red on
+  0.52.0's calendar in Chrome 159, every day drawn in the closed dialog.
 
 ## 0.52.0 - 2026-12-13
 
