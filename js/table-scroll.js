@@ -160,9 +160,8 @@ const watch = (scroller) => {
 	}
 	scroller.addEventListener('scroll', () => queue(scroller), {passive: true});
 	sight.observe(scroller);
-	mark(scroller);
-	measure(scroller);
-	follow(scroller);
+	requestAnimationFrame(() => measure(scroller));
+	queue(scroller);
 };
 
 document.querySelectorAll(SCROLLERS).forEach(watch);

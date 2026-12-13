@@ -232,7 +232,7 @@ const setUp = (wrapper) => {
 		return;
 	}
 	state.set(wrapper, {...partsOf(wrapper), moved: [], dirty: true});
-	update(wrapper);
+	schedule(wrapper, true);
 	sized.observe(wrapper);
 	new MutationObserver(() => schedule(wrapper, true)).observe(nav, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-disabled', 'disabled', 'hidden', 'href', 'class']});
 };

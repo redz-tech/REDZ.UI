@@ -272,7 +272,10 @@ main script instead:
 `data-packages` on `<html>` names the release's folder, `data-NAME-src` and `data-NAME-href` one package's files, and
 the script links a package the first time its markup is on the page, the stylesheet first - never on a page without
 it, never a second copy, and nothing the page did not name. Markup shown at the first paint is better linked by the
-page: on demand it is drawn without its package for the moment the package takes.
+page: on demand it is drawn without its package for the moment the package takes. A package's stylesheet that comes
+after the page's first style - linked on demand, or by the page inside its body - restyles the whole page, as its
+rules are in a cascade layer: on a page of 11,000 elements 130 ms in WebKit and 39 ms in Chrome each. A page known to
+hold a package links its stylesheet in `<head>`, and the script links it no second time.
 
 ## Sign-in
 

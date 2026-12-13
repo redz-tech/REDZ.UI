@@ -6,7 +6,6 @@ const root = document.documentElement;
 const fits = () => root.toggleAttribute('data-page-fits', root.scrollHeight <= root.clientHeight);
 new MutationObserver(fits).observe(root, {subtree: true, attributes: true, attributeFilter: ['open']});
 document.addEventListener('beforetoggle', fits, true);
-fits();
 
 if (!('closedBy' in HTMLDialogElement.prototype)) {
 	/** The modal dialog with closedby="any" whose backdrop the point lies on, or null. */

@@ -7,30 +7,42 @@ const TONES = ['secondary', 'success', 'info', 'warning', 'danger'];
 const PROPS = {'data-color': ['--redz-color', 'color'], 'data-brand': ['--redz-brand', 'color'], 'data-brand-link': ['--redz-brand-link', 'color'], ...Object.fromEntries(TONES.map((tone) => ['data-brand-' + tone, ['--redz-brand-' + tone, 'color']])), 'data-ratio': ['--redz-ratio', 'number'], 'data-v': ['--v', 'number']};
 const SELECTOR = Object.keys(PROPS).map((name) => name === 'data-v' ? '.rating[data-v]' : '[' + name + ']').join(', ');
 
-/** Sets the element's custom properties from its attributes. */
-const write = (element) => {
-	for (const [attribute, [property, kind]] of Object.entries(PROPS)) {
-		const value = element.getAttribute(attribute)?.trim() ?? '';
-		const fits = attribute !== 'data-v' || element.matches('.rating');
-		const valid = kind === 'color' ? value !== '' && CSS.supports('color', value) : value !== '' && Number.isFinite(Number(value));
-		if (fits && valid) {
-			element.style.setProperty(property, value);
-		} else if (fits) {
-			element.style.removeProperty(property);
+/** Sets the custom property of one of the element's attributes, or takes it off where the value is none the engine
+ *  reads; only a value that changes is written. */
+const write = (element, attribute) => {
+	const [property, kind] = PROPS[attribute];
+	if (attribute === 'data-v' && !element.matches('.rating')) {
+		return;
+	}
+	const value = element.getAttribute(attribute)?.trim() ?? '';
+	const valid = kind === 'color' ? value !== '' && CSS.supports('color', value) : value !== '' && Number.isFinite(Number(value));
+	const now = element.style.getPropertyValue(property);
+	if (valid && now !== value) {
+		element.style.setProperty(property, value);
+	} else if (!valid && now !== '') {
+		element.style.removeProperty(property);
+	}
+};
+
+/** Sets the custom properties of every attribute of the element that gives one. */
+const writeAll = (element) => {
+	for (const attribute of element.getAttributeNames()) {
+		if (Object.hasOwn(PROPS, attribute)) {
+			write(element, attribute);
 		}
 	}
 };
 
-document.querySelectorAll(SELECTOR).forEach(write);
+document.querySelectorAll(SELECTOR).forEach(writeAll);
 
 new MutationObserver((records) => {
 	for (const record of records) {
 		if (record.type === 'attributes' && record.target instanceof HTMLElement) {
-			write(record.target);
+			write(record.target, record.attributeName);
 		}
 		for (const node of record.addedNodes) {
 			if (node instanceof Element) {
-				(node.matches(SELECTOR) ? [node] : []).concat([...node.querySelectorAll(SELECTOR)]).forEach(write);
+				(node.matches(SELECTOR) ? [node] : []).concat([...node.querySelectorAll(SELECTOR)]).forEach(writeAll);
 			}
 		}
 	}

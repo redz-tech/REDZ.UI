@@ -4,6 +4,28 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A big page cost the browser's main thread on load and at each change, most in WebKit (the tourism pack's order,
+  2026-12-13: its day screen on a busy day, 107 bookings and 11,300 elements, heavy on an iPhone and an iPad). A
+  `table-stack` laid its whole table out again at every change in its rows, a cell's words included - a day list writes
+  a number in a cell at each tick -, taking `data-stacked` off to measure it and putting it back. Now a table is
+  measured as it stands, and a stacked one is laid out as a table again only where its room may hold it now: its width
+  as a table when last measured against the room, or, where the CSS made it cards, a room whose width changed. It is
+  fitted as its room's width or its own changes and as rows come or go, not as a cell's words change, every table read
+  before any is written, once a frame at most; one in a part `content-visibility: auto` skips is left alone until it
+  shows. The custom properties of `data-color` and its kin are written for the attribute that changed alone, and only a
+  value that changes. And no part reads the layout while the library starts, where five reads forced the whole page's
+  layout between the parts' writes: a dialog's `data-page-fits` is first written as a layer opens, a `nav-overflow`
+  folds, a side navigation is placed and a `table-scroll` is measured in the first frame, a `table-stack` is fitted in
+  its observer's first turn. Measured on that page in Playwright's WebKit and Chrome on a fast Mac, medians: a tick 82
+  to 18 ms in WebKit at 1280 px and 58 to 13 at 390, 70 to 29 and 62 to 25 in Chrome; the main thread blocked on load
+  802 to 626 ms in WebKit at 1440 px, 168 to 134 in Chrome, and on a week of 42,800 elements 2989 to 2324 in WebKit.
+  With the package stylesheets linked in the head as well (README, packages on demand), 455, 101 and 1340. Checks
+  stackQuiet and stackSkipped: red on 0.52.0's script in Chrome 159, `data-stacked` taken off and put back six times for
+  three words and a skipped table measured.
+
 ## 0.52.0 - 2026-12-13
 
 ### Added

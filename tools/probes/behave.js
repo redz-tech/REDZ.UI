@@ -6112,6 +6112,63 @@ window.REDZ_BEHAVE = (() => {
 				out.push('narrowed from 1300 to 600 px and widened back, a table-stack stacks at ' + say(down) + ' and at ' + say([...up].reverse()) + ', the same widths, each where it does not fit as a table and steady: ' + say(wrong) + '; errors: ' + say(errors));
 			}
 		}]},
+		// A cell's words that change leave a table-stack's fit alone - no data-stacked taken off and put back, no measure:
+		// a day list that writes a number in a cell at each tick laid its whole table out again. A row that comes is
+		// fitted and labeled.
+		stackQuiet: {target: '#table-stacked-wide', steps: [async (out) => {
+			const box = document.createElement('div');
+			box.style.inlineSize = '500px';
+			box.innerHTML = trusted('<section class="card"><table class="table table-stack"><thead><tr><th scope="col">Guest</th><th scope="col">Seats</th></tr></thead>'
+				+ '<tbody><tr><th scope="row">One</th><td>1</td></tr><tr><th scope="row">Two</th><td>2</td></tr></tbody></table></section>');
+			$('#table-stacked-wide').append(box);
+			const table = $('table', box);
+			await settled();
+			await settled();
+			const stacked = table.hasAttribute('data-stacked');
+			const records = [];
+			const watch = new MutationObserver((list) => records.push(...list));
+			watch.observe(table, {attributes: true, attributeFilter: ['data-stacked']});
+			for (let i = 0; i < 3; i++) {
+				table.tBodies[0].rows[0].cells[1].textContent = String(10 + i);
+				await settled();
+			}
+			const quiet = records.length;
+			table.tBodies[0].insertAdjacentHTML('beforeend', trusted('<tr><th scope="row">Three</th><td>3</td></tr>'));
+			await settled();
+			await settled();
+			const seen = {stacked, quiet, after: table.hasAttribute('data-stacked'), label: table.tBodies[0].rows[2].cells[1].getAttribute('data-label')};
+			watch.disconnect();
+			box.remove();
+			if (say(seen) !== say({stacked: true, quiet: 0, after: true, label: 'Seats'})) {
+				out.push('a stacked table-stack whose cell\'s words change three times: ' + say(seen) + ' - data-stacked untouched by the words, a row that comes labeled and the table still cards');
+			}
+		}]},
+		// A table-stack in a part content-visibility skips is fitted as it shows, not before: measuring it laid out what
+		// the page had the browser skip.
+		stackSkipped: {target: '#table-stacked-wide', steps: [async (out) => {
+			const head = '<thead><tr><th scope="col">Guest</th>' + Array.from({length: 7}, (_, i) => '<th scope="col">Field ' + (i + 1) + '</th>').join('') + '</tr></thead>';
+			const row = '<tr><th scope="row">One</th>' + Array.from({length: 7}, (_, i) => '<td><input class="form-control form-control-sm w-120" type="text" name="skip-' + i + '" aria-label="Field ' + (i + 1) + '"></td>').join('') + '</tr>';
+			const box = document.createElement('div');
+			box.style.cssText = 'inline-size: 800px; content-visibility: auto; contain-intrinsic-size: auto 300px; margin-block-start: 500vh';
+			box.innerHTML = trusted('<section class="card"><table class="table table-stack">' + head + '<tbody>' + row + '</tbody></table></section>');
+			const from = scrollY;
+			scrollTo({top: 0, behavior: 'instant'});
+			$('#table-stacked-wide').append(box);
+			const table = $('table', box);
+			for (let i = 0; i < 4; i++) {
+				await settled();
+			}
+			const skipped = !table.checkVisibility({contentVisibilityAuto: true});
+			const before = table.hasAttribute('data-stacked');
+			box.scrollIntoView({block: 'center', behavior: 'instant'});
+			await until(() => table.hasAttribute('data-stacked'), 1500);
+			const after = table.hasAttribute('data-stacked');
+			box.remove();
+			scrollTo({top: from, behavior: 'instant'});
+			if (say({skipped, before, after}) !== say({skipped: true, before: false, after: true})) {
+				out.push('a table-stack too wide for its room in a part content-visibility skips: ' + say({skipped, before, after}) + ' - left alone while skipped, cards once it shows');
+			}
+		}]},
 		// A band paints in its rows' layer: a shadow from the row above falls under the band as a whole, never under its end words alone.
 		bandLayer: {target: '#table-grouped', steps: [async (out) => {
 			const flat = (el) => getComputedStyle(el).position === 'static';

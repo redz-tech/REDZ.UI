@@ -88,7 +88,7 @@ for (const sidebar of document.querySelectorAll('.app-sidebar')) {
 			seen.set(sidebar, 0);
 		}
 	}
-	place(sidebar);
+	requestAnimationFrame(() => place(sidebar));
 	sidebar.addEventListener('scroll', () => seen.set(sidebar, sidebar.scrollTop), {passive: true});
 	sidebar.addEventListener('toggle', (event) => {
 		if (event.target === sidebar && event.newState === 'open') {
