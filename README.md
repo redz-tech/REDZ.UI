@@ -251,7 +251,9 @@ Seven more packages, linked on the screens that show them, listed in the passpor
   has no way back and `print()` may do nothing; on a computer Print prints the PDF itself from a frame, at its own size;
   a door that draws several formats (`format`, `formats: [{format, door, pdf}]`, a page's `mm`) gets a strip of paper
   sizes and turns, and a choice fires `redz:document-format` on the link; the device's Back closes the window. A press made before the script is
-  alive is held from the head (`js/hold-head.js`, in `js/floor.min.js`) and opens the same window. The window GETs
+  alive is held from the head (`js/hold-head.js`, in `js/floor.min.js`) and opens the same window. A link with
+  `data-document-only="app"` - an uploaded file with no pages drawn - opens the window only inside an app, on an
+  iPhone's Home Screen or in an Android app's WebView; a browser opens it as written, `target="_blank"` included. The window GETs
   only what the link declares, of the same origin.
 - `css/redz-ui-media.min.css` - a folder of images as tiles or rows (`media-grid`, `media-tile`); its view switch is
   `--view` and its reordering `data-reorder`, both in the main script.

@@ -9086,6 +9086,16 @@ The window is in the top layer: opened from a dialog, it covers the dialog, and 
 </dialog>
 ```
 
+### Only inside an app
+
+A file people upload - a receipt, a signed sheet - has no pages the server draws, and a computer's browser shows a PDF better in a tab of its own than a window can without them. Its link opens in a new tab as written, and `data-document-only="app"` takes the press into the window only inside an app, where that tab would trap the person: an app added to the Home Screen of an iPhone or iPad, or a WebView of an Android app - a messenger's browser. Here, in a browser, it opens the PDF in a new tab.
+
+```html
+<div class="list-group">
+	<div class="list-group-item hstack gap-8"><i class="bi bi-file-earmark-pdf text-muted" aria-hidden="true"></i><a class="flex-fill" href="img/trip-sheet.pdf" target="_blank" data-document="" data-document-pdf="img/trip-sheet.pdf" data-document-only="app" title="Fuel receipt R-31">Fuel receipt R-31</a><span class="text-muted fs-12">PDF, a tab of its own</span></div>
+</div>
+```
+
 ## The link's three addresses
 
 All three are of the page's own origin; a link of another origin, or one pressed with a modifier key, is left to the browser.
@@ -9096,13 +9106,14 @@ All three are of the page's own origin; a link of another origin, or one pressed
 
 | Attribute | What it names |
 | --- | --- |
-| `href` | Where the link leads without the library's script: the document's own page - plain HTML the server draws, the pages' pictures in a column and a link back. It is what a search engine, a script that failed to load and a browser below the floor get. Never give it `target="_blank"`. |
+| `href` | Where the link leads without the library's script: the document's own page - plain HTML the server draws, the pages' pictures in a column and a link back. It is what a search engine, a script that failed to load and a browser below the floor get. Never give it `target="_blank"`, except on a link that opens the window only inside an app. |
 | `data-document` | The door that draws the pages, below. Empty when the server draws none: the window then shows no preview and still shares, downloads and prints the PDF. |
 | `data-document-pdf` | The PDF's address. Without it the `href` is taken as the PDF - the shape of 0.50, which still works, but leads a press that no script takes to the file itself: in an app on an iPhone's Home Screen that is a screen with no way back. |
+| `data-document-only` | Optional, `app`: the window opens only inside an app - added to the Home Screen of an iPhone or iPad, or a WebView of an Android app, known by its brand `Android WebView` or the `wv` of its user agent. Anywhere else the library leaves the press to the browser, and the link opens as written, `target="_blank"` included: a computer, a phone's browser, an app installed from Chrome on Android, whose new tab has a way back. On a page that links its packages on demand, a browser loads no window for such links. |
 
 ### A press at any moment
 
-A link on the screen can be pressed before the script that opens it is alive - on a slow network, seconds before. `js/floor.min.js`, [first in the head](index.md#index-browsers), holds such a press: the link turns busy, nothing is followed, and the window opens the moment its script is there - the same window as a press a minute later. It holds a press on an image's [`data-zoom`](viewer.md) link the same way. A script that never comes lets the press go after ten seconds, and the link is followed as a link - except to a file inside an app on an iPhone's or iPad's Home Screen, where the press is dropped.
+A link on the screen can be pressed before the script that opens it is alive - on a slow network, seconds before. `js/floor.min.js`, [first in the head](index.md#index-browsers), holds such a press: the link turns busy, nothing is followed, and the window opens the moment its script is there - the same window as a press a minute later. It holds a press on an image's [`data-zoom`](viewer.md) link the same way. A script that never comes lets the press go after ten seconds, and the link is followed as a link - except to a file inside an app on an iPhone's or iPad's Home Screen, where the press is dropped: a link whose `href` is its `data-document-pdf`, or that has none. A link with `data-document-only="app"` is held only inside an app; a browser follows it at once.
 
 ## The door
 
@@ -9138,8 +9149,8 @@ With two formats and more, a strip under the window's head offers them: the size
 
 Each action ends where the device can take it. The window asks no library and no plug-in: it uses the device's share sheet, its downloads and its printing, and falls from one to the next by what the device answers.
 
-- **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download.
-- **Download** is a link to the PDF with `download` and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press.
+- **Share** opens a menu: this page - the one most in view - as a picture, all pages as pictures when there are several, the whole PDF. A picture goes where a person writes on it and sends it on, a chat or the photos. The page in view and the PDF are made as the menu opens; a press hands its files to the device's share sheet. A sheet opens only within a press, which lives about five seconds in every engine: a file made in that time is shared at once, and one that comes later - many pages on a slow network - is kept and said, for one more press. Where the device shares no files - Firefox and Chrome on a computer without the sheet - the files download. A WebView of an Android app has no sheet, unless its app gives the page one, and drops a file the page makes as a download: there Share is hidden, and a document with no preview says so.
+- **Download** is a link to the PDF with `download` and its name. In an app added to the Home Screen of an iPhone or iPad such a link shows the file with no way back, so there the button hands the PDF to the share sheet, whose Save to Files keeps it. The window fetches the PDF as it opens there, to have it for the press. In a WebView of an Android app the link is handed to the app, which downloads the file or not: the page cannot tell.
 - **Print**, on a computer, prints the PDF itself: the window loads it into a frame of its own once the pages are shown, and Safari, Chrome and Firefox print it at its own size, turned onto the sheet the dialog holds where it is wider - Safari never takes a sheet's size or turn from a page's CSS, so a printed picture could not be. The PDF's address must answer it inline, not as an attachment, and let the page's own origin frame it: `X-Frame-Options: SAMEORIGIN` or `frame-ancestors 'self'`, and the page's `frame-src` allow `'self'`. Before the frame holds the PDF, and on a phone or a tablet - iOS draws a PDF in a frame as one picture of its first page -, Print prints the pictures, a page to a sheet, a wide page on a landscape sheet, each sheet its page's size with no margin where the door gives `mm`, once every picture has come; the page under the window prints nothing. The window watches that printing began. Where the browser starts none - that Home Screen app on some versions of iOS, a page Safari took from its back-forward cache - the PDF goes to the share sheet, whose Print prints it, and the window says so; where there is no such sheet either, it says to download the PDF.
 
 The PDF the window fetches for the sheet is checked to be a PDF: a sign-in page answered in its place is said, never shared under the document's name.
@@ -9163,6 +9174,7 @@ The library has no words of its own; it reads these from the page's island `#red
 | `document.zoom`, `document.zoom_out`, `document.zoom_in`, `document.fit` | The zoom's group and buttons; the fit's words follow its percent, hidden | Zoom, Zoom out, Zoom in, fit to width |
 | `document.pages`, `document.page` | The column of pages; a page's name and the head's count, `{position}` and `{count}` | Pages, Page {position} of {count} |
 | `document.loading`, `document.none`, `document.partial` | While the door answers; no preview; fewer pages drawn, `{count}` and `{total}` | Loading the pages…, No preview of this document: download it, or share it as a PDF., {count} of {total} pages are shown here: the PDF holds them all. |
+| `document.none.save` | Optional: no preview where Share is hidden, in a WebView of an Android app; without it `document.none` | No preview of this document: download it. |
 | `document.failed`, `document.retry`, `document.open` | A door, a picture or a file that did not come; the button that asks again; the link to the document's page | The document could not be loaded., Try again, Open the document's page |
 | `document.share.page`, `document.share.pages`, `document.share.pdf` | The share menu; `document.share.pages` is a count | This page as a picture, All {count} pages as pictures, The whole PDF |
 | `document.ready`, `downloaded` | A file that came after its press ended; a file downloaded, `{name}` | The file is ready: press again., Downloaded {name} |

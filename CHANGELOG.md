@@ -4,6 +4,29 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- `data-document-only="app"` on a document's link: the window opens only inside an app, where a plain link to the
+  file would trap the person - an app added to the Home Screen of an iPhone or iPad, which shows a file with no way back
+  (WebKit bug 290847), or a WebView of an Android app, which shows no PDF at all. The library knows the first by
+  `navigator.standalone` on a touch screen, the second by the brand `Android WebView` or the `wv` of its user agent.
+  Anywhere else it leaves the press to the browser and the link opens as written, `target="_blank"` included: a file
+  people upload, with no pages the server draws, opens in the browser's own viewer on a computer, better than a window
+  with no preview. The head holds such a press only inside an app, and a browser on a page that links its packages on
+  demand loads no window for such links (the ERP's order, 2026-12-15, for the PDFs its people upload).
+- `document.none.save`, an optional text: no preview where Share is hidden. Without it the window says `document.none`.
+
+### Changed
+- In a WebView of an Android app the window's Share is hidden, unless the app gives the page `navigator.share`. There
+  Share downloaded the files it made, and a WebView drops such a download with no word. Download stays a link to the
+  PDF, which the app downloads or not; the page cannot tell which.
+
+### Fixed
+- In an app on the Home Screen of an iPhone or iPad, a press held from the head on a document's link whose
+  `data-document-pdf` is its own `href` was followed when the window's script never came - into the file, with no way
+  back. It is dropped, as the press on a link with no `data-document-pdf` is.
+
 ## 0.52.3 - 2026-12-14
 
 ### Fixed

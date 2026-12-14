@@ -2923,6 +2923,78 @@ window.REDZ_BEHAVE = (() => {
 				win()?.close();
 			}
 		}]},
+		// A link with data-document-only="app" opens the window only inside an app: in a browser its press is left to the
+		// browser, the target as written; added to an iPhone's Home Screen the window opens; in a WebView of an Android
+		// app - its user agent's wv, or its brand alone - too, Share hidden while the page has no navigator.share and the
+		// no-preview note saying document.none.save. A page that links its packages on demand loads no window for such a
+		// link in a browser, and loads it in an app.
+		documentOnly: {target: '#document-app', steps: [async (out) => {
+			const link = $('#document-app a[data-document-only]');
+			const win = () => $('dialog.document[open]');
+			const define = (name, value) => Object.defineProperty(navigator, name, {value, configurable: true, writable: true});
+			const faked = ['standalone', 'maxTouchPoints', 'userAgent', 'userAgentData', 'share'];
+			// [the press taken, the window open, its note, Share hidden]
+			const press = async () => {
+				let taken = null;
+				addEventListener('click', (event) => {
+					taken = event.defaultPrevented;
+					event.preventDefault();
+				}, {once: true});
+				link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1}));
+				await until(() => win()?.querySelector('.document-note') != null, 1500);
+				const seen = [taken, win() !== null, win()?.querySelector('.document-note')?.textContent.trim() ?? null, win()?.querySelector('[commandfor="redz-document-menu"]')?.hidden ?? null];
+				win()?.close();
+				await wait(150);
+				return seen;
+			};
+			const none = 'No preview of this document: download it, or share it as a PDF.';
+			const save = 'No preview of this document: download it.';
+			const seen = {};
+			try {
+				seen.browser = await press();
+				define('standalone', true);
+				define('maxTouchPoints', 5);
+				seen.home = await press();
+				for (const name of faked) {
+					delete navigator[name];
+				}
+				define('userAgent', 'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.0.0 Mobile Safari/537.36');
+				define('share', undefined);
+				seen.wv = await press();
+				define('share', () => Promise.resolve());
+				seen.shares = await press();
+				delete navigator.userAgent;
+				define('share', undefined);
+				define('userAgentData', {brands: [{brand: 'Chromium', version: '159'}, {brand: 'Android WebView', version: '159'}], mobile: true, platform: 'Android'});
+				seen.brand = await press();
+			} finally {
+				for (const name of faked) {
+					delete navigator[name];
+				}
+				win()?.close();
+			}
+			const want = {browser: [false, false, null, null], home: [true, true, none, false], wv: [true, true, save, true], shares: [true, true, none, false], brand: [true, true, save, true]};
+			if (say(seen) !== say(want)) {
+				out.push('a press on a link that opens the window only inside an app gives [taken, window open, its note, Share hidden] ' + say(seen) + ', not ' + say(want) + ' - a browser, an iPhone\'s Home Screen app, an Android WebView without and with navigator.share, a WebView known by its brand alone');
+			}
+			// Packages on demand: a frame whose only document link opens the window only inside an app.
+			const loads = [];
+			for (const head of ['', '<script>Object.defineProperty(navigator, "standalone", {value: true, configurable: true}); Object.defineProperty(navigator, "maxTouchPoints", {value: 5, configurable: true});<\/script>']) {
+				const frame = document.createElement('iframe');
+				frame.style.cssText = 'position: fixed; inset-inline-start: -2000px; inline-size: 600px; block-size: 400px';
+				frame.srcdoc = trusted('<!doctype html><html lang="en" data-packages="../dist"><head><title>Frame</title>' + head + '<link rel="stylesheet" href="../dist/css/redz-ui.min.css"><script type="module" src="../dist/js/redz-ui.min.js"><\/script></head><body><a href="img/trip-sheet.pdf" target="_blank" data-document="" data-document-pdf="img/trip-sheet.pdf" data-document-only="app" title="Receipt">Receipt</a></body></html>');
+				const loaded = new Promise((done) => frame.addEventListener('load', done, {once: true}));
+				document.body.append(frame);
+				await loaded;
+				await wait(800);
+				loads.push(frame.contentWindow.performance.getEntriesByType('resource').map((one) => one.name.match(/redz-ui-document\.min\.(?:css|js)$/)?.[0]).filter(Boolean).sort().join(' '));
+				frame.remove();
+			}
+			const linked = ['', 'redz-ui-document.min.css redz-ui-document.min.js'];
+			if (say(loads) !== say(linked)) {
+				out.push('a page that links its packages on demand, its only document link opening the window only inside an app, loads ' + say(loads) + ' in a browser and in an iPhone\'s Home Screen app, not ' + say(linked));
+			}
+		}]},
 		// Print: the window's Print waits for every picture, prints within the press and watches that printing began; the
 		// paper holds the pages in the page's flow, a wide one marked, and goes after printing. A print() that starts
 		// nothing sends the PDF to the sheet and says so, at once from then on; without a sheet that is said.
@@ -3256,7 +3328,7 @@ window.REDZ_BEHAVE = (() => {
 				frames.push(frame);
 				const page = frame.contentDocument;
 				page.open();
-				page.write(trusted('<!doctype html><html><head><script>var timers = []; var real = setTimeout; window.setTimeout = function (run, ms) { if (ms === 10000) { timers.push(run); return 0; } return real(run, ms); };' + head + '<\/script><script src="' + src + '"><\/script><script>window.took = window[Symbol.for("redz-ui.hold")] ? "there" : "none";<\/script></head><body><a id="doc" href="#doc" data-document="door">doc</a> <a id="page" href="#page" data-document="door" data-document-pdf="file.pdf">page</a> <a id="zoom" href="#zoom" data-zoom>zoom</a>'));
+				page.write(trusted('<!doctype html><html><head><script>var timers = []; var real = setTimeout; window.setTimeout = function (run, ms) { if (ms === 10000) { timers.push(run); return 0; } return real(run, ms); };' + head + '<\/script><script src="' + src + '"><\/script><script>window.took = window[Symbol.for("redz-ui.hold")] ? "there" : "none";<\/script></head><body><a id="doc" href="#doc" data-document="door">doc</a> <a id="page" href="#page" data-document="door" data-document-pdf="file.pdf">page</a> <a id="zoom" href="#zoom" data-zoom>zoom</a> <a id="same" href="#same" data-document="door" data-document-pdf="#same">same</a> <a id="only" href="#only" data-document="" data-document-only="app">only</a>'));
 				await until(() => frame.contentWindow.took !== undefined && page.getElementById('zoom') !== null, 5000);
 				if (close) {
 					page.close();
@@ -3334,6 +3406,32 @@ window.REDZ_BEHAVE = (() => {
 				await until(() => f.hash() === '#page', 2000);
 				if (d.hash() !== '#doc' || say(raw) !== say(['', null]) || f.hash() !== '#page') {
 					out.push('an opener that refuses the link leaves the address "' + d.hash() + '", not "#doc"; in an installed app a raw file\'s link after its time gives ' + say(raw) + ' (the address, busy), and the document page\'s the address "' + f.hash() + '"');
+				}
+				// A link whose data-document-pdf is its own href leads to the file: dropped there too.
+				const g = await bench('Object.defineProperty(navigator, "standalone", {value: true, configurable: true});');
+				g.expect('document');
+				g.press('same');
+				g.fire();
+				await wait(60);
+				const same = [g.hash(), g.page.getElementById('same').getAttribute('aria-busy')];
+				if (say(same) !== say(['', null])) {
+					out.push('in an installed app a link whose data-document-pdf is its own href, after its time, gives ' + say(same) + ' (the address, busy), not ["",null]: dropped');
+				}
+				// A link that opens the window only inside an app: a browser's press passes at once; an iPhone's Home Screen
+				// app and an Android WebView hold it, and after its time the WebView follows it, where a file traps nobody.
+				const h = await bench('');
+				h.expect('document');
+				const browser = h.press('only');
+				const i = await bench('Object.defineProperty(navigator, "standalone", {value: true, configurable: true}); Object.defineProperty(navigator, "maxTouchPoints", {value: 5, configurable: true});');
+				i.expect('document');
+				const home = i.press('only');
+				const j = await bench('Object.defineProperty(navigator, "userAgent", {value: navigator.userAgent.replace(")", "; wv)"), configurable: true});');
+				j.expect('document');
+				const view = j.press('only');
+				j.fire();
+				await until(() => j.hash() === '#only', 2000);
+				if (say([browser, home, view, j.hash()]) !== say([[false, null], [true, 'true'], [true, 'true'], '#only'])) {
+					out.push('a link that opens the window only inside an app, pressed with its script expected, is held ' + say([browser, home, view]) + ' in a browser, an iPhone\'s Home Screen app and an Android WebView, not [[false,null],[true,"true"],[true,"true"]], and the WebView after its time leaves the address "' + j.hash() + '", not "#only"');
 				}
 			} finally {
 				frames.forEach((frame) => frame.remove());

@@ -2342,6 +2342,8 @@ Trip sheet, the first pages drawn	ورقة الرحلة، الصفحات الأ�
 2 of 3 pages	صفحتان من 3
 Trip sheet, no preview	ورقة الرحلة، بلا معاينة
 PDF only	PDF فقط
+Fuel receipt R-31	إيصال وقود R-31
+PDF, a tab of its own	PDF، في تبويب خاص به
 Trip 12	الرحلة 12
 Trip 12, Boat B	الرحلة 12، القارب ب
 Eight pick-ups, fifteen guests, back at Pier 2 by 17:00.	ثماني نقاط التقاء، خمسة عشر ضيفًا، والعودة إلى الرصيف 2 بحلول 17:00.
@@ -2350,6 +2352,7 @@ fit to width	ملاءمة العرض
 Page {position} of {count}	الصفحة {position} من {count}
 Loading the pages…	جارٍ تحميل الصفحات…
 No preview of this document: download it, or share it as a PDF.	لا معاينة لهذا المستند: نزّله أو شاركه بصيغة PDF.
+No preview of this document: download it.	لا معاينة لهذا المستند: نزّله.
 {count} of {total} pages are shown here: the PDF holds them all.	تظهر هنا {count} من {total} صفحة: ملف PDF يضمها كلها.
 This page as a picture	هذه الصفحة كصورة
 All {count} pages as pictures	كل الصفحات الـ{count} كصور

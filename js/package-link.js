@@ -3,12 +3,15 @@
 // stylesheet first, and never on a page without it. data-<name>-src and data-<name>-href name one package's script and
 // stylesheet by their own address, before the folder, and either alone links that much of it. It waits for the page's
 // own scripts; a package whose script is on the page, by whatever address, loads nothing, and a stylesheet the page
-// links already is not linked again. The library loads nothing the page did not name.
+// links already is not linked again. The library loads nothing the page did not name. A document's link that opens
+// its window only inside an app, data-document-only="app", needs the window nowhere else.
+import {inApp} from './in-app.js';
+
 // Each package: its name, the markup that needs it, and the kinds of file it has - a stylesheet, a script.
 const root = document.documentElement;
 const at = (name, from) => new URL(name, from ?? document.baseURI).href;
 const folder = root.dataset.packages;
-let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['document', 'a[data-document]', 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
+let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['document', 'a[data-document]' + (inApp() ? '' : ':not([data-document-only="app"])'), 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
 	const own = root.dataset[name + ['Href', 'Src'][i]];
 	return own ? at(own) : kind && folder ? at(kind + '/redz-ui-' + name + '.min.' + kind, at(folder.replace(/\/?$/, '/'))) : null;
 })]).filter((one) => one[2] ?? one[3]);

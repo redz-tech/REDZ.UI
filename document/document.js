@@ -27,10 +27,16 @@
 // checked to be one: a sign-in page answered in its place is said, not shared. While open the window holds one entry
 // of its own in the history, so that the device's Back closes the window and leaves the page. A press made before this
 // script is alive is held from the head (js/hold-head.js) and opens here. Its words are the page's texts document.*,
-// close and downloaded. A link of another origin, or pressed with a modifier key, is left to the browser.
+// close and downloaded. A link of another origin, or pressed with a modifier key, is left to the browser. A link with
+// data-document-only="app" opens the window only inside an app (js/in-app.js) - added to the Home Screen of an iPhone
+// or iPad, where a link to the file has no way back, or a WebView of an Android app, which shows no PDF -: elsewhere
+// its press is the browser's, its target as written. In such a WebView, with no share sheet unless its app gives the page
+// one, a file the window makes cannot be shared or downloaded: Share is hidden, and a document with no preview says
+// document.none.save, else document.none; Download stays a link to the PDF, which the app downloads or not.
 import {announce} from '../js/say.js';
 import {text, textCount} from '../js/text.js';
 import {focus, pressed} from '../js/focus.js';
+import {homeScreen, inApp, webView} from '../js/in-app.js';
 
 const LINK = 'a[data-document][href]';
 const LEAST = 0.5;
@@ -84,10 +90,6 @@ const icon = (name) => make('i', {class: 'bi bi-' + name, 'aria-hidden': 'true'}
 /** Whether the device's share sheet takes files of the type. */
 const sharesFiles = (type) => typeof navigator.share === 'function' && navigator.canShare?.({files: [new File(['x'], 'x', {type})]}) === true;
 
-/** Whether the page runs as an app added to the Home Screen of an iPhone or iPad: a link to a file, with download or
- *  without, shows the file there with no way back, and only the share sheet takes one. */
-const installed = () => navigator.standalone === true && navigator.maxTouchPoints > 0;
-
 /** Whether the device prints a frame's PDF as the PDF: a computer. iOS and iPadOS draw a frame's PDF as one picture of
  *  its first page, and an Android browser's frame is not known to print it: they print the pictures. */
 const framesPrint = () => !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -119,7 +121,7 @@ const save = (file) => {
 const send = (files) => {
 	const down = () => files.forEach((file, i) => setTimeout(() => save(file), i * 300));
 	if (typeof navigator.share !== 'function' || navigator.canShare?.({files}) !== true) {
-		installed() ? tell(text('document.failed')) : down();
+		homeScreen() ? tell(text('document.failed')) : down();
 		return;
 	}
 	navigator.share({files}).catch((error) => {
@@ -127,7 +129,7 @@ const send = (files) => {
 			tell(text('document.ready'));
 		} else if (error?.name !== 'AbortError') {
 			console.error('REDZ.UI: the document\'s files could not be shared', error);
-			installed() ? tell(text('document.failed')) : down();
+			homeScreen() ? tell(text('document.failed')) : down();
 		}
 	});
 };
@@ -231,7 +233,7 @@ const saver = (attributes = {}) => {
 	link.addEventListener('click', (event) => {
 		if (now?.drawing) {
 			event.preventDefault();
-		} else if (installed()) {
+		} else if (homeScreen()) {
 			event.preventDefault();
 			tell('');
 			within(link, pdfFiles, send);
@@ -274,7 +276,7 @@ const draw = (pages, total) => {
 	now.pages = pages;
 	win.toggleAttribute('data-pages', pages.length > 0);
 	if (pages.length === 0) {
-		box.append(note('file-earmark-pdf', text('document.none')));
+		box.append(note('file-earmark-pdf', (parts.share.hidden && text('document.none.save', {}, true)) || text('document.none')));
 		return;
 	}
 	pages.forEach((page, i) => {
@@ -438,7 +440,7 @@ const blank = () => {
 const frame = () => {
 	const asked = now;
 	now.framed = false;
-	if (!framesPrint() || installed() || navigator.pdfViewerEnabled !== true) {
+	if (!framesPrint() || homeScreen() || navigator.pdfViewerEnabled !== true) {
 		blank();
 		return;
 	}
@@ -521,6 +523,7 @@ const open = (link, href, pdf, door) => {
 	parts.count.textContent = '';
 	parts.download.href = now.pdf;
 	parts.download.download = now.name;
+	parts.share.hidden = webView() && typeof navigator.share !== 'function';
 	paper();
 	hold(false);
 	tell('');
@@ -530,7 +533,7 @@ const open = (link, href, pdf, door) => {
 		enter();
 	}
 	focus(parts.pages, {preventScroll: true});
-	if (installed()) {
+	if (homeScreen()) {
 		// The installed app's Download and, where print() is dead, its Print hand the PDF to the sheet: it comes now.
 		pdfFiles().catch(() => {});
 	}
@@ -543,6 +546,9 @@ const open = (link, href, pdf, door) => {
 
 /** Opens the document of a pressed link, when its addresses are the page's origin's; false leaves it to the browser. */
 const press = (link) => {
+	if (link.dataset.documentOnly === 'app' && !inApp()) {
+		return false;
+	}
 	const href = own(link.href);
 	const named = (link.dataset.documentPdf ?? '').trim();
 	const pdf = named === '' ? href : own(named);
