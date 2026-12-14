@@ -4836,8 +4836,12 @@
 	"hooks": [
 		"combobox-create",
 		"combobox-status",
+		"date-pick-clear",
+		"editor-checks",
 		"editor-count",
+		"editor-facts",
 		"editor-pad",
+		"editor-raw",
 		"nav-overflow-keep",
 		"nav-overflow-menu",
 		"reorder-status"
@@ -5458,7 +5462,7 @@
 		"css/redz-ui-signin.min.css": "sha256-3CTIOFG1NUwtIT09hyEZt8lw/pTmx2ySgziPHz52wWA=",
 		"css/redz-ui.min.css": "sha256-NXbZxB6fURPE9YEX8vNJqFRlxrJW+Nkz/K91PYnHF9A=",
 		"js/floor.min.js": "sha256-x4bY5tP7havkUXg0/RFWjXCVpxAxmjqzHgzvo271n3U=",
-		"js/redz-ui-calendar.min.js": "sha256-/0xulVNq9MsOVCc5NAVfCDZn3qMJvw1965DVKb1GLkM=",
+		"js/redz-ui-calendar.min.js": "sha256-LasnPSSBH9vfjLeKEjbEFnAyvKszJ2PeCsVwyzk3K2E=",
 		"js/redz-ui-charts.min.js": "sha256-J++ATVfu/FSJCuKXXs/Y+PbxjvTWCfBxhHkh/Ak7l8I=",
 		"js/redz-ui-crop.d.ts": "sha256-SHAGQs2UF1SqNMJC0YYUfUV46cmE5TTGp6RfQ3La/WE=",
 		"js/redz-ui-crop.min.js": "sha256-7EQswOwPBGzAiDfE7688e0OaQdI2U5ZXz9q6hew0wV0=",

@@ -4,6 +4,25 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A date-pick's month and year lists had neither an id nor a name, and Chrome reported each of them in its Issues panel
+  ("A form field element should have an id or name attribute") on every page with a calendar; they are now named by
+  the picker's own id, `redz-date-N-month` and `redz-date-N-year`. They still have no name, so a form does not send them
+  (REDZ CMS's order, 2026-12-14, found by its probe on its first date-input).
+- The passport did not name four classes the scripts put on a page: `date-pick-clear`, and the editor's
+  `editor-checks`, `editor-facts` and `editor-raw`. A project's check of unstyled classes reported them (REDZ CMS's
+  order, 2026-12-14). They were handed to a helper as its argument, which the build's collector of hooks did not read.
+  It now reads the first argument of a helper whose first parameter is named `className`: a const of its own script,
+  or a method that any script calls. The hooks gained exactly these four.
+- Two examples of the docs raised Chrome's "An autocomplete value was assigned to the id or name attribute": the inline
+  edit's `name="company"` and the save bar's `name="name"`. Both are a record's fields, not the person's own, so they
+  now carry `autocomplete="off"`, which Chrome 159 accepts. Every docs page, the demos and the root page now raise no
+  issue in Chrome's Issues panel, measured by its audit protocol.
+- Checks fieldNames and passportNames (new): red on 0.52.2 in Chrome 159 and Firefox 162. They found 16 fields of
+  docs/all.html with neither an id nor a name, and the four classes.
+
 ## 0.52.2 - 2026-12-13
 
 ### Changed

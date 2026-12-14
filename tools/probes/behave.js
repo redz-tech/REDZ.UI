@@ -6453,6 +6453,23 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a date-pick in a closed dialog: ' + say(seen) + ' - the day in reach alone drawn while closed, every day as it opens, before the next frame');
 			}
 		}]},
+		fieldNames: {target: '#calendar-pick-period', steps: [async (out) => {
+			await settled();
+			const bare = $$('input, select, textarea').filter((field) => field.type !== 'hidden' && field.id === '' && field.name === '');
+			if (bare.length > 0) {
+				out.push(bare.length + ' fields of the page have neither an id nor a name, as ' + say([...new Set(bare.map((field) => field.tagName.toLowerCase() + '.' + [...field.classList].join('.') + ' in .' + [...field.parentElement.closest('[class]').classList].join('.')))]) + ' - Chrome reports each in its Issues panel');
+			}
+		}]},
+		passportNames: {target: '#calendar-pick-period', steps: [async (out) => {
+			await settled();
+			const passport = await (await fetch(new URL('../dist/redz-ui.json', location.href))).json();
+			const markup = await (await fetch(location.href)).text();
+			const named = new Set([...passport.classes, ...passport.hooks, ...[...markup.matchAll(/class="([^"]*)"/g)].flatMap((found) => found[1].split(/\s+/))]);
+			const unnamed = [...new Set($$('[class]').flatMap((element) => [...element.classList]))].filter((name) => !named.has(name) && !name.startsWith('docs-') && name !== 'bi' && !name.startsWith('bi-'));
+			if (unnamed.length > 0) {
+				out.push('the scripts put ' + say(unnamed.sort()) + ' on the page, which the passport names neither in classes nor in hooks - a project\'s check of unstyled classes reports them');
+			}
+		}]},
 		datePick: {target: '#calendar-pick-period', walk: async function* (out) {
 			const pick = $('#calendar-pick-period .date-pick');
 			const [from, to] = $$('input', pick);

@@ -392,9 +392,10 @@ function BUILD__FloorJs(): string
 
 /**
  * The hooks: the classes the scripts write on a page or read from it that no stylesheet names, which a project's check
- * of unstyled classes leaves alone - set by className, classList or a class="" of the markup a script writes, or asked
- * by classList.contains, a querySelector, closest or matches, or an upper-case constant's selector. A name a script
- * finishes at run time ('dot-' + tone) and the icon pack's bi are not hooks.
+ * of unstyled classes leaves alone - set by className, classList or a class="" of the markup a script writes, or by the
+ * first argument of a helper whose first parameter is named className (a const of its own script, or a method that
+ * any script calls), or asked by classList.contains, a querySelector, closest or matches, or an upper-case constant's
+ * selector. A name a script finishes at run time ('dot-' + tone) and the icon pack's bi are not hooks.
  * @return list<string>
  */
 function BUILD__Hooks(): array
@@ -412,11 +413,17 @@ function BUILD__Hooks(): array
 	};
 	$asked = fn(string $selector): array => preg_match_all('~(?<![\w$-])\.(-?[a-zA-Z_][\w-]*)~', $selector, $found) > 0 ? $found[1] : [];
 	$hooks = [];
-	foreach (array_merge(...array_map(fn(string $pattern): array => glob(BUILD_ROOT . '/' . $pattern) ?: [], BUILD_EVENT_SCRIPTS)) as $script) {
-		$js = (string)file_get_contents($script);
+	$scripts = array_map(fn(string $script): string => (string)file_get_contents($script), array_merge(...array_map(fn(string $pattern): array => glob(BUILD_ROOT . '/' . $pattern) ?: [], BUILD_EVENT_SCRIPTS)));
+	$methods = preg_match_all('~\.(\w+)\s*=\s*\(className\b~', implode("\n", $scripts), $method) > 0 ? array_unique($method[1]) : [];
+	foreach ($scripts as $js) {
 		$found = [];
 		preg_match_all('~className\s*[:=]\s*' . $quoted . '~', $js, $set);
 		array_push($found, ...array_merge([], ...array_map($names, $set[2])));
+		preg_match_all('~(?:const|let)\s+(\w+)\s*=\s*\(className\b~', $js, $local);
+		foreach ([...array_map(fn(string $name): string => '(?<![\w$.])' . $name, $local[1]), ...array_map(fn(string $name): string => '\.' . $name, $methods)] as $helper) {
+			preg_match_all('~' . $helper . '\(\s*' . $quoted . '~', $js, $given);
+			array_push($found, ...array_merge([], ...array_map($names, $given[2])));
+		}
 		preg_match_all('~class="([^"]*)"~', $js, $markup);
 		array_push($found, ...array_merge([], ...array_map($names, $markup[1])));
 		preg_match_all('~classList\.(add|remove|replace|toggle|contains)\(([^)]*)\)~', $js, $calls, PREG_SET_ORDER);

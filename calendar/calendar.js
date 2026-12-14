@@ -794,8 +794,8 @@ const mount = (box, root, inputs, done, quiet = false) => {
 	const previous = button('btn btn-icon btn-text', text('date.previous'), 'bi-chevron-left');
 	const next = button('btn btn-icon btn-text', text('date.next'), 'bi-chevron-right');
 	const lists = document.createElement('span');
-	const months = Object.assign(document.createElement('select'), {className: 'form-select form-select-sm'});
-	const years = Object.assign(document.createElement('select'), {className: 'form-select form-select-sm'});
+	const months = Object.assign(document.createElement('select'), {className: 'form-select form-select-sm', id: id + '-month'});
+	const years = Object.assign(document.createElement('select'), {className: 'form-select form-select-sm', id: id + '-year'});
 	months.setAttribute('aria-label', text('date.month'));
 	years.setAttribute('aria-label', text('date.year'));
 	lists.append(months, years);

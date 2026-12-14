@@ -4428,7 +4428,7 @@ A form cannot sit in a form: where the value lives in one - a settings page with
 	<button class="btn btn-sm btn-icon btn-text" type="button" commandfor="inline-edit-popover-form" command="--edit" aria-label="Edit the company's name"><i class="bi bi-pencil" aria-hidden="true"></i></button>
 </div>
 <form class="menu inline-edit-form" id="inline-edit-popover-form" data-for="inline-edit-popover-name" popover="manual">
-	<input class="form-control form-control-sm" name="company" value="Example Cruises" aria-label="The company's name" required>
+	<input class="form-control form-control-sm" name="company" value="Example Cruises" aria-label="The company's name" autocomplete="off" required>
 	<button class="btn btn-sm btn-primary" type="submit">Save</button>
 	<button class="btn btn-sm" type="button" commandfor="inline-edit-popover-form" command="--cancel">Cancel</button>
 	<div class="invalid-feedback" hidden></div>
@@ -9636,7 +9636,7 @@ A tracked form remembers what it held and marks what changed since; the bar at t
 	<div class="card-body vstack gap-16" id="save-bar-pane-1" role="tabpanel" aria-labelledby="save-bar-tab-1" tabindex="0">
 		<div class="form-field">
 			<div class="form-floating">
-				<input class="form-control" id="save-bar-name" name="name" value="Sunset cruise" placeholder="Name">
+				<input class="form-control" id="save-bar-name" name="name" value="Sunset cruise" placeholder="Name" autocomplete="off">
 				<label for="save-bar-name">Name</label>
 			</div>
 		</div>
