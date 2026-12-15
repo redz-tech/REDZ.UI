@@ -9,9 +9,9 @@
 // scan.on - an app added to the Home Screen of an iPhone or iPad asks on every launch. It stops whenever the element
 // is out of view - its dialog closed, its panel hidden, the page in the background - and starts again on its return.
 // The back camera first, the front one where data-qr-scan="front"; a person's switch is kept on the device and wins
-// over the attribute. The torch shows where the camera has one, and a back camera that zooms is zoomed a little, so a
-// phone's lens that cannot focus close reads a code held farther away. No camera, no permission and a camera held by
-// another app are said, each with its way out; a photo is the way out of all three. Nothing leaves the device, and no
+// over the attribute. The flashlight shows where the camera has one, and a back camera that zooms is zoomed a little,
+// so a phone's lens that cannot focus close reads a code held farther away. No camera, no permission and a camera held
+// by another app are said, each with its way out; a photo is the way out of all three. Nothing leaves the device, and no
 // picture is kept. The words are the page's texts scan.*.
 import {read} from './read.js';
 import {text} from '../js/text.js';
@@ -194,7 +194,7 @@ const scanner = (element) => {
 		}
 	};
 
-	/** Stops the camera, the torch with it; reading stops. */
+	/** Stops the camera, the flashlight with it; reading stops. */
 	const stop = () => {
 		clearTimeout(timer);
 		timer = 0;

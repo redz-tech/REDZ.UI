@@ -15,7 +15,7 @@ The scanner is linked apart, on the screens that read codes, beside the two file
 
 ## Examples
 
-An empty `qr-scan` is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the torch where the camera has one, and a photo. It is 3:4 and as wide as its place; `--redz-qr-scan-ratio` gives another shape. A code read fires `redz:scan` on it, `{text, from}`: `from` is `camera` or `photo`.
+An empty `qr-scan` is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the flashlight where the camera has one, and a photo. It is 3:4 and as wide as its place; `--redz-qr-scan-ratio` gives another shape. A code read fires `redz:scan` on it, `{text, from}`: `from` is `camera` or `photo`.
 
 ```html
 <div class="qr-scan max-w-360" data-qr-scan-sound></div>
@@ -111,7 +111,7 @@ Where the camera cannot be had the scanner says why and the way out, in the same
 
 - The scanner is a group named by the page's `scan.label`, unless it has a name of its own.
 - The hint and a read are a status, read politely; a state with its way out is said once, and a press that led to it takes the focus to its first button.
-- Each button is 48 px with its caption under it, and the torch says whether it is on.
+- Each button is 48 px with its caption under it, and the flashlight says whether it is on.
 - The scanner is dark in both themes, as a camera's screen is, its words white on a dark ground.
 
 ## Texts
@@ -129,4 +129,4 @@ The library has no words of its own; the scanner reads these from the page's isl
 | `scan.busy.title`, `scan.busy` | The camera held by another app | The camera is busy… |
 | `scan.unread.title`, `scan.unread` | A photo with no code | No QR code in the photo… |
 | `scan.again`, `scan.photo`, `scan.camera` | The ways out | Try again, Photo, Back to the camera |
-| `scan.front`, `scan.back`, `scan.torch` | The camera's switch, by the camera it turns to, and the torch | Front, Back, Torch |
+| `scan.front`, `scan.back`, `scan.torch` | The camera's switch, by the camera it turns to, and the flashlight | Front, Back, Flashlight |

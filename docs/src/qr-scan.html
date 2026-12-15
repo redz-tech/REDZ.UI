@@ -12,7 +12,7 @@
 
 <section class="vstack gap-16" aria-labelledby="qr-scan-examples">
 	<h2 id="qr-scan-examples">Examples</h2>
-	<p>An empty <code>qr-scan</code> is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the torch where the camera has one, and a photo. It is 3:4 and as wide as its place; <code>--redz-qr-scan-ratio</code> gives another shape. A code read fires <code>redz:scan</code> on it, <code>{text, from}</code>: <code>from</code> is <code>camera</code> or <code>photo</code>.</p>
+	<p>An empty <code>qr-scan</code> is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the flashlight where the camera has one, and a photo. It is 3:4 and as wide as its place; <code>--redz-qr-scan-ratio</code> gives another shape. A code read fires <code>redz:scan</code> on it, <code>{text, from}</code>: <code>from</code> is <code>camera</code> or <code>photo</code>.</p>
 	<div class="docs-example" id="qr-scan-basic">
 		<div class="qr-scan max-w-360" data-qr-scan-sound></div>
 		<div class="vstack gap-12 align-items-start">
@@ -101,7 +101,7 @@ document.getElementById('desk-scan').addEventListener('redz:scan', (event) =&gt;
 	<ul>
 		<li>The scanner is a group named by the page's <code>scan.label</code>, unless it has a name of its own.</li>
 		<li>The hint and a read are a status, read politely; a state with its way out is said once, and a press that led to it takes the focus to its first button.</li>
-		<li>Each button is 48 px with its caption under it, and the torch says whether it is on.</li>
+		<li>Each button is 48 px with its caption under it, and the flashlight says whether it is on.</li>
 		<li>The scanner is dark in both themes, as a camera's screen is, its words white on a dark ground.</li>
 	</ul>
 </section>
@@ -121,7 +121,7 @@ document.getElementById('desk-scan').addEventListener('redz:scan', (event) =&gt;
 			<tr><td><code>scan.busy.title</code>, <code>scan.busy</code></td><td>The camera held by another app</td><td>The camera is busy…</td></tr>
 			<tr><td><code>scan.unread.title</code>, <code>scan.unread</code></td><td>A photo with no code</td><td>No QR code in the photo…</td></tr>
 			<tr><td><code>scan.again</code>, <code>scan.photo</code>, <code>scan.camera</code></td><td>The ways out</td><td>Try again, Photo, Back to the camera</td></tr>
-			<tr><td><code>scan.front</code>, <code>scan.back</code>, <code>scan.torch</code></td><td>The camera's switch, by the camera it turns to, and the torch</td><td>Front, Back, Torch</td></tr>
+			<tr><td><code>scan.front</code>, <code>scan.back</code>, <code>scan.torch</code></td><td>The camera's switch, by the camera it turns to, and the flashlight</td><td>Front, Back, Flashlight</td></tr>
 		</tbody>
 	</table>
 </section>

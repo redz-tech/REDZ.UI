@@ -263,10 +263,10 @@ Eight more packages, linked on the screens that show them, listed in the passpor
   device's camera: an empty `<div class="qr-scan">` shows the picture with a frame, and a code read fires `redz:scan`
   (`{text, from}`) on it, which the page cancels for a code it does not take. The camera starts in view - by itself
   where it is already allowed, else on a press - and stops out of view; the back camera first, or the front one by
-  `data-qr-scan="front"`, a person's switch kept on the device; a torch and a slight zoom where the camera has them; a
-  photo where the camera is refused, missing or busy, each said with its way out. The browser's `BarcodeDetector`
-  reads where it reads QR codes, the library's own reader elsewhere - in Safari, on every iPhone and iPad, in Firefox
-  -, and `REDZ.ui.qrRead(image)` reads a picture. Nothing leaves the device.
+  `data-qr-scan="front"`, a person's switch kept on the device; a flashlight and a slight zoom where the camera has
+  them; a photo where the camera is refused, missing or busy, each said with its way out. The browser's
+  `BarcodeDetector` reads where it reads QR codes, the library's own reader elsewhere - in Safari, on every iPhone and
+  iPad, in Firefox -, and `REDZ.ui.qrRead(image)` reads a picture. Nothing leaves the device.
 - `css/redz-ui-crop.min.css` and the module `js/redz-ui-crop.min.js` - a photo framed in the browser before it is
   sent: a paper straightened from four corners, an avatar under a circle, a photo in a frame of a ratio;
   `data-crop`, `data-crop="avatar"` or `data-crop="photo"` on an `input type="file"`, or `REDZ.ui.crop(file, options)`;
