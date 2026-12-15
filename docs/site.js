@@ -503,6 +503,22 @@
 			input.dispatchEvent(new Event('change', {bubbles: true}));
 		}, 'image/jpeg', 0.9);
 	});
+	// A scanner's read, shown beside it; one that takes only a booking's address cancels the rest, and one in a dialog closes it.
+	document.addEventListener('redz:scan', (event) => {
+		const only = event.target.dataset.docsScanOnly;
+		if (only !== undefined && !event.detail.text.startsWith(only)) {
+			event.preventDefault();
+			return;
+		}
+		const example = event.target.closest('.docs-example');
+		const shown = example?.querySelector('[data-docs-scanned]');
+		if (shown) {
+			shown.textContent = event.detail.text + ' (' + event.detail.from + ')';
+		}
+		if (event.target.hasAttribute('data-docs-scan-close')) {
+			event.target.closest('dialog')?.close();
+		}
+	});
 	document.addEventListener('redz:crop', (event) => {
 		const example = event.target.closest('.docs-example');
 		const shown = example?.querySelector('[data-docs-cropped]');

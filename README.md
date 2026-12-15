@@ -196,8 +196,8 @@ The library has no words of its own: every word it shows comes from the caller o
 
 **Types for an editor.** `js/redz-ui.d.ts` beside the script declares `REDZ.ui` - each call with its options and its
 answer - and every `redz:*` event with its `detail`, as `document`, `window` and an element hear it; the editor's and
-the QR codes' and the crop's packages have theirs, `js/redz-ui-editor.d.ts`, `js/redz-ui-qr.d.ts` and
-`js/redz-ui-crop.d.ts`. A browser never loads them and a
+the QR codes', the QR scanner's and the crop's packages have theirs, `js/redz-ui-editor.d.ts`, `js/redz-ui-qr.d.ts`,
+`js/redz-ui-qr-scan.d.ts` and `js/redz-ui-crop.d.ts`. A browser never loads them and a
 project needs no TypeScript: PhpStorm and VS Code read a declaration file in the project as it is and type what a plain
 script writes - `await REDZ.ui.confirm(...)` is a boolean, `REDZ` and `window.REDZ` alike. VS Code types a listener's
 event from the event's name; PhpStorm reads it from the listener's annotation,
@@ -224,9 +224,9 @@ the clipboard runs. On a page that requires Trusted Types it makes one policy, `
 `trusted-types` directive; no other package needs one. Its words are the island's `editor.*` texts, which the passport's `editor.texts` lists apart from the
 library's; its soft ceilings are 70 KB of script and 8 KB of styles, gzipped.
 
-## Charts, calendars, document frames, the document window, the media library, QR codes and the crop
+## Charts, calendars, document frames, the document window, the media library, QR codes, the QR scanner and the crop
 
-Seven more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
+Eight more packages, linked on the screens that show them, listed in the passport's `packages` - each built into
 `dist/` from its folder, `charts/`, `calendar/`, `frame/`, `document/`, `media/`, `qr/` and `crop/`, which stay to read:
 - `css/redz-ui-charts.min.css` and the module `js/redz-ui-charts.min.js` - a chart is the table of its numbers
   drawn by CSS: columns stacked by day (`chart`), a row's sparkline of runs (`spark`), a board of lanes over a time
@@ -259,6 +259,14 @@ Seven more packages, linked on the screens that show them, listed in the passpor
   `--view` and its reordering `data-reorder`, both in the main script.
 - the module `js/redz-ui-qr.min.js` - draws the QR code of a text into a `qr` tile as one SVG path: `data-qr` in the
   markup, or `REDZ.ui.qr(element, text)` for a text such as a secret that should sit in no attribute.
+- `css/redz-ui-qr-scan.min.css` and the module `js/redz-ui-qr-scan.min.js`, also from `qr/` - a QR code read by the
+  device's camera: an empty `<div class="qr-scan">` shows the picture with a frame, and a code read fires `redz:scan`
+  (`{text, from}`) on it, which the page cancels for a code it does not take. The camera starts in view - by itself
+  where it is already allowed, else on a press - and stops out of view; the back camera first, or the front one by
+  `data-qr-scan="front"`, a person's switch kept on the device; a torch and a slight zoom where the camera has them; a
+  photo where the camera is refused, missing or busy, each said with its way out. The browser's `BarcodeDetector`
+  reads where it reads QR codes, the library's own reader elsewhere - in Safari, on every iPhone and iPad, in Firefox
+  -, and `REDZ.ui.qrRead(image)` reads a picture. Nothing leaves the device.
 - `css/redz-ui-crop.min.css` and the module `js/redz-ui-crop.min.js` - a photo framed in the browser before it is
   sent: a paper straightened from four corners, an avatar under a circle, a photo in a frame of a ratio;
   `data-crop`, `data-crop="avatar"` or `data-crop="photo"` on an `input type="file"`, or `REDZ.ui.crop(file, options)`;
@@ -266,11 +274,11 @@ Seven more packages, linked on the screens that show them, listed in the passpor
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
 frame 1 KB of each, the document window 2 KB of styles and 8 KB of script, the media library 2 KB, QR codes 4 KB of
-script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
+script, the QR scanner 2 KB of styles and 12 KB of script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
 script.
 
-A page may leave the calendar, the frame, the document window, the charts, the QR codes and the media library to the
-main script instead:
+A page may leave the calendar, the frame, the document window, the charts, the QR codes, the QR scanner and the media
+library to the main script instead:
 `data-packages` on `<html>` names the release's folder, `data-NAME-src` and `data-NAME-href` one package's files, and
 the script links a package the first time its markup is on the page, the stylesheet first - never on a page without
 it, never a second copy, and nothing the page did not name. Markup shown at the first paint is better linked by the

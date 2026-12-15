@@ -2370,3 +2370,26 @@ Paper	الورق
 Orientation	الاتجاه
 Portrait	طولي
 Landscape	عرضي
+QR scanner	ماسح رمز QR
+QR code: a sample booking	رمز QR: حجز تجريبي
+A booking to scan from another device	حجز للمسح من جهاز آخر
+Nothing read yet	لم تتم قراءة شيء بعد
+Scan a booking	مسح حجز
+Hold the QR code inside the frame	ضع رمز QR داخل الإطار
+Code read	تمت قراءة الرمز
+This code is not ours: show the one from your booking letter	هذا الرمز ليس لنا: اعرض الرمز الموجود في رسالة الحجز
+The camera is off	الكاميرا مطفأة
+Turn on the camera to read a QR code, or take a photo of it.	شغّل الكاميرا لقراءة رمز QR، أو التقط صورة له.
+Turn on the camera	تشغيل الكاميرا
+No access to the camera	لا يوجد إذن بالوصول إلى الكاميرا
+Allow the camera for this site in the browser's settings and press Try again, or take a photo of the code.	اسمح باستخدام الكاميرا لهذا الموقع في إعدادات المتصفح واضغط «حاول مرة أخرى»، أو التقط صورة للرمز.
+No camera	لا توجد كاميرا
+This device has no camera, or the page is not on https. Take a photo of the code or pick one.	لا توجد كاميرا في هذا الجهاز، أو أن الصفحة لا تعمل عبر https. التقط صورة للرمز أو اختر صورة.
+The camera is busy	الكاميرا مشغولة
+Another app or tab holds it. Close it and press Try again.	يستخدمها تطبيق أو تبويب آخر. أغلقه واضغط «حاول مرة أخرى».
+No QR code in the photo	لا يوجد رمز QR في الصورة
+Take it closer and straighter, so the code fills half the picture.	التقطها عن قرب وبشكل مستقيم ليملأ الرمز نصف الصورة.
+Photo	صورة
+Back to the camera	العودة إلى الكاميرا
+Front	الأمامية
+Torch	المصباح

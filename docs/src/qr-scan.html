@@ -1,0 +1,127 @@
+<header class="vstack gap-8">
+	<h1>QR scanner</h1>
+	<p class="docs-lead">The device's camera reading a QR code: a booking at a desk, a ticket at a door, a tag on a machine. The picture with a frame, the code's text in an event, and a photo where the camera cannot be had.</p>
+</header>
+
+<section class="vstack gap-12" aria-labelledby="qr-scan-package">
+	<h2 id="qr-scan-package">A package of the release</h2>
+	<p>The scanner is linked apart, on the screens that read codes, beside the two files and after the library's script, or <a href="index.html#index-packages">on demand</a> by <code>data-packages</code> or <code>data-qr-scan-src</code> and <code>data-qr-scan-href</code>.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;link rel="stylesheet" href="redz-ui/css/redz-ui-qr-scan.min.css"&gt;
+&lt;script type="module" src="redz-ui/js/redz-ui-qr-scan.min.js"&gt;&lt;/script&gt;</code></pre>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="qr-scan-examples">
+	<h2 id="qr-scan-examples">Examples</h2>
+	<p>An empty <code>qr-scan</code> is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the torch where the camera has one, and a photo. It is 3:4 and as wide as its place; <code>--redz-qr-scan-ratio</code> gives another shape. A code read fires <code>redz:scan</code> on it, <code>{text, from}</code>: <code>from</code> is <code>camera</code> or <code>photo</code>.</p>
+	<div class="docs-example" id="qr-scan-basic">
+		<div class="qr-scan max-w-360" data-qr-scan-sound></div>
+		<div class="vstack gap-12 align-items-start">
+			<figure class="vstack gap-8 align-items-center">
+				<div class="qr" data-qr="https://book.example/b/RSFkCU3Y8xuLvoISSn6rUI6M_Zb9" role="img" aria-label="QR code: a sample booking"></div>
+				<figcaption class="fs-12 text-muted">A booking to scan from another device</figcaption>
+			</figure>
+			<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+		</div>
+	</div>
+	<pre class="docs-code" tabindex="0"><code>&lt;div class="qr-scan" id="desk-scan"&gt;&lt;/div&gt;
+
+document.getElementById('desk-scan').addEventListener('redz:scan', (event) =&gt; {
+	openBooking(event.detail.text);
+});</code></pre>
+
+	<h3 id="qr-scan-dialog">In a dialog</h3>
+	<p>The camera runs only while the scanner is in view: it stops when its dialog closes, its panel hides or the page goes to the background, and starts again on its return. A page that opens what it read closes the dialog itself.</p>
+	<div class="docs-example" id="qr-scan-in-dialog">
+		<button class="btn btn-primary" type="button" commandfor="qr-scan-booking" command="show-modal"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Scan a booking</button>
+		<dialog id="qr-scan-booking" class="dialog dialog-sm" closedby="any" aria-labelledby="qr-scan-booking-title">
+			<div class="dialog-header">
+				<h2 class="dialog-title" id="qr-scan-booking-title">Scan a booking</h2>
+				<button class="btn-close" type="button" commandfor="qr-scan-booking" command="close" aria-label="Close"></button>
+			</div>
+			<div class="dialog-body">
+				<div class="qr-scan" data-docs-scan-close></div>
+			</div>
+		</dialog>
+		<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+	</div>
+
+	<h3 id="qr-scan-wrong">A code the page does not take</h3>
+	<p>A voucher may carry other codes - a site's address, a chat's, a payment's. The page cancels <code>redz:scan</code> for a text it does not take: the scanner shows the page's <code>scan.wrong</code>, if it gives one, and reads on. The same text from the camera is said again only once it has been out of the frame for 3 seconds.</p>
+	<div class="docs-example" id="qr-scan-only">
+		<div class="qr-scan max-w-360" data-docs-scan-only="https://book.example/b/"></div>
+		<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+	</div>
+	<pre class="docs-code" tabindex="0"><code>scanner.addEventListener('redz:scan', (event) =&gt; {
+	if (!event.detail.text.startsWith('https://book.example/b/')) {
+		event.preventDefault();
+	}
+});</code></pre>
+
+	<h3 id="qr-scan-read">Reading a picture</h3>
+	<p><code>REDZ.ui.qrRead(image)</code> reads the QR code in a picture - a file, a bitmap, a canvas, an image or a video's frame - and answers its text, or <code>null</code>: an upload's photo of a voucher, read before it is sent.</p>
+	<pre class="docs-code" tabindex="0"><code>const text = await REDZ.ui.qrRead(input.files[0]);</code></pre>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="qr-scan-camera">
+	<h2 id="qr-scan-camera">The camera</h2>
+	<ul>
+		<li>The camera starts by itself when the scanner comes into view and the browser already allows it; else the scanner shows its off state, and a press of Turn on the camera asks. An app added to the Home Screen of an iPhone or iPad asks on every launch: no page can change that.</li>
+		<li>The back camera comes first; <code>data-qr-scan="front"</code> asks for the front one, for a tablet on a stand that faces the guest, and its picture is mirrored. A person's switch is kept on the device, in <code>localStorage</code> under <code>redz-ui.qr-scan.camera</code>, and wins over the attribute.</li>
+		<li>A back camera that zooms is zoomed to 1.5: a phone's main lens that cannot focus closer than 15-20 cm reads a code held farther away.</li>
+		<li>The browser's <code>BarcodeDetector</code> reads where it reads QR codes - Chrome on Android, macOS and ChromeOS -, the library's own reader elsewhere: Safari on every iPhone, iPad and Mac, Firefox, Chrome on Windows. It reads a code that is turned, tipped, small, dim, blurred or under glare, on a screen or on paper, light on dark or seen in a mirror, and a creased or folded voucher; a crumpled one reads once it is smoothed.</li>
+		<li>The middle of the picture is read, a frame about every 120 ms. Nothing leaves the device and no picture is kept; the text is the page's to judge, and the scanner never opens it.</li>
+		<li><code>data-qr-scan-sound</code> beeps on a read, made by the browser, no file; the device vibrates where it can.</li>
+	</ul>
+	<p>Where the camera cannot be had the scanner says why and the way out, in the same box: permission refused - allow it in the settings, or take a photo; no camera, or a page not on https - take a photo; the camera held by another app - close it and try again. A photo is read the same way, and one with no code says so.</p>
+	<h3 id="qr-scan-policy">The page's policies</h3>
+	<ul>
+		<li>The picture is the camera's stream as the video's <code>srcObject</code>, never a <code>blob:</code> address, so a Content Security Policy needs no <code>media-src</code> for it; the library's reader is plain JavaScript, no WebAssembly.</li>
+		<li>A <code>Permissions-Policy</code> header must keep <code>camera=(self)</code>, and a scanner inside an <code>iframe</code> needs <code>allow="camera"</code> on it.</li>
+		<li>An Android app's WebView gives the camera only when its app handles the page's request and holds the camera's permission; without them the scanner says the camera is refused, and a photo still reads.</li>
+	</ul>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="qr-scan-reference">
+	<h2 id="qr-scan-reference">Attributes and events</h2>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">On the scanner</th><th scope="col">What it does</th></tr></thead>
+		<tbody>
+			<tr><td><code>class="qr-scan"</code></td><td>An empty element the scanner draws into</td></tr>
+			<tr><td><code>data-qr-scan="front"</code></td><td>The front camera first, its picture mirrored</td></tr>
+			<tr><td><code>data-qr-scan-sound</code></td><td>A beep on a read</td></tr>
+			<tr><td><code>--redz-qr-scan-ratio</code></td><td>The shape, <code>3 / 4</code> unless given</td></tr>
+			<tr><td><code>data-qr-scan-state</code></td><td>Set by the scanner: <code>off</code>, <code>starting</code>, <code>live</code>, <code>done</code>, <code>wrong</code>, <code>denied</code>, <code>none</code>, <code>busy</code>, <code>reading</code> or <code>unread</code></td></tr>
+			<tr><td><code>redz:scan</code></td><td>A code read, <code>{text, from}</code>; bubbles, and cancelled for a code the page does not take</td></tr>
+		</tbody>
+	</table>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="qr-scan-access">
+	<h2 id="qr-scan-access">Accessibility</h2>
+	<ul>
+		<li>The scanner is a group named by the page's <code>scan.label</code>, unless it has a name of its own.</li>
+		<li>The hint and a read are a status, read politely; a state with its way out is said once, and a press that led to it takes the focus to its first button.</li>
+		<li>Each button is 48 px with its caption under it, and the torch says whether it is on.</li>
+		<li>The scanner is dark in both themes, as a camera's screen is, its words white on a dark ground.</li>
+	</ul>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="qr-scan-texts">
+	<h2 id="qr-scan-texts">Texts</h2>
+	<p>The library has no words of its own; the scanner reads these from the page's island <code>#redz-ui-text</code>.</p>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">Key</th><th scope="col">For</th><th scope="col">In English</th></tr></thead>
+		<tbody>
+			<tr><td><code>scan.label</code></td><td>The scanner's name</td><td>QR scanner</td></tr>
+			<tr><td><code>scan.hint</code>, <code>scan.done</code></td><td>The line over the picture, and a read</td><td>Hold the QR code inside the frame, Code read</td></tr>
+			<tr><td><code>scan.wrong</code></td><td>A read the page cancelled; optional</td><td>This code is not ours…</td></tr>
+			<tr><td><code>scan.off.title</code>, <code>scan.off</code>, <code>scan.on</code></td><td>The camera off, and its button</td><td>The camera is off…, Turn on the camera</td></tr>
+			<tr><td><code>scan.denied.title</code>, <code>scan.denied</code></td><td>Permission refused</td><td>No access to the camera…</td></tr>
+			<tr><td><code>scan.none.title</code>, <code>scan.none</code></td><td>No camera, or not on https</td><td>No camera…</td></tr>
+			<tr><td><code>scan.busy.title</code>, <code>scan.busy</code></td><td>The camera held by another app</td><td>The camera is busy…</td></tr>
+			<tr><td><code>scan.unread.title</code>, <code>scan.unread</code></td><td>A photo with no code</td><td>No QR code in the photo…</td></tr>
+			<tr><td><code>scan.again</code>, <code>scan.photo</code>, <code>scan.camera</code></td><td>The ways out</td><td>Try again, Photo, Back to the camera</td></tr>
+			<tr><td><code>scan.front</code>, <code>scan.back</code>, <code>scan.torch</code></td><td>The camera's switch, by the camera it turns to, and the torch</td><td>Front, Back, Torch</td></tr>
+		</tbody>
+	</table>
+</section>

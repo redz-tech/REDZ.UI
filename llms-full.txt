@@ -4808,6 +4808,137 @@ The library has no words of its own; the crop reads these from the page's island
 | `crop.found`, `crop.none`, `crop.all`, `crop.again`, `crop.turned` | Said as the frame changes | The frame is on the edges of the paper… |
 | `crop.failed`, `crop.unreadable` | A result that could not be written, a file that cannot be opened | The photo could not be saved… |
 
+# QR scanner
+
+The device's camera reading a QR code: a booking at a desk, a ticket at a door, a tag on a machine. The picture with a frame, the code's text in an event, and a photo where the camera cannot be had.
+
+## A package of the release
+
+The scanner is linked apart, on the screens that read codes, beside the two files and after the library's script, or [on demand](index.md#index-packages) by `data-packages` or `data-qr-scan-src` and `data-qr-scan-href`.
+
+```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-qr-scan.min.css">
+<script type="module" src="redz-ui/js/redz-ui-qr-scan.min.js"></script>
+```
+
+## Examples
+
+An empty `qr-scan` is the whole part: the scanner draws the picture, the frame, the hint over the top and its buttons at the foot into it - the camera's switch where the device has two, the torch where the camera has one, and a photo. It is 3:4 and as wide as its place; `--redz-qr-scan-ratio` gives another shape. A code read fires `redz:scan` on it, `{text, from}`: `from` is `camera` or `photo`.
+
+```html
+<div class="qr-scan max-w-360" data-qr-scan-sound></div>
+<div class="vstack gap-12 align-items-start">
+	<figure class="vstack gap-8 align-items-center">
+		<div class="qr" data-qr="https://book.example/b/RSFkCU3Y8xuLvoISSn6rUI6M_Zb9" role="img" aria-label="QR code: a sample booking"></div>
+		<figcaption class="fs-12 text-muted">A booking to scan from another device</figcaption>
+	</figure>
+	<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+</div>
+```
+
+```html
+<div class="qr-scan" id="desk-scan"></div>
+
+document.getElementById('desk-scan').addEventListener('redz:scan', (event) => {
+	openBooking(event.detail.text);
+});
+```
+
+### In a dialog
+
+The camera runs only while the scanner is in view: it stops when its dialog closes, its panel hides or the page goes to the background, and starts again on its return. A page that opens what it read closes the dialog itself.
+
+```html
+<button class="btn btn-primary" type="button" commandfor="qr-scan-booking" command="show-modal"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>Scan a booking</button>
+<dialog id="qr-scan-booking" class="dialog dialog-sm" closedby="any" aria-labelledby="qr-scan-booking-title">
+	<div class="dialog-header">
+		<h2 class="dialog-title" id="qr-scan-booking-title">Scan a booking</h2>
+		<button class="btn-close" type="button" commandfor="qr-scan-booking" command="close" aria-label="Close"></button>
+	</div>
+	<div class="dialog-body">
+		<div class="qr-scan" data-docs-scan-close></div>
+	</div>
+</dialog>
+<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+```
+
+### A code the page does not take
+
+A voucher may carry other codes - a site's address, a chat's, a payment's. The page cancels `redz:scan` for a text it does not take: the scanner shows the page's `scan.wrong`, if it gives one, and reads on. The same text from the camera is said again only once it has been out of the frame for 3 seconds.
+
+```html
+<div class="qr-scan max-w-360" data-docs-scan-only="https://book.example/b/"></div>
+<output class="text-muted" data-docs-scanned>Nothing read yet</output>
+```
+
+```js
+scanner.addEventListener('redz:scan', (event) => {
+	if (!event.detail.text.startsWith('https://book.example/b/')) {
+		event.preventDefault();
+	}
+});
+```
+
+### Reading a picture
+
+`REDZ.ui.qrRead(image)` reads the QR code in a picture - a file, a bitmap, a canvas, an image or a video's frame - and answers its text, or `null`: an upload's photo of a voucher, read before it is sent.
+
+```js
+const text = await REDZ.ui.qrRead(input.files[0]);
+```
+
+## The camera
+
+- The camera starts by itself when the scanner comes into view and the browser already allows it; else the scanner shows its off state, and a press of Turn on the camera asks. An app added to the Home Screen of an iPhone or iPad asks on every launch: no page can change that.
+- The back camera comes first; `data-qr-scan="front"` asks for the front one, for a tablet on a stand that faces the guest, and its picture is mirrored. A person's switch is kept on the device, in `localStorage` under `redz-ui.qr-scan.camera`, and wins over the attribute.
+- A back camera that zooms is zoomed to 1.5: a phone's main lens that cannot focus closer than 15-20 cm reads a code held farther away.
+- The browser's `BarcodeDetector` reads where it reads QR codes - Chrome on Android, macOS and ChromeOS -, the library's own reader elsewhere: Safari on every iPhone, iPad and Mac, Firefox, Chrome on Windows. It reads a code that is turned, tipped, small, dim, blurred or under glare, on a screen or on paper, light on dark or seen in a mirror, and a creased or folded voucher; a crumpled one reads once it is smoothed.
+- The middle of the picture is read, a frame about every 120 ms. Nothing leaves the device and no picture is kept; the text is the page's to judge, and the scanner never opens it.
+- `data-qr-scan-sound` beeps on a read, made by the browser, no file; the device vibrates where it can.
+
+Where the camera cannot be had the scanner says why and the way out, in the same box: permission refused - allow it in the settings, or take a photo; no camera, or a page not on https - take a photo; the camera held by another app - close it and try again. A photo is read the same way, and one with no code says so.
+
+### The page's policies
+
+- The picture is the camera's stream as the video's `srcObject`, never a `blob:` address, so a Content Security Policy needs no `media-src` for it; the library's reader is plain JavaScript, no WebAssembly.
+- A `Permissions-Policy` header must keep `camera=(self)`, and a scanner inside an `iframe` needs `allow="camera"` on it.
+- An Android app's WebView gives the camera only when its app handles the page's request and holds the camera's permission; without them the scanner says the camera is refused, and a photo still reads.
+
+## Attributes and events
+
+| On the scanner | What it does |
+| --- | --- |
+| `class="qr-scan"` | An empty element the scanner draws into |
+| `data-qr-scan="front"` | The front camera first, its picture mirrored |
+| `data-qr-scan-sound` | A beep on a read |
+| `--redz-qr-scan-ratio` | The shape, `3 / 4` unless given |
+| `data-qr-scan-state` | Set by the scanner: `off`, `starting`, `live`, `done`, `wrong`, `denied`, `none`, `busy`, `reading` or `unread` |
+| `redz:scan` | A code read, `{text, from}`; bubbles, and cancelled for a code the page does not take |
+
+## Accessibility
+
+- The scanner is a group named by the page's `scan.label`, unless it has a name of its own.
+- The hint and a read are a status, read politely; a state with its way out is said once, and a press that led to it takes the focus to its first button.
+- Each button is 48 px with its caption under it, and the torch says whether it is on.
+- The scanner is dark in both themes, as a camera's screen is, its words white on a dark ground.
+
+## Texts
+
+The library has no words of its own; the scanner reads these from the page's island `#redz-ui-text`.
+
+| Key | For | In English |
+| --- | --- | --- |
+| `scan.label` | The scanner's name | QR scanner |
+| `scan.hint`, `scan.done` | The line over the picture, and a read | Hold the QR code inside the frame, Code read |
+| `scan.wrong` | A read the page cancelled; optional | This code is not ours… |
+| `scan.off.title`, `scan.off`, `scan.on` | The camera off, and its button | The camera is off…, Turn on the camera |
+| `scan.denied.title`, `scan.denied` | Permission refused | No access to the camera… |
+| `scan.none.title`, `scan.none` | No camera, or not on https | No camera… |
+| `scan.busy.title`, `scan.busy` | The camera held by another app | The camera is busy… |
+| `scan.unread.title`, `scan.unread` | A photo with no code | No QR code in the photo… |
+| `scan.again`, `scan.photo`, `scan.camera` | The ways out | Try again, Photo, Back to the camera |
+| `scan.front`, `scan.back`, `scan.torch` | The camera's switch, by the camera it turns to, and the torch | Front, Back, Torch |
+
 # Sign-in
 
 The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.

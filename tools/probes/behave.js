@@ -4968,6 +4968,182 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a strip of days shows ' + say(counts) + ' (cells, the caption) at its width, 400 px and 300 px, and a cell ' + Math.round(cell.height) + ' px high');
 			}
 		}]},
+		qrScan: {target: '#qr-scan-basic', steps: [async (out) => {
+			// A camera faked in every engine by a canvas's stream, the library's own reader in every engine: the browser's is
+			// put away before the scanner first asks for it.
+			const keep = window.BarcodeDetector;
+			delete window.BarcodeDetector;
+			const booking = 'https://book.example/b/RSFkCU3Y8xuLvoISSn6rUI6M_Zb9';
+			/** A camera's picture of a code: a gray desk, the code on white paper, turned. */
+			const picture = (value, turn = 0.2) => {
+				const canvas = Object.assign(document.createElement('canvas'), {width: 640, height: 480});
+				const paint = canvas.getContext('2d');
+				paint.fillStyle = '#556070';
+				paint.fillRect(0, 0, 640, 480);
+				if (value) {
+					const tile = document.createElement('div');
+					REDZ.ui.qr(tile, value);
+					const box = $('svg', tile).viewBox.baseVal.width;
+					paint.translate(320, 240);
+					paint.rotate(turn);
+					paint.fillStyle = '#fafafa';
+					paint.fillRect(-150, -150, 300, 300);
+					paint.scale(300 / box, 300 / box);
+					paint.translate(-box / 2, -box / 2);
+					paint.fillStyle = '#151515';
+					paint.fill(new Path2D($('path', tile).getAttribute('d')));
+				}
+				return canvas;
+			};
+			let shown = picture(booking);
+			let alive = true;
+			const lens = Object.assign(document.createElement('canvas'), {width: 640, height: 480});
+			const repaint = () => {
+				if (alive) {
+					lens.getContext('2d').drawImage(shown, 0, 0);
+					setTimeout(repaint, 80);
+				}
+			};
+			repaint();
+			const streams = [];
+			const media = navigator.mediaDevices;
+			const real = media?.getUserMedia;
+			let refuse = null;
+			const fake = async () => {
+				if (refuse) {
+					throw new DOMException('refused', refuse);
+				}
+				const stream = lens.captureStream(15);
+				streams.push(stream);
+				return stream;
+			};
+			const scanner = $('#qr-scan-basic .qr-scan');
+			const only = $('#qr-scan-only .qr-scan');
+			const state = (element) => element.getAttribute('data-qr-scan-state');
+			const heard = [];
+			const listen = (event) => heard.push([event.target === scanner ? 'basic' : event.target === only ? 'only' : 'other', event.detail.text, event.detail.from, event.defaultPrevented]);
+			document.addEventListener('redz:scan', listen);
+			const press = (element, action) => $('[data-qr-scan-do="' + action + '"]', element)?.click();
+			const seen = {};
+			try {
+				Object.defineProperty(media, 'getUserMedia', {value: fake, configurable: true, writable: true});
+				scanner.scrollIntoView({block: 'center'});
+				await until(() => state(scanner) == 'off', 1500);
+				await wait(300);
+				seen.off = [state(scanner), $('.qr-scan-state strong', scanner).textContent, $$('.qr-scan-actions button', scanner).map((one) => one.dataset.qrScanDo).join(' ')];
+				press(scanner, 'on');
+				await until(() => heard.length > 0, 6000);
+				seen.read = heard.splice(0);
+				seen.done = [state(scanner), $('.qr-scan-line', scanner).textContent, !$('.qr-scan-tick', scanner).hidden];
+				await until(() => state(scanner) == 'live', 3000);
+				seen.again = [state(scanner), scanner.hasAttribute('aria-busy')];
+				// The same code held in view is not said again.
+				await wait(1200);
+				seen.held = heard.length;
+				// Out of view the camera stops, and starts again on its return.
+				scanner.closest('.docs-example').hidden = true;
+				await until(() => streams.at(-1).getTracks()[0].readyState == 'ended', 1500);
+				seen.hidden = [streams.at(-1).getTracks()[0].readyState, $('video', scanner).srcObject === null];
+				scanner.closest('.docs-example').hidden = false;
+				shown = picture('https://elsewhere.example/pay/7');
+				await until(() => state(scanner) == 'live' && streams.length > 1, 3000);
+				seen.back = [state(scanner), streams.length];
+				// A code the page cancels: the page's words, and reading goes on.
+				only.scrollIntoView({block: 'center'});
+				await wait(300);
+				press(only, 'on');
+				await until(() => state(only) == 'wrong', 6000);
+				seen.wrong = [state(only), $('.qr-scan-line', only).textContent, heard.filter((one) => one[0] == 'only').map((one) => one[3]).join()];
+				shown = picture(booking, -0.3);
+				await until(() => heard.some((one) => one[0] == 'only' && !one[3]), 6000);
+				seen.taken = heard.filter((one) => one[0] == 'only').map((one) => one.slice(1)).at(-1);
+				alive = false;
+				scanner.closest('.docs-example').hidden = true;
+				only.closest('.docs-example').hidden = true;
+				await wait(300);
+				seen.stopped = streams.every((stream) => stream.getTracks().every((track) => track.readyState == 'ended'));
+				scanner.closest('.docs-example').hidden = false;
+				only.closest('.docs-example').hidden = false;
+				// Each refusal with its way out, the focus on its first button.
+				for (const [name, error] of [['denied', 'NotAllowedError'], ['busy', 'NotReadableError'], ['none', 'NotFoundError']]) {
+					refuse = error;
+					scanner.scrollIntoView({block: 'center'});
+					await wait(200);
+					press(scanner, state(scanner) == 'off' ? 'on' : 'again');
+					await until(() => state(scanner) == name, 2000);
+					seen[name] = [state(scanner), $('.qr-scan-state strong', scanner).textContent, $$('.qr-scan-actions button', scanner).map((one) => one.dataset.qrScanDo).join(' '), document.activeElement === $('.qr-scan-actions button', scanner)];
+					if (name != 'none') {
+						refuse = 'NotAllowedError';
+						press(scanner, 'again');
+						await until(() => state(scanner) == 'denied', 2000);
+					}
+				}
+				refuse = null;
+				// A photo: read, and one with no code.
+				const photo = async (canvas) => {
+					const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+					const box = new DataTransfer();
+					box.items.add(new File([blob], 'photo.png', {type: 'image/png'}));
+					const input = $('.qr-scan-file', scanner);
+					input.files = box.files;
+					input.dispatchEvent(new Event('change', {bubbles: true}));
+				};
+				await photo(picture(booking, 0.5));
+				await until(() => heard.some((one) => one[2] == 'photo'), 6000);
+				seen.photo = heard.filter((one) => one[2] == 'photo').map((one) => one.slice(1, 3))[0];
+				await until(() => state(scanner) != 'done', 3000);
+				await photo(picture(''));
+				await until(() => state(scanner) == 'unread', 6000);
+				seen.unread = [state(scanner), $$('.qr-scan-actions button', scanner).map((one) => one.dataset.qrScanDo).join(' ')];
+				seen.call = [await REDZ.ui.qrRead(picture(booking, 1)), await REDZ.ui.qrRead(picture(''))];
+				// A photo of a code the page cancels: its words in the box, and the ways on.
+				const input = $('.qr-scan-file', only);
+				const blob = await new Promise((done) => picture('https://elsewhere.example/pay/7', 0.1).toBlob(done, 'image/png'));
+				const box = new DataTransfer();
+				box.items.add(new File([blob], 'photo.png', {type: 'image/png'}));
+				input.files = box.files;
+				input.dispatchEvent(new Event('change', {bubbles: true}));
+				await until(() => state(only) == 'wrong', 6000);
+				seen.foreign = [state(only), $('.qr-scan-state strong', only).textContent, $$('.qr-scan-actions button', only).map((one) => one.dataset.qrScanDo).join(' '), only.hasAttribute('aria-busy')];
+			} finally {
+				alive = false;
+				refuse = null;
+				document.removeEventListener('redz:scan', listen);
+				Object.defineProperty(media, 'getUserMedia', {value: real, configurable: true, writable: true});
+				if (keep) {
+					window.BarcodeDetector = keep;
+				}
+				for (const stream of streams) {
+					stream.getTracks().forEach((track) => track.stop());
+				}
+				scanner.closest('.docs-example').hidden = false;
+				only.closest('.docs-example').hidden = false;
+			}
+			const want = {
+				off: ['off', 'The camera is off', 'on photo'],
+				read: [['basic', booking, 'camera', false]],
+				done: ['done', 'Code read', true],
+				again: ['live', false],
+				held: 0,
+				hidden: ['ended', true],
+				back: ['live', 2],
+				wrong: ['wrong', 'This code is not ours: show the one from your booking letter', 'true'],
+				taken: [booking, 'camera', false],
+				stopped: true,
+				denied: ['denied', 'No access to the camera', 'again photo', true],
+				busy: ['busy', 'The camera is busy', 'again photo', true],
+				none: ['none', 'No camera', 'photo', true],
+				photo: [booking, 'photo'],
+				unread: ['unread', 'photo camera'],
+				call: [booking, null],
+				foreign: ['wrong', 'This code is not ours: show the one from your booking letter', 'photo camera', false],
+			};
+			for (const [name, value] of Object.entries(want)) {
+				if (say(seen[name]) !== say(value)) {
+					out.push('the QR scanner\'s ' + name + ' is ' + say(seen[name]) + ', not ' + say(value));
+				}
+			}
+		}]},
 		qrDraw: {target: '#qr-package', steps: [async (out) => {
 			const tile = $('#qr-package [data-qr]');
 			const svg = $('svg', tile);

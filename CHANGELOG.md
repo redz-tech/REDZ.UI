@@ -4,6 +4,26 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- The QR scanner, a package of the release from `qr/` - `css/redz-ui-qr-scan.min.css` and the module
+  `js/redz-ui-qr-scan.min.js`, linked apart or on demand: an empty `<div class="qr-scan">` shows the device's camera
+  with a frame and reads the QR code held in it, and a code read fires `redz:scan`, `{text, from}`, on it - `from` is
+  `camera` or `photo`. The page cancels the event for a code it does not take: the scanner shows `scan.wrong` and reads
+  on. The camera starts when the scanner comes into view - by itself where the browser already allows it, else on a
+  press - and stops whenever it is out of view: its dialog closed, its panel hidden, the page in the background. The
+  back camera first, the front one by `data-qr-scan="front"`; a person's switch is kept on the device and wins. A torch
+  where the camera has one, a back camera zoomed to 1.5 where it zooms, a beep by `data-qr-scan-sound`, a vibration where
+  the device has one. Refused, missing and busy cameras are said in the same box, each with its way out, and a photo
+  reads where the camera cannot. The browser's `BarcodeDetector` reads where it reads QR codes; elsewhere - Safari on
+  every iPhone, iPad and Mac, Firefox, Chrome on Windows - the library's own reader, in plain JavaScript: no
+  WebAssembly, no change to a Content Security Policy. Nothing leaves the device and no picture is kept (tourism's
+  order, 2026-12-15, for its check-in desk; shape agreed with it).
+- `REDZ.ui.qrRead(image)`: the text of the QR code in a picture - a file, a bitmap, a canvas, an image or a video's
+  frame - or `null`.
+- The texts `scan.*` of the scanner, and `js/redz-ui-qr-scan.d.ts`, its types for an editor.
+
 ## 0.53.0 - 2026-12-15
 
 ### Added
