@@ -24,6 +24,16 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   frame - or `null`.
 - The texts `scan.*` of the scanner, and `js/redz-ui-qr-scan.d.ts`, its types for an editor.
 
+### Fixed
+- In Firefox before 133 and Safari before 18.4 a modal dialog's toasts stood at the dialog's corner over its footer's
+  buttons, not at the screen's corner: those engines make a size container - every dialog is one, for the width
+  prefixes - the containing block of its fixed descendants. The toast now measures where its stack stands and docks it
+  above the footer where the dialog holds it, as it does in every engine in a dialog the page gives a transform or a
+  filter. Found on CI in Firefox 132, the floor's; it was there since 0.52.2.
+
+### Changed
+- The main script's budget is 67 KB gzipped, from 66, for that repair.
+
 ## 0.53.0 - 2026-12-15
 
 ### Added

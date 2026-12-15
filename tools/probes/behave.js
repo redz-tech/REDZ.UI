@@ -4970,7 +4970,11 @@ window.REDZ_BEHAVE = (() => {
 		}]},
 		qrScan: {target: '#qr-scan-basic', steps: [async (out) => {
 			// A camera faked in every engine by a canvas's stream, the library's own reader in every engine: the browser's is
-			// put away before the scanner first asks for it.
+			// put away before the scanner first asks for it. Reading is a canvas read: CI's Safari reads none late in this
+			// page (see writable()), so the check leaves it there; Safari Technology Preview and the iOS simulators run it.
+			if (!await writable()) {
+				return;
+			}
 			const keep = window.BarcodeDetector;
 			delete window.BarcodeDetector;
 			const booking = 'https://book.example/b/RSFkCU3Y8xuLvoISSn6rUI6M_Zb9';
@@ -10688,10 +10692,21 @@ window.REDZ_BEHAVE = (() => {
 				const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
 				return at !== null && !button.contains(at);
 			}).map((button) => button.textContent.trim());
+			// Firefox before 133 and Safari before 18.4 make a size container - every dialog - the containing block of its
+			// fixed descendants: there a modal's toasts stand docked above its footer, as in a dialog a page gives a transform.
+			const box = document.createElement('div');
+			box.style.cssText = 'position: fixed; inset-block-start: 40px; inset-inline-start: 40px; inline-size: 20px; block-size: 20px; container-type: inline-size';
+			box.append(Object.assign(document.createElement('div'), {style: 'position: fixed; inset-block-start: 0'}));
+			document.body.append(box);
+			const traps = box.firstChild.getBoundingClientRect().top > 20;
+			box.remove();
 			const seen = {};
-			for (const [name, dir, wide] of [['ltr', 'ltr', false], ['rtl', 'rtl', false], ['wide', 'ltr', true]]) {
+			for (const [name, dir, wide] of [['ltr', 'ltr', false], ['rtl', 'rtl', false], ['wide', 'ltr', true], ['held', 'ltr', false]]) {
 				document.documentElement.dir = dir;
 				const dialog = open(wide);
+				if (name == 'held') {
+					dialog.style.transform = 'translateZ(0)';
+				}
 				await wait(400);
 				// The dialog's opening runs out first: a window out of sight - Safari Technology Preview's here - runs none.
 				dialog.getAnimations().forEach((one) => one.finish());
@@ -10704,16 +10719,17 @@ window.REDZ_BEHAVE = (() => {
 				const apart = a !== undefined && (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
 				const side = a === undefined ? null : (a.left + a.right) / 2 > innerWidth / 2 ? 'right' : 'left';
 				const foot = $('.dialog-footer', dialog).getBoundingClientRect();
-				seen[name] = wide ? {docked: toast?.parentElement.closest('.toast-container')?.hasAttribute('data-docked') ?? null, above: a !== undefined && a.bottom <= foot.top + 1, covered: covered(dialog)} : {apart, side, covered: covered(dialog)};
+				seen[name] = wide || name == 'held' || traps ? {docked: toast?.parentElement.closest('.toast-container')?.hasAttribute('data-docked') ?? null, above: a !== undefined && a.bottom <= foot.top + 1, covered: covered(wide ? dialog : $('.dialog-footer', dialog))} : {apart, side, covered: covered(dialog)};
 				end();
 				dialog.close();
 				dialog.remove();
 			}
 			document.documentElement.dir = 'ltr';
 			await wait(50);
-			const want = {ltr: {apart: true, side: 'right', covered: []}, rtl: {apart: true, side: 'left', covered: []}, wide: {docked: true, above: true, covered: []}};
+			const docked = {docked: true, above: true, covered: []};
+			const want = {ltr: traps ? docked : {apart: true, side: 'right', covered: []}, rtl: traps ? docked : {apart: true, side: 'left', covered: []}, wide: docked, held: docked};
 			if (say(seen) !== say(want)) {
-				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog');
+				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog or where the dialog holds it, as one with a transform does');
 			}
 		}]},
 		toastBar: {target: '#save-bar-live', steps: [async (out) => {
