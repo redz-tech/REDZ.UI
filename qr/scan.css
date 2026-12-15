@@ -43,21 +43,16 @@
 		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.42);
 	}
 
-	/* The corners stand just outside the frame, on the dimmed picture, so a code's white paper does not hide them. */
+	/* The corners stand just outside the frame, on the dimmed picture, so a code's white paper does not hide them: a
+	   border masked to its four ends. */
 	.qr-scan-aim::before {
 		position: absolute;
 		inset: -6px;
-		background:
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) top left / 30px 4px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) top left / 4px 30px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) top right / 30px 4px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) top right / 4px 30px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) bottom left / 30px 4px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) bottom left / 4px 30px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) bottom right / 30px 4px no-repeat,
-			linear-gradient(var(--qr-scan-corner), var(--qr-scan-corner)) bottom right / 4px 30px no-repeat;
+		border: 4px solid var(--qr-scan-corner);
+		border-radius: var(--redz-radius-8);
 		content: "";
 		filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.7));
+		mask: linear-gradient(#000000 0 0) top left / 30px 30px no-repeat, linear-gradient(#000000 0 0) top right / 30px 30px no-repeat, linear-gradient(#000000 0 0) bottom left / 30px 30px no-repeat, linear-gradient(#000000 0 0) bottom right / 30px 30px no-repeat;
 	}
 
 	.qr-scan[data-qr-scan-state="done"] .qr-scan-aim {
