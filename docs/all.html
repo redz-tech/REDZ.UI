@@ -3720,6 +3720,17 @@ If you did not ask to sign in, ignore this letter: nobody can sign in without th
 							<li data-state="locked"><i class="bi bi-lock" aria-hidden="true"></i>Switch off the old site<span class="step-list-detail">an owner's step</span></li>
 						</ol>
 					</div>
+					<div class="docs-example docs-example-stack" id="step-list-nested">
+						<ol class="step-list" aria-label="Updating the site and its parts">
+							<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Shop<span class="step-list-detail">up to date</span></li>
+							<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Booking calendar<div class="step-list-body"><ol class="step-list" aria-label="Updating the booking calendar">
+								<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Download<span class="step-list-detail">4.6 MB</span></li>
+								<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Apply the changes<span class="step-list-detail">31 of 84</span></li>
+								<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Check the schema</li>
+							</ol></div></li>
+							<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Languages</li>
+						</ol>
+					</div>
 					<div class="docs-example docs-example-stack" id="step-list-events">
 						<ol class="timeline" aria-label="The payment's history">
 							<li><span class="icon-tile icon-tile-info"><i class="bi bi-receipt" aria-hidden="true"></i></span><time class="timeline-time" datetime="2026-11-02T09:14">November 2, 09:14</time>Invoice issued<dl><dt>Amount</dt><dd>12,500 THB</dd><dt>Due</dt><dd>November 9</dd></dl></li>

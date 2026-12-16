@@ -211,6 +211,29 @@
 	&lt;li data-state="skipped"&gt;&lt;i class="bi bi-skip-forward flip-rtl" aria-hidden="true"&gt;&lt;/i&gt;Import the old comments&lt;span class="step-list-detail"&gt;skipped&lt;/span&gt;&lt;/li&gt;
 	&lt;li data-state="locked"&gt;&lt;i class="bi bi-lock" aria-hidden="true"&gt;&lt;/i&gt;Switch off the old site&lt;span class="step-list-detail"&gt;an owner's step&lt;/span&gt;&lt;/li&gt;
 &lt;/ol&gt;</code></pre></div>
+
+					<h3 id="step-list-inside">A step's own steps</h3>
+					<p>A <code>step-list-body</code> can hold a <code>step-list</code> of its own, for a queue whose step at work shows its steps. The inner list is a list like any other: its steps are plain lines, until one of them has a body too. Name it by <code>aria-label</code>. An icon keeps its place before the first line of its step's name at any padding the page gives the step.</p>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="step-list-nested">
+						<ol class="step-list" aria-label="Updating the site and its parts">
+							<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Shop<span class="step-list-detail">up to date</span></li>
+							<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Booking calendar<div class="step-list-body"><ol class="step-list" aria-label="Updating the booking calendar">
+								<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Download<span class="step-list-detail">4.6 MB</span></li>
+								<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Apply the changes<span class="step-list-detail">31 of 84</span></li>
+								<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Check the schema</li>
+							</ol></div></li>
+							<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Languages</li>
+						</ol>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;ol class="step-list" aria-label="Updating the site and its parts"&gt;
+	&lt;li data-state="done"&gt;&lt;i class="bi bi-check-circle-fill" aria-hidden="true"&gt;&lt;/i&gt;Shop&lt;span class="step-list-detail"&gt;up to date&lt;/span&gt;&lt;/li&gt;
+	&lt;li data-state="current" aria-current="step"&gt;&lt;i class="bi bi-arrow-repeat" aria-hidden="true"&gt;&lt;/i&gt;Booking calendar&lt;div class="step-list-body"&gt;&lt;ol class="step-list" aria-label="Updating the booking calendar"&gt;
+		&lt;li data-state="done"&gt;&lt;i class="bi bi-check-circle-fill" aria-hidden="true"&gt;&lt;/i&gt;Download&lt;span class="step-list-detail"&gt;4.6 MB&lt;/span&gt;&lt;/li&gt;
+		&lt;li data-state="current" aria-current="step"&gt;&lt;i class="bi bi-arrow-repeat" aria-hidden="true"&gt;&lt;/i&gt;Apply the changes&lt;span class="step-list-detail"&gt;31 of 84&lt;/span&gt;&lt;/li&gt;
+		&lt;li data-state="pending"&gt;&lt;i class="bi bi-circle" aria-hidden="true"&gt;&lt;/i&gt;Check the schema&lt;/li&gt;
+	&lt;/ol&gt;&lt;/div&gt;&lt;/li&gt;
+	&lt;li data-state="pending"&gt;&lt;i class="bi bi-circle" aria-hidden="true"&gt;&lt;/i&gt;Languages&lt;/li&gt;
+&lt;/ol&gt;</code></pre></div>
 				</section>
 
 				<section class="vstack gap-16" aria-labelledby="step-list-timeline">
@@ -241,7 +264,7 @@
 
 						<section class="vstack gap-12" aria-labelledby="step-list-tokens">
 							<h2 id="step-list-tokens">Tokens</h2>
-							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/step-list.css"><code>css/components/step-list.css</code></a>. It declares <code>--redz-step-edge</code>, <code>--redz-step-top</code> on its root, never on rows or items.</p>
+							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/step-list.css"><code>css/components/step-list.css</code></a>, which declares no custom property of its own.</p>
 							<p>It reads the theme's <code>--redz-space-4</code>, <code>--redz-space-2</code>, <code>--redz-space-16</code>, <code>--redz-text-muted</code>, <code>--redz-space-8</code>, <code>--redz-text</code>, <code>--redz-success-fill</code>, <code>--redz-primary-fill</code>, <code>--redz-danger-text</code>, <code>--redz-warning-text</code>, <code>--redz-warning-fill</code>, <code>--redz-info-fill</code>, <code>--redz-text-faint</code>, <code>--redz-space-12</code>, <code>--redz-radius-8</code>, <code>--redz-primary-subtle</code>, <code>--redz-warning-subtle</code>, <code>--redz-danger-subtle</code>, <code>--redz-fs-14</code>, <code>--redz-border</code>, <code>--redz-fs-12</code>.</p>
 						</section>
 				<footer class="d-flex flex-wrap justify-content-between gap-8 pt-16 border-top text-muted fs-12">

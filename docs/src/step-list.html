@@ -46,6 +46,20 @@
 			<li data-state="locked"><i class="bi bi-lock" aria-hidden="true"></i>Switch off the old site<span class="step-list-detail">an owner's step</span></li>
 		</ol>
 	</div>
+
+	<h3 id="step-list-inside">A step's own steps</h3>
+	<p>A <code>step-list-body</code> can hold a <code>step-list</code> of its own, for a queue whose step at work shows its steps. The inner list is a list like any other: its steps are plain lines, until one of them has a body too. Name it by <code>aria-label</code>. An icon keeps its place before the first line of its step's name at any padding the page gives the step.</p>
+	<div class="docs-example docs-example-stack" id="step-list-nested">
+		<ol class="step-list" aria-label="Updating the site and its parts">
+			<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Shop<span class="step-list-detail">up to date</span></li>
+			<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Booking calendar<div class="step-list-body"><ol class="step-list" aria-label="Updating the booking calendar">
+				<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Download<span class="step-list-detail">4.6 MB</span></li>
+				<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Apply the changes<span class="step-list-detail">31 of 84</span></li>
+				<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Check the schema</li>
+			</ol></div></li>
+			<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Languages</li>
+		</ol>
+	</div>
 </section>
 
 <section class="vstack gap-16" aria-labelledby="step-list-timeline">

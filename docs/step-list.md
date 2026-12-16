@@ -53,6 +53,22 @@ Six more states: `warning` - done with a warning, `info`, `ask` - the job waits 
 </ol>
 ```
 
+### A step's own steps
+
+A `step-list-body` can hold a `step-list` of its own, for a queue whose step at work shows its steps. The inner list is a list like any other: its steps are plain lines, until one of them has a body too. Name it by `aria-label`. An icon keeps its place before the first line of its step's name at any padding the page gives the step.
+
+```html
+<ol class="step-list" aria-label="Updating the site and its parts">
+	<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Shop<span class="step-list-detail">up to date</span></li>
+	<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Booking calendar<div class="step-list-body"><ol class="step-list" aria-label="Updating the booking calendar">
+		<li data-state="done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Download<span class="step-list-detail">4.6 MB</span></li>
+		<li data-state="current" aria-current="step"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Apply the changes<span class="step-list-detail">31 of 84</span></li>
+		<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Check the schema</li>
+	</ol></div></li>
+	<li data-state="pending"><i class="bi bi-circle" aria-hidden="true"></i>Languages</li>
+</ol>
+```
+
 ## A timeline
 
 `timeline` is an `ol` of events joined by a line: each starts with an [icon tile](icon-tile.md) in its tone, then a `timeline-time`, the words, and a `dl` of details when it has them.
@@ -73,6 +89,6 @@ Six more states: `warning` - done with a warning, `info`, `ask` - the job waits 
 
 ## Tokens
 
-From [`css/components/step-list.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/step-list.css). It declares `--redz-step-edge`, `--redz-step-top` on its root, never on rows or items.
+From [`css/components/step-list.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/step-list.css), which declares no custom property of its own.
 
 It reads the theme's `--redz-space-4`, `--redz-space-2`, `--redz-space-16`, `--redz-text-muted`, `--redz-space-8`, `--redz-text`, `--redz-success-fill`, `--redz-primary-fill`, `--redz-danger-text`, `--redz-warning-text`, `--redz-warning-fill`, `--redz-info-fill`, `--redz-text-faint`, `--redz-space-12`, `--redz-radius-8`, `--redz-primary-subtle`, `--redz-warning-subtle`, `--redz-danger-subtle`, `--redz-fs-14`, `--redz-border`, `--redz-fs-12`.

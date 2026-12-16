@@ -5527,6 +5527,42 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a vstack body stands beside its step\'s name: ' + say([box.left, box.right, room.left, room.right]));
 			}
 		}]},
+		stepNested: {target: '#step-list-nested .step-list .step-list', steps: [async (out) => {
+			const inner = $('#step-list-nested .step-list .step-list');
+			const outer = inner.closest('li');
+			const seat = (li) => {
+				const icon = $(':scope > .bi', li);
+				const box = icon.getBoundingClientRect();
+				const name = document.createRange();
+				name.selectNodeContents(icon.nextSibling);
+				const line = name.getClientRects()[0];
+				const room = li.getBoundingClientRect();
+				const rtl = getComputedStyle(li).direction === 'rtl';
+				const middle = box.left + box.width / 2;
+				return {
+					down: box.top + box.height / 2 - line.top - line.height / 2,
+					before: (rtl ? middle - line.right : line.left - middle) - icon.offsetWidth / 2,
+					edge: (rtl ? room.right - middle : middle - room.left) - icon.offsetWidth / 2,
+				};
+			};
+			const judge = (li, edge, what) => {
+				const got = seat(li);
+				if (!near(got.down, 0, 2) || !near(got.before, 8, 1) || !near(got.edge, edge, 1)) {
+					out.push(what + ': its icon stands ' + got.down.toFixed(1) + ' px below its first line\'s middle, ' + got.before.toFixed(1) + ' px before its name and ' + got.edge.toFixed(1) + ' px inside its step, not 0, 8 and ' + edge);
+				}
+			};
+			judge(outer, 12, 'a step with a body');
+			for (const li of inner.children) {
+				judge(li, 0, 'a step of a list in a step\'s body');
+			}
+			for (const [li, what] of [[outer, 'a step with a body'], [inner.lastElementChild, 'a plain step']]) {
+				const size = $(':scope > .bi', li).offsetWidth;
+				li.style.padding = '20px';
+				li.style.paddingInlineStart = (30 + size + 8) + 'px';
+				judge(li, 30, what + ' the page pads');
+				li.style.padding = li.style.paddingInlineStart = '';
+			}
+		}]},
 		laneButton: {target: '#chart-board table.lanes', steps: [async (out) => {
 			const button = $('#chart-board table.lanes > tbody > tr > th > button');
 			const th = button.parentElement;

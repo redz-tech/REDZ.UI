@@ -15,13 +15,13 @@
 	}
 
 	.step-list > li:has(> .bi:first-child) {
-		padding-inline-start: calc(var(--redz-step-edge, 0px) + 1em + var(--redz-space-8));
+		padding-inline-start: calc(1em + var(--redz-space-8));
 	}
 
 	.step-list > li > .bi:first-child {
 		position: absolute;
-		inset-block-start: calc(var(--redz-step-top, 0px) + (1lh - 1em) / 2);
-		inset-inline-start: var(--redz-step-edge, 0px);
+		margin-block-start: calc((1lh - 1em) / 2);
+		margin-inline-start: calc(-1em - var(--redz-space-8));
 	}
 
 	.step-list > :is([data-state="done"], [data-state="current"], [data-state="ready"]) {
@@ -75,10 +75,12 @@
 	}
 
 	.step-list:has(> li > .step-list-body) > li {
-		--redz-step-edge: var(--redz-space-12);
-		--redz-step-top: var(--redz-space-8);
 		padding: var(--redz-space-8) var(--redz-space-12);
 		border-radius: var(--redz-radius-8);
+	}
+
+	.step-list:has(> li > .step-list-body) > li:has(> .bi:first-child) {
+		padding-inline-start: calc(var(--redz-space-12) + 1em + var(--redz-space-8));
 	}
 
 	.step-list > :is([data-state="current"], [data-state="ready"]):has(> .step-list-body) {

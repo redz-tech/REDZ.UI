@@ -6,6 +6,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Removed
+- `--redz-step-edge` and `--redz-step-top`, through which a `step-list` with bodies told its icons its steps' padding:
+  the icons need them no more. A removal in a minor release, as Semantic Versioning allows while the version is 0.x; a
+  page that sets them can drop the line, which does nothing now.
+
+### Fixed
+- A `step-list` inside a `step-list-body` showed its icons 8 px below their words and its steps 12 px in from the
+  body's edge: it took the outer list's padding for its own. A step's icon now takes its place from the start of its
+  step's content, so it stands before its name in a list at any depth, and at any padding a page gives the step, where
+  it used to stay at the step's corner (the ERP's report, 2026-12-15, from its update window). The docs show a step
+  with steps of its own.
+
 ### Changed
 - The docs' English word for the QR scanner's `scan.torch` is "Flashlight", in American English as every word of the
   docs, not "Torch"; the key keeps its name, the camera constraint's.
