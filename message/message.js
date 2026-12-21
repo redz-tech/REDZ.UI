@@ -546,15 +546,14 @@ const editor = (box) => {
 		}
 		notes.replaceChildren(...(quiet ? [] : said).map((words) => make('div', {class: strict && words !== text('message.quote_trap') ? 'invalid-feedback' : 'warning-feedback'}, icon('exclamation-triangle-fill'), words)));
 		frame.toggleAttribute('data-faults', strict && !quiet && (said.length > 0 || [...ed.fields.values()].some((one) => one.area.hasAttribute('aria-invalid'))));
-		preview.replaceChildren(...ways(tree).slice(0, 24).map((value) => make('div', {class: 'message-input-preview-line'},
-			make('span', {class: 'message-input-preview-key', dir: 'ltr'}, Object.values(value).map((one) => typeof one === 'number' ? new Intl.NumberFormat(locale).format(one) : one).join(' · ') || null),
-			say(run, {...values, ...value}, locale, labels))));
+		preview.replaceChildren(...ways(tree).slice(0, 24).map((value) => [value, say(run, {...values, ...value}, locale, labels)]).filter(([, said]) => said.textContent.trim() !== '').map(([value, said]) => make('div', {class: 'message-input-preview-line'},
+			make('span', {class: 'message-input-preview-key', dir: 'ltr'}, Object.values(value).map((one) => typeof one === 'number' ? new Intl.NumberFormat(locale).format(one) : one).join(' · ') || null), said)));
 	};
 	const show = () => {
 		rawButton.setAttribute('aria-pressed', String(raw));
 		area.hidden = !raw;
 		body.hidden = raw;
-		previewBox.hidden = raw;
+		previewBox.hidden = raw || preview.childElementCount === 0;
 		notes.hidden = raw;
 		unread.hidden = !(raw && message === null);
 		for (const button of tools.querySelectorAll('[data-message]:not([data-message="raw"])')) {
