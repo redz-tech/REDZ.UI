@@ -33,6 +33,20 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   English, Russian and Thai, 2 418 texts, and the ERP's 3 056 of its 3 210, whose other 154 are not ICU and open as
   they are (REDZ CMS's order for its strings screen, 2026-12-21, which the ERP's Translations screen will share).
   Budgets 2 KB of styles and 10 KB of script.
+  Its words, the page's texts, in English: `message.insert` "Insert"; `message.number` "Number"; `message.raw` "ICU";
+  `message.from_source` "Fill from the source"; `message.preview` "Preview"; `message.text` "Text"; `message.before`
+  "Text before"; `message.after` "Text after"; `message.between` "Text between"; `message.plural` "Forms of {name}";
+  `message.select` "Cases of {name}"; `message.form.zero` "Zero"; `message.form.one` "One"; `message.form.two` "Two";
+  `message.form.few` "Few"; `message.form.many` "Many"; `message.form.other` "Other"; `message.exact` "Exactly {n}";
+  `message.empty` "Empty: nothing shows here."; `message.empty_form` "Empty: these numbers take the form Other.";
+  `message.empty_exact` "Empty: this number takes its usual form."; `message.empty_case` "Empty: this case takes
+  other."; `message.no_number` "No number (#) in this form. Fine where the number is not wanted.";
+  `message.number_only` "The number (#) goes only into a form of a number."; `message.braces` "Braces are not typed
+  here: a value comes by its button above."; `message.missing` "Missing: {names}. Insert it by its button above.";
+  `message.foreign` "The source has no {names}."; `message.tag_lost` "Missing mark: {names}. Select the words and press
+  its button."; `message.extra` "The language has no such form: this text never shows."; `message.quote_trap` "An
+  apostrophe right before a value reads as a quote and hides the value: add a space or write ’."; `message.unread`
+  "This text is not a message the editor reads: it is shown as it is and never rewritten.".
 
 ### Removed
 - `--redz-step-edge` and `--redz-step-top`, through which a `step-list` with bodies told its icons its steps' padding:
