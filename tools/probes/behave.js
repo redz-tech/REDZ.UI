@@ -11252,6 +11252,63 @@ window.REDZ_BEHAVE = (() => {
 			host.remove();
 			await wait(100);
 		}]},
+		trackSeveral: {target: '#save-bar-live', steps: [async (out) => {
+			// Fields of one name are one field, its value the list of theirs: a change of any is a change, marked on that one
+			// alone, saved, discarded and undone; a radio group after a hidden field of its name is one field too.
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<form data-track="Probe" id="several-probe"><fieldset><legend>Phones</legend><input class="form-control" name="phones[]" value="1" aria-label="First"><input class="form-control" name="phones[]" value="2" aria-label="Second"></fieldset>'
+				+ '<input class="form-control" name="note" value="a" aria-label="Note one"><input class="form-control" name="note" value="b" aria-label="Note two"><input type="hidden" name="order[]" value="x"><input type="hidden" name="order[]" value="y">'
+				+ '<input type="password" class="form-control" name="pass" aria-label="Password" autocomplete="off"><input type="password" class="form-control" name="pass" aria-label="Password again" autocomplete="off">'
+				+ '<fieldset><legend>When</legend><input type="hidden" name="when" value=""><label class="form-check"><input class="radio" type="radio" name="when" value="am">Morning</label><label class="form-check"><input class="radio" type="radio" name="when" value="pm">Evening</label></fieldset></form>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const form = $('#several-probe');
+			const bar = $('#save-bar-live .save-bar[data-track]');
+			const [one, two] = $$('[name="phones[]"]', form);
+			const notes = $$('[name="note"]', form);
+			const order = $$('[name="order[]"]', form);
+			const when = $$('[type="radio"]', form);
+			const changes = () => REDZ.ui.track.changed(form).map((change) => [change.name, change.label, change.was, change.now]);
+			const same = (what, got, want) => {
+				if (say(got) !== say(want)) {
+					out.push(what + ': ' + say(got) + ', not ' + say(want));
+				}
+			};
+			same('at rest', changes(), []);
+			input(two, '3');
+			input(notes[1], 'c');
+			await wait(50);
+			same('the second of two fields of one name changed - the changes, the marks, the bar', [changes(), one.hasAttribute('data-changed'), two.hasAttribute('data-changed'), $('.save-bar-text', bar).textContent], [[['phones[]', 'Phones', ['1', '2'], ['1', '3']], ['note', 'Note one', ['a', 'b'], ['a', 'c']]], false, true, '2 unsaved changes in Probe: Phones and Note one']);
+			const heard = [];
+			const listen = (event) => heard.push(event.type + ':' + event.target.getAttribute('aria-label'));
+			form.addEventListener('input', listen);
+			form.addEventListener('change', listen);
+			$('[data-track-action="discard"]', bar).click();
+			const back = [one.value, two.value, notes[1].value, [...heard], changes()];
+			$('[data-track-action="undo"]', bar).click();
+			form.removeEventListener('input', listen);
+			form.removeEventListener('change', listen);
+			same('Discard puts back the ones that differ alone, Undo brings them back', [back, two.value, notes[1].value], [['1', '2', 'b', ['input:Second', 'change:Second', 'input:Note two', 'change:Note two'], []], '3', 'c']);
+			let sent = null;
+			form.addEventListener('redz:save', (event) => {
+				event.preventDefault();
+				sent = event.detail.changed.map((change) => change.name);
+				event.detail.respondWith(Promise.resolve());
+			}, {once: true});
+			const saved = await REDZ.ui.track.save(form);
+			same('a save sends them and takes them for saved, two empty passwords with them', [saved, sent, changes()], [true, ['phones[]', 'note'], []]);
+			order[1].after(order[0]);
+			REDZ.ui.track.refresh();
+			same('two hidden values of one name put in another order are a change', changes(), [['order[]', 'order[]', ['x', 'y'], ['y', 'x']]]);
+			REDZ.ui.track.baseline(form);
+			when[1].click();
+			await wait(50);
+			const picked = [changes(), when.map((radio) => radio.closest('.form-check').hasAttribute('data-changed'))];
+			REDZ.ui.track.reset(form);
+			same('a radio group after a hidden field of its name, picked and put back', [picked, when.map((radio) => radio.checked), changes()], [[[['when', 'When', '', 'pm']], [false, true]], [false, false], []]);
+			host.remove();
+			await wait(100);
+		}]},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {
 			// Toasts shown while a modal is open stand in its own stack; as it closes they go on in the page's, out of the
 			// live regions that said them once: closed, the dialog hid them, and showed a danger toast again as it opened.

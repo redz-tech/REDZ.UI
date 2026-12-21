@@ -1,7 +1,7 @@
 // REDZ.UI, tracked forms: a form with data-track keeps what it held one task after DOMContentLoaded - after the page's
 // own scripts, a mask's formatting too - or one task after it lands later, and compares every field with it: a radio
-// group, checkboxes of one name, a select multiple and a combobox's list count as one field, disabled ones too, and a
-// value typed back is no change; words typed in a chips field's entry and not yet taken are a change of that field. A
+// group, checkboxes or other fields of one name, a select multiple and a combobox's list count as one field, disabled
+// ones too, and a value typed back is no change; words typed in a chips field's entry and not yet taken are a change of that field. A
 // changed field wears data-changed - the control, a check's .form-check row, a combobox's face, a chips field's box, a
 // time input's frame, a date input's face - and so do its form and the tab of every pane that holds it. The page's
 // tracked forms outside a dialog share one save bar, the page's .save-bar[data-track] or one made at the end of
@@ -127,7 +127,8 @@ const landOf = (target) => {
 const unseen = (control) => targetOf(control).type === 'hidden';
 
 /** The fields of a form by name: their kind and controls, a combobox's list standing for the hidden fields it writes, a
- *  checkbox for the hidden field of its name that sends a value while it is unchecked - the field's partner. */
+ *  checkbox or a radio group for the hidden field of its name that sends a value while none is checked - the field's
+ *  partner; several of one name are one field, its value the list of theirs. */
 const fieldsOf = (form) => {
 	const fields = new Map();
 	for (const control of form.elements) {
@@ -146,10 +147,12 @@ const fieldsOf = (form) => {
 		}
 	}
 	for (const field of fields.values()) {
-		const boxes = field.controls.filter((control) => control.type === 'checkbox');
+		const boxes = field.controls.filter((control) => control.type === 'checkbox' || control.type === 'radio');
 		const partner = field.controls.find((control) => control.type === 'hidden');
-		if (boxes.length > 0 && partner !== undefined && field.controls.every((control) => control.type === 'checkbox' || control.type === 'hidden')) {
-			Object.assign(field, {kind: 'checkbox', controls: boxes, partner});
+		if (boxes.length > 0 && partner !== undefined && field.controls.every((control) => control.type === boxes[0].type || control.type === 'hidden')) {
+			Object.assign(field, {kind: boxes[0].type, controls: boxes, partner});
+		} else if (field.kind === 'one' && field.controls.length > 1) {
+			field.kind = 'several';
 		}
 	}
 	return fields;
@@ -164,7 +167,7 @@ const valueOf = (field) => {
 		return first.getAttribute('aria-multiselectable') === 'true' ? held : held[0] ?? null;
 	}
 	if (field.kind === 'radio') {
-		return field.controls.find((one) => one.checked)?.value ?? null;
+		return (field.controls.find((one) => one.checked) ?? field.partner)?.value ?? null;
 	}
 	if (field.kind === 'checkbox') {
 		const checked = field.controls.filter((one) => one.checked).map((one) => one.value);
@@ -177,7 +180,7 @@ const valueOf = (field) => {
 	if (field.kind === 'secret') {
 		return clearOf(first)?.getAttribute('aria-pressed') === 'true' ? CLEARED : first.value;
 	}
-	return first.value;
+	return field.kind === 'several' ? field.controls.map((one) => one.value) : first.value;
 };
 
 /** The accessible name of a control or a group: aria-labelledby, aria-label, its label or legend. */
@@ -200,7 +203,7 @@ const labelOf = (field) => {
 	if (named !== undefined) {
 		return named.dataset.trackLabel;
 	}
-	const words = group !== null ? nameOf(group) : nameOf(entryOf(targetOf(first)));
+	const words = (group === null ? '' : nameOf(group)) || (group === null || field.kind === 'several' ? nameOf(entryOf(targetOf(first))) : '');
 	return words || first.getAttribute('aria-label') || field.name;
 };
 
@@ -242,7 +245,8 @@ const baseline = (form, values = valuesOf(form)) => {
 	const fields = fieldsOf(form);
 	saved.set(form, new Map([...values].filter(([name]) => fields.has(name)).map(([name, value]) => {
 		const field = fields.get(name);
-		return [name, {value: field.kind === 'secret' || field.controls[0].type === 'password' ? '' : value, label: labelOf(field)}];
+		const empty = Array.isArray(value) ? value.map(() => '') : '';
+		return [name, {value: field.kind === 'secret' || field.controls[0].type === 'password' ? empty : value, label: labelOf(field)}];
 	})));
 	undos.delete(form);
 	if (form.closest('dialog') !== null) {
@@ -285,6 +289,15 @@ const put = (field, value) => {
 	const [first] = field.controls;
 	if (field.kind === 'list') {
 		setList(first, value ?? []);
+		return;
+	}
+	if (field.kind === 'several') {
+		const list = [value].flat();
+		for (const [k, control] of field.controls.entries()) {
+			if (k < list.length && control.value !== (list[k] ?? '')) {
+				put({kind: 'one', controls: [control]}, list[k]);
+			}
+		}
 		return;
 	}
 	let touched = first;
@@ -685,8 +698,9 @@ const paint = () => {
 		form.toggleAttribute('data-changed', list.length > 0);
 		const faces = new Map();
 		for (const field of fieldsOf(form).values()) {
+			const had = [saved.get(form).get(field.name)?.value].flat();
 			for (const control of field.controls.filter((one) => !unseen(one))) {
-				const on = names.has(field.name) && (control.type !== 'radio' || control.checked);
+				const on = names.has(field.name) && (field.kind === 'several' ? had[field.controls.indexOf(control)] !== control.value : control.type !== 'radio' || control.checked);
 				faces.set(faceOf(control), on || faces.get(faceOf(control)) === true);
 				if (on) {
 					changed.push(control);

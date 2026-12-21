@@ -27,6 +27,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   dialog's form saved while its dialog was closed - by a question's "Save and go" or `REDZ.ui.track.save()` - was
   refused without a word: it says its refusal in a danger toast. A field that stands outside its form, by its `form`
   attribute, was refused without the bar's count, and its sentence stayed after the edit.
+- A tracked form read only the first of several fields of one name: a change of the second `phones[]`, or of the
+  order that `data-reorder` writes in hidden fields, was not seen, not marked, and "No changes - nothing to do" was
+  the answer to Save. Fields of one name are one field now, its value the list of theirs, `was` and `now` lists too in
+  `redz:save`; those that differ take the mark, and Discard puts them back. A radio group after a hidden field of its
+  name was read as that hidden field; it is a radio group now, the hidden value while none is picked.
 - A field refused without words, by `''`, kept its `aria-invalid` after a good save and after Discard.
 - A refused day with a time, `date-input-timed`, was brought into view and not focused.
 - In forced colors the change dot of a `form-check` kept its amber where the system's text color was meant.
