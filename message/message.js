@@ -76,7 +76,7 @@ const categories = (locale, own) => {
 	if (Intl.PluralRules.supportedLocalesOf(locale).length > 0) {
 		return plurals(locale);
 	}
-	return FORMS.filter((cat) => cat === 'other' || own.includes(cat)).map((cat) => ({cat, sample: null, label: ''}));
+	return FORMS.filter((cat) => cat === 'other' || own.includes(cat)).map((cat) => ({cat, sample: null, label: []}));
 };
 
 /** The cases a switch shows: every =N and the language's categories for a plural, the source's cases for a select. */
@@ -437,7 +437,7 @@ const editor = (box) => {
 		if (entry.key.startsWith('=')) {
 			return [text('message.exact', {n: new Intl.NumberFormat(locale).format(Number(entry.key.slice(1)))}), null];
 		}
-		return [WORDS[entry.key]?.() ?? entry.key, entry.cat?.label || null];
+		return [WORDS[entry.key]?.() ?? entry.key, entry.cat?.label.length > 0 ? entry.cat.label : null];
 	};
 	const draw = (nodes) => nodes.map((node) => {
 		if (node.type === 'field') {
@@ -456,7 +456,7 @@ const editor = (box) => {
 			node.cases.map((entry) => {
 				const inner = draw(entry.nodes);
 				const [word, small] = caseWords(node, entry);
-				const head = make('div', {class: 'message-input-case-head'}, make('span', {class: 'message-input-case-word'}, word), small ? make('span', {class: 'message-input-case-numbers'}, small) : null);
+				const head = make('div', {class: 'message-input-case-head'}, make('span', {class: 'message-input-case-word'}, word), small ? make('span', {class: 'message-input-case-numbers'}, small.flatMap((piece, n) => [n > 0 ? ' ' : null, make('span', {}, piece)])) : null);
 				const sole = inner.length === 1 && inner[0].classList.contains('message-input-field') ? inner[0] : null;
 				if (sole !== null) {
 					const label = sole.querySelector(':scope > .form-label');
@@ -546,8 +546,10 @@ const editor = (box) => {
 		}
 		notes.replaceChildren(...(quiet ? [] : said).map((words) => make('div', {class: strict && words !== text('message.quote_trap') ? 'invalid-feedback' : 'warning-feedback'}, icon('exclamation-triangle-fill'), words)));
 		frame.toggleAttribute('data-faults', strict && !quiet && (said.length > 0 || [...ed.fields.values()].some((one) => one.area.hasAttribute('aria-invalid'))));
-		preview.replaceChildren(...ways(tree).slice(0, 24).map((value) => [value, say(run, {...values, ...value}, locale, labels)]).filter(([, said]) => said.textContent.trim() !== '').map(([value, said]) => make('div', {class: 'message-input-preview-line'},
-			make('span', {class: 'message-input-preview-key', dir: 'ltr'}, Object.values(value).map((one) => typeof one === 'number' ? new Intl.NumberFormat(locale).format(one) : one).join(' · ') || null), said)));
+		preview.replaceChildren(...ways(tree).slice(0, 24).map((value) => [value, say(run, {...values, ...value}, locale, labels)]).filter(([, said]) => said.textContent.trim() !== '').map(([value, said]) => {
+			const key = Object.values(value).map((one) => typeof one === 'number' ? new Intl.NumberFormat(locale).format(one) : one).join(' · ');
+			return make('div', {class: 'message-input-preview-line'}, key === '' ? null : make('span', {class: 'message-input-preview-key', dir: 'ltr'}, key), said);
+		}));
 	};
 	const show = () => {
 		rawButton.setAttribute('aria-pressed', String(raw));

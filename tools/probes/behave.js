@@ -5601,6 +5601,45 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a vstack body stands beside its step\'s name: ' + say([box.left, box.right, room.left, room.right]));
 			}
 		}]},
+		messageLayout: {target: '#message-basic .message-input', steps: [async (out) => {
+			// A form's numbers break only between their pieces, never inside a range at its hyphen, and a preview line with
+			// no key gives its sentence the whole line. They broke as "42-" / "44…" in REDZ CMS's 330 px drawer, and a
+			// message with values alone kept an empty key's 64 px before its sentence.
+			const split = new Set();
+			for (const numbers of $$('.message-input-case-numbers')) {
+				for (let width = 24; width <= 200; width += 2) {
+					numbers.style.inlineSize = width + 'px';
+					const walker = document.createTreeWalker(numbers, NodeFilter.SHOW_TEXT);
+					for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+						for (const match of node.data.matchAll(/[^\s,;…]+-[^\s,;…]+/g)) {
+							const range = document.createRange();
+							range.setStart(node, match.index);
+							range.setEnd(node, match.index + match[0].length);
+							if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) {
+								split.add(match[0] + ' at ' + width + ' px');
+							}
+						}
+					}
+				}
+				numbers.style.inlineSize = '';
+			}
+			if ($$('.message-input-case-numbers').length === 0 || split.size > 0) {
+				out.push('the numbers of a form, ' + $$('.message-input-case-numbers').length + ' rows, broke inside a range: ' + say([...split].slice(0, 6)));
+			}
+			const stage = document.createElement('div');
+			stage.innerHTML = trusted('<div class="message-input" data-message-source="View {name}" data-message-values-on><textarea class="form-control" id="message-layout-th" lang="th" dir="ltr" aria-label="Thai">{name} x</textarea></div>');
+			document.body.append(stage);
+			await until(() => $('.message-input-preview-line', stage) !== null, 1000);
+			const bare = $$('.message-input-preview-line', stage).filter((line) => ($('.message-input-preview-key', line)?.textContent ?? '') === '');
+			const starts = bare.map((line) => {
+				const [box, words] = [line.getBoundingClientRect(), line.lastElementChild.getBoundingClientRect()];
+				return Math.round(getComputedStyle(line).direction === 'rtl' ? box.right - words.right : words.left - box.left);
+			});
+			if (bare.length === 0 || starts.some((start) => start > 1)) {
+				out.push('a preview line with no key starts its sentence ' + say(starts) + ' px in, not at the line\'s start');
+			}
+			stage.remove();
+		}]},
 		messageEdit: {target: '#message-basic .message-input', steps: [async (out) => {
 			const boxes = $$('.message-input');
 			const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));

@@ -18,6 +18,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - A `btn-icon` in a full flex row narrowed to its icon: in REDZ CMS's `app-header` at 320 px the burger went from
   44 px to 18, under the size a finger needs, before the logo gave way (its report, 2026-12-21). An icon button
   keeps its size in any row now, so in a full header the logo narrows first. The docs say what a phone's header holds.
+- The message editor broke a form's numbers inside a range, at its hyphen: "…32-34, 42-" over "44…" in a 330 px
+  drawer (REDZ CMS's report, 2026-12-21, on 0.55.0). Each range and number now stays whole, with its comma; a line
+  breaks only between them. A message with values and no switch showed its one preview line after an empty key 64 px
+  wide; the line has no key now, and its sentence starts where the preview's heading does.
 
 ## 0.55.0 - 2026-12-21
 

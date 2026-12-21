@@ -181,7 +181,11 @@ export const argsOf = (run) => {
 export const tagsOf = (run) => [...new Set([...walk(run)].filter((item) => item.t === 'open').map((item) => item.name))];
 
 const ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
-/** A language's plural categories in CLDR's order, each with the numbers that take it, as a label, and one of them. */
+/** A list's pieces, each with its mark after it: SEP between two, an ellipsis after the last of a list that goes on. */
+const pieces = (list, sep, more) => list.map((one, n) => one + (n < list.length - 1 ? sep : more ? '…' : ''));
+
+/** A language's plural categories in CLDR's order, each with the numbers that take it, as a label of pieces that a
+ *  line keeps whole - a range, a number -, and one of them. */
 export const plurals = (locale) => {
 	const rules = new Intl.PluralRules(locale);
 	const number = new Intl.NumberFormat(locale, {useGrouping: 'min2'});
@@ -204,10 +208,10 @@ export const plurals = (locale) => {
 			const shown = groups.slice(0, long === -1 ? 4 : Math.min(4, long + 1));
 			const more = shown.length < groups.length || long !== -1 || groups.at(-1)[1] === 1100;
 			const first = groups.find(([, b]) => b > 0) ?? groups[0];
-			return {cat, sample: Math.max(first[0], first[1] > 0 ? 1 : 0), label: shown.map(([a, b]) => a === b ? number.format(a) : number.format(a) + '-' + number.format(Math.min(b, a + 15))).join(', ') + (more ? '…' : '')};
+			return {cat, sample: Math.max(first[0], first[1] > 0 ? 1 : 0), label: pieces(shown.map(([a, b]) => a === b ? number.format(a) : number.format(a) + '-' + number.format(Math.min(b, a + 15))), ',', more)};
 		}
 		const halves = [0.5, 1.5, 2.5, 3.5].filter((n) => tenthRules.select(n) === cat);
-		return {cat, sample: halves[0] ?? 1.5, label: halves.slice(0, 3).map((n) => tenths.format(n)).join('; ') + '…'};
+		return {cat, sample: halves[0] ?? 1.5, label: pieces(halves.slice(0, 3).map((n) => tenths.format(n)), ';', true)};
 	});
 };
 

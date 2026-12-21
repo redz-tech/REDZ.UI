@@ -29,6 +29,7 @@
 	.message-input-case-group > .message-input-case-head {max-inline-size: none; display: flex; flex-wrap: wrap; gap: 0 var(--redz-space-8); padding: 0}
 	.message-input-case-word {font-size: var(--redz-fs-12); font-weight: 650}
 	.message-input-case-numbers {color: var(--redz-text-muted); font-size: var(--redz-fs-11); font-variant-numeric: tabular-nums}
+	.message-input-case-numbers > span {white-space: nowrap}
 	.message-input-case[data-extra] > .message-input-case-head {color: var(--redz-warning-text)}
 	.message-input-unread {display: flex; align-items: center; gap: var(--redz-space-4)}
 	.message-input-notes {display: grid; gap: var(--redz-space-4)}
