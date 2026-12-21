@@ -36,7 +36,7 @@ A `message-input` holds the textarea of the message in its target language - its
 
 A plural gets a field for each category of the target language, by the browser's `Intl.PluralRules` - one and other in English, one, few, many and other in Russian, six in Arabic, one in Thai -, each labelled with numbers that take it, and a field for each exact number `=N` the source or the translation has. A field left empty is left out of the message, so its numbers take Other. Text around a switch goes into each of its sentences: a word that changes with the number is written in each.
 
-A translation may say the number as a plain value, `{count}`, with no plural, as Thai and Burmese do: the value is a mark like any other, and the preview says it at a number of each form. Where the language has one form nothing is missing; where it has several, and in a strict editor, the number is said to be missing until its forms are written.
+A translation may say the number as a plain value, `{count}`, with no plural, as Thai and Burmese do: the value is a mark like any other, and the preview says it at a number of each form. Where the language has one form nothing is said; where it has several, and in a strict editor, the editor says the text has none of the number's forms.
 
 ```html
 <div class="form-field w-100 max-w-560">
@@ -137,5 +137,5 @@ The library has no words of its own; the editor reads these from the page's isla
 | `message.preview` | The preview | Preview |
 | `message.empty`, `message.empty_form`, `message.empty_exact`, `message.empty_case` | An empty field | Empty: nothing shows here… |
 | `message.no_number`, `message.number_only`, `message.extra` | A form and the number | No number (#) in this form… |
-| `message.missing`, `message.foreign`, `message.tag_lost` | Values and tags, {names} | Missing: {names}… |
+| `message.missing`, `message.no_forms`, `message.foreign`, `message.tag_lost` | Values and tags, {names} | Missing: {names}… |
 | `message.braces`, `message.quote_trap`, `message.unread` | Braces, an apostrophe, a text not read | Braces are not typed here… |

@@ -5659,6 +5659,7 @@ window.REDZ_BEHAVE = (() => {
 				const seen = {
 					marks: $$('.message-input-copy .message-input-token', box).map((one) => one.textContent),
 					notes: $$('.message-input-notes > *', box).map((one) => one.className),
+					words: $$('.message-input-notes > *', box).map((one) => one.textContent),
 					hint: $('.message-input-hint > :last-child', box).textContent,
 					keys: $$('.message-input-preview-line', box).map((line) => $('.message-input-preview-key', line)?.textContent ?? ''),
 					said: $('.message-input-preview-line', box)?.lastElementChild.textContent,
@@ -5677,18 +5678,21 @@ window.REDZ_BEHAVE = (() => {
 					}
 				}
 			};
+			const texts = JSON.parse($('#redz-ui-text').textContent);
+			const words = (key, names) => [String(texts[key]).replace('{names}', names)];
 			const thai = '{name} จำนวน {n} ชุด';
 			const plain = {marks: ['{name}', '{n}'], notes: [], hint: 'n copies of name', keys: ['1'], said: 'name จำนวน 1 ชุด', buttons: ['name'], wrote: thai + ' x'};
 			judge('a bare number in Thai', await open('th', copies, thai), plain);
 			judge('a bare number in Thai, ICU quoting', await open('th', copies, thai, 'data-message-quote="icu"'), plain);
 			judge('a bare number with its type', await open('th', copies, '{name} {n, number}', 'data-message-quote="icu"'), {marks: ['{name}', '{n}'], notes: [], wrote: '{name} {n, number} x'});
-			judge('a bare number in Thai, strict', await open('th', copies, thai, 'data-message-strict'), {marks: ['{name}', '{n}'], notes: ['invalid-feedback']});
-			judge('a bare number in Russian', await open('ru', copies, '{name}, копий: {n}'), {marks: ['{name}', '{n}'], notes: ['warning-feedback'], keys: ['1', '2', '5', '0,5'], wrote: '{name}, копий: {n} x'});
+			judge('a bare number in Thai, strict', await open('th', copies, thai, 'data-message-strict'), {marks: ['{name}', '{n}'], notes: ['invalid-feedback'], words: words('message.no_forms', 'n')});
+			judge('no number in Russian', await open('ru', copies, '{name}'), {marks: ['{name}'], notes: ['warning-feedback'], words: words('message.missing', 'n')});
+			judge('a bare number in Russian', await open('ru', copies, '{name}, копий: {n}'), {marks: ['{name}', '{n}'], notes: ['warning-feedback'], words: words('message.no_forms', 'n'), keys: ['1', '2', '5', '0,5'], wrote: '{name}, копий: {n} x'});
 			judge('a form that says its number by the value', await open('th', copies, '{n, plural, other {{n} ชุด}} {name}'), {marks: ['{n}', '{name}'], notes: [], told: 0, wrote: '{n, plural, other {{n} ชุด {name} x}}'});
-			judge('a value the source has not', await open('th', copies, '{n} {nmae} {name}', 'data-message-quote="icu"'), {marks: ['{n}', '{nmae}', '{name}'], notes: ['warning-feedback'], wrote: '{n} {nmae} {name} x'});
+			judge('a value the source has not', await open('th', copies, '{n} {nmae} {name}', 'data-message-quote="icu"'), {marks: ['{n}', '{nmae}', '{name}'], notes: ['warning-feedback'], words: words('message.foreign', 'nmae'), wrote: '{n} {nmae} {name} x'});
 			judge('a number the source says both ways', await open('th', '{n, plural, one {File} other {Files}}: {n, number}', 'ไฟล์: {n, number}'), {marks: ['{n}'], notes: [], buttons: ['n'], wrote: 'ไฟล์: {n, number} x'});
 			judge('a number the source says both ways, strict', await open('th', '{n, plural, one {File} other {Files}}: {n, number}', 'ไฟล์: {n, number}', 'data-message-strict'), {marks: ['{n}'], notes: ['invalid-feedback']});
-			judge('a case said by its bare value', await open('th', '{kind, select, all {All} other {Some}}', '{kind} x'), {marks: ['{kind}'], notes: ['warning-feedback'], hint: 'Some', wrote: '{kind} x x'});
+			judge('a case said by its bare value', await open('th', '{kind, select, all {All} other {Some}}', '{kind} x'), {marks: ['{kind}'], notes: ['warning-feedback'], words: words('message.no_forms', 'kind'), hint: 'Some', wrote: '{kind} x x'});
 			judge('a bare number in a language with no rules', await open('zxx', copies, thai), {marks: ['{name}', '{n}'], notes: [], keys: [''], said: 'name จำนวน n ชุด'});
 			judge('a bare number in one case alone', await open('th', '{kind, select, all {{n, plural, one {# file} other {# files}}} other {Nothing}}', '{kind, select, all {{n} ไฟล์} other {ไม่มี}}'), {marks: ['{n}'], notes: [], keys: ['all · 1', 'other']});
 			stage.remove();

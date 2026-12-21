@@ -548,11 +548,15 @@ const editor = (box) => {
 		const seq = [...walk(run)];
 		const said = [];
 		const switched = new Set(seq.filter(isSwitch).map((item) => item.name));
-		const missing = [...args.keys()].filter((name) => !used.has(name) || (!switched.has(name) && unswitched(name))).map(labelOf);
+		const missing = [...args.keys()].filter((name) => !used.has(name)).map(labelOf);
+		const formless = [...args.keys()].filter((name) => used.has(name) && !switched.has(name) && unswitched(name)).map(labelOf);
 		const foreign = [...used.keys()].filter((name) => !args.has(name));
 		const lost = tagNames.filter((name) => !tagsOf(run).includes(name)).map(labelOf);
 		if (missing.length > 0) {
 			said.push(text('message.missing', {names: missing.join(', ')}));
+		}
+		if (formless.length > 0) {
+			said.push(text('message.no_forms', {names: formless.join(', ')}));
 		}
 		if (foreign.length > 0) {
 			said.push(text('message.foreign', {names: foreign.join(', ')}));

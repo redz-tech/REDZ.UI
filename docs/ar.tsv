@@ -2420,6 +2420,7 @@ No number (#) in this form. Fine where the number is not wanted.	لا عدد (#)
 The number (#) goes only into a form of a number.	العدد (#) يوضع في صيغ العدد فقط.
 Braces are not typed here: a value comes by its button above.	لا تُكتب الأقواس هنا: تأتي القيمة بزرها في الأعلى.
 Missing: {names}. Insert it by its button above.	ناقص: {names}. أدرجه بزره في الأعلى.
+The source has forms of {names}, this text has none. Where the words change with it, add them by ICU above.	في المصدر صيغ {names}، وليس في هذا النص أي منها. حيث تتغير الكلمات معه، أضفها عبر ICU في الأعلى.
 The source has no {names}.	ليس في المصدر {names}.
 Missing mark: {names}. Select the words and press its button.	علامة ناقصة: {names}. حدّد الكلمات واضغط زرها.
 The language has no such form: this text never shows.	ليست في اللغة هذه الصيغة: هذا النص لا يظهر أبدًا.

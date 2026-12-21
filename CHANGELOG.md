@@ -27,10 +27,12 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   name, left `{n}` a plain text in the field and in the preview, and showed the source's sentence with `</n>` in it.
   Under `data-message-quote="icu"` an edit wrote the value back as letters, `'{'n'}'`, and `{n, number}` lost its type
   under either quoting. Any value the message names is a mark now, is written whole with its type, and the preview says
-  the number at each form's sample. Nothing is missing where the language has one form; the warning stays where it has
-  several, and strict still takes it as an error. The same for a value the source has not, which was never said:
-  `message.foreign` names it now. A form that says its number by the value no longer gets `message.no_number`, and a
-  value the source says both in a plural and bare has its button whichever comes first.
+  the number at each form's sample. Nothing is said where the language has one form. Where it has several, and in
+  strict, where it stays an error, the editor says the new text `message.no_forms`, in English "The source has forms
+  of {names}, this text has none. Where the words change with it, add them by ICU above.": `message.missing` advised a
+  button the number does not have. A case's value said bare gets the same words. A value the source has not is named
+  by `message.foreign`, which never spoke of one; a form that says its number by the value gets no `message.no_number`;
+  a value the source says both in a plural and bare has its button whichever comes first.
 
 ## 0.55.0 - 2026-12-21
 
