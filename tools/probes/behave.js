@@ -11165,6 +11165,8 @@ window.REDZ_BEHAVE = (() => {
 			$('#save-bar-live').append(host);
 			await wait(100);
 			const form = $('#unseen-probe');
+			REDZ.ui.track.baseline(form);
+			REDZ.ui.track.baseline($('#unseen-probe-dialog form'));
 			const bar = $('#save-bar-live .save-bar[data-track]');
 			const words = () => $('.save-bar-text', bar).textContent;
 			const [title, group, field, own] = [form.elements.title, $('#unseen-probe-group'), $('#unseen-probe-field'), $('#unseen-probe-own')];
@@ -11295,6 +11297,7 @@ window.REDZ_BEHAVE = (() => {
 			$('#save-bar-live').append(host);
 			await wait(100);
 			const form = $('#several-probe');
+			REDZ.ui.track.baseline(form);
 			const bar = $('#save-bar-live .save-bar[data-track]');
 			const [one, two] = $$('[name="phones[]"]', form);
 			const notes = $$('[name="note"]', form);
@@ -11715,7 +11718,8 @@ window.REDZ_BEHAVE = (() => {
 			document.body.append(dialog);
 			const boxed = make(dialog, 'form-chips-dialog', false);
 			dialog.showModal();
-			await wait(50);
+			// The form is tracked a task after it lands, past 50 ms in the iOS 26 simulator: its button then has the save keys.
+			await until(() => $('[type="submit"]', boxed).hasAttribute('aria-keyshortcuts'));
 			const inner = $('#form-chips-dialog');
 			enter(inner, '21');
 			input(inner, '7');
