@@ -298,7 +298,8 @@ const field = (node, ed) => {
 		if (event.key === 'Backspace' || event.key === 'Delete') {
 			area.setSelectionRange(hit[0], hit[1]);
 			inserting = true;
-			if (!document.execCommand('delete')) {
+			// An iPhone's delete of a selected word takes the space beside it as well; an empty text over it does not.
+			if (!document.execCommand('insertText', false, '') && !document.execCommand('delete')) {
 				area.setRangeText('', hit[0], hit[1], 'start');
 				area.dispatchEvent(new Event('input', {bubbles: true}));
 			}

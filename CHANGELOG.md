@@ -6,6 +6,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- The text `message.no_forms` of the message editor, in English "The source has forms of {names}, this text has none.
+  Where the words change with it, add them by ICU above.": a page with the editor needs it in `#redz-ui-text`, or the
+  editor shows its key.
+
 ### Fixed
 - A `nav-overflow` folded its links again only when its own box changed size or a listed state changed, so a link
   that grew in place stuck out past the "More" button: a tab of a tracked form that took its change dot, in a strip a
@@ -33,6 +38,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   button the number does not have. A case's value said bare gets the same words. A value the source has not is named
   by `message.foreign`, which never spoke of one; a form that says its number by the value gets no `message.no_number`;
   a value the source says both in a plural and bare has its button whichever comes first.
+- On an iPhone and an iPad, Backspace or Delete over a value, a tag or # in the message editor took the space beside it
+  as well, Safari's own way with a selected word: "more than {size} MB" lost one of its two spaces, and a value put back
+  stood against the next word. It takes the mark alone now, as elsewhere, and an undo brings it back. Found on the iOS
+  26.4 simulator; it was there in 0.55.0.
 
 ## 0.55.0 - 2026-12-21
 

@@ -5745,6 +5745,11 @@ window.REDZ_BEHAVE = (() => {
 			if ((snapped !== 10 && snapped !== 16) || mark.value !== 'Не больше  МБ' || !$('#message-mark-ru').value.startsWith('Не больше  МБ')) {
 				out.push('a value in a field: the caret inside it went to ' + snapped + ', not an edge (10 or 16); Backspace after it left ' + say(mark.value) + ' and wrote ' + say($('#message-mark-ru').value));
 			}
+			document.execCommand('undo');
+			await frame();
+			if (mark.value !== 'Не больше {size} МБ' || !$('#message-mark-ru').value.startsWith('Не больше {size, number} МБ')) {
+				out.push('an undo after a value\'s Backspace left ' + say(mark.value) + ' and wrote ' + say($('#message-mark-ru').value) + ', not the value back');
+			}
 			mark.blur();
 			// A text it does not read stays as it is, shown.
 			const unread = $('#message-unread-ru');
