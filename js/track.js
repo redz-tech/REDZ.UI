@@ -14,7 +14,10 @@
 // now}], data, submitter, signal} - and, answered with a promise, what was sent becomes the saved state once it
 // resolves, then redz:saved {form, value}, and the fields the bar's save took flash (js/flash.js); a refusal {message,
 // fields} marks each named field under its control - {text, stored} offers Keep mine and Take saved - and reveals the
-// first, opening its way: tabs, folds, until-found regions, --toggle rows, closed dialogs by their openers. Left alone,
+// first, opening its way: tabs, folds, until-found regions, --toggle rows, closed dialogs by their openers. A hidden
+// value a control of the page's own writes shows both on that control, the nearest group round it inside its
+// .form-field, which wears data-changed and data-refused; the sentence of a field the page does not show joins the
+// refusal's message, and a refusal without a word says the page's own. Left alone,
 // a lone changed form is submitted as usual. A form in a dialog saves by its own button (js/wait.js), which takes
 // Control+S when it is the form's only one; of several, the page names one by
 // aria-keyshortcuts. Discard puts the saved values back, each with input and change, empties the chips fields' entries,
@@ -32,11 +35,15 @@ import {flash} from './flash.js';
 import {announce} from './say.js';
 import {selectTab} from './tabs.js';
 import {locales, text, textCount} from './text.js';
+import {toast} from './toast.js';
 import {wait} from './wait.js';
+import {fieldIn} from './field-in.js';
 import {focus} from './focus.js';
 
 const FORM = 'form[data-track]';
 const ENTRY = '.chip-input > .form-ghost';
+const GROUP = ':is(fieldset, [role="group"]):not(.form-control, .chip-input)';
+const REFUSED = '[aria-invalid="true"], [data-refused]';
 const KEYS = 'Control+S Meta+S';
 const CLEAR = '--clear';
 const CLEARED = '\u0000';
@@ -54,6 +61,7 @@ const undos = new WeakMap();
 const flags = new WeakMap();
 const kept = new WeakSet();
 const sent = new WeakSet();
+const marks = new WeakMap();
 const told = new Set();
 let bar = null;
 let saving = null;
@@ -81,29 +89,41 @@ const glyph = (name) => {
 /** The button that clears a secret field, or null. */
 const clearOf = (field) => field.id === '' ? null : document.querySelector('[command="' + CLEAR + '"][commandfor="' + CSS.escape(field.id) + '"]');
 
+/** The page's own control that writes a hidden value: the nearest group round it inside its .form-field, or null. */
+const groupOf = (hidden) => {
+	const group = hidden.closest(GROUP);
+	return hidden.closest('.form-field')?.contains(group) ? group : null;
+};
+
 /** What shows a control's change and its refusal: a combobox's face for its list, a chips field's box, a time input's
- *  frame or a date input's face for its hidden value, a check's row for a check. */
+ *  frame, a date input's face or the page's own group for its hidden value, a check's row for a check. */
 const faceOf = (control) => {
 	if (control.getAttribute('role') === 'listbox') {
 		const panel = control.closest('[popover]');
 		return panel === null ? control : document.querySelector('.combobox-toggle[commandfor="' + CSS.escape(panel.id) + '"]') ?? control;
 	}
 	if (control.type === 'hidden') {
-		return control.closest('.chip-input') ?? control.parentElement.querySelector(':scope.time-input > .time-input-face, :scope.date-input > .date-input-face') ?? control;
+		return control.closest('.chip-input') ?? control.parentElement.querySelector(':scope.time-input > .time-input-face, :scope.date-input > .date-input-face') ?? groupOf(control) ?? control;
 	}
 	return control.type === 'checkbox' || control.type === 'radio' ? control.closest('.form-check') ?? control : control;
 };
 
-/** What a refusal marks: a combobox's face for its list, a chips field's box, a time input's frame or a date input's
- *  face for its value, else the control itself. */
+/** What a refusal marks: a combobox's face for its list, a chips field's box, a time input's frame, a date input's face
+ *  or the page's own group for its value, else the control itself. */
 const targetOf = (control) => control.getAttribute('role') === 'listbox' || control.type === 'hidden' ? faceOf(control) : control;
 
-/** What a target's words are read with and what takes its focus: a chips field's entry for its box, a time input's
- *  hours for its frame, a typed period's start for its frame, else the target. */
+/** What a target's words are read with: a chips field's entry for its box, a time input's hours for its frame, a typed
+ *  period's start for its frame, else the target. */
 const entryOf = (target) => target.matches('.chip-input, .time-input-face, div.date-input-typed') ? target.querySelector(':scope > :is(.form-ghost, .time-input-part, .date-input-part)') ?? target : target;
 
-/** Whether a control has nothing on the page to show it: a hidden field that no chips field, time input nor date input
- *  draws. */
+/** What takes a target's focus: what its words are read with, a group's first field in its place. */
+const landOf = (target) => {
+	const entry = entryOf(target);
+	return entry.matches('fieldset, [role="group"]') ? fieldIn(entry) ?? entry : entry;
+};
+
+/** Whether a control has nothing on the page to show it: a hidden field that no chips field, time input, date input nor
+ *  group of the page's own draws. */
 const unseen = (control) => targetOf(control).type === 'hidden';
 
 /** The fields of a form by name: their kind and controls, a combobox's list standing for the hidden fields it writes, a
@@ -326,38 +346,59 @@ const describe = (element, id, on) => {
 	}
 };
 
-/** Takes a field's refusal away: its mark, its words; a conflict too when asked. */
+/** The words of a form's refusals: those in it, and those beside a field of its own that stands outside it. */
+const boxesOf = (form) => [...new Set([...form.querySelectorAll('[data-track-error], [data-track-conflict]'), ...[...(marks.get(form)?.values() ?? [])].flatMap(({box}) => box ?? [])])];
+const ownerOf = (box) => box.dataset.trackError ?? box.dataset.trackConflict;
+
+/** Takes a field's refusal away: its mark - a group's once no other field refused there is left - and its words; a
+ *  conflict only when asked. */
 const unmark = (form, name, conflicts = false) => {
-	const field = fieldsOf(form).get(name);
-	for (const box of form.querySelectorAll('[data-track-error], [data-track-conflict]')) {
-		const owner = box.dataset.trackError ?? box.dataset.trackConflict;
-		if (owner === name && (conflicts || box.dataset.trackConflict === undefined)) {
-			document.querySelectorAll('[aria-describedby~="' + CSS.escape(box.id) + '"]').forEach((element) => describe(element, box.id, false));
-			box.remove();
-		}
+	const boxes = boxesOf(form).filter((box) => ownerOf(box) === name);
+	const settled = boxes.filter((box) => conflicts || box.dataset.trackConflict === undefined);
+	for (const box of settled) {
+		document.querySelectorAll('[aria-describedby~="' + CSS.escape(box.id) + '"]').forEach((element) => describe(element, box.id, false));
+		box.remove();
 	}
-	if (field !== undefined && form.querySelector('[data-track-conflict="' + CSS.escape(name) + '"]') === null) {
-		field.controls.map(targetOf).forEach((element) => element.removeAttribute('aria-invalid'));
+	if (settled.length < boxes.length) {
+		return;
+	}
+	const held = marks.get(form);
+	const targets = [...(held?.get(name)?.targets ?? []), ...(fieldsOf(form).get(name)?.controls.map(targetOf) ?? [])];
+	held?.delete(name);
+	const others = [...(held?.values() ?? [])].flatMap((one) => one.targets);
+	for (const element of targets.filter((one) => !others.includes(one))) {
+		element.removeAttribute('aria-invalid');
+		element.removeAttribute('data-refused');
 	}
 };
 
 const unmarkAll = (form) => {
-	for (const box of form.querySelectorAll('[data-track-error], [data-track-conflict]')) {
-		unmark(form, box.dataset.trackError ?? box.dataset.trackConflict, true);
+	for (const name of new Set([...boxesOf(form).map(ownerOf), ...(marks.get(form)?.keys() ?? [])])) {
+		unmark(form, name, true);
 	}
 };
 
-const marked = (forms) => forms.reduce((count, form) => count + new Set([...form.querySelectorAll('[aria-invalid="true"]')].map((element) => element.name || element.getAttribute('commandfor') || element.id || element)).size, 0);
+/** How many refused fields the forms show: those a refusal marked by their names, and what else the page marked. */
+const marked = (forms) => forms.reduce((count, form) => {
+	const held = [...(marks.get(form)?.values() ?? [])].map((one) => one.targets).filter((targets) => targets.some((one) => one.isConnected && one.matches(REFUSED)));
+	const rest = [...form.querySelectorAll(REFUSED)].filter((element) => !held.flat().includes(element));
+	return count + held.length + new Set(rest.map((element) => element.name || element.getAttribute('commandfor') || element.id || element)).size;
+}, 0);
 
-/** Places a field's words under its control, above its hints: in its .form-field, after its group or wrapper. */
-const place = (field, box) => {
-	const first = targetOf(field.controls[0]);
-	const group = field.controls.length > 1 ? first.closest('fieldset, [role="radiogroup"], [role="group"]') : null;
+/** Places a field's words under its first target, above its hints: in its .form-field, after its group or wrapper. */
+const place = (field, first, box) => {
+	const own = first.matches(GROUP);
+	const group = !own && field.controls.length > 1 ? first.closest('fieldset, [role="radiogroup"], [role="group"]') : null;
 	if (group !== null) {
 		group.append(box);
 		return;
 	}
-	const anchor = first.closest('.input-group, .form-floating, .form-check') ?? first;
+	if (own && first.matches('.form-field')) {
+		const hint = first.querySelector(':scope > .form-text');
+		first.insertBefore(box, hint);
+		return;
+	}
+	const anchor = own ? first : first.closest('.input-group, .form-floating, .form-check') ?? first;
 	const host = anchor.closest('.form-field');
 	let top = anchor;
 	while (host !== null && top.parentElement !== host) {
@@ -382,7 +423,7 @@ const conflictOf = (form, field, {text: words, stored}) => {
 				restore(form, new Map([[field.name, stored]]));
 			}
 			paint();
-			focus(entryOf(targetOf(field.controls[0])));
+			focus(landOf(targetOf(field.controls[0])));
 		});
 		return button;
 	};
@@ -392,16 +433,21 @@ const conflictOf = (form, field, {text: words, stored}) => {
 	return box;
 };
 
-/** Marks a refused field: aria-invalid, and its sentence or its conflict joined by aria-describedby; what to reveal. */
+/** Marks a refused field: aria-invalid - data-refused on a group, which takes no aria-invalid - and its sentence or its
+ *  conflict joined by aria-describedby; what to reveal, null where the page shows no such field. */
 const mark = (form, name, why) => {
 	const fields = fieldsOf(form);
 	const field = fields.get(name) ?? fields.get(name + '[]');
-	const targets = field === undefined ? [] : field.controls.filter((control) => !unseen(control)).map(targetOf);
+	const targets = field === undefined ? [] : [...new Set(field.controls.filter((control) => !unseen(control)).map(targetOf))];
 	if (targets.length === 0) {
 		return null;
 	}
 	for (const element of targets) {
-		element.setAttribute('aria-invalid', 'true');
+		if (element.matches(GROUP)) {
+			element.setAttribute('data-refused', '');
+		} else {
+			element.setAttribute('aria-invalid', 'true');
+		}
 	}
 	let box = null;
 	if (why !== null && typeof why === 'object' && 'stored' in why) {
@@ -413,9 +459,10 @@ const mark = (form, name, why) => {
 	}
 	if (box !== null) {
 		box.id = 'redz-track-' + ++made;
-		place(field, box);
+		place(field, targets[0], box);
 		targets.forEach((element) => describe(entryOf(element), box.id, true));
 	}
+	marks.set(form, (marks.get(form) ?? new Map()).set(field.name, {targets, value: valueOf(field), box}));
 	return targets[0];
 };
 
@@ -473,24 +520,37 @@ const reveal = async (target) => {
 		}
 	}
 	target.scrollIntoView({block: 'center'});
-	focus(entryOf(target), {preventScroll: true, focusVisible: true});
+	focus(landOf(target), {preventScroll: true, focusVisible: true});
 };
 
-/** Reads a refusal: marks the fields it names and reveals the first; its message, whether it named fields, and a
- *  promise of the reveal. */
+/** Reads a refusal: marks the fields it names and reveals the first; its message with the sentences of the fields the
+ *  page does not show, whether it marked any, and a promise of the reveal. */
 const refused = (form, reason, later = false) => {
 	const fields = reason !== null && typeof reason === 'object' && reason.fields !== null && typeof reason.fields === 'object' ? reason.fields : {};
-	const message = typeof reason === 'string' ? reason : typeof reason?.message === 'string' ? reason.message : '';
+	const sentences = [typeof reason === 'string' ? reason : reason?.message];
 	let first = null;
 	for (const [name, why] of Object.entries(fields)) {
 		const target = mark(form, name, why);
+		if (target === null) {
+			sentences.push(typeof why === 'string' ? why : why?.text);
+		}
 		first ??= target;
 	}
+	const message = [...new Set(sentences)].filter((one) => typeof one === 'string' && one !== '').join(' ');
 	let shown = Promise.resolve();
 	if (first !== null) {
 		shown = later ? new Promise((done) => setTimeout(() => reveal(first).then(done))) : reveal(first);
 	}
-	return {message, named: Object.keys(fields).length > 0, shown};
+	return {message, named: first !== null, shown};
+};
+
+/** The words of a refusal: how many marked fields are left with its message, or, where it marked none, the message
+ *  alone - the page's own words for a refusal without any. */
+const saidOf = ({message, named}, count) => {
+	if (count > 0) {
+		return textCount('changes.refused', count, {message}).trim();
+	}
+	return named ? '' : message || text('changes.failed');
 };
 
 /** The bar's words for changes: the labels, the first three and how many more, and the forms' names. */
@@ -504,14 +564,8 @@ const wordsOf = (changes, forms) => {
 	return {fields: list.format(shown), forms: list.format([...new Set(forms.map((form) => form.dataset.track).filter((name) => name !== ''))])};
 };
 
-/** The words a refusal stands on: how many marked fields are left with the page's message, or the message alone. */
-const refusalWords = (forms) => {
-	if (refusal === null) {
-		return '';
-	}
-	const count = marked(forms);
-	return count > 0 ? textCount('changes.refused', count, {message: refusal.message}).trim() : refusal.named ? '' : refusal.message;
-};
+/** The words the bar's refusal stands on, '' with none. */
+const refusalWords = (forms) => refusal === null ? '' : saidOf(refusal, marked(forms));
 
 /** The bar of the page's forms, built once from the page's texts in its placeholder or at the end of the main column. */
 const barOf = () => {
@@ -629,15 +683,17 @@ const paint = () => {
 	for (const [form, list] of changes) {
 		const names = new Set(list.map((change) => change.name));
 		form.toggleAttribute('data-changed', list.length > 0);
+		const faces = new Map();
 		for (const field of fieldsOf(form).values()) {
 			for (const control of field.controls.filter((one) => !unseen(one))) {
 				const on = names.has(field.name) && (control.type !== 'radio' || control.checked);
-				faceOf(control).toggleAttribute('data-changed', on);
+				faces.set(faceOf(control), on || faces.get(faceOf(control)) === true);
 				if (on) {
 					changed.push(control);
 				}
 			}
 		}
+		faces.forEach((on, face) => face.toggleAttribute('data-changed', on));
 		if (list.some((change) => !fieldsOf(form).has(change.name) || fieldsOf(form).get(change.name).controls.every(unseen))) {
 			changed.push(form);
 		}
@@ -800,9 +856,11 @@ const savePage = (forms, submitter = null) => {
 	return saving;
 };
 
-/** Saves a form of a dialog by its own button, the dialog waiting while it holds it; a promise of whether it was saved. */
+/** Saves a form of a dialog by its own button, the dialog waiting while it holds it; a promise of whether it was saved.
+ *  A refusal no dialog waits for is a danger toast, once its field is in view. */
 const saveOwn = (form, submitter, controller, answer, values) => {
 	const dialog = form.closest('dialog');
+	let shown = Promise.resolve();
 	const carried = answer.then((value) => {
 		keep(form, values, value);
 		return value;
@@ -810,10 +868,10 @@ const saveOwn = (form, submitter, controller, answer, values) => {
 		if (reason?.name === 'AbortError') {
 			throw reason;
 		}
-		const {message} = refused(form, reason, true);
+		const own = refused(form, reason, true);
+		shown = own.shown;
 		paint();
-		const count = marked([form]);
-		throw new Error(count > 0 ? textCount('changes.refused', count, {message}).trim() : message);
+		throw new Error(saidOf(own, marked([form])));
 	});
 	if (dialog !== null && dialog.open && submitter !== null) {
 		return wait(dialog, submitter, carried, controller);
@@ -821,7 +879,12 @@ const saveOwn = (form, submitter, controller, answer, values) => {
 	if (submitter !== null) {
 		busy(submitter, carried).catch(() => {});
 	}
-	return carried.then(() => true, () => false);
+	return carried.then(() => true, (reason) => {
+		if (reason?.name !== 'AbortError') {
+			shown.then(() => toast({tone: 'danger', text: reason.message}));
+		}
+		return false;
+	});
 };
 
 /** Saves the forms a question holds: the page's by the bar, a dialog's by its own button. */
@@ -949,6 +1012,11 @@ const edited = (event) => {
 	const name = target.getAttribute('role') === 'listbox' ? target.dataset.name : target.name;
 	if (name) {
 		unmark(form, name);
+	}
+	for (const [held, {targets}] of marks.get(form) ?? []) {
+		if (targets.some((one) => one.matches(GROUP) && one.contains(target))) {
+			unmark(form, held);
+		}
 	}
 	if (refusal !== null && !refusal.named) {
 		refusal = null;
@@ -1085,7 +1153,18 @@ export const guarding = () => guarded;
 
 /** The tracked forms for code: refresh, baseline, reset, dirty, changed and save. */
 export const track = {
-	refresh: () => paint(),
+	refresh: () => {
+		// A field's refusal goes with the value it was of, whoever changed it.
+		for (const form of tracked()) {
+			for (const [name, {value}] of marks.get(form) ?? []) {
+				const field = fieldsOf(form).get(name);
+				if (field === undefined || !same(valueOf(field), value)) {
+					unmark(form, name);
+				}
+			}
+		}
+		paint();
+	},
 	baseline: (form) => {
 		baseline(form);
 		unmarkAll(form);

@@ -10,8 +10,26 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - The text `message.no_forms` of the message editor, in English "The source has forms of {names}, this text has none.
   Where the words change with it, add them by ICU above.": a page with the editor needs it in `#redz-ui-text`, or the
   editor shows its key.
+- A tracked form shows the change and the refusal of a hidden value that a control of the page's own writes - rows
+  posted as one JSON string (redz.build's order, 2026-12-22). The nearest `role="group"` or `fieldset` round the value
+  inside its `form-field` stands for it: it takes `data-changed`, and refused the new `data-refused`, each a line beside
+  the group's start, with the sentence under the group and in its `aria-describedby`; the bar names the field by the
+  group's name and counts its refusal, and the focus goes to the group's first field. The refusal goes with an edit
+  inside the group, or once the page changed the value and called `REDZ.ui.track.refresh()`. The group takes no
+  `aria-invalid`, which ARIA 1.2 deprecates on a group.
+- The text `changes.failed`, in English "Nothing was saved.": every page with a tracked form needs it in
+  `#redz-ui-text`. The bar says it for a refusal that marks no field and brings no words.
 
 ### Fixed
+- A tracked form's refusal could be silent: a `redz:save` refused for a hidden value alone, or for a name the form has
+  not, left the save bar as it was, the page's own message lost with it, and beside a shown field the hidden one's
+  sentence was lost (redz.build's report, 2026-12-22, on 0.55.0). Such sentences join the bar's message now. A
+  dialog's form saved while its dialog was closed - by a question's "Save and go" or `REDZ.ui.track.save()` - was
+  refused without a word: it says its refusal in a danger toast. A field that stands outside its form, by its `form`
+  attribute, was refused without the bar's count, and its sentence stayed after the edit.
+- A field refused without words, by `''`, kept its `aria-invalid` after a good save and after Discard.
+- A refused day with a time, `date-input-timed`, was brought into view and not focused.
+- In forced colors the change dot of a `form-check` kept its amber where the system's text color was meant.
 - A `nav-overflow` folded its links again only when its own box changed size or a listed state changed, so a link
   that grew in place stuck out past the "More" button: a tab of a tracked form that took its change dot, in a strip a
   few pixels tight (tourism's report, 2026-12-21, Safari Technology Preview at 390 px with a classic scrollbar). It

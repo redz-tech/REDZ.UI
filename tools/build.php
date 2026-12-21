@@ -31,7 +31,7 @@ const BUILD_TRACK = [
 	'selectors' => ['form' => 'form[data-track]', 'changed' => '[data-changed]', 'bar' => '.save-bar[data-state]', 'error' => '.invalid-feedback[data-track-error]', 'conflict' => '.alert-warning[data-track-conflict]', 'action' => '[data-track-action]'],
 	'states' => ['clean', 'dirty', 'saving', 'saved', 'error'],
 	'actions' => ['save', 'discard', 'undo', 'keep', 'take'],
-	'attributes' => ['data-track', 'data-track-label', 'data-track-save', 'data-changed', 'data-secret', 'data-clear', 'data-state', 'data-track-action', 'data-track-error', 'data-track-conflict', 'aria-invalid', 'aria-describedby'],
+	'attributes' => ['data-track', 'data-track-label', 'data-track-save', 'data-changed', 'data-refused', 'data-secret', 'data-clear', 'data-state', 'data-track-action', 'data-track-error', 'data-track-conflict', 'aria-invalid', 'aria-describedby'],
 	'events' => ['redz:save', 'redz:saved', 'redz:discard'],
 	'api' => ['refresh', 'baseline', 'reset', 'dirty', 'changed', 'save'],
 	'properties' => ['--redz-save-bar-height'],

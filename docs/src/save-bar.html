@@ -108,6 +108,27 @@
 		<label class="form-check" data-changed><input class="check" type="checkbox" name="shown-on-the-site" checked> Shown on the site</label>
 	</div>
 
+	<h3>A control of the page's own</h3>
+	<p>Rows the page posts as one hidden value have no frame to mark. The group round that value, a <code>role="group"</code> or a <code>fieldset</code> inside its <code>form-field</code>, stands for it: it takes <code>data-changed</code>, a line at its start, and refused, <code>data-refused</code>, the line in the danger tone, with the sentence under the group and in its <code>aria-describedby</code>. The bar names the field by the group's name, counts its refusal, and the focus goes to the group's first field. The page writes the value and tells it: a <code>change</code> event on the hidden input, or <code>REDZ.ui.track.refresh()</code>.</p>
+	<div class="docs-example docs-example-stack" id="save-bar-groups">
+		<div class="form-field">
+			<span class="form-label" id="save-bar-groups-hours">Opening hours</span>
+			<div class="vstack gap-8" role="group" aria-labelledby="save-bar-groups-hours" data-changed>
+				<div class="hstack gap-8"><input class="form-control" id="save-bar-groups-days" type="text" value="Weekdays" aria-label="Days" autocomplete="off"><input class="form-control" id="save-bar-groups-time" type="text" value="9:00 - 18:00" aria-label="Hours" autocomplete="off"></div>
+				<input type="hidden" name="hours" value='[["Weekdays","9:00 - 18:00"]]'>
+			</div>
+		</div>
+		<div class="form-field">
+			<span class="form-label" id="save-bar-groups-rules">Refund rules</span>
+			<div class="vstack gap-8" role="group" aria-labelledby="save-bar-groups-rules" aria-describedby="save-bar-groups-error" data-refused>
+				<div class="hstack gap-8"><input class="form-control" id="save-bar-groups-from-1" type="text" value="From 12:00" aria-label="From, rule 1" autocomplete="off"><input class="form-control" id="save-bar-groups-refund-1" type="text" value="50%" aria-label="Refund, rule 1" autocomplete="off"></div>
+				<div class="hstack gap-8"><input class="form-control" id="save-bar-groups-from-2" type="text" value="From 12:00" aria-label="From, rule 2" autocomplete="off"><input class="form-control" id="save-bar-groups-refund-2" type="text" value="20%" aria-label="Refund, rule 2" autocomplete="off"></div>
+				<input type="hidden" name="rules" value='[["12:00","50%"],["12:00","20%"]]'>
+			</div>
+			<div class="invalid-feedback" id="save-bar-groups-error"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Two rules start at 12:00.</div>
+		</div>
+	</div>
+
 	<h3>A form in a dialog</h3>
 	<p>A tracked form in a dialog keeps its own button, which takes <kbd>Control</kbd> <kbd>S</kbd> when it is the form's only one; the dialog waits while the page saves, and closing it with changes asks first. A form with several buttons names the one the keys press: <code>aria-keyshortcuts="Control+S Meta+S"</code> on it, and the library leaves it so.</p>
 	<div class="docs-example" id="save-bar-dialog">
@@ -132,7 +153,7 @@
 	<ul>
 		<li>One field per name: a radio group, checkboxes of one name, a <code>select multiple</code> and a combobox's list each count once. A checkbox or a switch after a hidden field of its name - <code>&lt;input type="hidden" name="shown" value="0"&gt;</code>, sent while the box is unchecked - is one checkbox field: its value is the box's, or the hidden one's while unchecked, and its change and its refusal show on the box's row. A disabled field is compared too, by its value. Words typed in a chips field's entry and not yet taken are a change of that field.</li>
 		<li>The saved state is read one task after <code>DOMContentLoaded</code> - after the page's own scripts, so a field a script formats at load is already in it - and one task after a tracked form lands later. A value typed back to the saved one is no change; a field added or removed since is one.</li>
-		<li><code>data-track="off"</code> on a control or a fieldset leaves it out. Hidden fields are compared but never marked. A field's words in the bar are its <code>data-track-label</code>, else its label, its group's legend or its combobox's label.</li>
+		<li><code>data-track="off"</code> on a control or a fieldset leaves it out. A hidden field is compared, and marked on the page's own group round it inside its <code>form-field</code>; with no such group it has no mark. A field's words in the bar are its <code>data-track-label</code>, else its label, its group's legend or its combobox's label.</li>
 		<li><code>data-track-save</code> on a form names the bar's Save button while that form is the only changed one - "Check and apply" for a form whose save opens a review -; with two changed forms, or none, the button says the page's <code>changes.save</code> again.</li>
 		<li>A value set by code: <code>REDZ.ui.track.refresh(form)</code> draws the change, <code>REDZ.ui.track.baseline(form)</code> takes what the form holds as saved - a dialog refilled for another record.</li>
 	</ul>
@@ -152,7 +173,8 @@
 	</table>
 	<ul>
 		<li>Resolved: every password field is emptied, then <code>redz:saved</code> <code>{form, value}</code> bubbles from the form with what the promise resolved to - the place to reload or go on.</li>
-		<li>Refused with <code>{message, fields}</code>: each field <code>fields</code> names gets <code>aria-invalid="true"</code> and its sentence in an <code>invalid-feedback</code> under its control, above its hints, first in its <code>aria-describedby</code>; the bar says how many are left to fix, with the message; the first is brought into view as a person would open its way - its tab selected, its fold opened, a <code>hidden="until-found"</code> region opened as find in page does, a row closed by <code>--toggle</code> opened by its button, and each closed dialog or drawer round it, the outermost first, opened by pressing its <code>command="show-modal"</code> button, so closing it puts the focus back on that button (<code>showModal()</code> where it has none) - then focused, and the bar's words are said in the dialog it opened. A page that opens its dialog in its own way, not modal, cancels the <code>command</code> event and calls <code>show()</code>; a dialog left closed ends the reveal there. A field refused with <code>''</code> is marked without words; a sentence goes once the field is edited. An <code>AbortError</code> is silent.</li>
+		<li>Refused with <code>{message, fields}</code>: each field <code>fields</code> names gets <code>aria-invalid="true"</code> and its sentence in an <code>invalid-feedback</code> under its control, above its hints, first in its <code>aria-describedby</code>; the bar says how many are left to fix, with the message; the first is brought into view as a person would open its way - its tab selected, its fold opened, a <code>hidden="until-found"</code> region opened as find in page does, a row closed by <code>--toggle</code> opened by its button, and each closed dialog or drawer round it, the outermost first, opened by pressing its <code>command="show-modal"</code> button, so closing it puts the focus back on that button (<code>showModal()</code> where it has none) - then focused, and the bar's words are said in the dialog it opened. A page that opens its dialog in its own way, not modal, cancels the <code>command</code> event and calls <code>show()</code>; a dialog left closed ends the reveal there. A field refused with <code>''</code> is marked without words; a sentence goes once the field is edited, or changed by code and <code>refresh()</code> called. An <code>AbortError</code> is silent.</li>
+		<li>A refusal is never silent. The sentence of a field the page does not show, a hidden value with no group or a name the form has not, joins the bar's message; a refusal that marks nothing and brings no words says the page's <code>changes.failed</code>. A dialog's form that nothing waits for, its dialog closed, says its refusal in a danger toast.</li>
 		<li>A field refused as <code>{text, stored}</code> - another person saved it meanwhile - shows the words in a warning under it with Keep mine, which takes <code>stored</code> as the saved state and keeps the person's value, and Take saved, which puts <code>stored</code> in the field.</li>
 		<li>Left alone, a lone changed form is submitted as usual.</li>
 	</ul>
@@ -177,7 +199,7 @@
 			<tr><td>Selectors</td><td><code>form[data-track]</code>, <code>[data-changed]</code>, <code>.save-bar[data-state]</code>, <code>.invalid-feedback[data-track-error]</code>, <code>.alert-warning[data-track-conflict]</code>, <code>[data-track-action]</code></td></tr>
 			<tr><td>The bar's states</td><td><code>clean</code>, <code>dirty</code>, <code>saving</code>, <code>saved</code>, <code>error</code></td></tr>
 			<tr><td>Actions</td><td><code>save</code>, <code>discard</code>, <code>undo</code>, <code>keep</code>, <code>take</code></td></tr>
-			<tr><td>Attributes</td><td><code>data-track</code>, <code>data-track-label</code>, <code>data-track-save</code>, <code>data-changed</code>, <code>data-secret</code>, <code>data-clear</code>, <code>data-state</code>, <code>data-track-action</code>, <code>data-track-error</code>, <code>data-track-conflict</code>, <code>aria-invalid</code>, <code>aria-describedby</code></td></tr>
+			<tr><td>Attributes</td><td><code>data-track</code>, <code>data-track-label</code>, <code>data-track-save</code>, <code>data-changed</code>, <code>data-refused</code>, <code>data-secret</code>, <code>data-clear</code>, <code>data-state</code>, <code>data-track-action</code>, <code>data-track-error</code>, <code>data-track-conflict</code>, <code>aria-invalid</code>, <code>aria-describedby</code></td></tr>
 			<tr><td>Events</td><td><code>redz:save</code>, <code>redz:saved</code>, <code>redz:discard</code></td></tr>
 			<tr><td><code>REDZ.ui.track</code></td><td><code>refresh</code>, <code>baseline</code>, <code>reset</code>, <code>dirty</code>, <code>changed</code>, <code>save</code></td></tr>
 			<tr><td>Custom property</td><td><code>--redz-save-bar-height</code></td></tr>
@@ -192,5 +214,6 @@
 		<li>Save and Discard are never disabled; pressed with nothing to do, they say so.</li>
 		<li>It does not print, and it never hides the last field of the form: the form keeps room under it.</li>
 		<li>A changed field's mark is drawn, not read out: the bar's words name the changes; a changed tab is described as not saved. In forced colors the mark is a thicker start border.</li>
+		<li>A refused group has no <code>aria-invalid</code>: ARIA 1.2 deprecates it on <code>role="group"</code> and <code>fieldset</code>. Its sentence is its description, which a screen reader says as the focus enters the group.</li>
 	</ul>
 </section>

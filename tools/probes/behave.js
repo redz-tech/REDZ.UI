@@ -11116,6 +11116,142 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a refused field\'s way opened: ' + say(seen) + ', not ' + say(want) + ' - the drawer: its pane hidden, open modal, the field focused, the bar\'s words said in it, the focus back on its opener once it closes; a region and a row: hidden, their button\'s aria-expanded, the field focused; a page\'s own dialog: open, modal, the field focused; one left closed: open, the field focused');
 			}
 		}]},
+		trackUnseen: {target: '#save-bar-live', steps: [async (out) => {
+			// A refusal is never silent. A hidden value a control of the page's own writes is refused and marked on the group
+			// round it inside its .form-field; the sentence of a field the page does not show joins the bar's message; a
+			// refusal without a word says the page's own; a closed dialog's form says it in a toast; a mark without words goes
+			// with a save and a Discard as one with words does.
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<form data-track="Probe" id="unseen-probe">'
+				+ '<div class="form-field"><label class="form-label" for="unseen-probe-title">Title</label><input class="form-control" id="unseen-probe-title" name="title" value="a"></div>'
+				+ '<div class="form-field" id="unseen-probe-field"><span class="form-label" id="unseen-probe-name">Rules</span><div class="vstack gap-8" role="group" id="unseen-probe-group" aria-labelledby="unseen-probe-name" aria-describedby="unseen-probe-hint">'
+				+ '<div hidden><input id="unseen-probe-shut" aria-label="Shut"></div><button class="btn" type="button">Sort</button><input class="form-control" id="unseen-probe-from" aria-label="From"><input class="form-control" id="unseen-probe-to" aria-label="To">'
+				+ '<input type="hidden" name="rules" value="[1]"><input type="hidden" name="order" value="1"></div><div class="form-text" id="unseen-probe-hint">One a day.</div></div>'
+				+ '<fieldset class="form-field" id="unseen-probe-own"><legend class="form-label">Hours</legend><input class="form-control" id="unseen-probe-hours" aria-label="Hours"><input type="hidden" name="hours" value="9"><div class="form-text">Every day.</div></fieldset>'
+				+ '<input type="hidden" name="lone" value="1"></form>'
+				+ '<dialog class="dialog" id="unseen-probe-dialog" aria-label="Probe"><form method="dialog" data-track="Boxed"><div class="dialog-body"><input class="form-control" name="boat" value="a" aria-label="Boat"><input type="hidden" name="lone" value="1"></div><div class="dialog-footer"><button class="btn btn-primary" value="save">Save</button></div></form></dialog>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const form = $('#unseen-probe');
+			const bar = $('#save-bar-live .save-bar[data-track]');
+			const words = () => $('.save-bar-text', bar).textContent;
+			const [title, group, field, own] = [form.elements.title, $('#unseen-probe-group'), $('#unseen-probe-field'), $('#unseen-probe-own')];
+			const refuse = (reason) => (event) => {
+				event.preventDefault();
+				event.detail.respondWith(Promise.reject(reason));
+			};
+			let edits = 0;
+			const save = async (reason, one = form, name = 'title') => {
+				one.elements[name].value = 'b' + ++edits;
+				one.elements[name].dispatchEvent(new Event('input', {bubbles: true}));
+				one.addEventListener('redz:save', refuse(reason), {once: true});
+				await REDZ.ui.track.save(one);
+				await wait(80);
+			};
+			const same = (what, got, want) => {
+				if (say(got) !== say(want)) {
+					out.push(what + ': ' + say(got) + ', not ' + say(want));
+				}
+			};
+			const marks = (element) => [element.hasAttribute('data-refused'), element.hasAttribute('aria-invalid')];
+			const line = (element) => document.getElementById((element.getAttribute('aria-describedby') ?? '').split(' ')[0]);
+			const sentence = 'Two rules start at 12:00.';
+			const drawn = (element) => {
+				const mark = getComputedStyle(element, '::before');
+				return mark.content === 'none' ? '' : mark.backgroundColor;
+			};
+			const rest = [drawn(group), group.hasAttribute('data-changed')];
+			form.elements.rules.value = '[2]';
+			form.elements.rules.dispatchEvent(new Event('change', {bubbles: true}));
+			const label = REDZ.ui.track.changed(form).map((change) => change.label);
+			same('a hidden value changed marks the group that writes it - before, after, the bar\'s name for it', [rest, group.hasAttribute('data-changed'), drawn(group) !== '', label], [['', false], true, true, ['Rules']]);
+			const changed = drawn(group);
+			await save({message: '', fields: {rules: sentence}});
+			same('a hidden value refused marks its group, not by aria-invalid, its line in another tone, the words after it, above the hint and first in its description; the focus in its first shown field, the bar counting one',
+				[...marks(group), drawn(group) !== changed, line(group)?.textContent, line(group)?.previousElementSibling === group, line(group)?.nextElementSibling?.id, document.activeElement?.id, words(), bar.dataset.state],
+				[true, false, true, sentence, true, 'unseen-probe-hint', 'unseen-probe-from', 'Nothing was saved: 1 field to fix.', 'error']);
+			input($('#unseen-probe-to'), '13:00');
+			await wait(50);
+			same('an edit inside the group takes its refusal, its words and its place in the description', [...marks(group), $('[data-track-error]', form) === null, group.getAttribute('aria-describedby'), bar.dataset.state], [false, false, true, 'unseen-probe-hint', 'dirty']);
+			await save({message: 'Not saved.', fields: {rules: sentence, order: 'Out of order.'}});
+			const both = [words(), $$('[data-track-error]', field).length];
+			form.elements.order.value = '2';
+			REDZ.ui.track.refresh();
+			const left = [words(), marks(group)[0], $$('[data-track-error]', field).map((one) => one.dataset.trackError)];
+			form.elements.rules.value = '[3]';
+			REDZ.ui.track.refresh();
+			same('two values refused on one group are two fields, each gone with its own value set by code and refresh()', [both, left, marks(group)[0], $('[data-track-error]', form) === null], [['Nothing was saved: 2 fields to fix. Not saved.', 2], ['Nothing was saved: 1 field to fix. Not saved.', true, ['rules']], false, true]);
+			await save({message: '', fields: {hours: 'Closed then.'}});
+			same('a fieldset that is the .form-field itself takes the words inside, above its hint', [...marks(own), $('[data-track-error]', own)?.nextElementSibling?.className, document.activeElement?.id], [true, false, 'form-text', 'unseen-probe-hours']);
+			await save({message: 'Not saved.', fields: {rules: {text: 'Changed meanwhile.', stored: '[9]'}}});
+			$('[data-track-conflict] [data-track-action="take"]', field)?.click();
+			same('a conflict of a hidden value stands under its group, and Take saved puts the value and the focus there', [form.elements.rules.value, ...marks(group), $('[data-track-conflict]', form) === null, document.activeElement?.id], ['[9]', false, false, true, 'unseen-probe-from']);
+			const told = {};
+			for (const [name, reason] of [
+				['alone', {message: '', fields: {lone: sentence}}],
+				['with a message', {message: 'Not saved.', fields: {lone: sentence}}],
+				['a name the form has not', {message: '', fields: {nowhere: sentence}}],
+				['the message\'s own words', {message: sentence, fields: {lone: sentence}}],
+				['beside a shown field', {message: '', fields: {lone: sentence, title: 'Too long.'}}],
+				['no words', {message: '', fields: {lone: ''}}],
+				['no reason', undefined],
+			]) {
+				await save(reason);
+				told[name] = words();
+			}
+			same('what the page does not show is told by the bar', told, {alone: sentence, 'with a message': 'Not saved. ' + sentence, 'a name the form has not': sentence, 'the message\'s own words': sentence, 'beside a shown field': 'Nothing was saved: 1 field to fix. ' + sentence, 'no words': 'Nothing was saved.', 'no reason': 'Nothing was saved.'});
+			const said = () => $$('.visually-hidden[role="alert"]').some((region) => region.textContent === 'Nothing was saved.');
+			await until(said, 1000);
+			const heard = said();
+			input(title, 'c');
+			await wait(50);
+			same('the bar\'s words of an unseen field are said, and go with the next edit', [heard, bar.dataset.state], [true, 'dirty']);
+			await save({message: 'Not saved.', fields: {title: '', rules: ''}});
+			const bare = [title.hasAttribute('aria-invalid'), marks(group)[0]];
+			REDZ.ui.track.reset(form);
+			same('fields refused without words are marked, and Discard takes the marks', [bare, title.hasAttribute('aria-invalid'), marks(group)[0]], [[true, true], false, false]);
+			await save({message: 'Not saved.', fields: {title: '', rules: ''}});
+			form.addEventListener('redz:save', (event) => {
+				event.preventDefault();
+				event.detail.respondWith(Promise.resolve());
+			}, {once: true});
+			await REDZ.ui.track.save(form);
+			same('a good save takes the marks without words', [title.hasAttribute('aria-invalid'), marks(group)[0]], [false, false]);
+			const far = Object.assign(document.createElement('input'), {className: 'form-control', name: 'far', value: '1'});
+			far.setAttribute('form', form.id);
+			far.setAttribute('aria-label', 'Far');
+			form.after(far);
+			REDZ.ui.track.baseline(form);
+			await save({message: '', fields: {far: sentence}});
+			const away = [words(), line(far)?.textContent, document.activeElement === far];
+			input(far, '2');
+			await wait(50);
+			same('a field that stands outside its form is counted, told and focused, and its words go with its edit', [away, line(far), bar.dataset.state], [['Nothing was saved: 1 field to fix.', sentence, true], null, 'dirty']);
+			const day = $$('.date-input > .date-input-timed').find((face) => face.checkVisibility() && $('input:not(:disabled)', face) !== null);
+			const value = $(':scope > input[type="hidden"][name]', day.parentElement);
+			value.setAttribute('form', form.id);
+			REDZ.ui.track.baseline(form);
+			await save({message: '', fields: {[value.name]: sentence}});
+			await wait(100);
+			same('a day with a time refused takes the focus in its first part', [day.getAttribute('aria-invalid'), line(day)?.textContent, day.contains(document.activeElement)], ['true', sentence, true]);
+			REDZ.ui.track.baseline(form);
+			value.removeAttribute('form');
+			const dialog = $('#unseen-probe-dialog');
+			const boxed = $('form', dialog);
+			const toasts = () => $$('.toast-danger').filter((one) => one.textContent.includes(sentence));
+			await save({message: sentence}, boxed, 'boat');
+			await until(() => toasts().length > 0, 1000);
+			const shut = [dialog.open, toasts().length];
+			toasts().forEach((one) => $('button', one).click());
+			dialog.showModal();
+			await save({message: '', fields: {lone: sentence}}, boxed, 'boat');
+			same('a dialog\'s form says its refusal in a toast while the dialog is closed, in the dialog while it is open', [shut, dialog.open, $('[data-refusal]', dialog)?.textContent, toasts().length], [[false, 1], true, sentence, 0]);
+			REDZ.ui.track.reset(boxed);
+			REDZ.ui.track.reset(form);
+			dialog.close();
+			host.remove();
+			await wait(100);
+		}]},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {
 			// Toasts shown while a modal is open stand in its own stack; as it closes they go on in the page's, out of the
 			// live regions that said them once: closed, the dialog hid them, and showed a danger toast again as it opened.

@@ -179,7 +179,7 @@ interface RedzChange {
 
 /** The tracked forms, form[data-track], for code. */
 interface RedzTrack {
-	/** Draws the save bar and the changed marks again. */
+	/** Draws the save bar and the changed marks again; a field's refusal goes when its value is no longer the refused one. */
 	refresh(): void;
 	/** Takes the form as it is now for its saved state. */
 	baseline(form: HTMLFormElement): void;

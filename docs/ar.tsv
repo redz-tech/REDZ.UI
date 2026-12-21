@@ -1868,6 +1868,7 @@ Guide speaks	لغة المرشد
 Keep mine	الإبقاء على قيمتي
 Left empty, the stored key stays.	إذا تُرك فارغًا يبقى المفتاح المحفوظ.
 No changes - nothing to do	لا تغييرات - لا شيء لفعله
+Nothing was saved.	لم يُحفظ شيء.
 Nothing was saved: {count} field to fix. {message}	لم يُحفظ شيء: {count} حقل يحتاج إلى تصحيح. {message}
 Nothing was saved: {count} fields to fix. {message}	لم يُحفظ شيء: {count} حقول تحتاج إلى تصحيح. {message}
 Payment key	مفتاح الدفع
@@ -2426,3 +2427,10 @@ Missing mark: {names}. Select the words and press its button.	علامة ناق�
 The language has no such form: this text never shows.	ليست في اللغة هذه الصيغة: هذا النص لا يظهر أبدًا.
 An apostrophe right before a value reads as a quote and hides the value: add a space or write ’.	الفاصلة العليا قبل القيمة مباشرة تُقرأ علامة اقتباس وتخفي القيمة: أضف مسافة أو اكتب ’.
 This text is not a message the editor reads: it is shown as it is and never rewritten.	هذا النص ليس رسالة يقرؤها المحرر: يُعرض كما هو ولا يُعاد كتابته أبدًا.
+Opening hours	ساعات العمل
+Refund rules	قواعد الاسترداد
+From, rule 1	من، القاعدة 1
+Refund, rule 1	الاسترداد، القاعدة 1
+From, rule 2	من، القاعدة 2
+Refund, rule 2	الاسترداد، القاعدة 2
+Two rules start at 12:00.	قاعدتان تبدآن في الساعة 12:00.
