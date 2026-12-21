@@ -10,7 +10,8 @@ const linkOf = (event) => {
 	const at = event.target instanceof Element ? event.target : null;
 	const row = at?.closest('.table tr, .list-group-item') ?? null;
 	const link = row?.querySelector('.stretched-link[href]') ?? null;
-	if (link === null || row.contains(at.closest(CONTROLS)) || (getSelection()?.toString() ?? '') !== '') {
+	const selection = getSelection();
+	if (link === null || row.contains(at.closest(CONTROLS)) || (String(selection ?? '') !== '' && selection.containsNode(row, true))) {
 		return null;
 	}
 	return link;

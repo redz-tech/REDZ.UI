@@ -49,7 +49,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   item for a folded link now copies.
 - A `btn-icon` in a full flex row narrowed to its icon: in REDZ CMS's `app-header` at 320 px the burger went from
   44 px to 18, under the size a finger needs, before the logo gave way (its report, 2026-12-21). An icon button
-  keeps its size in any row now, so in a full header the logo narrows first. The docs say what a phone's header holds.
+  keeps its size in any row now, so in a full header the logo narrows first. The docs say what a phone's header
+  holds, and how a button with words gives way in it: `min-w-0` on the button, `text-truncate` on its words.
+- Firefox did not open a table's row, or a list group's item, in a new tab by the middle button while any text on the
+  page was selected: the row's link stood back for a selection anywhere. It does so now only for text selected in that
+  row itself.
 - The message editor broke a form's numbers inside a range, at its hyphen: "…32-34, 42-" over "44…" in a 330 px
   drawer (REDZ CMS's report, 2026-12-21, on 0.55.0). Each range and number now stays whole, with its comma; a line
   breaks only between them. A message with values and no switch showed its one preview line after an empty key 64 px

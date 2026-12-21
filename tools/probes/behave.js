@@ -6175,9 +6175,22 @@ window.REDZ_BEHAVE = (() => {
 			$('.table-actions button', row).dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, button: 0}));
 			cell.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, button: 0, ctrlKey: true}));
 			cell.dispatchEvent(new MouseEvent('auxclick', {bubbles: true, cancelable: true, button: 1}));
-			window.open = real;
 			if (followed !== 1 || opened.length !== 2 || opened.some((url) => url !== link.href)) {
 				out.push('a click on the row follows its title ' + followed + ' times (a click on its action button among them, or not), and Ctrl and the middle button open ' + say(opened));
+			}
+			// Text selected in the row stops the row's link; text selected elsewhere, which a middle button's press leaves
+			// selected in Firefox, does not.
+			const selected = (node) => {
+				getSelection().selectAllChildren(node);
+				opened.length = 0;
+				cell.dispatchEvent(new MouseEvent('auxclick', {bubbles: true, cancelable: true, button: 1}));
+				return [getSelection().toString() !== '', opened.length];
+			};
+			const by = [selected(cell), selected($('h1'))];
+			getSelection().removeAllRanges();
+			window.open = real;
+			if (say(by) !== say([[true, 0], [true, 1]])) {
+				out.push('the middle button on a row, text selected in it, then elsewhere (selected, opened): ' + say(by));
 			}
 		}]},
 		confirmRows: {target: '#summary-confirm', steps: [async (out) => {
