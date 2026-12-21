@@ -5640,6 +5640,59 @@ window.REDZ_BEHAVE = (() => {
 			}
 			stage.remove();
 		}]},
+		messageBare: {target: '#message-basic .message-input', steps: [async (out) => {
+			// A target that says a number by its bare value with no plural, as Thai and Burmese do with their one form, or a
+			// value the source has not: each is a mark, the preview says the number, an edit writes it whole. redz.build's
+			// Thai got "Missing: n", an unmarked {n} and </n> in the source's sentence, and under ICU's quoting an edit
+			// wrote {n} back as letters.
+			const stage = document.createElement('div');
+			document.body.append(stage);
+			const copies = '{n, plural, one {# copy} other {# copies}} of {name}';
+			const open = async (lang, source, target, more = '') => {
+				stage.innerHTML = trusted('<div class="message-input" ' + more + '><textarea class="form-control" lang="' + lang + '" dir="ltr" aria-label="Target"></textarea></div>');
+				const box = stage.firstElementChild;
+				const area = box.firstElementChild;
+				box.dataset.messageSource = source;
+				area.value = area.defaultValue = target;
+				REDZ.ui.message(box);
+				await until(() => $('.message-input-text', box) !== null, 1000);
+				const seen = {
+					marks: $$('.message-input-copy .message-input-token', box).map((one) => one.textContent),
+					notes: $$('.message-input-notes > *', box).map((one) => one.className),
+					hint: $('.message-input-hint > :last-child', box).textContent,
+					keys: $$('.message-input-preview-line', box).map((line) => $('.message-input-preview-key', line)?.textContent ?? ''),
+					said: $('.message-input-preview-line', box)?.lastElementChild.textContent,
+					told: $$('.message-input-field > .form-text:not([hidden])', box).length,
+					buttons: $$('[data-message="arg"]', box).map((one) => one.dataset.name),
+				};
+				const field = $$('.message-input-text', box).at(-1);
+				field.value += ' x';
+				field.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertText', data: 'x'}));
+				return {...seen, wrote: area.value};
+			};
+			const judge = (what, got, wanted) => {
+				for (const [key, value] of Object.entries(wanted)) {
+					if (say(got[key]) !== say(value)) {
+						out.push(what + ': ' + key + ' ' + say(got[key]) + ', not ' + say(value));
+					}
+				}
+			};
+			const thai = '{name} จำนวน {n} ชุด';
+			const plain = {marks: ['{name}', '{n}'], notes: [], hint: 'n copies of name', keys: ['1'], said: 'name จำนวน 1 ชุด', buttons: ['name'], wrote: thai + ' x'};
+			judge('a bare number in Thai', await open('th', copies, thai), plain);
+			judge('a bare number in Thai, ICU quoting', await open('th', copies, thai, 'data-message-quote="icu"'), plain);
+			judge('a bare number with its type', await open('th', copies, '{name} {n, number}', 'data-message-quote="icu"'), {marks: ['{name}', '{n}'], notes: [], wrote: '{name} {n, number} x'});
+			judge('a bare number in Thai, strict', await open('th', copies, thai, 'data-message-strict'), {marks: ['{name}', '{n}'], notes: ['invalid-feedback']});
+			judge('a bare number in Russian', await open('ru', copies, '{name}, копий: {n}'), {marks: ['{name}', '{n}'], notes: ['warning-feedback'], keys: ['1', '2', '5', '0,5'], wrote: '{name}, копий: {n} x'});
+			judge('a form that says its number by the value', await open('th', copies, '{n, plural, other {{n} ชุด}} {name}'), {marks: ['{n}', '{name}'], notes: [], told: 0, wrote: '{n, plural, other {{n} ชุด {name} x}}'});
+			judge('a value the source has not', await open('th', copies, '{n} {nmae} {name}', 'data-message-quote="icu"'), {marks: ['{n}', '{nmae}', '{name}'], notes: ['warning-feedback'], wrote: '{n} {nmae} {name} x'});
+			judge('a number the source says both ways', await open('th', '{n, plural, one {File} other {Files}}: {n, number}', 'ไฟล์: {n, number}'), {marks: ['{n}'], notes: [], buttons: ['n'], wrote: 'ไฟล์: {n, number} x'});
+			judge('a number the source says both ways, strict', await open('th', '{n, plural, one {File} other {Files}}: {n, number}', 'ไฟล์: {n, number}', 'data-message-strict'), {marks: ['{n}'], notes: ['invalid-feedback']});
+			judge('a case said by its bare value', await open('th', '{kind, select, all {All} other {Some}}', '{kind} x'), {marks: ['{kind}'], notes: ['warning-feedback'], hint: 'Some', wrote: '{kind} x x'});
+			judge('a bare number in a language with no rules', await open('zxx', copies, thai), {marks: ['{name}', '{n}'], notes: [], keys: [''], said: 'name จำนวน n ชุด'});
+			judge('a bare number in one case alone', await open('th', '{kind, select, all {{n, plural, one {# file} other {# files}}} other {Nothing}}', '{kind, select, all {{n} ไฟล์} other {ไม่มี}}'), {marks: ['{n}'], notes: [], keys: ['all · 1', 'other']});
+			stage.remove();
+		}]},
 		messageEdit: {target: '#message-basic .message-input', steps: [async (out) => {
 			const boxes = $$('.message-input');
 			const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));

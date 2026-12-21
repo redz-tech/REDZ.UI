@@ -177,6 +177,17 @@ export const argsOf = (run) => {
 	return seen;
 };
 
+/** The values a run says as they are, {name} or {name, number}, in order of first use: name to its type. */
+export const valuesOf = (run) => {
+	const seen = new Map();
+	for (const item of walk(run)) {
+		if (item.t === 'arg' && !seen.has(item.name)) {
+			seen.set(item.name, item.kind);
+		}
+	}
+	return seen;
+};
+
 /** The names of the tags a run holds. */
 export const tagsOf = (run) => [...new Set([...walk(run)].filter((item) => item.t === 'open').map((item) => item.name))];
 

@@ -5,7 +5,9 @@
 // or the target has; a select one per case of the source; the text around a switch goes into each of its sentences,
 // and stays a field of its own only between two switches side by side. Each field is a textarea of its own in which #,
 // a value {name} and a tag <name> are marked and are one step of the caret and of Backspace and Delete; they come in by
-// the buttons above the fields, # by its key too. Over each field stands the source's sentence of the same form.
+// the buttons above the fields, # by its key too. Over each field stands the source's sentence of the same form. A
+// target may say a number by its bare value, with no plural: a mark like any, warned of where the language has several
+// forms, and a value the source has not is a mark as well, so an edit writes both whole.
 // The textarea stays the truth: what is written goes back into it as the whole message, with input and change, only
 // after a person's edit - an untouched one is never rewritten -, each switch as it was spaced, a value with the
 // source's type, and a field left empty out, so its numbers take other. A text it cannot read opens as it is, the
@@ -19,7 +21,7 @@
 // values for their buttons and the preview. The textarea's aria-invalid and aria-describedby reach the fields; a box
 // that lands later is taken, one that leaves takes everything of it along; REDZ.ui.message(box) draws one again. The
 // words are the page's texts message.*.
-import {argsOf, branch, plurals, read, tagsOf, walk, write} from './icu.js';
+import {argsOf, branch, plurals, read, tagsOf, valuesOf, walk, write} from './icu.js';
 import {text} from '../js/text.js';
 import {focus} from '../js/focus.js';
 
@@ -71,6 +73,9 @@ const caseIn = (item, key) => item?.cases.find((one) => one.key === key) ?? item
 /** A run's switches alone, for a target not written yet. */
 const bare = (run) => run.filter(isSwitch).map((item) => ({t: item.t, name: item.name, cases: item.cases.map((one) => ({key: one.key, run: bare(one.run)}))}));
 
+/** The source's run for a target that has no switch there: the case other of each, a plural's # as its value. */
+const plain = (run, name = '') => run.flatMap((item) => isSwitch(item) ? plain(caseIn(item, 'other').run, item.t === 'plural' ? item.name : '') : item.t === 'hash' && name !== '' ? {t: 'arg', name, kind: ''} : item);
+
 /** The categories of a locale; where the browser has no rules for it, the target's own and other. */
 const categories = (locale, own) => {
 	if (Intl.PluralRules.supportedLocalesOf(locale).length > 0) {
@@ -91,7 +96,8 @@ const casesFor = (target, source, locale) => {
 	return [...exact.map((key) => ({key})), ...cats.map((cat) => ({key: cat.cat, cat})), ...keys.filter((key) => !key.startsWith('=') && !cats.some((cat) => cat.cat === key)).map((key) => ({key, extra: true}))];
 };
 
-/** The fields and switches of a message: a whole sentence per case where a run holds one switch, pieces where two. */
+/** The fields and switches of a message: a whole sentence per case where a run holds one switch, pieces where two;
+ *  a field in a plural's case holds the plural's name, inPlural. */
 const view = (target, source, locale) => {
 	const pieces = (run, src, inPlural, path) => {
 		const {pieces: words, switches} = split(run);
@@ -113,7 +119,7 @@ const view = (target, source, locale) => {
 		const own = sw.cases.find((one) => one.key === entry.key);
 		const theirs = caseIn(src, entry.key);
 		const run = own?.run ?? bare(theirs?.run ?? []);
-		return {...entry, pre: own?.pre, mid: own?.mid, nodes: sentence(run, theirs?.run ?? null, sw.t === 'plural', path + '/' + entry.key, own ? before : [], own ? after : [], srcBefore, srcAfter)};
+		return {...entry, pre: own?.pre, mid: own?.mid, nodes: sentence(run, theirs?.run ?? null, sw.t === 'plural' ? sw.name : '', path + '/' + entry.key, own ? before : [], own ? after : [], srcBefore, srcAfter)};
 	})}];
 	const sentence = (run, src, inPlural, path, before, after, srcBefore, srcAfter) => {
 		const {pieces: words, switches} = split(run);
@@ -122,7 +128,7 @@ const view = (target, source, locale) => {
 			return whole(switches[0], theirs?.switches[0], path, [...before, ...words[0]], [...words[1], ...after], [...srcBefore, ...(theirs?.pieces[0] ?? [])], [...(theirs?.pieces[1] ?? []), ...srcAfter]);
 		}
 		if (switches.length === 0) {
-			return [{type: 'field', items: [...before, ...run, ...after], hint: [...srcBefore, ...(src ?? []), ...srcAfter], inPlural, path, role: ''}];
+			return [{type: 'field', items: [...before, ...run, ...after], hint: [...srcBefore, ...plain(src ?? []), ...srcAfter], inPlural, path, role: ''}];
 		}
 		const nodes = pieces(run, src, inPlural, path);
 		const [first, last] = [nodes[0], nodes.at(-1)];
@@ -136,22 +142,22 @@ const view = (target, source, locale) => {
 		}
 		return nodes;
 	};
-	return sentence(target, source, false, 'm', [], [], [], []);
+	return sentence(target, source, '', 'm', [], [], [], []);
 };
 
 /** The run the fields write now; a case left empty is left out but other. */
 const runOf = (nodes, fields) => nodes.flatMap((node) => node.type === 'field' ? fields.get(node.path).items() : [{t: node.t, name: node.name, head: node.head, tail: node.tail,
 	cases: node.cases.map((entry) => ({key: entry.key, pre: entry.pre, mid: entry.mid, run: runOf(entry.nodes, fields)})).filter((entry) => entry.key === 'other' || !blank(entry.run))}]);
 
-/** Every way through the switches: the values that reach each sentence. */
-const ways = (nodes, values = {}, out = []) => {
-	const sw = nodes.find((node) => node.type === 'switch');
+/** Every way through the switches: the values that reach each sentence; more gives a sentence a switch it has not. */
+const ways = (nodes, more, values = {}, out = []) => {
+	const sw = nodes.find((node) => node.type === 'switch') ?? more(nodes, values);
 	if (sw === undefined) {
 		out.push(values);
 	} else {
 		const rest = nodes.filter((node) => node !== sw);
 		for (const entry of sw.cases.filter((one) => !one.extra && (sw.t === 'select' || one.key.startsWith('=') || one.cat.sample !== null))) {
-			ways([...entry.nodes, ...rest], {...values, [sw.name]: sw.t === 'select' ? entry.key : entry.key.startsWith('=') ? Number(entry.key.slice(1)) : entry.cat.sample}, out);
+			ways([...entry.nodes, ...rest], more, {...values, [sw.name]: sw.t === 'select' ? entry.key : entry.key.startsWith('=') ? Number(entry.key.slice(1)) : entry.cat.sample}, out);
 		}
 	}
 	return out;
@@ -195,7 +201,7 @@ const say = (run, values, locale, labels) => {
 const field = (node, ed) => {
 	const tokenOf = (item) => item.t === 'hash' ? '#' : item.t === 'arg' ? '{' + item.name + '}' : item.t === 'open' ? '<' + item.name + '>' : '</' + item.name + '>';
 	const either = (list) => list.length > 0 ? list.join('|') : null;
-	const pattern = new RegExp([either([...ed.args.keys()].filter((name) => ed.args.get(name) === '' || ed.args.get(name) === 'number')), ed.tags.length > 0 ? '<\\/?(?:' + ed.tags.join('|') + ')>' : null, node.inPlural ? '#' : null]
+	const pattern = new RegExp([either([...ed.values.keys()]), ed.tags.length > 0 ? '<\\/?(?:' + ed.tags.join('|') + ')>' : null, node.inPlural ? '#' : null]
 		.map((one, n) => one === null ? null : n === 0 ? '\\{(?:' + one + ')\\}' : one).filter(Boolean).join('|') || '(?!)', 'g');
 	const id = ed.id + '-' + ed.fields.size;
 	const area = make('textarea', {class: 'form-control message-input-text', id, rows: '1', lang: ed.lang, dir: ed.dir, spellcheck: 'true', 'aria-labelledby': id + '-label', 'aria-describedby': [id + '-hint', id + '-said', ed.described].filter(Boolean).join(' ')});
@@ -221,7 +227,7 @@ const field = (node, ed) => {
 			if (token === '#') {
 				out.push({t: 'hash'});
 			} else if (token.startsWith('{')) {
-				out.push({t: 'arg', name: token.slice(1, -1), kind: ed.args.get(token.slice(1, -1))});
+				out.push({t: 'arg', name: token.slice(1, -1), kind: ed.values.get(token.slice(1, -1))});
 			} else {
 				out.push(token.startsWith('</') ? {t: 'close', name: token.slice(2, -1)} : {t: 'open', name: token.slice(1, -1)});
 			}
@@ -342,6 +348,8 @@ const editor = (box) => {
 		return null;
 	}
 	const args = argsOf(source);
+	const theirs = valuesOf(source);
+	const counted = new Set([...walk(source)].filter((item) => item.t === 'plural').map((item) => item.name));
 	const tagNames = tagsOf(source);
 	const runs = [...walk(source)].some(isSwitch) || tagNames.length > 0 || ('messageValuesOn' in options && args.size > 0);
 	if (!runs) {
@@ -354,7 +362,7 @@ const editor = (box) => {
 	const locale = options.messageLocale || lang;
 	const strict = 'messageStrict' in options;
 	const ed = {
-		id: 'message-input-' + ++made, signal: controller.signal, root: area.ownerDocument, lang, dir: area.dir || getComputedStyle(area).direction, args, tags: tagNames,
+		id: 'message-input-' + ++made, signal: controller.signal, root: area.ownerDocument, lang, dir: area.dir || getComputedStyle(area).direction, values: theirs, tags: tagNames,
 		fields: new Map(), last: null, described: area.getAttribute('aria-describedby') ?? '',
 		/** What a person's typing or paste becomes in a field: { and } refused, ' as the page asks, lines joined. */
 		typed: (words, inPlural, one) => {
@@ -363,7 +371,7 @@ const editor = (box) => {
 				out = out.replaceAll("'", '’');
 			}
 			if (quote === 'none' && /[{}]/.test(out)) {
-				const kept = out.replace(/\{(\w+)\}/g, (whole, name) => args.has(name) ? '\u0000' + name + '\u0001' : whole);
+				const kept = out.replace(/\{(\w+)\}/g, (whole, name) => ed.values.has(name) ? '\u0000' + name + '\u0001' : whole);
 				out = kept.replace(/[{}]/g, '').replace(/\u0000(\w+)\u0001/g, '{$1}');
 				tell(one, 'message.braces');
 			}
@@ -401,8 +409,8 @@ const editor = (box) => {
 	}
 	const rawButton = make('button', {type: 'button', class: 'btn btn-sm btn-text', 'aria-pressed': 'false', 'data-message': 'raw'}, icon('code'), text('message.raw'));
 	const tools = make('div', {class: 'message-input-tools', role: 'toolbar', 'aria-label': text('message.insert')},
-		[...walk(source)].some((item) => item.t === 'plural') ? make('button', {type: 'button', class: 'btn btn-sm btn-subtle-primary', 'data-message': 'hash', 'aria-label': text('message.number'), title: text('message.number')}, '#') : null,
-		[...args].filter(([, kind]) => kind === '' || kind === 'number').map(([name]) => make('button', {type: 'button', class: 'btn btn-sm btn-subtle-primary', 'data-message': 'arg', 'data-name': name}, icon('braces'), labelOf(name))),
+		counted.size > 0 ? make('button', {type: 'button', class: 'btn btn-sm btn-subtle-primary', 'data-message': 'hash', 'aria-label': text('message.number'), title: text('message.number')}, '#') : null,
+		[...theirs.keys()].map((name) => make('button', {type: 'button', class: 'btn btn-sm btn-subtle-primary', 'data-message': 'arg', 'data-name': name}, icon('braces'), labelOf(name))),
 		tagNames.map((name) => make('button', {type: 'button', class: 'btn btn-sm btn-subtle-secondary', 'data-message': 'tag', 'data-name': name}, icon('code-slash'), labelOf(name))),
 		make('button', {type: 'button', class: 'btn btn-sm btn-text message-input-from', 'data-message': 'source'}, icon('translate'), text('message.from_source')),
 		rawButton);
@@ -471,6 +479,7 @@ const editor = (box) => {
 	const build = () => {
 		ed.fields.clear();
 		ed.last = null;
+		ed.values = new Map([...[...args.keys()].map((name) => [name, '']), ...valuesOf(message), ...theirs]);
 		tree = view(message, source, locale);
 		body.replaceChildren(...draw(tree));
 		check(runOf(tree, ed.fields));
@@ -500,6 +509,16 @@ const editor = (box) => {
 			one.area.removeAttribute('aria-invalid');
 		}
 	};
+	let cats = null;
+	const forms = () => cats ??= categories(locale, []);
+	/** The forms of a number the source has a plural of and these fields say by its bare value. */
+	const unsaid = (nodes, values) => {
+		const said = nodes.flatMap((node) => ed.fields.get(node.path).items()).find((item) => item.t === 'arg' && !(item.name in values) && counted.has(item.name));
+		return said && forms().some((cat) => cat.sample !== null) ? {t: 'plural', name: said.name, cases: forms().map((cat) => ({key: cat.cat, cat, nodes: []}))} : undefined;
+	};
+	/** A switch of the source the target has not, its value alone said: a number may be, in a language of one form or
+	 *  where the source says it bare too; strict takes none. */
+	const unswitched = (name) => ['plural', 'select'].includes(args.get(name)) && (strict || (!theirs.has(name) && (args.get(name) === 'select' || forms().length > 1)));
 	const check = (run) => {
 		const fault = strict ? 'error' : 'warning';
 		const quiet = fresh && !touched;
@@ -519,7 +538,7 @@ const editor = (box) => {
 			} else if (sole && blank(items)) {
 				const words = one.key === 'other' ? text('message.empty') : one.key.startsWith('=') ? text('message.empty_exact') : one.inPlural && FORMS.includes(one.key) ? text('message.empty_form') : text('message.empty_case');
 				feedback(one, words, one.key === 'other' ? 'warning' : fault);
-			} else if (one.inPlural && FORMS.includes(one.key) && !items.some((item) => item.t === 'hash')) {
+			} else if (one.inPlural && FORMS.includes(one.key) && !items.some((item) => item.t === 'hash' || (item.t === 'arg' && item.name === one.inPlural))) {
 				feedback(one, text('message.no_number'), 'info');
 			} else {
 				feedback(one, '', 'info');
@@ -528,7 +547,8 @@ const editor = (box) => {
 		const used = argsOf(run);
 		const seq = [...walk(run)];
 		const said = [];
-		const missing = [...args.keys()].filter((name) => !used.has(name)).map(labelOf);
+		const switched = new Set(seq.filter(isSwitch).map((item) => item.name));
+		const missing = [...args.keys()].filter((name) => !used.has(name) || (!switched.has(name) && unswitched(name))).map(labelOf);
 		const foreign = [...used.keys()].filter((name) => !args.has(name));
 		const lost = tagNames.filter((name) => !tagsOf(run).includes(name)).map(labelOf);
 		if (missing.length > 0) {
@@ -546,7 +566,7 @@ const editor = (box) => {
 		}
 		notes.replaceChildren(...(quiet ? [] : said).map((words) => make('div', {class: strict && words !== text('message.quote_trap') ? 'invalid-feedback' : 'warning-feedback'}, icon('exclamation-triangle-fill'), words)));
 		frame.toggleAttribute('data-faults', strict && !quiet && (said.length > 0 || [...ed.fields.values()].some((one) => one.area.hasAttribute('aria-invalid'))));
-		preview.replaceChildren(...ways(tree).slice(0, 24).map((value) => [value, say(run, {...values, ...value}, locale, labels)]).filter(([, said]) => said.textContent.trim() !== '').map(([value, said]) => {
+		preview.replaceChildren(...ways(tree, unsaid).slice(0, 24).map((value) => [value, say(run, {...values, ...value}, locale, labels)]).filter(([, said]) => said.textContent.trim() !== '').map(([value, said]) => {
 			const key = Object.values(value).map((one) => typeof one === 'number' ? new Intl.NumberFormat(locale).format(one) : one).join(' · ');
 			return make('div', {class: 'message-input-preview-line'}, key === '' ? null : make('span', {class: 'message-input-preview-key', dir: 'ltr'}, key), said);
 		}));
@@ -618,7 +638,7 @@ const editor = (box) => {
 		} else if (what === 'tag') {
 			one.wrap(button.dataset.name);
 		} else {
-			one.put([what === 'hash' ? {t: 'hash'} : {t: 'arg', name: button.dataset.name, kind: args.get(button.dataset.name)}]);
+			one.put([what === 'hash' ? {t: 'hash'} : {t: 'arg', name: button.dataset.name}]);
 		}
 	}, {signal: ed.signal});
 	// A value set from outside - a tracked form's Discard, a script, the form's reset - is read again.

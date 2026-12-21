@@ -22,6 +22,15 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   drawer (REDZ CMS's report, 2026-12-21, on 0.55.0). Each range and number now stays whole, with its comma; a line
   breaks only between them. A message with values and no switch showed its one preview line after an empty key 64 px
   wide; the line has no key now, and its sentence starts where the preview's heading does.
+- The message editor did not take a number said by its bare value, `{n}`, where the source has a plural of `n`, as
+  Thai and Burmese write it (redz.build's report, 2026-12-22, on 0.55.0): it said "Missing: n", with no button of that
+  name, left `{n}` a plain text in the field and in the preview, and showed the source's sentence with `</n>` in it.
+  Under `data-message-quote="icu"` an edit wrote the value back as letters, `'{'n'}'`, and `{n, number}` lost its type
+  under either quoting. Any value the message names is a mark now, is written whole with its type, and the preview says
+  the number at each form's sample. Nothing is missing where the language has one form; the warning stays where it has
+  several, and strict still takes it as an error. The same for a value the source has not, which was never said:
+  `message.foreign` names it now. A form that says its number by the value no longer gets `message.no_number`, and a
+  value the source says both in a plural and bare has its button whichever comes first.
 
 ## 0.55.0 - 2026-12-21
 

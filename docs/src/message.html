@@ -27,6 +27,7 @@
 
 	<h3 id="message-forms">The forms of the target language</h3>
 	<p>A plural gets a field for each category of the target language, by the browser's <code>Intl.PluralRules</code> - one and other in English, one, few, many and other in Russian, six in Arabic, one in Thai -, each labelled with numbers that take it, and a field for each exact number <code>=N</code> the source or the translation has. A field left empty is left out of the message, so its numbers take Other. Text around a switch goes into each of its sentences: a word that changes with the number is written in each.</p>
+	<p>A translation may say the number as a plain value, <code>{count}</code>, with no plural, as Thai and Burmese do: the value is a mark like any other, and the preview says it at a number of each form. Where the language has one form nothing is missing; where it has several, and in a strict editor, the number is said to be missing until its forms are written.</p>
 	<div class="docs-example" id="message-arabic">
 		<div class="form-field w-100 max-w-560">
 			<label class="form-label" for="message-arabic-ar">Arabic</label>
@@ -37,7 +38,7 @@
 	</div>
 
 	<h3 id="message-cases">Cases, values and a number inside</h3>
-	<p>A select gets a group for each case of the source, and a plural inside a case a field for each form in it. A value comes by its button, as the source writes it - <code>{size, number}</code> keeps its type -, # by its button or its key; each is marked, and one step of the caret, of Backspace and of Delete. <code>data-message-values</code> gives the preview a value's sample, <code>data-message-labels</code> its button a word.</p>
+	<p>A select gets a group for each case of the source, and a plural inside a case a field for each form in it. A value comes by its button, as the source writes it - <code>{size, number}</code> keeps its type -, # by its button or its key; each is marked, and one step of the caret, of Backspace and of Delete. A value the source has not is marked as well and said under the fields. <code>data-message-values</code> gives the preview a value's sample, <code>data-message-labels</code> its button a word.</p>
 	<div class="docs-example" id="message-select">
 		<div class="form-field w-100 max-w-560">
 			<label class="form-label" for="message-select-th">Thai</label>
