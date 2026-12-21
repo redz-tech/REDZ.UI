@@ -4,6 +4,18 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A `nav-overflow` folded its links again only when its own box changed size or a listed state changed, so a link
+  that grew in place stuck out past the "More" button: a tab of a tracked form that took its change dot, in a strip a
+  few pixels tight (tourism's report, 2026-12-21, Safari Technology Preview at 390 px with a classic scrollbar). It
+  now watches each link's size as well, whatever widens it: a dot, a badge, the page's own style, a late font. A
+  changed link (`data-changed`) folded into the menu used to show its change nowhere: the button now takes the same
+  dot and its name says which link is not saved, in the link's `aria-label` or its words and the page's text
+  `changes.tab`; the link's item carries the dot, and its `aria-label` and `aria-describedby` as well, which every
+  item for a folded link now copies.
+
 ## 0.55.0 - 2026-12-21
 
 ### Added

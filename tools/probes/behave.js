@@ -3807,6 +3807,56 @@ window.REDZ_BEHAVE = (() => {
 			}
 			stage.remove();
 		}]},
+		overflowGrow: {target: '#nav-overflow', steps: [async (out) => {
+			// A link that grows after the fold - a change dot, the page's own style - folds the row again; a changed link in
+			// the menu puts its dot on the button, which names it, and on its item. The fold looked again only when the
+			// wrapper changed size or a listed state changed, so a tab that took its dot stuck out under More.
+			const stage = Object.assign(document.createElement('div'), {className: 'nav-overflow', innerHTML: trusted('<nav class="nav" aria-label="Grow">' + ['General', 'Company', 'Images', 'Agents', 'Billing'].map((word) => '<a class="nav-link" href="#nav-overflow">' + word + '</a>').join('') + '</nav>')});
+			stage.style.inlineSize = '800px';
+			document.body.append(stage);
+			await settled();
+			await settled();
+			const nav = $('.nav', stage);
+			const [, company, , agents, billing] = $$('.nav-link', nav);
+			const toggle = $('.nav-overflow-toggle', stage);
+			const over = () => nav.scrollWidth - nav.clientWidth;
+			const folded = () => $$('[data-overflow]', nav).map((link) => link.textContent);
+			const said = () => $(':scope > .visually-hidden', toggle).textContent;
+			const item = (word) => $$('.nav-overflow-menu .menu-item', stage).find((one) => one.textContent === word);
+			agents.setAttribute('aria-current', 'page');
+			stage.style.inlineSize = nav.scrollWidth + 2 + 'px';
+			await settled();
+			await settled();
+			if (over() > 1 || folded().length > 0 || !toggle.hidden) {
+				out.push('the five links do not fit a wrapper 2 px wider than them: ' + say([over(), folded(), toggle.hidden]));
+			}
+			agents.toggleAttribute('data-changed', true);
+			await until(() => over() <= 1, 500);
+			const dotted = [over() <= 1, agents.hasAttribute('data-overflow'), folded().length > 0, toggle.hidden, toggle.hasAttribute('data-changed')];
+			if (say(dotted) !== say([true, false, true, false, false])) {
+				out.push('the link the person is on took its change dot: fits, it folded, others folded, More hidden, More marked ' + say(dotted) + ', not [true,false,true,false,false]');
+			}
+			billing.setAttribute('aria-describedby', 'nav-overflow-grow-words');
+			billing.toggleAttribute('data-changed', true);
+			await settled();
+			await settled();
+			const marked = [billing.hasAttribute('data-overflow'), toggle.hasAttribute('data-changed'), getComputedStyle(toggle, '::after').content !== 'none', said(), item('Billing')?.hasAttribute('data-changed'), item('Billing')?.getAttribute('aria-describedby')];
+			if (say(marked) !== say([true, true, true, ': Billing not saved', true, 'nav-overflow-grow-words'])) {
+				out.push('a changed link in the menu: folded, More marked and dotted, More says, its item marked and described ' + say(marked) + ', not [true,true,true,": Billing not saved",true,"nav-overflow-grow-words"]');
+			}
+			billing.toggleAttribute('data-changed', false);
+			agents.toggleAttribute('data-changed', false);
+			await until(() => toggle.hidden, 500);
+			if (!toggle.hidden || toggle.hasAttribute('data-changed') || said() !== '') {
+				out.push('the dots gone, More stays ' + say([toggle.hidden ? 'hidden' : 'shown', toggle.hasAttribute('data-changed'), said()]) + ', not hidden, unmarked and silent');
+			}
+			company.style.paddingInline = '24px';
+			await until(() => over() <= 1, 500);
+			if (over() > 1) {
+				out.push('a link the page\'s own style widens leaves the nav ' + over() + ' px over its room, not folded again');
+			}
+			stage.remove();
+		}]},
 		checks: {target: '#menu-checks', steps: [async (out) => {
 			const menu = $('#menu-checks-list');
 			const item = (words) => $$('.menu-item', menu).find((one) => one.textContent === words);

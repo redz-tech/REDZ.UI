@@ -3,12 +3,13 @@
 // the link the person is on (aria-current, or aria-selected="true" for a tab, or a current item in the menu it opens)
 // and a link with nav-overflow-keep stay in the row; a link that opens a menu comes back as a group of that menu's
 // items, named by the link's words. It measures the nav against the room the wrapper leaves it, as hiding links changes
-// the nav's own width, and looks again when the wrapper changes size, the fonts load, or the nav's links or their
-// states change. The button and the menu may be the page's own (a .nav-overflow-toggle and a .nav-overflow-menu in the
+// the nav's own width, and looks again when the wrapper or one of its links changes size, the fonts load, or the nav's
+// links or their states change. The button and the menu may be the page's own (a .nav-overflow-toggle and a .nav-overflow-menu in the
 // wrapper); else the button says the page's text "more". A danger or warning badge on a hidden link shows on the button:
 // a badge of the worst tone with the sum of their numbers, or a dot of that tone when one of them is not a plain number,
-// and the button's name says which links they are, in the links' own words. A wrapper added to the page later is taken
-// up as it comes.
+// and the button's name says which links they are, in the links' own words. A changed link (data-changed) hidden there
+// puts its dot on the button too, which then names it as not saved, and its item carries the dot. A wrapper added to the
+// page later is taken up as it comes.
 import {locales, text} from './text.js';
 import {focus} from './focus.js';
 
@@ -32,7 +33,8 @@ const isCurrent = (link) => (link.hasAttribute('aria-current') && link.getAttrib
 /** Whether the nav's links fit the room it has, to a pixel. */
 const fits = (nav) => nav.scrollWidth - nav.clientWidth <= 1;
 
-/** The menu item that stands for a hidden link: the link's words and icons and its address. A plain click on it closes
+/** The menu item that stands for a hidden link: the link's words and icons, its name, its description, its change mark
+ *  and its address. A plain click on it closes
  *  the menu, clicks the link itself, so the page's own handlers run, then runs AFTER; a link shown again so takes the
  *  focus. A click with a modifier key opens the address as the browser does. */
 export const itemOf = (link, after = () => {}) => {
@@ -41,7 +43,7 @@ export const itemOf = (link, after = () => {}) => {
 	item.className = 'menu-item';
 	item.setAttribute('role', 'menuitem');
 	item.append(...[...link.childNodes].map((node) => node.cloneNode(true)));
-	for (const name of anchor ? ['href', 'target', 'rel', 'hreflang', 'download', 'aria-disabled'] : ['aria-disabled']) {
+	for (const name of [...(anchor ? ['href', 'target', 'rel', 'hreflang', 'download'] : []), 'aria-disabled', 'aria-label', 'aria-describedby', 'data-changed']) {
 		if (link.hasAttribute(name)) {
 			item.setAttribute(name, link.getAttribute(name));
 		}
@@ -108,21 +110,27 @@ const wholeIn = (words) => {
 /** The tone of a badge that asks for attention: danger or warning, or undefined. */
 const toneOf = (badge) => ['danger', 'warning'].find((tone) => badge.classList.contains('badge-' + tone) || badge.classList.contains('badge-subtle-' + tone));
 
-/** Writes on the button what the badges of the hidden links ask for: the worst tone, the sum, and who they are. */
+/** Writes on the button what the hidden links ask for: their badges' worst tone, the sum, a changed link's dot, and who
+ *  they are - a changed one in its aria-label, which says so, else in its words and the page's text "changes.tab". */
 const markFor = (own, moved) => {
 	const raised = moved.flatMap((link) => [...link.querySelectorAll('.badge')].filter(toneOf).map((badge) => ({link, badge})));
+	const changed = moved.filter((link) => link.hasAttribute('data-changed'));
 	own.mark.hidden = raised.length === 0;
-	if (raised.length === 0) {
+	own.toggle.toggleAttribute('data-changed', changed.length > 0);
+	if (raised.length === 0 && changed.length === 0) {
 		own.said.textContent = '';
 		return;
 	}
-	const worst = raised.find(({badge}) => toneOf(badge) === 'danger') ?? raised[0];
-	const tone = toneOf(worst.badge);
-	const sum = raised.reduce((all, {badge}) => all + wholeIn(wordsOf(badge, '.visually-hidden')), 0);
-	const shown = Number.isNaN(sum) ? '' : new Intl.NumberFormat(locales(lang())).format(sum);
-	own.mark.className = shown === '' ? 'dot dot-' + tone : 'badge badge-' + (worst.badge.classList.contains('badge-subtle-' + tone) ? 'subtle-' : '') + tone + ' tabular-nums';
-	own.mark.textContent = shown;
-	const who = [...new Set(raised.map(({link, badge}) => link.getAttribute('aria-label') ?? wordsOf(link, '.badge') + ' ' + badge.textContent.trim()))];
+	let shown = '';
+	if (raised.length > 0) {
+		const worst = raised.find(({badge}) => toneOf(badge) === 'danger') ?? raised[0];
+		const tone = toneOf(worst.badge);
+		const sum = raised.reduce((all, {badge}) => all + wholeIn(wordsOf(badge, '.visually-hidden')), 0);
+		shown = Number.isNaN(sum) ? '' : new Intl.NumberFormat(locales(lang())).format(sum);
+		own.mark.className = shown === '' ? 'dot dot-' + tone : 'badge badge-' + (worst.badge.classList.contains('badge-subtle-' + tone) ? 'subtle-' : '') + tone + ' tabular-nums';
+		own.mark.textContent = shown;
+	}
+	const who = [...new Set([...raised.map(({link, badge}) => link.getAttribute('aria-label') ?? wordsOf(link, '.badge') + ' ' + badge.textContent.trim()), ...changed.map((link) => link.getAttribute('aria-label') ?? wordsOf(link, '.badge') + ' ' + text('changes.tab'))])];
 	own.said.textContent = (shown === '' ? '' : ' ' + shown) + ': ' + new Intl.ListFormat(locales(lang()), {type: 'conjunction'}).format(who);
 };
 
@@ -199,6 +207,16 @@ const update = (wrapper) => {
 	}
 	own.moved = moved;
 	own.dirty = false;
+	for (const link of own.watched) {
+		if (!links.includes(link)) {
+			sized.unobserve(link);
+			own.watched.delete(link);
+		}
+	}
+	for (const link of links) {
+		sized.observe(link);
+		own.watched.add(link);
+	}
 };
 
 /** Runs the updates asked for in the next frame, before it is painted. */
@@ -219,22 +237,30 @@ const schedule = (wrapper, dirty = false) => {
 	}
 };
 
+/** The wrappers and their links, each read again when its size changes; one that left the page is let go. */
 const sized = new ResizeObserver((entries) => {
-	for (const entry of entries) {
-		schedule(entry.target);
+	for (const {target} of entries) {
+		if (target.isConnected) {
+			schedule(target.closest('.nav-overflow'));
+		} else {
+			sized.unobserve(target);
+		}
 	}
 });
 
-/** Takes up the wrapper once: its button and menu, its first fold, and the watch on its size and its nav. */
+/** Takes up the wrapper once - its button and menu and the watch on its nav -, and on each coming to the page its
+ *  fold and the watch on its size. */
 const setUp = (wrapper) => {
 	const nav = wrapper.querySelector(':scope > .nav');
-	if (state.has(wrapper) || nav === null) {
+	if (nav === null) {
 		return;
 	}
-	state.set(wrapper, {...partsOf(wrapper), moved: [], dirty: true});
+	if (!state.has(wrapper)) {
+		state.set(wrapper, {...partsOf(wrapper), moved: [], watched: new Set(), dirty: true});
+		new MutationObserver(() => schedule(wrapper, true)).observe(nav, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-disabled', 'aria-label', 'aria-describedby', 'data-changed', 'disabled', 'hidden', 'href', 'class']});
+	}
 	schedule(wrapper, true);
 	sized.observe(wrapper);
-	new MutationObserver(() => schedule(wrapper, true)).observe(nav, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-current', 'aria-selected', 'aria-disabled', 'disabled', 'hidden', 'href', 'class']});
 };
 
 document.querySelectorAll('.nav-overflow').forEach(setUp);
