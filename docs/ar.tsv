@@ -592,7 +592,7 @@ Command palette	لوحة الأوامر
 Default language	اللغة الافتراضية
 Choose a language…	اختر لغة…
 Find a language	ابحث عن لغة
-Thai	الالأرض الشماليةية
+Thai	التايلاندية
 English	الإنجليزية
 Russian	الروسية
 German	الألمانية
@@ -2398,3 +2398,30 @@ Photo	صورة
 Back to the camera	العودة إلى الكاميرا
 Front	الأمامية
 Flashlight	المصباح
+Message editor	محرر الرسائل
+Every form of the language is needed.	كل صيغ اللغة مطلوبة.
+Number	العدد
+ICU	ICU
+Fill from the source	املأ من المصدر
+Text before	النص قبل
+Text after	النص بعد
+Text between	النص بين
+Forms of {name}	صيغ {name}
+Cases of {name}	حالات {name}
+Zero	صفر
+Few	قليل
+Many	كثير
+Exactly {n}	بالضبط {n}
+Empty: nothing shows here.	فارغ: لا يظهر هنا شيء.
+Empty: these numbers take the form Other.	فارغ: تأخذ هذه الأعداد صيغة «أخرى».
+Empty: this number takes its usual form.	فارغ: يأخذ هذا العدد صيغته المعتادة.
+Empty: this case takes other.	فارغ: تأخذ هذه الحالة other.
+No number (#) in this form. Fine where the number is not wanted.	لا عدد (#) في هذه الصيغة. لا بأس حيث لا يُراد العدد.
+The number (#) goes only into a form of a number.	العدد (#) يوضع في صيغ العدد فقط.
+Braces are not typed here: a value comes by its button above.	لا تُكتب الأقواس هنا: تأتي القيمة بزرها في الأعلى.
+Missing: {names}. Insert it by its button above.	ناقص: {names}. أدرجه بزره في الأعلى.
+The source has no {names}.	ليس في المصدر {names}.
+Missing mark: {names}. Select the words and press its button.	علامة ناقصة: {names}. حدّد الكلمات واضغط زرها.
+The language has no such form: this text never shows.	ليست في اللغة هذه الصيغة: هذا النص لا يظهر أبدًا.
+An apostrophe right before a value reads as a quote and hides the value: add a space or write ’.	الفاصلة العليا قبل القيمة مباشرة تُقرأ علامة اقتباس وتخفي القيمة: أضف مسافة أو اكتب ’.
+This text is not a message the editor reads: it is shown as it is and never rewritten.	هذا النص ليس رسالة يقرؤها المحرر: يُعرض كما هو ولا يُعاد كتابته أبدًا.

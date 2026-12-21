@@ -11,7 +11,7 @@ import {inApp} from './in-app.js';
 const root = document.documentElement;
 const at = (name, from) => new URL(name, from ?? document.baseURI).href;
 const folder = root.dataset.packages;
-let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['document', 'a[data-document]' + (inApp() ? '' : ':not([data-document-only="app"])'), 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['qr-scan', '.qr-scan', 'css', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
+let wait = [['calendar', '.date-input,.date-pick', 'css', 'js'], ['frame', '.frame', 'css', 'js'], ['document', 'a[data-document]' + (inApp() ? '' : ':not([data-document-only="app"])'), 'css', 'js'], ['charts', '.chart,.chart-rows,.spark,.lanes', 'css', 'js'], ['qr', '[data-qr]', '', 'js'], ['qr-scan', '.qr-scan', 'css', 'js'], ['message', '.message-input', 'css', 'js'], ['media', '.media-grid', 'css', '']].map(([name, boxes, ...kinds]) => [name, boxes, ...kinds.map((kind, i) => {
 	const own = root.dataset[name.replace(/-(.)/g, (dash, letter) => letter.toUpperCase()) + ['Href', 'Src'][i]];
 	return own ? at(own) : kind && folder ? at(kind + '/redz-ui-' + name + '.min.' + kind, at(folder.replace(/\/?$/, '/'))) : null;
 })]).filter((one) => one[2] ?? one[3]);

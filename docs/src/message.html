@@ -1,0 +1,132 @@
+<header class="vstack gap-8">
+	<h1>Message editor</h1>
+	<p class="docs-lead">A translator's field for one ICU message: a field for each whole sentence - each form of a number in the target language, each case -, the values as marks no one has to type, the source's sentence over each field and the message said at a number of every form.</p>
+</header>
+
+<section class="vstack gap-12" aria-labelledby="message-package">
+	<h2 id="message-package">A package of the release</h2>
+	<p>The editor is linked apart, on the screens that translate, beside the two files and after the library's script, or <a href="index.html#index-packages">on demand</a> by <code>data-packages</code> or <code>data-message-src</code> and <code>data-message-href</code>.</p>
+	<pre class="docs-code" tabindex="0"><code>&lt;link rel="stylesheet" href="redz-ui/css/redz-ui-message.min.css"&gt;
+&lt;script type="module" src="redz-ui/js/redz-ui-message.min.js"&gt;&lt;/script&gt;</code></pre>
+</section>
+
+<section class="vstack gap-16" aria-labelledby="message-examples">
+	<h2 id="message-examples">Examples</h2>
+	<p>A <code>message-input</code> holds the textarea of the message in its target language - its <code>lang</code> and <code>dir</code> - and names the source in <code>data-message-source</code>. The textarea stays the field the form sends: the editor hides it, draws its own fields before it, and writes the whole message back into it, with <code>input</code> and <code>change</code>, only after a person's edit. What follows the textarea - the page's feedback - stays under the fields.</p>
+	<div class="docs-example" id="message-basic">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-basic-ru">Russian</label>
+			<div class="message-input" data-message-source="{count, plural, one {# file} other {# files}} in the folder" data-message-labels='{"count": "number of files"}'>
+				<textarea class="form-control" id="message-basic-ru" name="text" lang="ru" dir="ltr" translate="no">{count, plural, one {В папке # файл} few {В папке # файла} many {В папке # файлов} other {В папке # файла}}</textarea>
+			</div>
+		</div>
+	</div>
+	<pre class="docs-code" tabindex="0"><code>&lt;div class="message-input" data-message-source="{count, plural, one {# file} other {# files}} in the folder"&gt;
+	&lt;textarea class="form-control" name="text" lang="ru"&gt;…&lt;/textarea&gt;
+&lt;/div&gt;</code></pre>
+
+	<h3 id="message-forms">The forms of the target language</h3>
+	<p>A plural gets a field for each category of the target language, by the browser's <code>Intl.PluralRules</code> - one and other in English, one, few, many and other in Russian, six in Arabic, one in Thai -, each labelled with numbers that take it, and a field for each exact number <code>=N</code> the source or the translation has. A field left empty is left out of the message, so its numbers take Other. Text around a switch goes into each of its sentences: a word that changes with the number is written in each.</p>
+	<div class="docs-example" id="message-arabic">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-arabic-ar">Arabic</label>
+			<div class="message-input" data-message-source="{count, plural, =0 {No new messages} one {# new message} other {# new messages}}">
+				<textarea class="form-control" id="message-arabic-ar" name="text" lang="ar" dir="rtl" translate="no"></textarea>
+			</div>
+		</div>
+	</div>
+
+	<h3 id="message-cases">Cases, values and a number inside</h3>
+	<p>A select gets a group for each case of the source, and a plural inside a case a field for each form in it. A value comes by its button, as the source writes it - <code>{size, number}</code> keeps its type -, # by its button or its key; each is marked, and one step of the caret, of Backspace and of Delete. <code>data-message-values</code> gives the preview a value's sample, <code>data-message-labels</code> its button a word.</p>
+	<div class="docs-example" id="message-select">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-select-th">Thai</label>
+			<div class="message-input" data-message-source="{kind, select, new {New error, {count, plural, one {# time} other {# times}} in a day: {text}} other {Error, {count, plural, one {# time} other {# times}} in a day: {text}}}" data-message-labels='{"count": "times", "text": "error text"}' data-message-values='{"text": "Disk is full"}'>
+				<textarea class="form-control" id="message-select-th" name="text" lang="th" dir="ltr" translate="no">{kind, select, new {ข้อผิดพลาดใหม่ {count, plural, other {# ครั้ง}} ในหนึ่งวัน: {text}} other {ข้อผิดพลาด {count, plural, other {# ครั้ง}} ในหนึ่งวัน: {text}}}</textarea>
+			</div>
+		</div>
+	</div>
+
+	<h3 id="message-tags">Tags and plain values</h3>
+	<p><code>data-message-tags</code> makes paired tags <code>&lt;name&gt;…&lt;/name&gt;</code> marks: a tag's button wraps the words selected. <code>data-message-values-on</code> runs the editor on a message with values and no switch, <code>data-message-apostrophe="typographic"</code> turns a typed ' into ’. Without them the editor runs only where the source has a plural or a select, and a <code>&lt;</code> is a letter.</p>
+	<div class="docs-example" id="message-mark">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-mark-ru">Russian</label>
+			<div class="message-input" data-message-source="Read &lt;link&gt;the guide&lt;/link&gt; before you upload more than {size, number} MB." data-message-tags data-message-values-on data-message-apostrophe="typographic" data-message-labels='{"size": "size", "link": "link"}' data-message-values='{"size": 25}'>
+				<textarea class="form-control" id="message-mark-ru" name="text" lang="ru" dir="ltr" translate="no"></textarea>
+			</div>
+		</div>
+	</div>
+
+	<h3 id="message-strict">Strict, and a refusal</h3>
+	<p>What is missing is said in the fields and never stops a save: an empty form, a form without the number, a value or a tag of the source left out. <code>data-message-strict</code> makes a form of the language, a value, a tag and a case errors, for a server that refuses them. The textarea's <code>aria-invalid</code> and <code>aria-describedby</code> reach the fields, so the page's own refusal shows on them.</p>
+	<div class="docs-example" id="message-refused">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-refused-ru">Russian</label>
+			<div class="message-input" data-message-source="{count, plural, one {# seat left} other {# seats left}}" data-message-strict>
+				<textarea class="form-control" id="message-refused-ru" name="text" lang="ru" dir="ltr" translate="no" aria-invalid="true" aria-describedby="message-refused-said">{count, plural, one {Осталось # место} other {Осталось # мест}}</textarea>
+				<div class="invalid-feedback" id="message-refused-said"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Every form of the language is needed.</div>
+			</div>
+		</div>
+	</div>
+
+	<h3 id="message-raw">A text it does not read</h3>
+	<p>ICU shows the textarea itself, to write the message as text; pressed again, the editor reads it back. A text the editor does not read - a brace left open, a syntax of another kind - opens that way and is never rewritten.</p>
+	<div class="docs-example" id="message-unread">
+		<div class="form-field w-100 max-w-560">
+			<label class="form-label" for="message-unread-ru">Russian</label>
+			<div class="message-input" data-message-source="{count, plural, one {# item} other {# items}}">
+				<textarea class="form-control" id="message-unread-ru" name="text" lang="ru" dir="ltr" translate="no">{count, plural, one {# товар} few {# товара} other {# товаров}</textarea>
+			</div>
+		</div>
+	</div>
+	<p><code>REDZ.ui.message(box)</code> draws a box again after the page changed its source; a box that lands later is taken by itself, and one that leaves takes everything of it along.</p>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="message-reference">
+	<h2 id="message-reference">Attributes</h2>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">On the box</th><th scope="col">What it does</th></tr></thead>
+		<tbody>
+			<tr><td><code>class="message-input"</code></td><td>The box of one textarea, the message in its target language: <code>lang</code>, <code>dir</code></td></tr>
+			<tr><td><code>data-message-source</code></td><td>The message in the source language</td></tr>
+			<tr><td><code>data-message-source-lang</code></td><td>The source's language, <code>en</code> unless given</td></tr>
+			<tr><td><code>data-message-locale</code></td><td>The preview's numbers and plural rules, the textarea's <code>lang</code> unless given: <code>my-u-nu-latn</code></td></tr>
+			<tr><td><code>data-message-tags</code></td><td>Paired <code>&lt;name&gt;…&lt;/name&gt;</code> are marks; without it a <code>&lt;</code> is a letter</td></tr>
+			<tr><td><code>data-message-values-on</code></td><td>The editor runs on a message with values and no switch</td></tr>
+			<tr><td><code>data-message-apostrophe="typographic"</code></td><td>A typed ' becomes ’</td></tr>
+			<tr><td><code>data-message-quote="icu"</code></td><td>ICU's quoting read and written: a typed { or } kept as a letter; without it braces are refused and nothing is quoted</td></tr>
+			<tr><td><code>data-message-strict</code></td><td>The language's forms, the source's values, tags and cases are errors</td></tr>
+			<tr><td><code>data-message-labels</code></td><td>JSON: a word for each value's and tag's button</td></tr>
+			<tr><td><code>data-message-values</code></td><td>JSON: a sample of each value for the preview</td></tr>
+		</tbody>
+	</table>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="message-access">
+	<h2 id="message-access">Accessibility</h2>
+	<ul>
+		<li>Each field is a textarea of the browser: typing in Thai or Burmese, undo, spelling and a phone's keyboard work as in any field. Its name is its form or case, and it is described by the source's sentence and by what is said of it.</li>
+		<li>The fields are a group named by the textarea's labels; a switch is a fieldset whose legend names its value.</li>
+		<li>A value, a tag and # are text in the field, <code>{size}</code>, <code>&lt;link&gt;</code>, <code>#</code>, read as they are; a mark behind them shows them.</li>
+	</ul>
+</section>
+
+<section class="vstack gap-12" aria-labelledby="message-texts">
+	<h2 id="message-texts">Texts</h2>
+	<p>The library has no words of its own; the editor reads these from the page's island <code>#redz-ui-text</code>.</p>
+	<table class="table docs-table">
+		<thead><tr><th scope="col">Key</th><th scope="col">For</th><th scope="col">In English</th></tr></thead>
+		<tbody>
+			<tr><td><code>message.insert</code>, <code>message.number</code>, <code>message.from_source</code>, <code>message.raw</code></td><td>The buttons</td><td>Insert, Number, Fill from the source, ICU</td></tr>
+			<tr><td><code>message.form.zero</code> … <code>message.form.other</code>, <code>message.exact</code></td><td>The forms</td><td>Zero, One, Two, Few, Many, Other, Exactly {n}</td></tr>
+			<tr><td><code>message.plural</code>, <code>message.select</code></td><td>A switch's legend</td><td>Forms of {name}, Cases of {name}</td></tr>
+			<tr><td><code>message.text</code>, <code>message.before</code>, <code>message.after</code>, <code>message.between</code></td><td>A field of text</td><td>Text, Text before, Text after, Text between</td></tr>
+			<tr><td><code>message.preview</code></td><td>The preview</td><td>Preview</td></tr>
+			<tr><td><code>message.empty</code>, <code>message.empty_form</code>, <code>message.empty_exact</code>, <code>message.empty_case</code></td><td>An empty field</td><td>Empty: nothing shows here…</td></tr>
+			<tr><td><code>message.no_number</code>, <code>message.number_only</code>, <code>message.extra</code></td><td>A form and the number</td><td>No number (#) in this form…</td></tr>
+			<tr><td><code>message.missing</code>, <code>message.foreign</code>, <code>message.tag_lost</code></td><td>Values and tags, {names}</td><td>Missing: {names}…</td></tr>
+			<tr><td><code>message.braces</code>, <code>message.quote_trap</code>, <code>message.unread</code></td><td>Braces, an apostrophe, a text not read</td><td>Braces are not typed here…</td></tr>
+		</tbody>
+	</table>
+</section>

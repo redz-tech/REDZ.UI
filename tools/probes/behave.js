@@ -5527,6 +5527,80 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a vstack body stands beside its step\'s name: ' + say([box.left, box.right, room.left, room.right]));
 			}
 		}]},
+		messageEdit: {target: '#message-basic .message-input', steps: [async (out) => {
+			const boxes = $$('.message-input');
+			const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
+			for (const box of boxes) {
+				const area = $(':scope > textarea', box);
+				if (area.value !== area.defaultValue) {
+					out.push('a message editor rewrote its textarea untouched (' + area.id + '): ' + say(area.value));
+				}
+			}
+			const shape = (id) => {
+				const box = $('#' + id).closest('.message-input');
+				return [$('#' + id).hidden, $(':scope > .message-input-frame', box)?.nextElementSibling === $('#' + id), $$('.message-input-text', box).length, $$('.message-input-text', box).every((one) => one.dir === $('#' + id).dir)];
+			};
+			for (const [id, fields] of [['message-basic-ru', 4], ['message-arabic-ar', 7], ['message-select-th', 2], ['message-mark-ru', 1], ['message-refused-ru', 4]]) {
+				if (say(shape(id)) !== say([true, true, fields, true])) {
+					out.push('a message editor over ' + id + ': textarea hidden, the fields just before it, ' + fields + ' fields in its direction - got ' + say(shape(id)));
+				}
+			}
+			// An edit of one form writes the whole message back, with input on the textarea, that form alone changed.
+			const area = $('#message-basic-ru');
+			const many = $('#message-basic .message-input-case[data-case="many"] .message-input-text');
+			let heard = 0;
+			area.addEventListener('input', () => heard++, {once: true});
+			many.value += ' x';
+			many.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertText', data: 'x'}));
+			if (area.value !== area.defaultValue.replace('# файлов}', '# файлов x}') || heard !== 1) {
+				out.push('an edit of the form many wrote ' + say(area.value) + ' with ' + heard + ' input events, not the message with that form alone changed and one event');
+			}
+			// A form left empty is left out, so its numbers take other.
+			many.value = '';
+			many.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'deleteContentBackward'}));
+			if (area.value.includes('many')) {
+				out.push('an emptied form stays in the message: ' + say(area.value));
+			}
+			// A value is one step of the caret and of Backspace.
+			const mark = $('#message-mark .message-input-text');
+			mark.focus();
+			mark.value = 'Не больше {size} МБ';
+			mark.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertText', data: 'Б'}));
+			mark.setSelectionRange(12, 12);
+			await frame();
+			const snapped = mark.selectionStart;
+			mark.setSelectionRange(16, 16);
+			mark.dispatchEvent(new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}));
+			await frame();
+			if ((snapped !== 10 && snapped !== 16) || mark.value !== 'Не больше  МБ' || !$('#message-mark-ru').value.startsWith('Не больше  МБ')) {
+				out.push('a value in a field: the caret inside it went to ' + snapped + ', not an edge (10 or 16); Backspace after it left ' + say(mark.value) + ' and wrote ' + say($('#message-mark-ru').value));
+			}
+			mark.blur();
+			// A text it does not read stays as it is, shown.
+			const unread = $('#message-unread-ru');
+			if (unread.hidden || unread.value !== unread.defaultValue || $('#message-unread .message-input-unread').hidden || $$('#message-unread .message-input-text').length !== 0) {
+				out.push('a message the editor does not read: the textarea shown ' + !unread.hidden + ', unchanged ' + (unread.value === unread.defaultValue) + ', the note shown ' + !$('#message-unread .message-input-unread').hidden);
+			}
+			// Strict: the missing forms are errors; the page's refusal reaches the fields.
+			const refused = $('#message-refused .message-input');
+			const faults = $$('.message-input-case', refused).filter((one) => $('.message-input-text', one)?.getAttribute('aria-invalid') === 'true').map((one) => one.dataset.case);
+			const told = $('.message-input-text', refused).getAttribute('aria-describedby').split(' ').includes('message-refused-said');
+			if (say(faults) !== say(['few', 'many']) || !$('.message-input-frame', refused).hasAttribute('data-invalid') || !told) {
+				out.push('a strict editor with a refusal: forms in error ' + say(faults) + ', not few and many; the refusal on the frame ' + $('.message-input-frame', refused).hasAttribute('data-invalid') + ', in the fields\' description ' + told);
+			}
+			// A box drawn anew leaves one frame, its old one gone with everything of it.
+			const example = $('#message-select');
+			const pristine = $('.message-input', example).cloneNode(true);
+			$(':scope > .message-input-frame', pristine).remove();
+			$(':scope > textarea', pristine).hidden = false;
+			for (let n = 0; n < 5; n++) {
+				$('.message-input', example).replaceWith(pristine.cloneNode(true));
+				await frame();
+			}
+			if ($$('.message-input-frame', example).length !== 1 || $$('.message-input-text', example).length !== 2) {
+				out.push('a message box replaced five times holds ' + $$('.message-input-frame', example).length + ' frames and ' + $$('.message-input-text', example).length + ' fields, not 1 and 2');
+			}
+		}]},
 		stepNested: {target: '#step-list-nested .step-list .step-list', steps: [async (out) => {
 			const inner = $('#step-list-nested .step-list .step-list');
 			const outer = inner.closest('li');

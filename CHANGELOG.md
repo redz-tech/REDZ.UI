@@ -6,6 +6,34 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- The message editor, a package of the release from `message/` - `css/redz-ui-message.min.css` and the module
+  `js/redz-ui-message.min.js`, linked apart or on demand: a translator's field for one ICU MessageFormat message. A
+  `<div class="message-input">` holds the textarea of the message in its target language (`lang`, `dir`) and names the
+  source in `data-message-source`; the editor hides the textarea and draws before it a field for each whole sentence -
+  a plural's each category of the target language by `Intl.PluralRules`, labelled with numbers that take it, each `=N`
+  of the source or the translation, a select's each case of the source; text around a switch goes into each of its
+  sentences, and stays a field of its own only between two switches side by side. Each field is a textarea of the
+  browser in which `#`, a value `{name}` and, with `data-message-tags`, a paired `<name>…</name>` are marked by a copy
+  of its text behind it and are one step of the caret, of Backspace and of Delete; they come in by buttons over the
+  fields, `#` by its key too, a value as the source types it (`{size, number}`). The source's sentence of the same form
+  stands over each field, and a preview says the whole message at a number of each form and in each case, by
+  `data-message-locale` or the textarea's `lang`. The textarea stays the field the form sends: the whole message goes
+  back into it, with `input` and `change`, only after a person's edit - an untouched one is never rewritten -, each
+  switch spaced as it was read, a form left empty out of it so its numbers take other; a text it does not read opens
+  as it is and is never rewritten, and ICU shows it at will. A typed `{` or `}` is refused, a typed `'` becomes `’` with
+  `data-message-apostrophe="typographic"`, and `data-message-quote="icu"` reads and writes ICU's quoting. What is
+  missing is said in the fields and never stops a save; `data-message-strict` makes the language's forms, the
+  source's values, tags and cases errors. The textarea's `aria-invalid` and `aria-describedby` reach the fields, so a
+  server's refusal shows on them. The editor runs where the source has a plural or a select, a tag with
+  `data-message-tags`, a value with `data-message-values-on`; elsewhere the textarea is left as it is.
+  `data-message-labels` and `data-message-values`, JSON, name the values for their buttons and the preview;
+  `REDZ.ui.message(box)` draws a box again, a box that lands later is taken and one that leaves takes everything of it
+  along. Its words are the page's texts `message.*`. Read and written back byte for byte: REDZ CMS's 806 strings in
+  English, Russian and Thai, 2 418 texts, and the ERP's 3 056 of its 3 210, whose other 154 are not ICU and open as
+  they are (REDZ CMS's order for its strings screen, 2026-12-21, which the ERP's Translations screen will share).
+  Budgets 2 KB of styles and 10 KB of script.
+
 ### Removed
 - `--redz-step-edge` and `--redz-step-top`, through which a `step-list` with bodies told its icons its steps' padding:
   the icons need them no more. A removal in a minor release, as Semantic Versioning allows while the version is 0.x; a
@@ -17,6 +45,7 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   step's content, so it stands before its name in a list at any depth, and at any padding a page gives the step, where
   it used to stay at the step's corner (the ERP's report, 2026-12-15, from its update window). The docs show a step
   with steps of its own.
+- The Arabic docs named Thai by a row of nonsense, "الالأرض الشماليةية"; it reads "التايلاندية" now.
 
 ### Changed
 - The docs' English word for the QR scanner's `scan.torch` is "Flashlight", in American English as every word of the

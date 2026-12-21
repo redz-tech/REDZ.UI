@@ -267,6 +267,14 @@ Eight more packages, linked on the screens that show them, listed in the passpor
   them; a photo where the camera is refused, missing or busy, each said with its way out. The browser's
   `BarcodeDetector` reads where it reads QR codes, the library's own reader elsewhere - in Safari, on every iPhone and
   iPad, in Firefox -, and `REDZ.ui.qrRead(image)` reads a picture. Nothing leaves the device.
+- `css/redz-ui-message.min.css` and the module `js/redz-ui-message.min.js` - a translator's field for one ICU message:
+  a `message-input` box holds the textarea of the message in its target language (`lang`, `dir`) and names the source
+  in `data-message-source`. A field for each whole sentence - each plural category of the target language by
+  `Intl.PluralRules`, labelled with its numbers, each `=N`, each select case -, the source's sentence over it, values,
+  `#` and paired tags (`data-message-tags`) as marks inserted by buttons, a preview at a number of each form. The
+  textarea stays the truth: the whole message goes back into it only after an edit, each switch as it was spaced, an
+  empty form left out; a text it does not read opens as it is and is never rewritten. Warnings never stop a save;
+  `data-message-strict` makes the language's forms, values, tags and cases errors.
 - `css/redz-ui-crop.min.css` and the module `js/redz-ui-crop.min.js` - a photo framed in the browser before it is
   sent: a paper straightened from four corners, an avatar under a circle, a photo in a frame of a ratio;
   `data-crop`, `data-crop="avatar"` or `data-crop="photo"` on an `input type="file"`, or `REDZ.ui.crop(file, options)`;
@@ -274,11 +282,11 @@ Eight more packages, linked on the screens that show them, listed in the passpor
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
 frame 1 KB of each, the document window 2 KB of styles and 8 KB of script, the media library 2 KB, QR codes 4 KB of
-script, the QR scanner 2 KB of styles and 12 KB of script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
+script, the QR scanner 2 KB of styles and 12 KB of script, the message editor 2 KB of styles and 10 KB of script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
 script.
 
-A page may leave the calendar, the frame, the document window, the charts, the QR codes, the QR scanner and the media
-library to the main script instead:
+A page may leave the calendar, the frame, the document window, the charts, the QR codes, the QR scanner, the message
+editor and the media library to the main script instead:
 `data-packages` on `<html>` names the release's folder, `data-NAME-src` and `data-NAME-href` one package's files, and
 the script links a package the first time its markup is on the page, the stylesheet first - never on a page without
 it, never a second copy, and nothing the page did not name. Markup shown at the first paint is better linked by the

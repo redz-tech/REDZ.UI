@@ -4939,6 +4939,144 @@ The library has no words of its own; the scanner reads these from the page's isl
 | `scan.again`, `scan.photo`, `scan.camera` | The ways out | Try again, Photo, Back to the camera |
 | `scan.front`, `scan.back`, `scan.torch` | The camera's switch, by the camera it turns to, and the flashlight | Front, Back, Flashlight |
 
+# Message editor
+
+A translator's field for one ICU message: a field for each whole sentence - each form of a number in the target language, each case -, the values as marks no one has to type, the source's sentence over each field and the message said at a number of every form.
+
+## A package of the release
+
+The editor is linked apart, on the screens that translate, beside the two files and after the library's script, or [on demand](index.md#index-packages) by `data-packages` or `data-message-src` and `data-message-href`.
+
+```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-message.min.css">
+<script type="module" src="redz-ui/js/redz-ui-message.min.js"></script>
+```
+
+## Examples
+
+A `message-input` holds the textarea of the message in its target language - its `lang` and `dir` - and names the source in `data-message-source`. The textarea stays the field the form sends: the editor hides it, draws its own fields before it, and writes the whole message back into it, with `input` and `change`, only after a person's edit. What follows the textarea - the page's feedback - stays under the fields.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-basic-ru">Russian</label>
+	<div class="message-input" data-message-source="{count, plural, one {# file} other {# files}} in the folder" data-message-labels='{"count": "number of files"}'>
+		<textarea class="form-control" id="message-basic-ru" name="text" lang="ru" dir="ltr" translate="no">{count, plural, one {В папке # файл} few {В папке # файла} many {В папке # файлов} other {В папке # файла}}</textarea>
+	</div>
+</div>
+```
+
+```html
+<div class="message-input" data-message-source="{count, plural, one {# file} other {# files}} in the folder">
+	<textarea class="form-control" name="text" lang="ru">…</textarea>
+</div>
+```
+
+### The forms of the target language
+
+A plural gets a field for each category of the target language, by the browser's `Intl.PluralRules` - one and other in English, one, few, many and other in Russian, six in Arabic, one in Thai -, each labelled with numbers that take it, and a field for each exact number `=N` the source or the translation has. A field left empty is left out of the message, so its numbers take Other. Text around a switch goes into each of its sentences: a word that changes with the number is written in each.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-arabic-ar">Arabic</label>
+	<div class="message-input" data-message-source="{count, plural, =0 {No new messages} one {# new message} other {# new messages}}">
+		<textarea class="form-control" id="message-arabic-ar" name="text" lang="ar" dir="rtl" translate="no"></textarea>
+	</div>
+</div>
+```
+
+### Cases, values and a number inside
+
+A select gets a group for each case of the source, and a plural inside a case a field for each form in it. A value comes by its button, as the source writes it - `{size, number}` keeps its type -, # by its button or its key; each is marked, and one step of the caret, of Backspace and of Delete. `data-message-values` gives the preview a value's sample, `data-message-labels` its button a word.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-select-th">Thai</label>
+	<div class="message-input" data-message-source="{kind, select, new {New error, {count, plural, one {# time} other {# times}} in a day: {text}} other {Error, {count, plural, one {# time} other {# times}} in a day: {text}}}" data-message-labels='{"count": "times", "text": "error text"}' data-message-values='{"text": "Disk is full"}'>
+		<textarea class="form-control" id="message-select-th" name="text" lang="th" dir="ltr" translate="no">{kind, select, new {ข้อผิดพลาดใหม่ {count, plural, other {# ครั้ง}} ในหนึ่งวัน: {text}} other {ข้อผิดพลาด {count, plural, other {# ครั้ง}} ในหนึ่งวัน: {text}}}</textarea>
+	</div>
+</div>
+```
+
+### Tags and plain values
+
+`data-message-tags` makes paired tags `<name>…</name>` marks: a tag's button wraps the words selected. `data-message-values-on` runs the editor on a message with values and no switch, `data-message-apostrophe="typographic"` turns a typed ' into ’. Without them the editor runs only where the source has a plural or a select, and a `<` is a letter.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-mark-ru">Russian</label>
+	<div class="message-input" data-message-source="Read &lt;link&gt;the guide&lt;/link&gt; before you upload more than {size, number} MB." data-message-tags data-message-values-on data-message-apostrophe="typographic" data-message-labels='{"size": "size", "link": "link"}' data-message-values='{"size": 25}'>
+		<textarea class="form-control" id="message-mark-ru" name="text" lang="ru" dir="ltr" translate="no"></textarea>
+	</div>
+</div>
+```
+
+### Strict, and a refusal
+
+What is missing is said in the fields and never stops a save: an empty form, a form without the number, a value or a tag of the source left out. `data-message-strict` makes a form of the language, a value, a tag and a case errors, for a server that refuses them. The textarea's `aria-invalid` and `aria-describedby` reach the fields, so the page's own refusal shows on them.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-refused-ru">Russian</label>
+	<div class="message-input" data-message-source="{count, plural, one {# seat left} other {# seats left}}" data-message-strict>
+		<textarea class="form-control" id="message-refused-ru" name="text" lang="ru" dir="ltr" translate="no" aria-invalid="true" aria-describedby="message-refused-said">{count, plural, one {Осталось # место} other {Осталось # мест}}</textarea>
+		<div class="invalid-feedback" id="message-refused-said"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Every form of the language is needed.</div>
+	</div>
+</div>
+```
+
+### A text it does not read
+
+ICU shows the textarea itself, to write the message as text; pressed again, the editor reads it back. A text the editor does not read - a brace left open, a syntax of another kind - opens that way and is never rewritten.
+
+```html
+<div class="form-field w-100 max-w-560">
+	<label class="form-label" for="message-unread-ru">Russian</label>
+	<div class="message-input" data-message-source="{count, plural, one {# item} other {# items}}">
+		<textarea class="form-control" id="message-unread-ru" name="text" lang="ru" dir="ltr" translate="no">{count, plural, one {# товар} few {# товара} other {# товаров}</textarea>
+	</div>
+</div>
+```
+
+`REDZ.ui.message(box)` draws a box again after the page changed its source; a box that lands later is taken by itself, and one that leaves takes everything of it along.
+
+## Attributes
+
+| On the box | What it does |
+| --- | --- |
+| `class="message-input"` | The box of one textarea, the message in its target language: `lang`, `dir` |
+| `data-message-source` | The message in the source language |
+| `data-message-source-lang` | The source's language, `en` unless given |
+| `data-message-locale` | The preview's numbers and plural rules, the textarea's `lang` unless given: `my-u-nu-latn` |
+| `data-message-tags` | Paired `<name>…</name>` are marks; without it a `<` is a letter |
+| `data-message-values-on` | The editor runs on a message with values and no switch |
+| `data-message-apostrophe="typographic"` | A typed ' becomes ’ |
+| `data-message-quote="icu"` | ICU's quoting read and written: a typed { or } kept as a letter; without it braces are refused and nothing is quoted |
+| `data-message-strict` | The language's forms, the source's values, tags and cases are errors |
+| `data-message-labels` | JSON: a word for each value's and tag's button |
+| `data-message-values` | JSON: a sample of each value for the preview |
+
+## Accessibility
+
+- Each field is a textarea of the browser: typing in Thai or Burmese, undo, spelling and a phone's keyboard work as in any field. Its name is its form or case, and it is described by the source's sentence and by what is said of it.
+- The fields are a group named by the textarea's labels; a switch is a fieldset whose legend names its value.
+- A value, a tag and # are text in the field, `{size}`, `<link>`, `#`, read as they are; a mark behind them shows them.
+
+## Texts
+
+The library has no words of its own; the editor reads these from the page's island `#redz-ui-text`.
+
+| Key | For | In English |
+| --- | --- | --- |
+| `message.insert`, `message.number`, `message.from_source`, `message.raw` | The buttons | Insert, Number, Fill from the source, ICU |
+| `message.form.zero` … `message.form.other`, `message.exact` | The forms | Zero, One, Two, Few, Many, Other, Exactly {n} |
+| `message.plural`, `message.select` | A switch's legend | Forms of {name}, Cases of {name} |
+| `message.text`, `message.before`, `message.after`, `message.between` | A field of text | Text, Text before, Text after, Text between |
+| `message.preview` | The preview | Preview |
+| `message.empty`, `message.empty_form`, `message.empty_exact`, `message.empty_case` | An empty field | Empty: nothing shows here… |
+| `message.no_number`, `message.number_only`, `message.extra` | A form and the number | No number (#) in this form… |
+| `message.missing`, `message.foreign`, `message.tag_lost` | Values and tags, {names} | Missing: {names}… |
+| `message.braces`, `message.quote_trap`, `message.unread` | Braces, an apostrophe, a text not read | Braces are not typed here… |
+
 # Sign-in
 
 The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.
