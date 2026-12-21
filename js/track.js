@@ -1,8 +1,8 @@
 // REDZ.UI, tracked forms: a form with data-track keeps what it held one task after DOMContentLoaded - after the page's
 // own scripts, a mask's formatting too - or one task after it lands later, and compares every field with it: a radio
 // group, checkboxes or other fields of one name, a select multiple and a combobox's list count as one field, disabled
-// ones too, and a value typed back is no change; words typed in a chips field's entry and not yet taken are a change of that field. A
-// changed field wears data-changed - the control, a check's .form-check row, a combobox's face, a chips field's box, a
+// ones too, and a value typed back is no change; words typed in a chips field's entry and not yet taken are a change of
+// that field. A changed field wears data-changed - the control, a check's .form-check row, a combobox's face, a chips field's box, a
 // time input's frame, a date input's face - and so do its form and the tab of every pane that holds it. The page's
 // tracked forms outside a dialog share one save bar, the page's .save-bar[data-track] or one made at the end of
 // .app-main, which names the changes in the page's words, stays at rest while such a form is in view and, shown, puts

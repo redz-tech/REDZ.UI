@@ -147,8 +147,9 @@ attaches by delegation on `document`, so nothing is set up per element and marku
   (`js/inline-edit.js`).
 - **Tracked forms:** `data-track` on a form marks what changed since it loaded, on the field, its tab and a save bar
   the library builds from the page's texts; Save fires `redz:save` with the changed fields and the values the person
-  saw, a refusal marks the fields it names - a conflict offers Keep mine and Take saved -, Discard offers Undo, and
-  leaving with changes asks first. `REDZ.ui.track` saves, discards and reads them from code; the passport's
+  saw, a refusal marks the fields it names - a conflict offers Keep mine and Take saved, a hidden value is marked on the
+  page's own group that writes it, and what no field shows is said by the bar -, Discard offers Undo, and leaving with
+  changes asks first. `REDZ.ui.track` saves, discards and reads them from code; the passport's
   `contracts.track` names what a page's probes may rely on (`js/track.js`).
 - **Redrawn regions:** `REDZ.ui.swap(region, source)` puts new content - nodes or a `TrustedHTML`, never a string -
   into a region once no open menu, dialog, changed tracked form or composition in what it replaces holds it, and

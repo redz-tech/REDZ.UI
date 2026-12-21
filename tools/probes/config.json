@@ -38,6 +38,9 @@
 			{"label": "the button of a menu of check items", "do": "focus", "target": "#menu-checks > button", "expect": ["Columns"]},
 			{"label": "Enter on it", "do": "key", "key": "Enter", "expect": ["Guest"]}
 		],
+		"docs/save-bar.html": [
+			{"label": "the first field of a refused group", "do": "focus", "target": "#save-bar-groups-from-1", "expect": ["Refund rules", "Two rules start at 12:00", "From, rule 1"]}
+		],
 		"docs/dialog.html": [
 			{"label": "the dialog's button", "do": "focus", "target": "#dialog-edit > button", "expect": ["Add a note"]},
 			{"label": "Enter on it", "do": "key", "key": "Enter", "expect": ["A note for the guides", "Note"], "unsteady": {"voiceover-tahoe": "VoiceOver 26 says the dialog's name and its field on one run and only its hint, the text area inside a web dialog, on the next (measured 2026-11-03, five runs)."}},
