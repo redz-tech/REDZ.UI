@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A tracked form lost its refusal without an edit after a save by the keyboard (redz.build's report, 2026-12-22, on
+  0.56.0). A field typed in and saved by Control S or Command S fires its `change` only as the focus leaves it, after
+  the answer, and that counted as an edit: with two fields refused, one lost its mark and its sentence as the focus went
+  to the other; one refused field lost them at Tab; a group round a hidden value lost its refusal at once, so the save
+  was refused without a word again. The bar's own sentence and its "Saved at ..." went the same way. Such a `change` is
+  no edit now, nor is a `change` of a refused hidden value: there a refusal goes only once the value is another. The
+  fields and the bar's words were so in 0.55.0 too.
+
 ## 0.56.0 - 2026-12-22
 
 ### Added

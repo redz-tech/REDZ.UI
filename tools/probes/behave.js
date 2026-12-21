@@ -11357,6 +11357,94 @@ window.REDZ_BEHAVE = (() => {
 			host.remove();
 			await wait(100);
 		}]},
+		trackOwed: {target: '#save-bar-live', steps: [async (out) => {
+			// A field typed in and saved by the keyboard fires its change as the focus leaves it, after the answer: no edit,
+			// so the refusal, the bar's words, "Saved" and Undo stay. A change with a new value, or with no input before it,
+			// is one.
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<form data-track="Probe" id="owed-probe"><div class="form-field"><input class="form-control" name="a" value="a" aria-label="A"></div><div class="form-field"><input class="form-control" name="b" value="b" aria-label="B"></div>'
+				+ '<div class="form-field"><div role="group" aria-label="Rows" id="owed-probe-group"><input class="form-control" id="owed-probe-one" value="1" aria-label="One"><input class="form-control" id="owed-probe-two" value="2" aria-label="Two"><input type="hidden" name="list" value="1,2"></div></div>'
+				+ '<input type="hidden" name="lone" value="1"></form>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const form = $('#owed-probe');
+			const [bar, one, two] = [$('#save-bar-live .save-bar[data-track]'), $('#owed-probe-one'), $('#owed-probe-two')];
+			const {a, b, list} = form.elements;
+			const send = (field, type) => field.dispatchEvent(new Event(type, {bubbles: true}));
+			for (const part of [one, two]) {
+				part.addEventListener('input', () => {
+					list.value = one.value + ',' + two.value;
+				});
+			}
+			let edits = 0;
+			const save = async (field, fields) => {
+				REDZ.ui.track.baseline(form);
+				field.value = 'x' + ++edits;
+				send(field, 'input');
+				form.addEventListener('redz:save', (event) => {
+					event.preventDefault();
+					event.detail.respondWith(fields === null ? Promise.resolve() : Promise.reject({message: '', fields}));
+				}, {once: true});
+				await REDZ.ui.track.save(form);
+				await wait(80);
+			};
+			const told = {};
+			const after = async (what, field, type, value = field.value) => {
+				field.value = value;
+				send(field, type);
+				await wait(50);
+				told[what] = [$$('[aria-invalid="true"], [data-refused]', form).map((element) => element.name || element.id), $$('[data-track-error]', form).length, bar.dataset.state, $('.save-bar-text', bar).textContent];
+			};
+			const sentence = 'Closed then.';
+			await save(b, {a: sentence, b: sentence});
+			await after('two fields', b, 'change');
+			await after('then an edit of one', b, 'input', 'y');
+			await save(two, {list: sentence});
+			await after('a group', two, 'change');
+			await after('its hidden value told again, the same', list, 'change');
+			await after('its hidden value told, a new one', list, 'change', '3');
+			await save(two, {list: sentence});
+			await after('a group once more', two, 'change');
+			await after('a change with no input in the group', one, 'change', '7');
+			await save(b, {lone: sentence});
+			await after('the bar\'s own sentence', b, 'change');
+			await save(b, {b: sentence});
+			await after('a change that brings another value', b, 'change', 'z');
+			await save(b, null);
+			await after('saved', b, 'change');
+			told.saved.pop();
+			b.value = 'w';
+			send(b, 'input');
+			await wait(50);
+			$('[data-track-action="discard"]', bar).click();
+			const undo = () => $('[data-track-action="undo"]', bar)?.checkVisibility() === true;
+			const offered = undo();
+			await after('an edit after Discard', a, 'input', 'c');
+			told['an edit after Discard'] = [offered, undo()];
+			const fixes = (names, count) => [names, count, 'error', 'Nothing was saved: ' + count + ' field' + (count === 1 ? '' : 's') + ' to fix.'];
+			const edit = (name) => [[], 0, 'dirty', '1 unsaved change in Probe: ' + name];
+			const wanted = {
+				'two fields': fixes(['a', 'b'], 2),
+				'then an edit of one': fixes(['a'], 1),
+				'a group': fixes(['owed-probe-group'], 1),
+				'its hidden value told again, the same': fixes(['owed-probe-group'], 1),
+				'its hidden value told, a new one': edit('Rows'),
+				'a group once more': fixes(['owed-probe-group'], 1),
+				'a change with no input in the group': edit('Rows'),
+				'the bar\'s own sentence': [[], 0, 'error', sentence],
+				'a change that brings another value': edit('B'),
+				saved: [[], 0, 'saved'],
+				'an edit after Discard': [true, false],
+			};
+			for (const [what, want] of Object.entries(wanted)) {
+				if (say(told[what]) !== say(want)) {
+					out.push('the change a field owes after a save by the keyboard - ' + what + ': ' + say(told[what]) + ', not ' + say(want));
+				}
+			}
+			REDZ.ui.track.baseline(form);
+			host.remove();
+			await wait(100);
+		}]},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {
 			// Toasts shown while a modal is open stand in its own stack; as it closes they go on in the page's, out of the
 			// live regions that said them once: closed, the dialog hid them, and showed a danger toast again as it opened.

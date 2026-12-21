@@ -385,6 +385,16 @@ const unmark = (form, name, conflicts = false) => {
 	}
 };
 
+/** Takes away the refusals whose field holds another value now than the one refused, whoever changed it. */
+const outgrown = (form) => {
+	for (const [name, {value}] of marks.get(form) ?? []) {
+		const field = fieldsOf(form).get(name);
+		if (field === undefined || !same(valueOf(field), value)) {
+			unmark(form, name);
+		}
+	}
+};
+
 const unmarkAll = (form) => {
 	for (const name of new Set([...boxesOf(form).map(ownerOf), ...(marks.get(form)?.keys() ?? [])])) {
 		unmark(form, name, true);
@@ -1016,14 +1026,28 @@ if (document.readyState === 'loading') {
 	start();
 }
 
-/** An edit: that field's refusal goes, an Undo and the saved words end, everything is drawn again. */
+// The fields that had their input and owe its change: one typed in and saved by the keyboard fires it after the save, as
+// the focus leaves.
+const owing = new WeakSet();
+
+/** An edit: that field's refusal goes, an Undo and the saved words end, everything is drawn again. An owed change is
+ *  none, nor is a change of a refused hidden value: there a refusal goes only with its value. */
 const edited = (event) => {
 	const target = event.target;
+	if (event.type === 'input') {
+		owing.add(target);
+	}
+	const owed = event.type === 'change' && owing.delete(target);
 	const form = target instanceof Element ? target.form ?? target.closest('form') : null;
 	if (quiet || form === null || !saved.has(form)) {
 		return;
 	}
 	const name = target.getAttribute('role') === 'listbox' ? target.dataset.name : target.name;
+	if (owed || (target.type === 'hidden' && marks.get(form)?.has(name))) {
+		outgrown(form);
+		paint();
+		return;
+	}
 	if (name) {
 		unmark(form, name);
 	}
@@ -1168,15 +1192,7 @@ export const guarding = () => guarded;
 /** The tracked forms for code: refresh, baseline, reset, dirty, changed and save. */
 export const track = {
 	refresh: () => {
-		// A field's refusal goes with the value it was of, whoever changed it.
-		for (const form of tracked()) {
-			for (const [name, {value}] of marks.get(form) ?? []) {
-				const field = fieldsOf(form).get(name);
-				if (field === undefined || !same(valueOf(field), value)) {
-					unmark(form, name);
-				}
-			}
-		}
+		tracked().forEach(outgrown);
 		paint();
 	},
 	baseline: (form) => {
