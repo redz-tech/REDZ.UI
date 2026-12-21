@@ -3701,6 +3701,30 @@ window.REDZ_BEHAVE = (() => {
 			stage.remove();
 			history.replaceState(history.state, '', home);
 		}]},
+		iconKeep: {target: '#btn-icons', steps: [async (out) => {
+			// An icon button keeps its size in a full row, and in a full app header the logo gives way, not the buttons. A
+			// btn-icon narrowed to its icon: REDZ CMS's burger to 18 px in a 320 px header.
+			const icon = (name, size = '') => '<button class="btn btn-icon' + size + '" type="button" aria-label="' + name + '"><i class="bi bi-' + name + '" aria-hidden="true"></i></button>';
+			const stage = document.createElement('div');
+			stage.innerHTML = trusted('<div class="d-flex gap-8">' + icon('list') + icon('search', ' btn-sm') + '<span>Words that would take all the room there is in the row</span></div><header class="app-header">' + icon('list') + '<a class="app-brand" href="#btn-icons"><img class="brand-logo" src="img/brand-light.svg" width="112" height="28" alt="Velmora"></a><div class="hstack gap-8 ms-auto">' + icon('search') + icon('bell') + icon('person') + '<button class="btn btn-sm" type="button">Module</button></div></header>');
+			$('span', stage).style.cssText = 'flex: 1 1 400px; min-inline-size: 0';
+			$('header', stage).style.position = 'static';
+			document.body.append(stage);
+			const rows = $$(':scope > *', stage);
+			const widths = () => $$('.btn-icon', stage).map((one) => Math.round(one.getBoundingClientRect().width));
+			rows.forEach((row) => (row.style.inlineSize = '1000px'));
+			await settled();
+			const wide = [widths(), Math.round($('.app-brand', stage).getBoundingClientRect().width)];
+			rows[0].style.inlineSize = '160px';
+			rows[1].style.inlineSize = '320px';
+			await settled();
+			const header = rows[1];
+			const narrow = [widths(), Math.round($('.app-brand', stage).getBoundingClientRect().width)];
+			if (say(narrow[0]) !== say(wide[0]) || !(narrow[1] < wide[1] && narrow[1] > 0) || header.scrollWidth - header.clientWidth > 1) {
+				out.push('icon buttons in a full row and a 320 px header are ' + say(narrow[0]) + ' px, not ' + say(wide[0]) + ' as in a wide one; the logo ' + wide[1] + ' -> ' + narrow[1] + ' px, the header over by ' + (header.scrollWidth - header.clientWidth));
+			}
+			stage.remove();
+		}]},
 		cardNav: {target: '#card-tabs-folding', steps: [async (out) => {
 			// A nav placed straight in a card starts where the header's words start, folding or not, and a folding nav's More
 			// button keeps at least as much room at the other end. A nav-overflow there lay against the card's edge.

@@ -15,6 +15,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   dot and its name says which link is not saved, in the link's `aria-label` or its words and the page's text
   `changes.tab`; the link's item carries the dot, and its `aria-label` and `aria-describedby` as well, which every
   item for a folded link now copies.
+- A `btn-icon` in a full flex row narrowed to its icon: in REDZ CMS's `app-header` at 320 px the burger went from
+  44 px to 18, under the size a finger needs, before the logo gave way (its report, 2026-12-21). An icon button
+  keeps its size in any row now, so in a full header the logo narrows first. The docs say what a phone's header holds.
 
 ## 0.55.0 - 2026-12-21
 

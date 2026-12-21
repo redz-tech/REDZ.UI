@@ -266,7 +266,9 @@
 		font-size: 1em;
 	}
 
+	/* An icon button is a square of its size in any row: it never narrows to its icon where the row is full. */
 	.btn-icon {
+		flex-shrink: 0;
 		inline-size: var(--redz-control-height);
 		padding: 0;
 	}

@@ -37,6 +37,8 @@ The side column `app-aside` stands in the main column's grid, beside its content
 
 The header is 56 px tall, `--redz-app-header-height`. The side navigation, a table's sticky head, the scroll padding of a link to an anchor and the picture of a waiting main column all measure from it, so a product that sets another height on `:root` moves them with it.
 
+The header's icon buttons keep their size however full it gets, 44 px under a finger: the logo narrows first, and what still does not fit stands out of the header rather than squeezing a button under a finger's reach. On a phone a 320 px header holds the burger, the mark and four icon buttons 8 px apart; the rest - a switch, a language - goes into the person's menu.
+
 The [demo screens](https://redz-tech.github.io/REDZ.UI/reference/demo/list.html) show the whole shell: a list, a resource page with its side column, a settings form.
 
 ### The brand
