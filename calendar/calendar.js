@@ -975,10 +975,12 @@ const hand = (state, inputs) => inputs.forEach((input, i) => {
 const buildPick = (box) => {
 	const inputs = inputsOf(box);
 	if (inputs.length > 0) {
+		const held = inputs.indexOf(document.activeElement);
 		inputs.forEach((input) => (input.type = 'hidden'));
 		const state = mount(box, box, inputs);
 		states.set(box, state);
 		hand(state, inputs);
+		focus(held < 0 ? null : lead(state, held));
 	}
 };
 
@@ -1282,6 +1284,7 @@ const buildInput = (box) => {
 	} else if (inputs[0].hasAttribute('aria-label')) {
 		panel.setAttribute('aria-label', inputs[0].getAttribute('aria-label'));
 	}
+	const held = inputs.indexOf(document.activeElement);
 	inputs.forEach((input) => (input.type = 'hidden'));
 	// A day and its time: each end's day held apart in an input of no name, the months' own, and its time in the main
 	// script's time input; their datetime-local holds the two together.
@@ -1321,6 +1324,7 @@ const buildInput = (box) => {
 	}
 	makeFace(state);
 	hand(state, inputs);
+	focus(held < 0 ? null : lead(state, held));
 	panel.addEventListener('beforetoggle', (event) => {
 		state.closing = event.newState !== 'open';
 		if (event.newState === 'open') {

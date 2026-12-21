@@ -34,6 +34,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   name was read as that hidden field; it is a radio group now, the hidden value while none is picked.
 - A field refused without words, by `''`, kept its `aria-invalid` after a good save and after Discard.
 - A refused day with a time, `date-input-timed`, was brought into view and not focused.
+- A repeater's new row lost the focus where its first field is one the library draws: with a combobox it stayed on the
+  Add button, as the search in the combobox's closed panel was the first field found; with a time or a date input it
+  was gone from the page, as the input the row focused became a hidden one. The row's first field a person can reach
+  takes it now, and an input that has the focus while the library draws its face hands it on, wherever it stands.
 - In forced colors the change dot of a `form-check` kept its amber where the system's text color was meant.
 - A `nav-overflow` folded its links again only when its own box changed size or a listed state changed, so a link
   that grew in place stuck out past the "More" button: a tab of a tracked form that took its change dot, in a strip a

@@ -3982,6 +3982,38 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a cancelled redz:add leaves ' + cancelled + ' rows, and the next row is ' + say(latest) + ', not a new index');
 			}
 		}]},
+		repeatDrawn: {target: '#repeat-phones-list', steps: [async (out) => {
+			// The first field of a new row takes the focus whatever it is: a combobox's face, not the search in its closed
+			// panel; a time or a date input the library draws a face over, which hands the focus to its part. A hidden or a
+			// disabled field is passed by, and a row of buttons gives its first one.
+			const host = document.createElement('div');
+			const drop = '<button class="btn" type="button" command="--remove">Drop</button>';
+			const rows = {
+				combobox: '<button class="form-select combobox-toggle" type="button" id="drawn-probe-kind-{i}" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-label="Kind" commandfor="drawn-probe-panel-{i}" command="toggle-popover"><span class="combobox-value">Boat</span></button><div class="menu combobox-menu" id="drawn-probe-panel-{i}" popover role="dialog" aria-label="Kind"><div class="combobox-search"><input class="form-control combobox-search-input" type="text" role="combobox" aria-controls="drawn-probe-list-{i}" aria-expanded="true" aria-label="Find"></div><div class="combobox-list" id="drawn-probe-list-{i}" role="listbox" aria-label="Kinds" data-name="kind[{i}]"><div class="menu-item" role="option" data-value="boat" aria-selected="true">Boat</div></div></div><input class="form-control" name="name[{i}]" aria-label="Name">',
+				time: '<div class="time-input"><input class="form-control" type="time" name="from[{i}]" aria-label="From"></div>',
+				date: '<div class="date-input"><input class="form-control" type="date" name="day[{i}]" aria-label="Day"></div>',
+				passed: '<div hidden><input name="shut[{i}]" aria-label="Shut"></div><input class="form-control" name="off[{i}]" aria-label="Off" disabled><input class="form-control" name="free[{i}]" aria-label="Free">',
+				buttons: '<button class="btn" type="button">Up</button>',
+			};
+			host.innerHTML = trusted(Object.entries(rows).map(([name, row]) => '<ul class="list-unstyled" id="drawn-probe-' + name + '" data-repeat><template><li>' + row + drop + '</li></template></ul><button class="btn" type="button" command="--add" aria-controls="drawn-probe-' + name + '">Add</button>').join(''));
+			$('#repeat-phones').append(host);
+			await wait(100);
+			const seen = {};
+			for (const name of Object.keys(rows)) {
+				const add = $('[aria-controls="drawn-probe-' + name + '"]', host);
+				add.focus();
+				add.click();
+				await wait(150);
+				const at = document.activeElement;
+				seen[name] = $('#drawn-probe-' + name).contains(at) ? (at.matches('.time-input-part') ? 'hours' : at.matches('.date-input-face') ? 'day' : at.getAttribute('aria-label') ?? at.textContent) : null;
+			}
+			const want = {combobox: 'Kind', time: 'hours', date: 'day', passed: 'Free', buttons: 'Up'};
+			if (say(seen) !== say(want)) {
+				out.push('a new row gives the focus to ' + say(seen) + ', not ' + say(want));
+			}
+			host.remove();
+			await wait(50);
+		}]},
 		filter: {target: '#list-group-search-list', steps: [async (out) => {
 			const field = $('[data-filter="list-group-search-list"]');
 			const list = $('#list-group-search-list');

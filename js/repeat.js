@@ -5,12 +5,11 @@
 // list hold the count: a button that would pass it is aria-disabled. redz:add and redz:remove on the list come first,
 // with the row in detail.row; a page that cancels one keeps the list as it is. Rows with a data-value move by
 // data-reorder as well. Like --toggle, the buttons take no commandfor: the click sends the command event.
+import {fieldIn} from './field-in.js';
 import {focus} from './focus.js';
 
 const ADD = '--add';
 const REMOVE = '--remove';
-const FIELD = 'input:not([type="hidden"]), select, textarea';
-const FOCUSABLE = 'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex]';
 const next = new WeakMap();
 
 /** The list's rows: its children but the template and an empty state. */
@@ -18,9 +17,6 @@ const rowsOf = (list) => [...list.children].filter((child) => child.localName !=
 
 /** The --add buttons of the list. */
 const addsOf = (list) => list.id === '' ? [] : [...document.querySelectorAll('button[command="' + ADD + '"][aria-controls~="' + CSS.escape(list.id) + '"]')];
-
-/** Where the focus goes in a row: its first field, else its first control. */
-const focusOf = (row) => row.querySelector(FIELD) ?? row.querySelector(FOCUSABLE);
 
 /** Marks aria-disabled the buttons that would take the list past data-max or below data-min. */
 const mark = (list) => {
@@ -67,7 +63,7 @@ const add = (list) => {
 		last.after(row);
 	}
 	mark(list);
-	focus(focusOf(row));
+	focus(fieldIn(row));
 };
 
 /** Takes the row away, unless the page cancels redz:remove; the focus to its neighbour or to Add. */
@@ -81,7 +77,7 @@ const remove = (list, row) => {
 	next.set(list, next.get(list) ?? rows.length);
 	row.remove();
 	mark(list);
-	focus(neighbour === null ? addsOf(list)[0] : focusOf(neighbour));
+	focus(neighbour === null ? addsOf(list)[0] : fieldIn(neighbour));
 };
 
 document.addEventListener('click', (event) => {

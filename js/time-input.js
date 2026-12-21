@@ -375,6 +375,7 @@ const build = (box) => {
 	if (input.hasAttribute('aria-describedby')) {
 		hours.setAttribute('aria-describedby', input.getAttribute('aria-describedby'));
 	}
+	const held = input === document.activeElement;
 	input.type = 'hidden';
 	input.focus = (options) => focus(hours, options);
 	hours.autofocus = input.autofocus;
@@ -439,6 +440,9 @@ const build = (box) => {
 			leave(state);
 		}
 	});
+	if (held) {
+		focus(hours);
+	}
 };
 
 /** The label that took the place of the field's own takes its id and its for, so the face is named by it again. */
