@@ -2893,7 +2893,7 @@ An icon sits beside the words, or alone in a square `btn-icon` whose name is its
 
 ### A count on its icon
 
-A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A `hidden` count is gone with its room and its cut, and a dot that is a button's only content stays where it is. A dot marks an [avatar](avatar.md#avatar-dot) alike. The same badge stands at the end of a [side menu's link](app.md#app-count).
+A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A count hidden by `hidden`, by `d-none` or from a width up by `md:d-none` is gone with its room and its cut, and a dot that is a button's only content stays where it is. A dot marks an [avatar](avatar.md#avatar-dot) alike. The same badge stands at the end of a [side menu's link](app.md#app-count).
 
 ```html
 <button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
@@ -8338,7 +8338,7 @@ A person's photo goes inside as an `img`, a square shown round at the avatar's s
 
 ### A dot on the profile button
 
-A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a `hidden` dot leaves the avatar whole.
+A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a dot hidden by `hidden`, by `d-none` or from a width up by `md:d-none` leaves the avatar whole.
 
 ```html
 <button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting"><span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span></button>

@@ -23,7 +23,7 @@ A person's photo goes inside as an `img`, a square shown round at the avatar's s
 
 ### A dot on the profile button
 
-A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a `hidden` dot leaves the avatar whole.
+A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a dot hidden by `hidden`, by `d-none` or from a width up by `md:d-none` leaves the avatar whole.
 
 ```html
 <button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting"><span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span></button>

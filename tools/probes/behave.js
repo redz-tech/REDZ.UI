@@ -7656,6 +7656,7 @@ window.REDZ_BEHAVE = (() => {
 			box.blur();
 			card.style.removeProperty('inline-size');
 			await settled();
+			await until(() => box.scrollWidth > box.clientWidth + 1 || (!box.hasAttribute('data-more') && own.hidden), 1000);
 			if (box.scrollWidth <= box.clientWidth + 1 && (box.hasAttribute('data-more') || !own.hidden)) {
 				out.push('a table that fits keeps ' + say({more: box.dataset.more, bar: !own.hidden}));
 			}
@@ -8937,6 +8938,38 @@ window.REDZ_BEHAVE = (() => {
 			const want = [[11, 11, true, '84'], [8, 8, true, '84'], [-11, 11, true, '15'], 'whole'];
 			if (say(seen) !== say(want)) {
 				out.push('a dot is off its avatar\'s circle, or the avatar uncut or out of its button\'s middle: ' + say(seen) + ' - the dot from the avatar\'s center, out and up - not ' + say(want));
+			}
+		}]},
+		// The cut goes with its mark at every width of the header, left to right and back: an icon and an avatar are cut only
+		// where the badge or the dot is seen, hidden by d-none or from a width up by md:d-none and the like.
+		markWidths: {target: '#avatar-dot-example', steps: [async (out) => {
+			const classes = ['', 'd-none', 'sm:d-none', 'md:d-none', 'lg:d-none', 'xl:d-none', '2xl:d-none'];
+			const button = (inner) => '<button class="btn btn-text btn-icon" type="button" aria-label="Probe">' + inner + '</button>';
+			const row = (hide) => button('<span class="avatar">PS</span><span class="dot ' + hide + '"></span>') + button('<i class="bi bi-bell"></i><span class="dot ' + hide + '"></span>') + button('<i class="bi bi-bell"></i><span class="badge ' + hide + '">6</span>');
+			const stage = Object.assign(document.createElement('div'), {innerHTML: trusted(['ltr', 'rtl'].map((dir) => '<header class="app-header" dir="' + dir + '">' + classes.map(row).join('') + '</header>').join(''))});
+			const headers = $$('header', stage);
+			document.body.prepend(stage);
+			const wrong = [];
+			let hidden = 0;
+			for (const width of [560, 576, 767, 768, 1023, 1024, 1279, 1280, 1535, 1536]) {
+				for (const header of headers) {
+					// The width is the region's own, inside the header's padding.
+					header.style.cssText = 'position: static; box-sizing: content-box; inline-size: ' + width + 'px';
+				}
+				await settled();
+				for (const one of $$('button', stage)) {
+					const [face, mark] = one.children;
+					const shown = getComputedStyle(mark).display !== 'none';
+					const look = getComputedStyle(face);
+					hidden += shown ? 0 : 1;
+					if ((look.clipPath !== 'none' || (face.matches('.avatar') && look.maskImage !== 'none')) !== shown) {
+						wrong.push(width + ' px ' + one.closest('header').dir + ' ' + face.className + ' with ' + mark.className);
+					}
+				}
+			}
+			stage.remove();
+			if (wrong.length > 0 || hidden !== 210) {
+				out.push('a glyph or an avatar is cut round a mark not seen, or whole under one seen, ' + wrong.length + ' of 420, ' + hidden + ' marks hidden of 210: ' + say(wrong.slice(0, 4)));
 			}
 		}]},
 		// A side menu link's badge stands at its end; folded to a rail it marks the icon's corner, the icon cut, and the
