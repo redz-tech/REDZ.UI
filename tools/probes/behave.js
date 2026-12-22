@@ -3720,8 +3720,25 @@ window.REDZ_BEHAVE = (() => {
 			await settled();
 			const header = rows[1];
 			const narrow = [widths(), Math.round($('.app-brand', stage).getBoundingClientRect().width)];
-			if (say(narrow[0]) !== say(wide[0]) || !(narrow[1] < wide[1] && narrow[1] > 0) || header.scrollWidth - header.clientWidth > 1) {
+			// The logo gives way first; only one at its narrowest, 28 px, lets the header stand out, as a finger's buttons do here.
+			if (say(narrow[0]) !== say(wide[0]) || !(narrow[1] < wide[1] && narrow[1] >= 28) || (narrow[1] > 28 && header.scrollWidth - header.clientWidth > 1)) {
 				out.push('icon buttons in a full row and a 320 px header are ' + say(narrow[0]) + ' px, not ' + say(wide[0]) + ' as in a wide one; the logo ' + wide[1] + ' -> ' + narrow[1] + ' px, the header over by ' + (header.scrollWidth - header.clientWidth));
+			}
+			// However full the header, the brand's sign - the logo, or the mark printed with it - keeps the mark's 28 px and
+			// stands clear of the next button. A logo narrowed to 0 px, its link still in the Tab order.
+			header.style.inlineSize = '200px';
+			const brand = $('.app-brand', stage);
+			const signs = [];
+			for (const sign of ['.brand-logo', '.app-mark']) {
+				if (sign === '.app-mark') {
+					brand.insertAdjacentHTML('beforeend', trusted('<span class="app-mark" aria-hidden="true">V</span>'));
+				}
+				await settled();
+				const box = $(sign, brand).getBoundingClientRect();
+				signs.push([Math.round(brand.getBoundingClientRect().width), Math.round(box.width), box.right <= $('.hstack', stage).getBoundingClientRect().left]);
+			}
+			if (say(signs) !== say([[28, 28, true], [28, 28, true]])) {
+				out.push('in an overfull header the brand, its logo and then its mark, clear of the next button, are ' + say(signs) + ', not 28 px');
 			}
 			stage.remove();
 		}]},
@@ -9881,7 +9898,9 @@ window.REDZ_BEHAVE = (() => {
 			await wait(100);
 			const ruler = Object.assign(document.createElement('div'), {style: 'position: absolute; inline-size: var(--redz-sticky-top)'});
 			app.append(ruler);
-			const stack = [top('body > .app > .app-banner'), top('body > .app > .app-header') - high, top('body > .app > .app-sidebar') - high, Math.round(ruler.getBoundingClientRect().width) - high];
+			// A phone's simulator draws the shell at its own width, the sidebar shut in its popover there.
+			const side = getComputedStyle($('body > .app > .app-sidebar')).display === 'none' ? 56 : top('body > .app > .app-sidebar') - high;
+			const stack = [top('body > .app > .app-banner'), top('body > .app > .app-header') - high, side, Math.round(ruler.getBoundingClientRect().width) - high];
 			ruler.remove();
 			if (slot().length !== 1 || app.firstElementChild !== shown || !shown.matches('.app-banner-warning') || high < 20 || stored !== high || say(stack) !== say([0, 0, 56, 68])) {
 				out.push('a banner shows ' + slot().length + ' in the shell, ' + high + ' px high, stored as ' + stored + ' px; scrolled, the banner, the header, the sidebar and the sticky top stand at ' + say(stack) + ' less its height, not [0, 0, 56, 68]');

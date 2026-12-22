@@ -40,10 +40,10 @@
 		white-space: nowrap;
 	}
 
-	/* A logo gives way where the header is full: it narrows, its picture kept whole. */
+	/* A logo gives way where the header is full: it narrows, its picture kept whole, to the mark's width and no further. */
 	.app-brand:has(> .brand-logo) {
 		flex-shrink: 1;
-		min-inline-size: 0;
+		min-inline-size: 1.75rem;
 	}
 
 	.app-brand > .brand-logo {

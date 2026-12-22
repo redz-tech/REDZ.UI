@@ -37,7 +37,7 @@ The side column `app-aside` stands in the main column's grid, beside its content
 
 The header is 56 px tall, `--redz-app-header-height`. The side navigation, a table's sticky head, the scroll padding of a link to an anchor and the picture of a waiting main column all measure from it, so a product that sets another height on `:root` moves them with it.
 
-The header's icon buttons keep their size however full it gets, 44 px under a finger: the logo narrows first, and what still does not fit stands out of the header rather than squeezing a button under a finger's reach. On a phone a 320 px header holds the burger, the mark and four icon buttons 8 px apart; the rest - a switch, a language - goes into the person's menu. A button with words, a switch of site or company, shortens them where the header is full: `min-w-0` on the button, `text-truncate` on its words.
+The header's icon buttons keep their size however full it gets, 44 px under a finger: the logo narrows first, to the mark's 28 px and no further, and what still does not fit stands out of the header rather than squeezing a button under a finger's reach. On a phone a 320 px header holds the burger, the mark and four icon buttons 8 px apart; the rest - a switch, a language - goes into the person's menu. A button with words, a switch of site or company, shortens them where the header is full: `min-w-0` on the button, `text-truncate` on its words.
 
 The [demo screens](https://redz-tech.github.io/REDZ.UI/reference/demo/list.html) show the whole shell: a list, a resource page with its side column, a settings form.
 
@@ -49,7 +49,7 @@ A product with its own logo puts it in place of the name: `<img class="brand-log
 
 - The page's theme picks the picture: `data-theme` on `html`, or the system's without it. A region's own `data-theme` leaves the logo as it is.
 - A light picture with no twin stands on a white mat in the dark theme.
-- With the mark printed too, the header under 576 px shows the mark and keeps the logo's `alt` as the link's name. Without the mark, the logo narrows where the header is full, its picture kept whole.
+- With the mark printed too, the header under 576 px shows the mark and keeps the logo's `alt` as the link's name. Without the mark, the logo narrows where the header is full, its picture kept whole, down to 28 px: a square logo can still be told there, a long one cannot be read, so print the mark with it.
 - A logo that is a badge, not a word, takes `app-name` after it. Under 576 px the badge stays and the name leaves the sight, still the link's name.
 - The `alt` of both pictures is the product's name, or empty with `app-name` beside them; only the one shown is read.
 

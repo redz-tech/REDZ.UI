@@ -4,6 +4,15 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- The logo in a full `app-header` narrowed to nothing, and its link still took the focus: with the burger and five icon
+  buttons 44 px wide in a 320 px header its picture was 0 px wide, and an `app-mark` printed with a logo narrowed to 9 px
+  (REDZ CMS's report, 2026-12-22, on 0.56.1). A brand with a logo keeps 28 px now, the mark's width, as a brand of a mark
+  and a name always did. Four such buttons fit beside it as before; a header that held its buttons only by a logo
+  narrower than that stands out of a phone's screen now, and a fuller one by up to 28 px more than it did.
+
 ## 0.56.1 - 2026-12-22
 
 ### Fixed
