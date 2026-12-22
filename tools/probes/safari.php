@@ -17,7 +17,7 @@ function PROBE__SafariStart(string $dir, string $ios = '', string $driver = '/us
 	}
 	// A browser of its own that the session starts, not the Mac owner's Safari, is quit after it: open, it would refuse
 	// the next run's session.
-	$h = ['kind' => 'safari', 'proc' => $proc, 'base' => 'http://127.0.0.1:' . $port, 'session' => '', 'ios' => $ios, 'booted' => '', 'quit' => $ios === '' && $browser !== 'safari' ? $browser : ''];
+	$h = ['kind' => 'safari', 'proc' => $proc, 'base' => 'http://127.0.0.1:' . $port, 'session' => '', 'ios' => $ios, 'booted' => '', 'quit' => $ios === '' && $browser !== 'safari' ? $browser : '', 'app' => ''];
 	for ($tries = 0; !PROBE__SafariReady($h); $tries++) {
 		if ($tries > 40) {
 			PROBE__SafariStop($h);
@@ -52,6 +52,7 @@ function PROBE__SafariStart(string $dir, string $ios = '', string $driver = '/us
 			sleep(5);
 		}
 	}
+	$h['app'] = $h['quit'] === '' ? '' : PROBE__SafariPid($h['quit']);
 	PROBE__SafariCall($h, 'POST', $h['session'] . '/timeouts', ['script' => 120000, 'pageLoad' => 60000]);
 	$left = $h;
 	register_shutdown_function(function () use ($left): void {
@@ -73,6 +74,16 @@ function PROBE__SafariBusy(string $app = 'Safari'): string
 		return '';
 	}
 	return $app === 'Safari' ? 'Safari is open as the Mac owner\'s browser, and Safari takes an automation session only when safaridriver starts it - close Safari to run it here, or run safari-preview; CI runs it' : $app . ' is open, and it takes an automation session only when its safaridriver starts it - close it to run it here';
+}
+
+/** The process id of the desktop browser $app, '' when it does not run. */
+function PROBE__SafariPid(string $app): string
+{
+	try {
+		return trim(strtok(PROBE__Run(['/usr/bin/pgrep', '-x', $app]), "\n"));
+	} catch (RuntimeException) {
+		return '';
+	}
 }
 
 /** Whether safaridriver answers its status. */
@@ -252,7 +263,14 @@ function PROBE__SafariStop(array &$h): void
 		try {
 			PROBE__Run(['/usr/bin/osascript', '-e', 'tell application ' . json_encode($h['quit']) . ' to quit']);
 		} catch (RuntimeException) {
-			// Already gone with its session.
+			// Gone with its session, or running and said by macOS not to run (-600): the wait below tells.
+		}
+		for ($i = 0; $i < 20 && $h['app'] !== '' && PROBE__SafariPid($h['quit']) === $h['app']; $i++) {
+			usleep(100000);
+		}
+		// The very process this session started, never another's.
+		if ($h['app'] !== '' && PROBE__SafariPid($h['quit']) === $h['app']) {
+			posix_kill((int)$h['app'], SIGTERM);
 		}
 	}
 }
