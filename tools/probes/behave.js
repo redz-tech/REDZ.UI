@@ -8903,6 +8903,41 @@ window.REDZ_BEHAVE = (() => {
 			if (say(seen) !== say(want)) {
 				out.push('an icon button\'s badge or dot is off its glyph\'s corner, uncut, not mirrored, or takes the button\'s click: ' + say(seen));
 			}
+			// A hidden mark leaves the glyph whole, and a dot beside a hidden count takes the top corner. A bell with no count
+			// kept the bite of one.
+			const hide = (mark) => mark.replace(' aria-hidden', ' hidden aria-hidden');
+			const bare = Object.assign(document.createElement('div'), {className: 'hstack gap-24', innerHTML: trusted(bell(hide(count)) + bell(hide(dot)) + bell(hide(count) + dot) + bell(count + hide(dot)))});
+			document.body.prepend(bare);
+			await settled();
+			const bells = $$('button', bare);
+			const left = {cut: bells.map((button) => cut(button).startsWith('polygon')), dot: at(bells[2], '.dot'), count: at(bells[3], '.badge')};
+			bare.remove();
+			const whole = {cut: [false, false, true, true], dot: [11, -1, 8], count: [9, -6, 16]};
+			if (say(left) !== say(whole)) {
+				out.push('a hidden badge or dot leaves its glyph cut, or the mark beside it in the other\'s place: ' + say(left) + ', not ' + say(whole));
+			}
+		}]},
+		// A dot beside an icon button's avatar stands on its circle at the top end, the avatar in the button's middle and cut
+		// around it, mirrored right to left; a hidden dot leaves it whole. The dot stood out of the circle and pushed it aside.
+		avatarDot: {target: '#avatar-dot-example', steps: [async (out) => {
+			const face = (size, state = '') => '<button class="btn btn-text btn-icon" type="button" aria-label="Probe"><span class="avatar' + size + '" aria-hidden="true">PS</span><span class="dot dot-warning"' + state + ' aria-hidden="true"></span></button>';
+			const box = Object.assign(document.createElement('div'), {className: 'hstack gap-24', innerHTML: trusted(face('') + face(' avatar-sm') + '<span dir="rtl">' + face('') + '</span>' + face('', ' hidden'))});
+			document.body.prepend(box);
+			await settled();
+			const middle = (part) => {
+				const at = part.getBoundingClientRect();
+				return [at.left + at.width / 2, at.top + at.height / 2];
+			};
+			const seen = $$('button', box).map((button) => {
+				const [own, circle, dot] = [button, $('.avatar', button), $('.dot', button)].map(middle);
+				const cut = getComputedStyle($('.avatar', button)).maskImage.match(/at (\d+)/)?.[1] ?? 'whole';
+				return $('.dot', button).hidden ? cut : [Math.round(dot[0] - circle[0]), Math.round(circle[1] - dot[1]), Math.abs(own[0] - circle[0]) < 1, cut];
+			});
+			box.remove();
+			const want = [[11, 11, true, '84'], [8, 8, true, '84'], [-11, 11, true, '15'], 'whole'];
+			if (say(seen) !== say(want)) {
+				out.push('a dot is off its avatar\'s circle, or the avatar uncut or out of its button\'s middle: ' + say(seen) + ' - the dot from the avatar\'s center, out and up - not ' + say(want));
+			}
 		}]},
 		// A side menu link's badge stands at its end; folded to a rail it marks the icon's corner, the icon cut, and the
 		// link's tooltip says only the words a person sees - not the count, nor the words for a screen reader.

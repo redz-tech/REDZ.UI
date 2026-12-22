@@ -21,6 +21,21 @@ A person's photo goes inside as an `img`, a square shown round at the avatar's s
 <span class="hstack gap-8"><span class="avatar avatar-sm"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%239fc7e8'/%3E%3Cellipse cx='32' cy='64' rx='22' ry='22' fill='%232f4f8f'/%3E%3Ccircle cx='32' cy='27' r='12' fill='%23e8b896'/%3E%3C/svg%3E" alt=""></span>Dana M.</span>
 ```
 
+### A dot on the profile button
+
+A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a `hidden` dot leaves the avatar whole.
+
+```html
+<button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting"><span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span></button>
+<button class="btn btn-text btn-icon" type="button" aria-label="AT, profile, new messages"><span class="avatar avatar-sm" aria-hidden="true">AT</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+```
+
+```html
+<button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting">
+  <span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span>
+</button>
+```
+
 ## Accessibility
 
 - The initials are 4.5:1 against the fill in both themes.

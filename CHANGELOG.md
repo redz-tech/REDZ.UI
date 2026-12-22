@@ -6,7 +6,16 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- A dot on an avatar: a `dot` beside the `avatar` of a `btn-icon` stands on its circle at the top end, mirrored right to
+  left, at 32 px and at `avatar-sm`'s 24, and the avatar, its photo too, is cut 2 px around it as an icon is, so a hover's
+  fill shows there (REDZ CMS's order, 2026-12-22). Beside an avatar the dot used to stand out of the circle and push it
+  aside. The main stylesheet's budget is 42 KB now.
+
 ### Fixed
+- An icon button's icon stayed cut around a badge or a dot that was `hidden`: a bell whose count was zero showed a bite
+  out of its corner, and a dot beside a hidden count kept the lower corner. A hidden mark leaves the icon whole now, in
+  a folded side menu too.
 - The logo in a full `app-header` narrowed to nothing, and its link still took the focus: with the burger and five icon
   buttons 44 px wide in a 320 px header its picture was 0 px wide, and an `app-mark` printed with a logo narrowed to 9 px
   (REDZ CMS's report, 2026-12-22, on 0.56.1). A brand with a logo keeps 28 px now, the mark's width, as a brand of a mark

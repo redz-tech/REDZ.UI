@@ -39,7 +39,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 </head>
 ```
 
-- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 41 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
+- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 42 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
 - `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 67 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
@@ -2893,7 +2893,7 @@ An icon sits beside the words, or alone in a square `btn-icon` whose name is its
 
 ### A count on its icon
 
-A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A `hidden` count is gone with its room, and a dot that is a button's only content stays where it is. The same badge stands at the end of a [side menu's link](app.md#app-count).
+A [badge](badge.md) beside an icon button's glyph sits on the glyph's top end corner and grows outward with its number, in its own tone: `badge-primary`, `badge-danger` for something late, `badge-secondary` for a number that may be old. A [dot](dot.md) beside the glyph says something is new; beside a count it takes the lower corner. The glyph is cut 2 px around them, so whatever lies under the button shows through, its hover's and its pressed fill too. A count of three characters reaches 12 px past the button: leave that room before the next one. A `hidden` count is gone with its room and its cut, and a dot that is a button's only content stays where it is. A dot marks an [avatar](avatar.md#avatar-dot) alike. The same badge stands at the end of a [side menu's link](app.md#app-count).
 
 ```html
 <button class="btn btn-icon btn-text" type="button" aria-label="Tasks: 6"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge badge-primary" aria-hidden="true">6</span></button>
@@ -8334,6 +8334,21 @@ A person's photo goes inside as an `img`, a square shown round at the avatar's s
 ```html
 <span class="hstack gap-8"><span class="avatar"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%239fc7e8'/%3E%3Cellipse cx='32' cy='64' rx='22' ry='22' fill='%232f4f8f'/%3E%3Ccircle cx='32' cy='27' r='12' fill='%23e8b896'/%3E%3C/svg%3E" alt=""></span>Dana M.</span>
 <span class="hstack gap-8"><span class="avatar avatar-sm"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%239fc7e8'/%3E%3Cellipse cx='32' cy='64' rx='22' ry='22' fill='%232f4f8f'/%3E%3Ccircle cx='32' cy='27' r='12' fill='%23e8b896'/%3E%3C/svg%3E" alt=""></span>Dana M.</span>
+```
+
+### A dot on the profile button
+
+A [dot](dot.md) beside the avatar of an icon button stands on its circle at the top end: something waits in the person's menu. The avatar is cut 2 px around it, so whatever lies under the button shows through, its hover's fill too. The button's name says what waits, as the dot alone says nothing to a screen reader; a `hidden` dot leaves the avatar whole.
+
+```html
+<button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting"><span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span></button>
+<button class="btn btn-text btn-icon" type="button" aria-label="AT, profile, new messages"><span class="avatar avatar-sm" aria-hidden="true">AT</span><span class="dot dot-primary" aria-hidden="true"></span></button>
+```
+
+```html
+<button class="btn btn-text btn-icon" type="button" aria-label="MK, profile, a request is waiting">
+  <span class="avatar" aria-hidden="true">MK</span><span class="dot dot-warning" aria-hidden="true"></span>
+</button>
 ```
 
 ## Accessibility
