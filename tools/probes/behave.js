@@ -9539,6 +9539,62 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a layer scrolls in its body alone, its table head at the body\'s top (no scroll of its own, the head\'s distance): ' + say(seen));
 			}
 		}]},
+		// A region that scrolls on its own holds a table's head at its top edge whatever padding its class gives it, a
+		// table-scroll's too where one axis scrolls alone, and nothing a row holds shows or takes a press over the head.
+		regionHead: {target: '#card-scrolling', steps: [async (out) => {
+			const single = CSS.supports('named-feature(single-axis-scroll-container)');
+			const row = '<tr><td><a class="stretched-link" href="#card-scrolling">Row</a></td><td><span class="position-relative z-3">Over</span></td><td><span class="spark spark-line"><svg viewBox="0 0 100 100"></svg></span></td></tr>';
+			const table = '<table class="table"><thead><tr><th scope="col">Boat</th><th scope="col">Note</th><th scope="col">Trend</th></tr></thead><tbody>' + row.repeat(40) + '</tbody></table>';
+			const regions = {card: ['<section class="card card-scroll">', '</section>'], drawer: ['', ''], dialog: ['', '']};
+			// The page's sticky bar's offset, as an app's: no region's head may take it.
+			const stage = Object.assign(document.createElement('div'), {style: 'position: fixed; inset: 0 auto auto 0; z-index: 99; inline-size: 600px; --redz-sticky-top: calc(3.5rem + 12px)'});
+			document.body.append(stage);
+			const off = new Set();
+			const over = new Set();
+			let read = 0;
+			for (const [name, [open, close]] of Object.entries(regions)) {
+				for (const pad of ['', 'p-0', 'pt-0', 'py-0', 'p-8', 'py-24', 'pt-64', 'p-16 pt-4', 'p-8 pt-0', 'pt-4 py-12']) {
+					for (const sideways of single ? [false, true] : [false]) {
+						stage.innerHTML = trusted(open + '<div class="' + name + '-body ' + pad + '">' + (sideways ? '<div class="table-scroll">' + table + '</div>' : table) + '</div>' + close);
+						const body = $('.' + name + '-body', stage);
+						body.style.cssText = 'flex: none; block-size: 200px';
+						for (const svg of $$('.spark-line > svg', body)) {
+							svg.style.pointerEvents = 'auto';
+						}
+						const heads = $$('th', body);
+						const rows = $('tbody', body);
+						for (const top of [300, 311, 322]) {
+							body.scrollTop = top;
+							await settled();
+							read += 1;
+							const edge = body.getBoundingClientRect().top;
+							const far = heads[0].getBoundingClientRect().top - edge;
+							if (body.scrollTop !== top || Math.abs(far) > 0.6) {
+								off.add(name + ' [' + pad + ']' + (sideways ? ' table-scroll ' : ' ') + Math.round(far) + ' px');
+							}
+							for (const head of heads) {
+								const box = head.getBoundingClientRect();
+								for (let x = box.left + 3; x < box.right - 2; x += 8) {
+									for (let y = Math.max(box.top, edge) + 2; y < box.bottom - 2; y += 5) {
+										const hit = document.elementFromPoint(x, y);
+										if (rows.contains(hit)) {
+											over.add(hit.localName + '.' + (hit.getAttribute('class') ?? ''));
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			stage.remove();
+			if (off.size > 0 || read !== (single ? 180 : 90)) {
+				out.push('a table\'s head is off the top edge of the region it scrolls in, ' + off.size + ' kinds in ' + read + ' reads: ' + say([...off].slice(0, 8)));
+			}
+			if (over.size > 0) {
+				out.push('what a row holds stands over the sticky head: ' + say([...over]));
+			}
+		}]},
 		// A checked switch's thumb keeps its circle: its offset and size fit the track.
 		switchRound: {target: '.switch', steps: [async (out) => {
 			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<input class="switch" type="checkbox" role="switch" aria-label="Off"><input class="switch" type="checkbox" role="switch" aria-label="On" checked>')});

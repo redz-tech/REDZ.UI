@@ -13,6 +13,14 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   aside. The main stylesheet's budget is 42 KB now.
 
 ### Fixed
+- A table's sticky head left the top edge of a `card-scroll` body, a `drawer-body` or a `dialog-body` whose padding a
+  class had changed: at `p-0` it went 16 px up under the card's header, 12 px in a dialog, its words cut, and at `py-24`
+  it stood 8 to 12 px low (redz.build's report, 2026-12-22, on 0.56.1). It follows the `p-*`, `pt-*` or `py-*` class of
+  the region now; one with a width before it, `md:p-0`, it does not. A `table-scroll` in a dialog held its head 12 px
+  low where the browser scrolls one axis alone, and lower by a page's sticky bar; it stands at the dialog's edge too.
+- What a row held could stand over the sticky head as the row went under it: a `spark-line`'s line was drawn on the
+  head (the same report), and a `stretched-link` took the presses meant for it, a `table-sort`'s too. The rows of a
+  table are a layer of their own under its head now.
 - An icon button's icon stayed cut around a badge or a dot that was hidden: a bell whose count was zero showed a bite
   out of its corner, and a dot beside a hidden count kept the lower corner. A mark hidden by `hidden`, by `d-none` or,
   from a width up, by `sm:d-none` to `2xl:d-none` leaves the icon whole now, in a folded side menu too.

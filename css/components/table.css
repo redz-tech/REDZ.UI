@@ -8,8 +8,8 @@
 
 	.table th {
 		position: sticky;
-		/* Right under the page's sticky bar: --redz-sticky-top less the gap it keeps for a panel; 0 with no bar. */
-		inset-block-start: calc(var(--redz-sticky-top, var(--redz-space-12)) - var(--redz-space-12));
+		/* At its region's top edge; on the page right under its sticky bar: --redz-sticky-top less the gap it keeps for a panel, 0 with no bar. */
+		inset-block-start: var(--redz-table-head-top, calc(var(--redz-sticky-top, var(--redz-space-12)) - var(--redz-space-12)));
 		z-index: 1;
 		padding: max(var(--redz-space-8), calc(var(--redz-row-pad) - 0.125rem)) var(--redz-space-12);
 		border-block-end: var(--redz-table-head-border, 1px solid var(--redz-border));
@@ -51,14 +51,57 @@
 		background-color: var(--redz-row-bg, transparent);
 	}
 
-	/* In a region that scrolls on its own the head sticks to its top edge, over the region's padding. */
-	.dialog-body .table > thead th {
-		inset-block-start: calc(-1 * var(--redz-space-12));
+	/* What a row holds, a link over the whole row too, goes under the sticky head. */
+	.table > :is(tbody, tfoot) {
+		isolation: isolate;
 	}
 
-	:is(.drawer-body, .card-scroll > .card-body) .table > thead th {
-		inset-block-start: calc(-1 * var(--redz-space-16));
+	/* In a region that scrolls on its own the head sticks to its top edge, over the region's padding: its own or the one a
+	   padding class gives it, the later class of utilities.css winning here too. */
+	.dialog-body {
+		--redz-table-head-top: calc(-1 * var(--redz-space-12));
 	}
+
+	:is(.drawer-body, .card-scroll > .card-body) {
+		--redz-table-head-top: calc(-1 * var(--redz-space-16));
+	}
+
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-0 { --redz-table-head-top: 0px; }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-2 { --redz-table-head-top: calc(-1 * var(--redz-space-2)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-4 { --redz-table-head-top: calc(-1 * var(--redz-space-4)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-8 { --redz-table-head-top: calc(-1 * var(--redz-space-8)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-12 { --redz-table-head-top: calc(-1 * var(--redz-space-12)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-16 { --redz-table-head-top: calc(-1 * var(--redz-space-16)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-20 { --redz-table-head-top: calc(-1 * var(--redz-space-20)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-24 { --redz-table-head-top: calc(-1 * var(--redz-space-24)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-32 { --redz-table-head-top: calc(-1 * var(--redz-space-32)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-40 { --redz-table-head-top: calc(-1 * var(--redz-space-40)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-48 { --redz-table-head-top: calc(-1 * var(--redz-space-48)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).p-64 { --redz-table-head-top: calc(-1 * var(--redz-space-64)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-0 { --redz-table-head-top: 0px; }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-2 { --redz-table-head-top: calc(-1 * var(--redz-space-2)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-4 { --redz-table-head-top: calc(-1 * var(--redz-space-4)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-8 { --redz-table-head-top: calc(-1 * var(--redz-space-8)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-12 { --redz-table-head-top: calc(-1 * var(--redz-space-12)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-16 { --redz-table-head-top: calc(-1 * var(--redz-space-16)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-20 { --redz-table-head-top: calc(-1 * var(--redz-space-20)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-24 { --redz-table-head-top: calc(-1 * var(--redz-space-24)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-32 { --redz-table-head-top: calc(-1 * var(--redz-space-32)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-40 { --redz-table-head-top: calc(-1 * var(--redz-space-40)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-48 { --redz-table-head-top: calc(-1 * var(--redz-space-48)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).pt-64 { --redz-table-head-top: calc(-1 * var(--redz-space-64)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-0 { --redz-table-head-top: 0px; }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-2 { --redz-table-head-top: calc(-1 * var(--redz-space-2)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-4 { --redz-table-head-top: calc(-1 * var(--redz-space-4)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-8 { --redz-table-head-top: calc(-1 * var(--redz-space-8)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-12 { --redz-table-head-top: calc(-1 * var(--redz-space-12)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-16 { --redz-table-head-top: calc(-1 * var(--redz-space-16)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-20 { --redz-table-head-top: calc(-1 * var(--redz-space-20)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-24 { --redz-table-head-top: calc(-1 * var(--redz-space-24)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-32 { --redz-table-head-top: calc(-1 * var(--redz-space-32)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-40 { --redz-table-head-top: calc(-1 * var(--redz-space-40)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-48 { --redz-table-head-top: calc(-1 * var(--redz-space-48)); }
+	:is(.dialog-body, .drawer-body, .card-scroll > .card-body).py-64 { --redz-table-head-top: calc(-1 * var(--redz-space-64)); }
 
 	.table-scroll {
 		overflow: auto clip;
@@ -75,7 +118,7 @@
 
 	@supports named-feature(single-axis-scroll-container) {
 		.table-scroll .table > thead th {
-			inset-block-start: calc(var(--redz-sticky-top, var(--redz-space-12)) - var(--redz-space-12));
+			inset-block-start: var(--redz-table-head-top, calc(var(--redz-sticky-top, var(--redz-space-12)) - var(--redz-space-12)));
 		}
 	}
 
