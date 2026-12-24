@@ -70,4 +70,8 @@
 		inline-size: 1.25rem;
 		block-size: 1.25rem;
 	}
+
+	:root:not([data-share-sheet]) .share-only {
+		display: none !important;
+	}
 }

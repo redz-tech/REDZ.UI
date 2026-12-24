@@ -4032,6 +4032,7 @@
 		"share-line",
 		"share-linkedin",
 		"share-messenger",
+		"share-only",
 		"share-telegram",
 		"share-viber",
 		"share-vk",
@@ -5613,7 +5614,7 @@
 		"css/redz-ui-message.min.css": "sha256-MnKpHa2gsGLDpDWPJADhDgaR9VG6D0SSKQGSNf6f2+8=",
 		"css/redz-ui-qr-scan.min.css": "sha256-kcAB4/20y3/Y87I+5ame5DIj7vym7au59a5wL3z4PCQ=",
 		"css/redz-ui-signin.min.css": "sha256-3CTIOFG1NUwtIT09hyEZt8lw/pTmx2ySgziPHz52wWA=",
-		"css/redz-ui.min.css": "sha256-3j9fbNwN8u5H5HY62VOQAWoCwBg36BeHUDDvTsmxOgM=",
+		"css/redz-ui.min.css": "sha256-slLnqD4rh+QKUOChodefvECk1y9GngV/5pt4TxslB5Y=",
 		"js/floor.min.js": "sha256-zLLH2QU7loUdupz6waTdZSuGraZD1cJFvbYDoOt1wVM=",
 		"js/redz-ui-calendar.min.js": "sha256-KxVe+ayJ2UQ0aWQfZn7J10cykF52fk12WXbRQmgB9Ik=",
 		"js/redz-ui-charts.min.js": "sha256-J++ATVfu/FSJCuKXXs/Y+PbxjvTWCfBxhHkh/Ak7l8I=",
@@ -5634,6 +5635,6 @@
 		"js/redz-ui-signin.d.ts": "sha256-+KKDqvfvWVmZB1dzRUG6dnlVhmMvOlx2K5vKYKf1MIw=",
 		"js/redz-ui-signin.min.js": "sha256-44mwnK3/RUefgQgFYtOYccP+fIDFsBnOXL72luFPS6I=",
 		"js/redz-ui.d.ts": "sha256-PGkG8suH3q0wfAq+b+MblDi7LybG+as4nzOcN/Mbnh4=",
-		"js/redz-ui.min.js": "sha256-lXDbsoF75yqKWuWeRXrkXzzauSRWaG4+9wFRpkUzB9g="
+		"js/redz-ui.min.js": "sha256-vn6UcoQSh4b50aD+wtTHo4tgKMfFErdalVzHQGuuDQk="
 	}
 }

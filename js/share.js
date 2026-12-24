@@ -4,6 +4,11 @@
 // share-messenger, share-linkedin, share-vk, share-line, share-whatsapp, share-x, share-viber - and the URL into a
 // --copy item without data-copy. Any other element with data-share-url gets the same for the links and copies inside
 // it: a row of share buttons on the page, without a menu. Like --toggle, the button has no commandfor.
+// A ready text - data-share-text, or what the element data-share-from names holds at the press - goes alone, with an
+// address or a title only where the button gives one; an empty one is not shared. Without the sheet a button with a text and
+// no address, or with no menu, copies what it shares. The root's data-share-sheet says there is a sheet, for share-only.
+import {copy, wordsIn} from './copy.js';
+
 const NETWORKS = {
 	telegram: 'https://t.me/share/url?url={url}&text={title}',
 	facebook: 'https://www.facebook.com/sharer/sharer.php?u={url}',
@@ -17,17 +22,25 @@ const NETWORKS = {
 };
 const failed = new WeakSet();
 
-/** What the button shares. */
-const sharedBy = (button) => ({url: new URL(button.dataset.shareUrl || location.href, location.href).href, title: button.dataset.shareTitle || document.title});
+/** What the button shares; an empty text where the one it names is empty. */
+const sharedBy = ({dataset: {shareUrl, shareTitle, shareText, shareFrom}}) => {
+	const from = shareFrom === undefined ? null : document.getElementById(shareFrom.trim());
+	const text = shareText ?? (from === null ? shareFrom && '' : wordsIn(from));
+	return {
+		...(text === undefined ? {} : {text}),
+		...(shareUrl || text === undefined ? {url: new URL(shareUrl || location.href, location.href).href} : {}),
+		...(shareTitle || text === undefined ? {title: shareTitle || document.title} : {}),
+	};
+};
 
 /** Whether the button shares by the device's own sheet: there is one, and it has not failed it. */
 const sheet = (button) => !failed.has(button) && typeof navigator.share === 'function' && navigator.canShare?.(sharedBy(button)) !== false;
 
 /** Writes the addresses of the box's share links and the URL of its copies. */
-const write = (box, {url, title}) => {
+const write = (box, {url, title, text}) => {
 	for (const [network, address] of Object.entries(NETWORKS)) {
 		for (const link of box.querySelectorAll('a.share-' + network)) {
-			link.href = address.replace('{url}', encodeURIComponent(url)).replace('{title}', encodeURIComponent(title));
+			link.href = address.replace('{url}', encodeURIComponent(url)).replace('{title}', encodeURIComponent(text ?? title));
 			link.target ||= '_blank';
 			link.rel ||= 'noopener';
 		}
@@ -38,13 +51,14 @@ const write = (box, {url, title}) => {
 };
 
 /** The button's menu with its links written, and the button made its popover's invoker unless the sheet shares; null
- *  when it has no menu. */
+ *  when it has no menu, or no address for one. */
 const ready = (button) => {
 	const menu = document.getElementById((button.getAttribute('aria-controls') || '').trim());
-	if (menu === null) {
+	const shared = sharedBy(button);
+	if (menu === null || !shared.url) {
 		return null;
 	}
-	write(menu, sharedBy(button));
+	write(menu, shared);
 	if (sheet(button)) {
 		button.removeAttribute('popovertarget');
 	} else {
@@ -58,18 +72,22 @@ document.addEventListener('click', (event) => {
 	if (button === null || button.disabled || button.getAttribute('aria-disabled') === 'true') {
 		return;
 	}
-	ready(button);
-	if (!sheet(button)) {
+	const menu = ready(button);
+	const shared = sharedBy(button);
+	if (shared.text?.trim() === '') {
 		return;
 	}
-	navigator.share(sharedBy(button)).catch((error) => {
-		if (error?.name !== 'AbortError') {
-			failed.add(button);
-			if (ready(button) !== null) {
+	if (sheet(button)) {
+		navigator.share(shared).catch((error) => {
+			if (error?.name !== 'AbortError') {
+				failed.add(button);
+				ready(button);
 				button.click();
 			}
-		}
-	});
+		});
+	} else if (menu === null) {
+		copy([shared.text, shared.url].filter(Boolean).join('\n'), button);
+	}
 });
 
 document.addEventListener('beforetoggle', (event) => {
@@ -77,6 +95,8 @@ document.addEventListener('beforetoggle', (event) => {
 		button.setAttribute('aria-expanded', String(event.newState === 'open'));
 	}
 }, true);
+
+document.documentElement.toggleAttribute('data-share-sheet', typeof navigator.share === 'function' && navigator.canShare?.({text: '-'}) !== false);
 
 for (const button of document.querySelectorAll('button[command="--share"]')) {
 	ready(button);

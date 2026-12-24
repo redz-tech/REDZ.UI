@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 42 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 67 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 68 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -3097,6 +3097,19 @@ Three more networks: `share-x` posts on X with the title as its words, `share-vi
 			<div class="qr"><img src="img/qr.svg" alt="QR code of your link"></div>
 			<p class="fs-12 text-muted">Scan in WeChat to share</p>
 		</div>
+	</div>
+</div>
+```
+
+A ready text goes by `data-share-text`, or by `data-share-from` with the `id` of a field or an element: what the field holds at the press, the person's own edits in it, or the element's text. It goes alone, the page's address is not added to it - a link the reader needs stands in the text -, and `data-share-url` and `data-share-title` go with it only where the button has them. An empty text is not shared. Without a share sheet a button with a text and no address, or with no menu, copies what it shares and says so as `--copy` does. Beside a copy button of its own it would do the same twice there: `share-only` hides an element on a device without a share sheet, one that came to the page later too.
+
+```html
+<div class="form-field max-w-480">
+	<label class="form-label" for="commands-share-words">Invitation</label>
+	<textarea class="form-control" id="commands-share-words" rows="3">Join our crew at North Bay: https://lagoon.example/join?ref=sample</textarea>
+	<div class="hstack gap-8">
+		<button class="btn share-only" type="button" command="--share" data-share-from="commands-share-words"><i class="bi bi-share" aria-hidden="true"></i>Share</button>
+		<button class="btn" type="button" command="--copy" aria-controls="commands-share-words"><i class="bi bi-copy" aria-hidden="true"></i>Copy</button>
 	</div>
 </div>
 ```

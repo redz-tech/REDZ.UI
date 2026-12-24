@@ -4023,6 +4023,7 @@ share-facebook
 share-line
 share-linkedin
 share-messenger
+share-only
 share-telegram
 share-viber
 share-vk

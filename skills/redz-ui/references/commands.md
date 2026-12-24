@@ -92,6 +92,19 @@ Three more networks: `share-x` posts on X with the title as its words, `share-vi
 </div>
 ```
 
+A ready text goes by `data-share-text`, or by `data-share-from` with the `id` of a field or an element: what the field holds at the press, the person's own edits in it, or the element's text. It goes alone, the page's address is not added to it - a link the reader needs stands in the text -, and `data-share-url` and `data-share-title` go with it only where the button has them. An empty text is not shared. Without a share sheet a button with a text and no address, or with no menu, copies what it shares and says so as `--copy` does. Beside a copy button of its own it would do the same twice there: `share-only` hides an element on a device without a share sheet, one that came to the page later too.
+
+```html
+<div class="form-field max-w-480">
+	<label class="form-label" for="commands-share-words">Invitation</label>
+	<textarea class="form-control" id="commands-share-words" rows="3">Join our crew at North Bay: https://lagoon.example/join?ref=sample</textarea>
+	<div class="hstack gap-8">
+		<button class="btn share-only" type="button" command="--share" data-share-from="commands-share-words"><i class="bi bi-share" aria-hidden="true"></i>Share</button>
+		<button class="btn" type="button" command="--copy" aria-controls="commands-share-words"><i class="bi bi-copy" aria-hidden="true"></i>Copy</button>
+	</div>
+</div>
+```
+
 ## Keyboard and accessibility
 
 - Each command is a `button`: `Enter` and `Space` run it, and one that is `aria-disabled` does nothing.

@@ -4,6 +4,21 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- A ready text for the share button (tourism's order, 2026-12-24): `command="--share"` shares `data-share-text`, or what
+  the field or the element `data-share-from` names holds at the press. The text goes alone; the page's address is not
+  added to it, and `data-share-url` and `data-share-title` go with it only where the button has them. An empty text is not
+  shared. On a device without a share sheet a button with a text and no address copies it, with the check and the words
+  of `--copy`; with an address too it opens its menu, whose links take the text for their words.
+- `share-only` hides an element on a device without a share sheet - a share button beside a copy button. The script says
+  there is a sheet by `data-share-sheet` on the root.
+
+### Changed
+- A share button with no menu copies the address on a device without a share sheet, where it did nothing.
+- The main script's budget is 68 KB gzipped, from 67, for the text to share.
+
 ## 0.57.0 - 2026-12-24
 
 ### Added

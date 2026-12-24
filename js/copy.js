@@ -12,6 +12,9 @@ const shown = new WeakMap();
 /** The command of a command-line. */
 const commandOf = (box) => box.querySelector('pre')?.textContent.trim() ?? '';
 
+/** What a field holds now, or an element's text. */
+export const wordsIn = (target) => (target.matches('input, textarea, select') ? target.value : target.textContent.trim());
+
 /** The words the button copies, or null. */
 const wordsOf = (button) => {
 	if (button.hasAttribute('data-copy')) {
@@ -24,7 +27,7 @@ const wordsOf = (button) => {
 	if (target.matches('.command-steps')) {
 		return [...target.querySelectorAll('.command-line')].map(commandOf).join('\n');
 	}
-	return target.matches('.command-line') ? commandOf(target) : (target.matches('input, textarea, select') ? target.value : target.textContent.trim());
+	return target.matches('.command-line') ? commandOf(target) : wordsIn(target);
 };
 
 /** Copies the words by a hidden field and the browser's copy command, the focus put back. */
@@ -54,15 +57,19 @@ const check = (button) => {
 	}, 1500)]);
 };
 
-document.addEventListener('click', (event) => {
-	const button = event.target instanceof Element ? event.target.closest('[command="--copy"]') : null;
-	const words = button === null || button.disabled || button.getAttribute('aria-disabled') === 'true' ? null : wordsOf(button);
-	if (words === null) {
-		return;
-	}
+/** Copies the words for the button: says it, checks its icon and tells the page. */
+export const copy = (words, button) => {
 	(navigator.clipboard?.writeText ? navigator.clipboard.writeText(words) : byField(words, button)).then(() => {
 		check(button);
 		announce(text('copy.done'));
 		button.dispatchEvent(new CustomEvent('redz:copy', {bubbles: true, detail: {text: words}}));
 	}, () => announce(text('copy.failed')));
+};
+
+document.addEventListener('click', (event) => {
+	const button = event.target instanceof Element ? event.target.closest('[command="--copy"]') : null;
+	const words = button === null || button.disabled || button.getAttribute('aria-disabled') === 'true' ? null : wordsOf(button);
+	if (words !== null) {
+		copy(words, button);
+	}
 });

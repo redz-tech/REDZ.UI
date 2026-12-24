@@ -2470,6 +2470,78 @@ window.REDZ_BEHAVE = (() => {
 				out.push('by the sheet it shares ' + say(bySheet) + '; the sheet failing, the menu ' + say(byMenu));
 			}
 		}]},
+		// A ready text goes alone, as its field holds it at the press; an address or a title goes with it only where the button
+		// gives one, an empty text not at all; with no sheet, or one that fails, it is copied, and share-only is not seen.
+		shareText: {target: '#commands-share-text', steps: [async (out) => {
+			const own = $('#commands-share-text [command="--share"]');
+			const field = $('#commands-share-words');
+			const root = document.documentElement;
+			const had = root.hasAttribute('data-share-sheet');
+			const has = typeof navigator.share === 'function' && navigator.canShare?.({text: '-'}) !== false;
+			const words = field.value;
+			const define = (name, value) => Object.defineProperty(navigator, name, {configurable: true, value});
+			const button = (attributes) => '<button class="btn" type="button" command="--share" ' + attributes + '>Share</button>';
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<p id="probe-share-block"> A block <b>of text</b> </p><textarea id="probe-share-empty" aria-label="Empty"> </textarea>' + button('data-share-from="probe-share-block"') + button('data-share-text="Words" data-share-url="/join" data-share-title="Title"') + button('data-share-url="/join"') + button('data-share-from="probe-share-empty"') + button('data-share-from="probe-share-none"') + button('data-share-text="Words" data-share-url="/join" aria-controls="probe-share-menu"') + '<div class="menu" id="probe-share-menu" popover role="menu" aria-label="Share"><a class="menu-item share-whatsapp" role="menuitem">WhatsApp</a></div><span class="btn d-flex share-only">Only</span>')});
+			document.body.append(box);
+			const [block, all, address, empty, none, listed] = $$('button', box);
+			const menu = $('#probe-share-menu');
+			const join = new URL('/join', location.href).href;
+			const press = async (...ones) => {
+				const went = [];
+				define('clipboard', {writeText: async (text) => {
+					went.push(text);
+				}});
+				define('share', sheet === null ? undefined : async (data) => {
+					if (sheet !== '') {
+						throw new DOMException('refused', sheet);
+					}
+					went.push(data);
+				});
+				for (const one of ones) {
+					one.click();
+					await wait(60);
+				}
+				return went;
+			};
+			define('canShare', () => true);
+			field.value = 'Edited by hand';
+			let sheet = '';
+			const got = {shared: await press(own, block, all, address, empty, none, listed)};
+			sheet = 'AbortError';
+			got.closed = await press(block);
+			sheet = null;
+			got.copied = await press(own, block, all, address, empty, none);
+			got.listed = [await press(listed), menu.matches(':popover-open'), $('a', menu).href];
+			menu.hidePopover();
+			sheet = 'NotAllowedError';
+			got.failing = await press(own);
+			const only = $('.share-only', box);
+			got.only = [false, true].map((there) => {
+				root.toggleAttribute('data-share-sheet', there);
+				return getComputedStyle(only).display;
+			});
+			root.toggleAttribute('data-share-sheet', had);
+			got.sheet = had;
+			delete navigator.share;
+			delete navigator.canShare;
+			delete navigator.clipboard;
+			field.value = words;
+			box.remove();
+			const want = {
+				shared: [{text: 'Edited by hand'}, {text: 'A block of text'}, {text: 'Words', url: join, title: 'Title'}, {url: join, title: document.title}, {text: 'Words', url: join}],
+				closed: [],
+				copied: ['Edited by hand', 'A block of text', 'Words\n' + join, join],
+				listed: [[], true, 'https://wa.me/?text=Words%20' + encodeURIComponent(join)],
+				failing: ['Edited by hand'],
+				only: ['none', 'flex'],
+				sheet: has,
+			};
+			for (const key of Object.keys(want)) {
+				if (say(got[key]) !== say(want[key])) {
+					out.push('a ready text, ' + key + ': ' + say(got[key]) + ', not ' + say(want[key]));
+				}
+			}
+		}]},
 		time: {target: '#time-ticking', steps: [async (out) => {
 			const [elapsed, ago, ahead] = $$('#time-ticking time');
 			const at = [elapsed.textContent, ago.textContent, ahead.textContent, ago.title !== ''];
