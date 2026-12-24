@@ -196,7 +196,7 @@ document.addEventListener('focusout', (event) => {
 
 document.addEventListener('keydown', (event) => {
 	if (event.key === 'Escape' && shown !== null) {
-		if (shown.closest('[role="menu"]') === null) {
+		if (shown.closest('[role="menu"]') === null && !(event.target instanceof Element && event.target.closest('[role="menu"]') !== null)) {
 			event.preventDefault();
 		}
 		hide();

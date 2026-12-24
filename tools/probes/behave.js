@@ -8388,6 +8388,58 @@ window.REDZ_BEHAVE = (() => {
 				out.push('after a touch, a mouse\'s hover the engine made ' + (ghost ? 'shows' : 'shows no') + ' tooltip, the mouse\'s own move ' + (moved ? 'shows' : 'shows no') + ' tooltip, and leaving ' + (open() ? 'keeps it' : 'hides it'));
 			}
 		}]},
+		// One Escape closes an open menu and the tooltip the mouse shows elsewhere; over a dialog it hides the tooltip alone.
+		tipEscape: {target: '#tooltip-now', walk: async function* (out) {
+			if (!matchMedia('(hover: hover)').matches) {
+				return;
+			}
+			const tipped = '<button class="btn" type="button" title="A tip" data-tooltip-delay="0" style="position: fixed; inset: 300px auto auto 300px">Tipped</button>';
+			const box = document.createElement('div');
+			box.setAttribute('data-tooltips', '');
+			box.innerHTML = trusted('<div style="position: fixed; inset: 200px auto auto 200px; z-index: 99; inline-size: 400px; block-size: 200px; background: Canvas"></div><div style="position: fixed; z-index: 100">' + tipped + '</div><div class="menu" id="probe-tip-menu" popover role="menu" aria-label="Actions" style="position: fixed; inset: 20px auto auto 20px; margin: 0"><button class="menu-item" type="button" role="menuitem">One</button></div><dialog class="dialog" id="probe-tip-dialog" aria-label="Form"><div class="dialog-body"><button class="btn" type="button">First</button> <button class="btn" type="button" title="A tip" data-tooltip-delay="0">Tipped</button></div></dialog>');
+			document.body.append(box);
+			const [page, inside] = $$('[title]', box);
+			const menu = $('#probe-tip-menu');
+			const dialog = $('#probe-tip-dialog');
+			const tip = () => $('#redz-tooltip')?.matches(':popover-open') ?? false;
+			const middle = (el) => {
+				const at = el.getBoundingClientRect();
+				return [Math.round(at.left + at.width / 2), Math.round(at.top + at.height / 2)];
+			};
+			const got = [];
+			try {
+				yield {hover: [5, 5]};
+				menu.showPopover();
+				await until(() => menu.contains(document.activeElement));
+				yield {hover: middle(page)};
+				await until(tip);
+				got.push(['the menu open, its item in focus, the tooltip shown', [menu.matches(':popover-open'), menu.contains(document.activeElement), tip()], [true, true, true]]);
+				yield {key: 'Escape'};
+				await until(() => !menu.matches(':popover-open'), 1000);
+				got.push(['after one Escape the menu, the tooltip', [menu.matches(':popover-open'), tip()], [false, false]]);
+				yield {hover: [5, 5]};
+				dialog.showModal();
+				await settled();
+				await ended([dialog]);
+				yield {hover: middle(inside)};
+				await until(tip);
+				got.push(['the dialog open, the tooltip shown', [dialog.open, tip()], [true, true]]);
+				yield {key: 'Escape'};
+				await wait(100);
+				got.push(['after one Escape the dialog, the tooltip', [dialog.open, tip()], [true, false]]);
+				yield {key: 'Escape'};
+				await until(() => !dialog.open, 1000);
+				got.push(['after two the dialog', [dialog.open], [false]]);
+			} finally {
+				box.remove();
+			}
+			for (const [what, is, want] of got) {
+				if (say(is) !== say(want)) {
+					out.push(what + ': ' + say(is) + ', not ' + say(want));
+				}
+			}
+			yield {hover: [5, 5]};
+		}},
 		railTip: {target: '.app-sidebar .app-link', walk: async function* (out) {
 			const rail = $('.app-sidebar');
 			const link = $('.app-sidebar .app-link');

@@ -4,6 +4,12 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- One Escape closes an open menu though the mouse rests on a titled control elsewhere and its tooltip is shown: the
+  tooltip took the first press, and only a second closed the menu. Over a dialog the first still hides the tooltip alone.
+
 ## 0.60.0 - 2026-12-24
 
 ### Added
