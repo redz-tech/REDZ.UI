@@ -4,6 +4,24 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## 0.60.0 - 2026-12-24
+
+### Added
+- `--redz-selection` and `--redz-selection-text`: the ground and the words of selected text, tokens of their own. By
+  default they are the primary tone's text color and the page's ground, under `data-brand` the brand's.
+
+### Changed
+- `::selection` reads the two tokens, so the words of a selection are light on a dark ground in the light theme and dark
+  on a light one in the dark theme. A product's own `::selection` rule that sets the ground alone sets `color` too.
+
+### Fixed
+- Selected text could hardly be seen (tourism's order, 2026-12-24): its ground was the primary tone's `-subtle` fill, at
+  1.0:1 to 1.3:1 against the grounds of the library and the very color of a chosen row. It is 4:1 and more now on each of
+  them, in both themes and under a brand. On a filled button, a badge, the current page's number, the product's mark, a
+  `bg-` fill of a tone and the calendar's chosen day the pair is that fill's own, turned over. Safari paled the ground,
+  as it does an opaque one; it no longer is.
+- A `pin`'s digits, hidden in its field, are not drawn when they are selected.
+
 ## 0.59.0 - 2026-12-24
 
 ### Added

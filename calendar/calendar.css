@@ -130,6 +130,12 @@
 		color: var(--redz-primary-contrast);
 	}
 
+	.calendar [aria-current="date"] .calendar-day::selection,
+	.date-pick-grid td[aria-selected="true"]:not([data-in]) ::selection {
+		background: color-mix(in oklab, var(--redz-primary-contrast) 99%, transparent);
+		color: var(--redz-primary);
+	}
+
 	.calendar-event {
 		display: flex;
 		align-items: center;

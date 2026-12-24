@@ -55,6 +55,9 @@
 
 		--redz-focus: oklch(0.6 0.24 240);
 		--redz-link: light-dark(oklch(0.504 0.202 240), oklch(0.68 0.192 240));
+		/* The ground of selected text is 1% clear, since Safari pales an opaque one. */
+		--redz-selection: color-mix(in oklab, var(--redz-primary-text) 99%, transparent);
+		--redz-selection-text: var(--redz-bg);
 		--redz-app-mark-bg: #cd3428;
 		--redz-app-mark-fg: #ffffff;
 		--redz-shadow-strength: 1;
@@ -93,6 +96,7 @@
 		--redz-primary-fill: light-dark(color(from var(--redz-brand) xyz-d65 calc(x * min(1, 0.25 / y)) calc(y * min(1, 0.25 / y)) calc(z * min(1, 0.25 / y))), oklch(from var(--redz-brand) max(l, 0.72) c h));
 		--redz-focus: var(--redz-primary-text);
 		--redz-link: var(--redz-primary-text);
+		--redz-selection: color-mix(in oklab, var(--redz-primary-text) 99%, transparent);
 		--redz-app-mark-bg: var(--redz-primary);
 		--redz-app-mark-fg: var(--redz-primary-contrast);
 	}

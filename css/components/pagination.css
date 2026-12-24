@@ -45,6 +45,11 @@
 		font-weight: 600;
 	}
 
+	.page-link[aria-current="page"]::selection {
+		background: color-mix(in oklab, var(--redz-primary-contrast) 99%, transparent);
+		color: var(--redz-primary-fill);
+	}
+
 	.page-link[aria-disabled="true"] {
 		color: var(--redz-text-faint);
 		pointer-events: none;

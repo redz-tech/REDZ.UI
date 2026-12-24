@@ -20,6 +20,12 @@
 		print-color-adjust: exact;
 	}
 
+	/* On a ground of its own, selected text takes the pair turned over: the page's selection could be the ground's color. */
+	:is(.badge, .badge *)::selection {
+		background: color-mix(in oklab, var(--redz-badge-fg) 99%, transparent);
+		color: var(--redz-badge-bg);
+	}
+
 	.badge-sm {
 		padding: 0 0.375rem;
 		font-size: var(--redz-fs-11);

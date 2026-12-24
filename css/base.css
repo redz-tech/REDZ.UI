@@ -61,8 +61,39 @@
 	}
 
 	::selection {
-		background: var(--redz-primary-subtle);
-		color: var(--redz-text);
+		background: var(--redz-selection);
+		color: var(--redz-selection-text);
+	}
+
+	/* A tone's fill can be the selection's own color: its words turn over. */
+	[class~="bg-primary"]::selection {
+		background: color-mix(in oklab, var(--redz-primary-contrast) 99%, transparent);
+		color: var(--redz-primary);
+	}
+
+	[class~="bg-secondary"]::selection {
+		background: color-mix(in oklab, var(--redz-secondary-contrast) 99%, transparent);
+		color: var(--redz-secondary);
+	}
+
+	[class~="bg-success"]::selection {
+		background: color-mix(in oklab, var(--redz-success-contrast) 99%, transparent);
+		color: var(--redz-success);
+	}
+
+	[class~="bg-danger"]::selection {
+		background: color-mix(in oklab, var(--redz-danger-contrast) 99%, transparent);
+		color: var(--redz-danger);
+	}
+
+	[class~="bg-warning"]::selection {
+		background: color-mix(in oklab, var(--redz-warning-contrast) 99%, transparent);
+		color: var(--redz-warning);
+	}
+
+	[class~="bg-info"]::selection {
+		background: color-mix(in oklab, var(--redz-info-contrast) 99%, transparent);
+		color: var(--redz-info);
 	}
 
 	pre,

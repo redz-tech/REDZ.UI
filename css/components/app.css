@@ -88,6 +88,11 @@
 		print-color-adjust: exact;
 	}
 
+	.app-mark::selection {
+		background: color-mix(in oklab, var(--redz-app-mark-fg) 99%, transparent);
+		color: var(--redz-app-mark-bg);
+	}
+
 	.app-search {
 		--redz-btn-bg: var(--redz-bg);
 		--redz-btn-fg: var(--redz-text-muted);

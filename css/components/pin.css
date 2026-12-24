@@ -24,6 +24,7 @@
 
 	.pin > input::selection {
 		background: transparent;
+		color: transparent;
 	}
 
 	.pin > input:focus-visible {

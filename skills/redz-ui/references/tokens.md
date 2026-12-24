@@ -7,6 +7,7 @@ The custom properties on `:root` that the components read: colors by role in pai
 ## How they are made
 
 - Colors by role: `--redz-text`, `-muted`, `-faint`; `--redz-bg-page`, `--redz-bg`, `-raised`, `-hover`; a tone, its `-subtle` fill and its `-contrast` text for primary, secondary, success, danger, warning and info. `--redz-focus` is the primary tone's `-fill` and `--redz-link` its `-text` unless a theme gives them their own - a white-label palette sets the links' color in `--redz-link` alone, or gives it as `data-brand-link`, below. The product's mark, `app-mark`, has a pair of its own, `--redz-app-mark-bg` and `--redz-app-mark-fg`: the red of the REDZ logo, `#cd3428`, with white words at 5.1:1 in both themes, or under `data-brand` the tone and its `-contrast` words. A project gives its mark another color by setting the pair on `:root` in its own stylesheet.
+- Selected text has a pair of its own: `--redz-selection`, its ground, is the primary tone's `-text` color, and `--redz-selection-text`, its words, the page's ground, so a selection is seen at 4:1 and more on every ground of the library, in both themes and under `data-brand`. The ground is 1% clear, since Safari pales an opaque one. On a filled button, a badge, the current page's number and a `bg-` fill of a tone the pair is that fill's own, turned over. The fill of a tone does so for its own words, not for elements inside it: a filled block of a product's own sets the two tokens on itself, and a card inside it sets them back. A rule of a product's own for `::selection` sets both the ground and the words.
 - Text is at least 4.5:1 on its background, the borders of fields and the focus ring 3:1, in the light and the dark theme, on a toned table row too - Bootstrap 6's palette written in OKLCH, its ratios checked in sRGB.
 - A component declares a few properties of its own on its root and never on rows or items: hundreds of properties on small elements slow every style recalculation.
 
@@ -102,6 +103,8 @@ REDZ.ui.brand('#f4c542')
 | `--redz-chart-8` | `light-dark(#e34948, #e66767)` |
 | `--redz-focus` | `oklch(0.6 0.24 240)` |
 | `--redz-link` | `light-dark(oklch(0.504 0.202 240), oklch(0.68 0.192 240))` |
+| `--redz-selection` | `color-mix(in oklab, var(--redz-primary-text) 99%, transparent)` |
+| `--redz-selection-text` | `var(--redz-bg)` |
 | `--redz-app-mark-bg` | `#cd3428` |
 | `--redz-app-mark-fg` | `#ffffff` |
 | `--redz-shadow-strength` | `1` |

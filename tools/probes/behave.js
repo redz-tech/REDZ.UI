@@ -10298,6 +10298,73 @@ window.REDZ_BEHAVE = (() => {
 			$('#swap-window').open = false;
 			style.remove();
 		}]},
+		// Selected text is seen: its ground against what lies under it, its words against its ground, in both themes and under a
+		// brand, on every ground and filled part; its ground is never opaque, as Safari pales one that is.
+		selectionSeen: {target: '#tokens-brand-region', steps: [async (out) => {
+			const pen = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true});
+			const over = (...colors) => {
+				pen.clearRect(0, 0, 1, 1);
+				for (const color of colors) {
+					pen.fillStyle = color;
+					pen.fillRect(0, 0, 1, 1);
+				}
+				return [...pen.getImageData(0, 0, 1, 1).data];
+			};
+			const light = (rgb) => [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => sum + share * (rgb[i] / 255 <= 0.04045 ? rgb[i] / 255 / 12.92 : ((rgb[i] / 255 + 0.055) / 1.055) ** 2.4), 0);
+			const ratio = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+			const tones = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+			const grounds = ['bg', 'bg-raised', 'bg-page', 'bg-hover', ...tones.map((tone) => tone + '-subtle')].map((name) => '<p style="background: var(--redz-' + name + ')">' + name + '</p>');
+			const parts = tones.flatMap((tone) => ['<p class="bg-' + tone + ' text-' + tone + '-contrast">fill ' + tone + '</p>', '<a class="btn btn-' + tone + '" href="#x">btn ' + tone + '</a>', '<a class="btn btn-' + tone + '" href="#x"><span data-in>btn in ' + tone + '</span></a>', '<span class="badge badge-' + tone + '">badge ' + tone + '</span>', '<span class="badge badge-subtle-' + tone + '">badge subtle ' + tone + '</span>', '<a class="btn btn-outline-' + tone + '" href="#x" aria-current="true">chosen ' + tone + '</a>']);
+			const more = ['<span class="badge badge-inverse">badge inverse</span>', '<span class="app-mark">M</span>', '<a class="page-link" href="#x" aria-current="page">7</a>', '<a class="btn" href="#x">btn</a>', '<a class="btn" href="#x" aria-current="true">chosen</a>'];
+			const box = document.createElement('div');
+			box.innerHTML = trusted([...grounds, ...parts, ...more].join(''));
+			box.style.background = 'var(--redz-bg)';
+			for (const part of box.children) {
+				part.style.transition = 'none';
+			}
+			document.body.append(box);
+			const low = [];
+			let opaque = 0;
+			try {
+				for (const brand of ['', '#0a7f5a', '#f4c542', '#111111']) {
+					for (const theme of ['light', 'dark']) {
+						box.dataset.theme = theme;
+						if (brand !== '') {
+							box.dataset.brand = brand;
+						}
+						await settled();
+						await settled();
+						const page = getComputedStyle(box).backgroundColor;
+						for (const part of box.children) {
+							const words = $('[data-in]', part) ?? part;
+							const picked = getComputedStyle(words, '::selection');
+							const under = over(page, getComputedStyle(part).backgroundColor);
+							const ground = over(page, getComputedStyle(part).backgroundColor, picked.backgroundColor);
+							const [seen, read] = [ratio(ground, under), ratio(over(picked.color), ground)];
+							opaque += over(picked.backgroundColor)[3] === 255 ? 1 : 0;
+							// A pair turned over reads as the part's own words do, less the 1% that is clear.
+							const own = ratio(over(getComputedStyle(words).color), under);
+							if (seen < 3 || read < Math.min(4.5, own) * 0.97) {
+								low.push([theme, brand, part.textContent, seen.toFixed(2), read.toFixed(2)].join(' '));
+							}
+						}
+					}
+				}
+				box.innerHTML = trusted('<div class="pin"><input type="password" aria-label="PIN"></div>');
+				const pin = getComputedStyle($('input', box), '::selection');
+				if (over(pin.backgroundColor)[3] + over(pin.color)[3] > 0) {
+					out.push('a PIN\'s hidden digits show when selected: ' + pin.backgroundColor + ' / ' + pin.color);
+				}
+			} finally {
+				box.remove();
+			}
+			if (low.length > 0) {
+				out.push('selected text is hard to see (theme, brand, part, ground, words), ' + low.length + ': ' + low.slice(0, 40).join(' | '));
+			}
+			if (opaque > 0) {
+				out.push('an opaque selection, which Safari pales: ' + opaque);
+			}
+		}]},
 		// A swap keeps the scroll's place, its very end too, though the parts built over their fields come a moment later,
 		// of the region itself and of the box it lies in; the field in use, in sight, stays where it stands on the screen.
 		swapPlace: {target: '#swap-servers', steps: [async (out) => {

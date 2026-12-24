@@ -68,6 +68,7 @@
 
 	.time-input-part::selection {
 		background: none;
+		color: var(--redz-text);
 	}
 
 	.time-input-part:focus {
