@@ -162,6 +162,19 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 </dialog>
 ```
 
+## Over the on-screen keyboard
+
+On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog` or `drawer` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
+
+While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
+
+```js
+:root[data-keyboard] #booking-footer { display: none; }
+```
+
+- Where the keyboard leaves less than 240 px, as on a phone on its side, the dialog keeps its height and the browser moves the page to the field.
+- A page with `interactive-widget=resizes-content` in its viewport `meta` - Chrome, Firefox, Safari from 27.3 - has its whole window made smaller by the browser, its dialogs with it. The script then finds nothing covered, and `data-keyboard` is not set.
+
 ## Keyboard and accessibility
 
 - `Tab` stays inside an open dialog; `Esc` closes it; the focus goes back to the button that opened it.
@@ -175,7 +188,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 From [`css/components/dialog.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/dialog.css). It declares `--redz-sheet` on its root, never on rows or items.
 
-It reads the theme's `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-end`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-dialog-shift`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-end`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
 
 ## From Bootstrap 5.3
 

@@ -4,6 +4,26 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## 0.59.0 - 2026-12-24
+
+### Added
+- A modal dialog or drawer fits over the on-screen keyboard of a phone (tourism's order, 2026-12-24): it takes the room
+  left above the keyboard, its footer in reach, a combobox's sheet in it too; the page behind stays where it was, and
+  the field in use is brought into view once. With one dialog over another the one with the focus is fitted. Before, on
+  an iPhone, a drag past the end of the body took the page over 1000 px away and the dialog with it, and the footer lay
+  under the keyboard. Where the keyboard leaves less than 240 px, as on a phone on its side, nothing changes.
+- `data-keyboard` on the root while the on-screen keyboard is open, for a product's own stylesheet.
+
+### Changed
+- The main script's budget is 69 KB gzipped, from 68, for the keyboard.
+
+### Fixed
+- `REDZ.ui.swap()` lost the scroll's place. A box at its very end moved up as the new content came, by 13 px with a
+  `time-input` and by 272 with a `pin`: the parts the library builds over their fields were not built yet, so the box was
+  too short for its place. A region inside a scrolled box sent that box to its top in Safari.
+- `REDZ.ui.swap()` keeps the field in use where it stands on the screen, when it is in sight: content that grew above it
+  pushed it down by as much.
+
 ## 0.58.0 - 2026-12-24
 
 ### Added

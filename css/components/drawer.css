@@ -2,8 +2,8 @@
 	.drawer {
 		container: region / inline-size;
 		inline-size: min(28rem, calc(100% - 1rem));
-		block-size: calc(100dvh - 1rem);
-		max-block-size: calc(100dvh - 1rem);
+		block-size: calc(var(--redz-dialog-room, 100dvh) - 1rem);
+		max-block-size: calc(var(--redz-dialog-room, 100dvh) - 1rem);
 		margin-block: var(--redz-space-8);
 		margin-inline: auto var(--redz-space-8);
 		border: 1px solid var(--redz-border);
@@ -42,6 +42,7 @@
 		position: relative;
 		padding: var(--redz-space-16);
 		overflow: auto;
+		overscroll-behavior: contain;
 	}
 
 	/* A drawer lays out as a dialog: its header and its footer, a dialog-footer, stay, and its body scrolls between them.

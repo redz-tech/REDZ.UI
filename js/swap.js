@@ -26,6 +26,7 @@ import {focus} from './focus.js';
 
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const TOGGLES = 'button[command="--toggle"][aria-controls]';
+const FIELD = 'input, select, textarea';
 const BUILT = '.time-input, .date-input, .date-pick, .pin';
 // The copy of each live part the last swap brought.
 const copies = new WeakMap();
@@ -74,6 +75,34 @@ const inUse = (region, kept) => {
 		|| within(composing);
 };
 
+/** The box the element scrolls in: the nearest that scrolls down, else the page. */
+const scrollerOf = (element) => {
+	let box = element.parentElement;
+	while (box !== null && (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY))) {
+		box = box.parentElement;
+	}
+	return box ?? document.scrollingElement;
+};
+
+/** Whether the part is in sight in the box it scrolls in. */
+const inSight = (part) => {
+	const scroller = scrollerOf(part);
+	const at = part.getBoundingClientRect();
+	const box = scroller === document.scrollingElement ? {top: 0, bottom: innerHeight} : scroller.getBoundingClientRect();
+	return at.bottom > box.top && at.top < box.bottom;
+};
+
+/** The region's outer boxes that are scrolled, the page last. */
+const outerOf = (region) => {
+	const boxes = [];
+	for (let box = region.parentElement; box !== null; box = box.parentElement) {
+		if (box.scrollTop !== 0 || box.scrollLeft !== 0) {
+			boxes.push([box, box.scrollTop, box.scrollLeft]);
+		}
+	}
+	return boxes;
+};
+
 /** What the person set in the region, to carry to the new parts. */
 const note = (region) => {
 	const all = (selector) => [region, ...region.querySelectorAll(selector)].filter((element) => element.matches(selector));
@@ -103,6 +132,8 @@ const note = (region) => {
 		tabs: all('[role="tablist"][id]').map((list) => [list.id, list.querySelector('[role="tab"][aria-selected="true"]')?.id]),
 		opens: [...all('details[id]').map((details) => [details.id, details.open]), ...[...region.querySelectorAll(TOGGLES)].map((button) => document.getElementById(button.getAttribute('aria-controls').trim().split(/\s+/)[0])).filter((target) => target !== null && target.id !== '' && region.contains(target)).map((target) => [target.id, !target.hidden])],
 		scrolls: all('[id], .table-scroll').filter((box) => box.scrollTop !== 0 || box.scrollLeft !== 0).map((box) => [box === region ? '' : box.id || [...region.querySelectorAll('.table-scroll')].indexOf(box), box.scrollTop, box.scrollLeft]),
+		outer: outerOf(region),
+		field: held !== null && held.matches(FIELD) && inSight(held) ? [held, held.getBoundingClientRect().top] : null,
 		anchor: anchor === undefined ? null : [anchor.id, anchor.getBoundingClientRect().top],
 		focus: held === null ? null : {id: held.id, commandfor: held.getAttribute('commandfor'), controls: held.getAttribute('aria-controls'), command: held.getAttribute('command') ?? '', name: held.getAttribute('name'), value: held.getAttribute('value') ?? '', part: held.parentElement.closest('[id]'), caret},
 	};
@@ -160,9 +191,10 @@ const carry = (region, notes, kept) => {
 			target.dispatchEvent(signal);
 		}
 	}
-	for (const [key, top, left] of notes.scrolls) {
-		const box = typeof key === 'number' ? region.querySelectorAll('.table-scroll')[key] : byId(key);
-		box?.scrollTo(left, top);
+	const boxes = notes.scrolls.map(([key, top, left]) => [typeof key === 'number' ? region.querySelectorAll('.table-scroll')[key] : byId(key), top, left]);
+	notes.boxes = [...boxes, ...notes.outer].filter(([box]) => box);
+	for (const [box, top, left] of notes.boxes) {
+		box.scrollTo({left, top, behavior: 'instant'});
 	}
 	const anchor = notes.anchor === null ? null : byId(notes.anchor[0]);
 	if (anchor !== null) {
@@ -192,6 +224,37 @@ const carry = (region, notes, kept) => {
 			target.setSelectionRange(...was.caret);
 		}
 	} catch {}
+};
+
+/** Puts the field in use back to its place on the screen, when it is the one of before. */
+const steady = (notes) => {
+	const at = document.activeElement;
+	if (notes.field === null || !at?.matches(FIELD)) {
+		return;
+	}
+	const [was, top] = notes.field;
+	if (at === was || (was.id !== '' && at.id === was.id) || (was.id === '' && was.name !== '' && at.name === was.name)) {
+		const box = scrollerOf(at);
+		box.scrollTo({top: box.scrollTop + at.getBoundingClientRect().top - top, behavior: 'instant'});
+	}
+};
+
+/** Settles the scroll again once the parts the swap brought are built over their fields: until then a box may be too
+	short for its place. A box scrolled since is left alone. */
+const settle = (notes) => {
+	const now = notes.boxes.map(([box]) => box.scrollTop);
+	const at = notes.field === null ? null : scrollerOf(document.activeElement ?? document.body);
+	const was = at?.scrollTop;
+	queueMicrotask(() => {
+		notes.boxes.forEach(([box, top], i) => {
+			if (box !== at && now[i] < top - 1 && Math.abs(box.scrollTop - now[i]) < 1) {
+				box.scrollTo({top, behavior: 'instant'});
+			}
+		});
+		if (at !== null && Math.abs(at.scrollTop - was) < 1) {
+			steady(notes);
+		}
+	});
 };
 
 /** Puts the new nodes into the region, the live parts that stay moved into their places; answers false while it must wait. */
@@ -230,6 +293,8 @@ const put = (region, box) => {
 	const stay = new Set(places.map(([, live]) => live));
 	old.filter((node) => !stay.has(node)).forEach((node) => node.remove());
 	carry(region, notes, kept);
+	steady(notes);
+	settle(notes);
 	region.dispatchEvent(new CustomEvent('redz:swap', {bubbles: true}));
 	return true;
 };

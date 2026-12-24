@@ -267,6 +267,7 @@
 				<section class="vstack gap-16" aria-labelledby="drawer-footer">
 					<h2 id="drawer-footer">With a footer</h2>
 					<p>A drawer lays out as a dialog does: a <code>dialog-footer</code> as its last child stays at the bottom, the header at the top, and only the <code>drawer-body</code> scrolls between them. A form that is the drawer's child lays out the same way, so its Save is its own submit button.</p>
+					<p>Over a phone's on-screen keyboard a drawer takes the room left above it, its footer in reach - see <a href="dialog.html#dialog-keyboard">the keyboard over a dialog</a>.</p>
 					<div class="docs-sample"><div class="docs-example" id="drawer-form">
 						<button class="btn" type="button" commandfor="drawer-form-panel" command="show-modal"><i class="bi bi-plus-lg" aria-hidden="true"></i>New booking</button>
 						<dialog id="drawer-form-panel" class="drawer drawer-lg" closedby="any" aria-labelledby="drawer-form-panel-title">
@@ -355,7 +356,7 @@
 						<section class="vstack gap-12" aria-labelledby="drawer-tokens">
 							<h2 id="drawer-tokens">Tokens</h2>
 							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css"><code>css/components/drawer.css</code></a>, which declares no custom property of its own.</p>
-							<p>It reads the theme's <code>--redz-space-8</code>, <code>--redz-border</code>, <code>--redz-radius-12</code>, <code>--redz-bg-raised</code>, <code>--redz-shadow-3</code>, <code>--redz-space-12</code>, <code>--redz-space-16</code>, <code>--redz-drawer-header-bg</code>, <code>--redz-fs-16</code>, <code>--redz-ease</code>.</p>
+							<p>It reads the theme's <code>--redz-dialog-room</code>, <code>--redz-space-8</code>, <code>--redz-border</code>, <code>--redz-radius-12</code>, <code>--redz-bg-raised</code>, <code>--redz-shadow-3</code>, <code>--redz-space-12</code>, <code>--redz-space-16</code>, <code>--redz-drawer-header-bg</code>, <code>--redz-fs-16</code>, <code>--redz-ease</code>.</p>
 						</section>
 
 						<section class="vstack gap-12" aria-labelledby="drawer-from-bootstrap">

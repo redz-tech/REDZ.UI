@@ -63,6 +63,8 @@ The new content is the server's; what the person set in the old content is set a
 | The selected tab (`aria-selected`) | The tab list's id and the tab's |
 | An open `details`, a `--toggle` region, a tree group | Its id |
 | The scroll of the region and of its scroll boxes | The box's id, else its place among the region's `.table-scroll` |
+| The scroll of the boxes the region lies in | The box itself, the very end of it included |
+| The place on the screen of the field in use, when it is in sight | The same field, by the node, its id or its name: what grew above it scrolls away instead of pushing it |
 | The window's scroll, when the region starts above the window | The first element with an id in view, held where it was |
 | The focus and a field's caret | The id; else the button with the same `commandfor`, or the same `aria-controls` and `command`; else a field with the same name and value; else the first control of the nearest part with an id; else the region itself |
 

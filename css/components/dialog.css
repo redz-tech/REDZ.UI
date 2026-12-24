@@ -12,11 +12,16 @@
 	.dialog {
 		container: region / inline-size;
 		inline-size: min(32rem, calc(100vw - 2rem));
-		max-block-size: calc(100dvh - 2rem);
+		max-block-size: calc(var(--redz-dialog-room, 100dvh) - 2rem);
 		border: 1px solid var(--redz-border);
 		border-radius: var(--redz-radius-16);
 		background: var(--redz-bg-raised);
 		box-shadow: var(--redz-shadow-3);
+	}
+
+	/* Over the on-screen keyboard, in the room js/keyboard.js names. */
+	:where(dialog:modal):is(.dialog, .drawer) {
+		inset-block: var(--redz-dialog-shift, 0px) calc(100% - var(--redz-dialog-room, 100%) - var(--redz-dialog-shift, 0px));
 	}
 
 	.dialog-sm {
@@ -26,7 +31,7 @@
 	.dialog-fullscreen {
 		inline-size: 100%;
 		max-inline-size: none;
-		block-size: 100%;
+		block-size: var(--redz-dialog-room, 100%);
 		max-block-size: none;
 		margin: 0;
 		border: 0;
@@ -64,7 +69,7 @@
 	@media (width < 36rem) {
 		.dialog:not(.dialog-sm, .dialog-fullscreen) {
 			--redz-sheet: 1;
-			inset: 2.25rem 0 0;
+			inset: calc(2.25rem + var(--redz-dialog-shift, 0px)) 0 calc(100% - var(--redz-dialog-room, 100%) - var(--redz-dialog-shift, 0px));
 			inline-size: 100%;
 			max-inline-size: none;
 			block-size: auto;
@@ -125,6 +130,7 @@
 		position: relative;
 		padding: var(--redz-space-12) var(--redz-space-24) var(--redz-space-24);
 		overflow: auto;
+		overscroll-behavior: contain;
 		color: var(--redz-text-muted);
 	}
 

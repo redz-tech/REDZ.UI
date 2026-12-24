@@ -307,4 +307,4 @@ The library has no words of its own; it reads these from the page's island `#red
 
 From [`css/components/combobox.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/combobox.css). It declares `--redz-sheet` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-8`, `--redz-focus`, `--redz-text-muted`, `--redz-border`, `--redz-control-height-sm`, `--redz-space-4`, `--redz-bg-hover`, `--redz-space-12`, `--redz-primary-subtle`, `--redz-primary-text`, `--redz-radius-16`, `--redz-shadow-strength`, `--redz-border-strong`, `--redz-space-16`, `--redz-fs-18`, `--redz-radius-12`.
+It reads the theme's `--redz-space-8`, `--redz-focus`, `--redz-text-muted`, `--redz-border`, `--redz-control-height-sm`, `--redz-space-4`, `--redz-bg-hover`, `--redz-space-12`, `--redz-primary-subtle`, `--redz-primary-text`, `--redz-dialog-shift`, `--redz-dialog-room`, `--redz-radius-16`, `--redz-shadow-strength`, `--redz-border-strong`, `--redz-space-16`, `--redz-fs-18`, `--redz-radius-12`.

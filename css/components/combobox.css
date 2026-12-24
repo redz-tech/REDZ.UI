@@ -141,7 +141,7 @@
 
 		.combobox-menu:popover-open {
 			position: fixed;
-			inset: 2.25rem 0 0;
+			inset: calc(2.25rem + var(--redz-dialog-shift, 0px)) 0 calc(100% - var(--redz-dialog-room, 100%) - var(--redz-dialog-shift, 0px));
 			display: grid;
 			grid-template: "grab grab grab" auto "title action close" auto "search search search" auto "list list list" minmax(0, 1fr) / minmax(0, 1fr) auto auto;
 			align-items: center;

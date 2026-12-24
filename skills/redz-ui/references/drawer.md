@@ -83,6 +83,8 @@ A [flush list](list-group.md#list-group-work) right in the body meets the drawer
 
 A drawer lays out as a dialog does: a `dialog-footer` as its last child stays at the bottom, the header at the top, and only the `drawer-body` scrolls between them. A form that is the drawer's child lays out the same way, so its Save is its own submit button.
 
+Over a phone's on-screen keyboard a drawer takes the room left above it, its footer in reach - see [the keyboard over a dialog](dialog.md#dialog-keyboard).
+
 ```html
 <button class="btn" type="button" commandfor="drawer-form-panel" command="show-modal"><i class="bi bi-plus-lg" aria-hidden="true"></i>New booking</button>
 <dialog id="drawer-form-panel" class="drawer drawer-lg" closedby="any" aria-labelledby="drawer-form-panel-title">
@@ -132,7 +134,7 @@ A drawer lays out as a dialog does: a `dialog-footer` as its last child stays at
 
 From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css), which declares no custom property of its own.
 
-It reads the theme's `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
 
 ## From Bootstrap 5.3
 

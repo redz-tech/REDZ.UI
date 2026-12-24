@@ -9667,6 +9667,108 @@ window.REDZ_BEHAVE = (() => {
 				out.push('what a row holds stands over the sticky head: ' + say([...over]));
 			}
 		}]},
+		// Over the on-screen keyboard, here a visual viewport made small by hand: the modal dialog with the focus takes the
+		// room left, the field in use in sight once; the page behind and a drag on what does not scroll stay still; a zoomed
+		// page is no keyboard, and on a room under 240 px nothing is fitted.
+		keyboardRoom: {target: '#dialog-edit-note', steps: [async (out) => {
+			const root = document.documentElement;
+			const view = visualViewport;
+			const set = async (height, scale = 1) => {
+				for (const [name, value] of Object.entries({height, scale, offsetTop: 0})) {
+					Object.defineProperty(view, name, {configurable: true, value});
+				}
+				view.dispatchEvent(new Event('resize'));
+				await settled();
+			};
+			const make = (id, kind, fields) => {
+				const box = Object.assign(document.createElement('dialog'), {id, className: kind});
+				const part = kind.startsWith('drawer') ? 'drawer' : 'dialog';
+				box.setAttribute('aria-label', id);
+				box.innerHTML = trusted('<div class="' + part + '-header"><h2 class="' + part + '-title">Form</h2></div><div class="' + part + '-body" id="' + id + '-body">' + Array.from({length: fields}, (_, i) => '<p><input class="form-control" id="' + id + '-' + i + '" aria-label="Field"></p>').join('') + '</div><div class="dialog-footer"><button class="btn" type="button">Save</button></div>');
+				document.body.append(box);
+				return box;
+			};
+			const full = root.clientHeight;
+			const room = Math.max(300, full - 300);
+			const boxes = [];
+			const read = (box) => {
+				const at = box.getBoundingClientRect();
+				return at.top >= 0 && at.bottom <= room + 0.6 ? 'fits' : at.bottom <= full + 0.6 ? 'full' : 'out';
+			};
+			const inBody = (box, field) => {
+				const at = field.getBoundingClientRect();
+				const body = $('#' + box.id + '-body').getBoundingClientRect();
+				return at.top >= body.top && at.bottom <= body.bottom;
+			};
+			// A window without the focus sends no focusin.
+			const take = async (field) => {
+				field.focus({preventScroll: true});
+				if (!document.hasFocus()) {
+					field.dispatchEvent(new FocusEvent('focusin', {bubbles: true}));
+				}
+				await settled();
+			};
+			const drag = (target) => {
+				const event = new Event('touchmove', {bubbles: true, cancelable: true});
+				Object.defineProperty(event, 'touches', {value: [{}]});
+				target.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			try {
+				for (const kind of ['drawer', 'dialog', 'dialog dialog-fullscreen']) {
+					const box = make('probe-room-' + boxes.length, kind, 30);
+					boxes.push(box);
+					box.showModal();
+					await wait(300);
+					const body = $('#' + box.id + '-body');
+					const field = $('#' + box.id + '-14');
+					await take(field);
+					const start = scrollY;
+					const before = [read(box), root.hasAttribute('data-keyboard')];
+					await set(room);
+					const fitted = [read(box), root.hasAttribute('data-keyboard'), inBody(box, field)];
+					body.scrollTop = 0;
+					const copy = body.cloneNode(true);
+					$('#' + field.id, copy).setAttribute('data-new', '');
+					await REDZ.ui.swap(body, copy);
+					await set(room - 1);
+					const redrawn = [document.activeElement?.id === field.id, body.scrollTop];
+					scrollTo({top: start + 40, behavior: 'instant'});
+					await wait(100);
+					const page = Math.round(scrollY - start);
+					const drags = [drag($('.dialog-footer', box)), drag(body)];
+					const over = make('probe-over-' + boxes.length, 'dialog', 1);
+					boxes.push(over);
+					over.showModal();
+					await wait(300);
+					await take($('input', over));
+					const two = [read(box), read(over)];
+					over.close();
+					await take($('#' + field.id));
+					two.push(read(box));
+					await set(200);
+					const low = [root.hasAttribute('data-keyboard'), box.style.getPropertyValue('--redz-dialog-room')];
+					await set(full / 2, 2);
+					const zoomed = [root.hasAttribute('data-keyboard'), read(box)];
+					await set(full);
+					const after = [read(box), root.hasAttribute('data-keyboard'), box.style.cssText, drag($('.dialog-footer', box))];
+					box.close();
+					const got = {before, fitted, redrawn, page, drags, two, low, zoomed, after};
+					const want = {before: ['full', false], fitted: ['fits', true, true], redrawn: [true, 0], page: 0, drags: [true, false], two: ['full', 'fits', 'fits'], low: [true, ''], zoomed: [false, 'full'], after: ['full', false, '', false]};
+					for (const name of Object.keys(want)) {
+						if (say(got[name]) !== say(want[name])) {
+							out.push('a ' + kind + ' over the on-screen keyboard, ' + name + ': ' + say(got[name]) + ', not ' + say(want[name]));
+						}
+					}
+				}
+			} finally {
+				for (const name of ['height', 'scale', 'offsetTop']) {
+					delete view[name];
+				}
+				view.dispatchEvent(new Event('resize'));
+				boxes.forEach((box) => box.remove());
+			}
+		}]},
 		// A checked switch's thumb keeps its circle: its offset and size fit the track.
 		switchRound: {target: '.switch', steps: [async (out) => {
 			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<input class="switch" type="checkbox" role="switch" aria-label="Off"><input class="switch" type="checkbox" role="switch" aria-label="On" checked>')});
@@ -10195,6 +10297,50 @@ window.REDZ_BEHAVE = (() => {
 			$$('#swap-table .check:checked').forEach((check) => check.click());
 			$('#swap-window').open = false;
 			style.remove();
+		}]},
+		// A swap keeps the scroll's place, its very end too, though the parts built over their fields come a moment later,
+		// of the region itself and of the box it lies in; the field in use, in sight, stays where it stands on the screen.
+		swapPlace: {target: '#swap-servers', steps: [async (out) => {
+			const built = {
+				plain: '',
+				time: '<div class="time-input"><input class="form-control" type="time" id="probe-place-x" aria-label="Time" value="10:00"></div>',
+				pin: '<div class="pin"><input class="form-control" type="password" id="probe-place-x" inputmode="numeric" maxlength="4" aria-label="PIN" autocomplete="off"></div>',
+			};
+			const markup = (kind, turn, tall) => '<div id="probe-place-tall" style="block-size: ' + tall + 'px">Turn ' + turn + '</div>' + Array.from({length: 20}, (_, i) => '<p id="probe-place-p' + i + '" data-turn="' + (i % 2 ? turn : 0) + '"><input class="form-control" id="probe-place-' + i + '" aria-label="Field"></p>').join('') + '<div id="probe-place-last" data-turn="' + turn + '">' + built[kind] + '</div>';
+			const fragment = (...of) => document.createRange().createContextualFragment(trusted(markup(...of)));
+			for (const kind of Object.keys(built)) {
+				for (const within of [false, true]) {
+					for (const field of [false, true]) {
+						const box = Object.assign(document.createElement('div'), {id: 'probe-place'});
+						box.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 99; inline-size: 300px; block-size: 300px; overflow: auto';
+						const region = within ? Object.assign(document.createElement('div'), {id: 'probe-place-in'}) : box;
+						if (within) {
+							box.append(region);
+						}
+						region.append(fragment(kind, 1, 20));
+						document.body.append(box);
+						await wait(60);
+						if (field) {
+							box.scrollTop = 300;
+							$$('input', box).find((one) => one.getBoundingClientRect().top > 100).focus({preventScroll: true});
+						} else {
+							document.activeElement.blur();
+							box.scrollTop = 1e6;
+						}
+						await settled();
+						const top = box.scrollTop;
+						const id = document.activeElement.id;
+						const at = document.activeElement.getBoundingClientRect().top;
+						await REDZ.ui.swap(region, fragment(kind, 2, field ? 100 : 20));
+						await wait(60);
+						const moved = field ? Math.round(document.activeElement.getBoundingClientRect().top - at) : Math.round(box.scrollTop - top);
+						if (Math.abs(moved) > 1 || (field && document.activeElement.id !== id)) {
+							out.push('a swap of ' + (within ? 'a region in a scrolled box' : 'a scrolled region') + ' (' + kind + ') moves ' + (field ? 'the field in use' : 'the scroll\'s end') + ' by ' + moved + ' px');
+						}
+						box.remove();
+					}
+				}
+			}
 		}]},
 		// A swap into an open dialog itself, or into its part holding its own Close, does not wait for it to close: the
 		// dialog stays; a popover open in it still holds the swap until it closes.

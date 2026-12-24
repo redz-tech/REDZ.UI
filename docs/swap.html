@@ -226,6 +226,8 @@ await REDZ.ui.swap(document.getElementById('swap-servers'), template.content);</
 							<tr><td>The selected tab (<code>aria-selected</code>)</td><td>The tab list's id and the tab's</td></tr>
 							<tr><td>An open <code>details</code>, a <code>--toggle</code> region, a tree group</td><td>Its id</td></tr>
 							<tr><td>The scroll of the region and of its scroll boxes</td><td>The box's id, else its place among the region's <code>.table-scroll</code></td></tr>
+							<tr><td>The scroll of the boxes the region lies in</td><td>The box itself, the very end of it included</td></tr>
+							<tr><td>The place on the screen of the field in use, when it is in sight</td><td>The same field, by the node, its id or its name: what grew above it scrolls away instead of pushing it</td></tr>
 							<tr><td>The window's scroll, when the region starts above the window</td><td>The first element with an id in view, held where it was</td></tr>
 							<tr><td>The focus and a field's caret</td><td>The id; else the button with the same <code>commandfor</code>, or the same <code>aria-controls</code> and <code>command</code>; else a field with the same name and value; else the first control of the nearest part with an id; else the region itself</td></tr>
 						</tbody>

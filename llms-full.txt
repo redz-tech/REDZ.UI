@@ -6,11 +6,11 @@ REDZ.UI is a stylesheet, its icons and one small script on the browser platform.
 
 ## Get it
 
-Every release is an immutable release on GitHub: once it is out, neither its tag nor its files can change. `redz-ui-0.58.0.zip` is the folder a project serves, as it is: `css/` and `js/` with minified files and the declaration files an editor reads, the license files and the passport, `redz-ui.json` - the version, the floor, the files to link, every class, token, command and text key, and the sha256 of every file. The icons are a release of their own, `redz-ui-icons-1.13.2.zip`, which changes only with Bootstrap Icons: the passport's `icons` names the version a release needs, and a project keeps it in a folder of its own, so a new release of the library leaves the icons and their cache alone. `checks.zip` beside the library is the sheet of the probes the release passed in every engine.
+Every release is an immutable release on GitHub: once it is out, neither its tag nor its files can change. `redz-ui-0.59.0.zip` is the folder a project serves, as it is: `css/` and `js/` with minified files and the declaration files an editor reads, the license files and the passport, `redz-ui.json` - the version, the floor, the files to link, every class, token, command and text key, and the sha256 of every file. The icons are a release of their own, `redz-ui-icons-1.13.2.zip`, which changes only with Bootstrap Icons: the passport's `icons` names the version a release needs, and a project keeps it in a folder of its own, so a new release of the library leaves the icons and their cache alone. `checks.zip` beside the library is the sheet of the probes the release passed in every engine.
 
 ```js
-gh release download v0.58.0 --repo redz-tech/REDZ.UI --pattern 'redz-ui-*.zip'
-gh release verify-asset v0.58.0 redz-ui-0.58.0.zip --repo redz-tech/REDZ.UI
+gh release download v0.59.0 --repo redz-tech/REDZ.UI --pattern 'redz-ui-*.zip'
+gh release verify-asset v0.59.0 redz-ui-0.59.0.zip --repo redz-tech/REDZ.UI
 gh release download icons-1.13.2 --repo redz-tech/REDZ.UI --pattern 'redz-ui-icons-*.zip'
 gh release verify-asset icons-1.13.2 redz-ui-icons-1.13.2.zip --repo redz-tech/REDZ.UI
 ```
@@ -18,7 +18,7 @@ gh release verify-asset icons-1.13.2 redz-ui-icons-1.13.2.zip --repo redz-tech/R
 Or from jsDelivr, which serves a release by its tag:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/redz-tech/REDZ.UI@v0.58.0/dist/css/redz-ui.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/redz-tech/REDZ.UI@v0.59.0/dist/css/redz-ui.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/redz-tech/REDZ.UI@icons-1.13.2/css/icons.min.css">
 ```
 
@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 42 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 68 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 69 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -4381,7 +4381,7 @@ The library has no words of its own; it reads these from the page's island `#red
 
 From [`css/components/combobox.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/combobox.css). It declares `--redz-sheet` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-8`, `--redz-focus`, `--redz-text-muted`, `--redz-border`, `--redz-control-height-sm`, `--redz-space-4`, `--redz-bg-hover`, `--redz-space-12`, `--redz-primary-subtle`, `--redz-primary-text`, `--redz-radius-16`, `--redz-shadow-strength`, `--redz-border-strong`, `--redz-space-16`, `--redz-fs-18`, `--redz-radius-12`.
+It reads the theme's `--redz-space-8`, `--redz-focus`, `--redz-text-muted`, `--redz-border`, `--redz-control-height-sm`, `--redz-space-4`, `--redz-bg-hover`, `--redz-space-12`, `--redz-primary-subtle`, `--redz-primary-text`, `--redz-dialog-shift`, `--redz-dialog-room`, `--redz-radius-16`, `--redz-shadow-strength`, `--redz-border-strong`, `--redz-space-16`, `--redz-fs-18`, `--redz-radius-12`.
 
 # Inline edit
 
@@ -7971,6 +7971,8 @@ The new content is the server's; what the person set in the old content is set a
 | The selected tab (`aria-selected`) | The tab list's id and the tab's |
 | An open `details`, a `--toggle` region, a tree group | Its id |
 | The scroll of the region and of its scroll boxes | The box's id, else its place among the region's `.table-scroll` |
+| The scroll of the boxes the region lies in | The box itself, the very end of it included |
+| The place on the screen of the field in use, when it is in sight | The same field, by the node, its id or its name: what grew above it scrolls away instead of pushing it |
 | The window's scroll, when the region starts above the window | The first element with an id in view, held where it was |
 | The focus and a field's caret | The id; else the button with the same `commandfor`, or the same `aria-controls` and `command`; else a field with the same name and value; else the first control of the nearest part with an id; else the region itself |
 
@@ -8989,6 +8991,19 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 </dialog>
 ```
 
+## Over the on-screen keyboard
+
+On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog` or `drawer` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
+
+While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
+
+```js
+:root[data-keyboard] #booking-footer { display: none; }
+```
+
+- Where the keyboard leaves less than 240 px, as on a phone on its side, the dialog keeps its height and the browser moves the page to the field.
+- A page with `interactive-widget=resizes-content` in its viewport `meta` - Chrome, Firefox, Safari from 27.3 - has its whole window made smaller by the browser, its dialogs with it. The script then finds nothing covered, and `data-keyboard` is not set.
+
 ## Keyboard and accessibility
 
 - `Tab` stays inside an open dialog; `Esc` closes it; the focus goes back to the button that opened it.
@@ -9002,7 +9017,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 From [`css/components/dialog.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/dialog.css). It declares `--redz-sheet` on its root, never on rows or items.
 
-It reads the theme's `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-end`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-dialog-shift`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-end`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
 
 ## From Bootstrap 5.3
 
@@ -9113,6 +9128,8 @@ A [flush list](list-group.md#list-group-work) right in the body meets the drawer
 
 A drawer lays out as a dialog does: a `dialog-footer` as its last child stays at the bottom, the header at the top, and only the `drawer-body` scrolls between them. A form that is the drawer's child lays out the same way, so its Save is its own submit button.
 
+Over a phone's on-screen keyboard a drawer takes the room left above it, its footer in reach - see [the keyboard over a dialog](dialog.md#dialog-keyboard).
+
 ```html
 <button class="btn" type="button" commandfor="drawer-form-panel" command="show-modal"><i class="bi bi-plus-lg" aria-hidden="true"></i>New booking</button>
 <dialog id="drawer-form-panel" class="drawer drawer-lg" closedby="any" aria-labelledby="drawer-form-panel-title">
@@ -9162,7 +9179,7 @@ A drawer lays out as a dialog does: a `dialog-footer` as its last child stays at
 
 From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css), which declares no custom property of its own.
 
-It reads the theme's `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
 
 ## From Bootstrap 5.3
 

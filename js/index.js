@@ -6,6 +6,7 @@ import './sheet.js';
 import './tabs.js';
 import './toggle.js';
 import './dialog.js';
+import './keyboard.js';
 import './combobox.js';
 import {settle} from './chip-input.js';
 import './validity.js';
