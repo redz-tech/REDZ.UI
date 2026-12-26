@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.61.0 - 2026-12-26
 
 ### Added
 - The translation mode, a package of the release from `translation/` - `css/redz-ui-translation.min.css` and the module
@@ -31,6 +31,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 ### Fixed
 - The first toast shown in a dialog that closes at once, as an editor does once it is saved, was lost with the dialog: it
   waited 100 ms for its live region there. It goes on over the page now. A toast closed before it lands does not come.
+- An open drawer that is a popover, and a phone's sidebar, covered the page's toasts, as they stand in the browser's top
+  layer: the page's `toast-container` goes over them while one is open - it is a popover then, and matches
+  `:popover-open` - and is a plain element again once none is. A modal dialog stays above it.
 
 ## 0.60.1 - 2026-12-26
 

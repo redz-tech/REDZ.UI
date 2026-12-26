@@ -12238,6 +12238,58 @@ window.REDZ_BEHAVE = (() => {
 			host.remove();
 			await wait(100);
 		}]},
+		toastDrawer: {target: '#dialog-edit-note', steps: [async (out) => {
+			// A drawer that is a popover stands in the top layer and covered the page's toasts, the translation mode's
+			// panel all day. The stack goes over it, stands where it stood, keeps the focus, and is no popover without it.
+			const drawers = ['first', 'second'].map((name) => {
+				const drawer = document.createElement('aside');
+				drawer.className = 'drawer';
+				drawer.popover = 'manual';
+				drawer.setAttribute('aria-label', name);
+				document.body.append(drawer);
+				return drawer;
+			});
+			const stack = $$('.toast-container').find((one) => one.closest('dialog') === null);
+			const mine = () => $$('.toast').find((one) => one.textContent.includes('Over the drawer'));
+			const over = () => {
+				const box = mine().getBoundingClientRect();
+				return mine().contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+			};
+			const seen = () => {
+				const box = mine().getBoundingClientRect();
+				return [over(), Math.round(box.left), Math.round(box.bottom), Math.round(box.width)];
+			};
+			const end = REDZ.ui.toast({title: 'Over the drawer', persistent: true});
+			await wait(50);
+			const bare = seen();
+			const steps = {};
+			drawers[0].showPopover();
+			await wait(400);
+			steps['a drawer opened over it'] = seen();
+			mine().querySelector('.btn-close').focus();
+			drawers[1].showPopover();
+			await wait(400);
+			steps['a second drawer'] = seen();
+			const held = mine().contains(document.activeElement);
+			const dialog = $('#dialog-edit-note');
+			dialog.showModal();
+			await wait(400);
+			const above = over();
+			dialog.close();
+			await wait(400);
+			steps['a dialog opened and closed'] = seen();
+			drawers[0].hidePopover();
+			drawers[1].remove();
+			await wait(400);
+			steps['one drawer closed, one taken out'] = seen();
+			const left = stack.hasAttribute('popover');
+			end();
+			drawers.forEach((drawer) => drawer.remove());
+			const wrong = Object.entries(steps).filter(([, one]) => say(one) !== say([true, ...bare.slice(1)]));
+			if (wrong.length > 0 || !bare[0] || !held || above || left) {
+				out.push('a toast [seen, left, bottom, width] ' + say(bare) + ' alone stands ' + say(wrong) + '; ' + (held ? '' : 'it loses the focus as a drawer opens; ') + (above ? 'it lies over a modal; ' : '') + (left ? 'the stack is a popover with no drawer open' : ''));
+			}
+		}]},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {
 			// Toasts shown while a modal is open stand in its own stack; as it closes they go on in the page's, out of the
 			// live regions that said them once: closed, the dialog hid them, and showed a danger toast again as it opened.

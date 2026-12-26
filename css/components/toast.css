@@ -1,16 +1,23 @@
 @layer components {
 	/* The page's stack stands above the save bar while it shows (js/track.js puts its height on the root); a modal
 	   dialog's stands at the screen's corner too, and where it would meet the dialog js/toast.js docks it inside at its
-	   end, above its footer, whose height it puts on the dialog. */
+	   end, above its footer, whose height it puts on the dialog. While a drawer that is a popover is open, js/toast.js makes
+	   the page's a popover too, over it: nothing of the browser's popover shows. */
 	.toast-container {
 		--redz-toast-end: max(var(--redz-space-16), calc(var(--redz-save-bar-height, -100vh) + var(--redz-space-12) + var(--redz-space-8)));
 		position: fixed;
-		inset-block-end: var(--redz-toast-end);
-		inset-inline-end: var(--redz-space-16);
+		inset-block: auto var(--redz-toast-end);
+		inset-inline: auto var(--redz-space-16);
 		z-index: 20;
 		display: grid;
 		gap: var(--redz-space-8);
 		inline-size: min(24rem, calc(100vw - 2rem));
+		margin: 0;
+		padding: 0;
+		border: 0;
+		overflow: visible;
+		background: none;
+		color: inherit;
 		pointer-events: none;
 	}
 

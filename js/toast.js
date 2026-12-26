@@ -3,7 +3,7 @@
 // while a modal dialog is open, in the topmost one's own stack, since everything outside a modal is inert: at the
 // screen's corner as the page's, while it meets no part of the dialog and the dialog does not hold it, else docked
 // inside it above its footer; as the dialog closes, its toasts go on in the stack below it, out of the live regions,
-// which said them once.
+// which said them once. A drawer that is a popover, and a phone's sidebar, hide none: the page's stack goes over them.
 // Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger and a toast with an
 // action stay until closed. A stack shows three: the newest, errors before the rest and the one holding the focus
 // always; the others fold behind a bar at its top, outside the live regions - a button that opens the whole stack,
@@ -15,6 +15,7 @@ import {focus} from './focus.js';
 
 const LIFE = 8000;
 const SHOWN = 3;
+const DRAWER = ':is(.drawer, .app-sidebar)';
 const FOOT = '--redz-dialog-footer-height';
 const ICONS = {primary: 'bi-bell-fill', success: 'bi-check-circle-fill', danger: 'bi-x-octagon-fill', warning: 'bi-exclamation-triangle-fill', info: 'bi-info-circle-fill'};
 const returns = new WeakMap();
@@ -174,7 +175,39 @@ const regionIn = (scope, role) => {
 };
 
 regionIn(document.body, 'status');
+
+const covered = () => document.querySelector(DRAWER + ':popover-open') !== null;
+// An open drawer the page takes out tells nobody.
+const gone = new MutationObserver(() => covered() || raise());
+
+/** Puts the page's stack over the drawers that are popovers, in the top layer too, while one is open: before a toast
+ *  comes, so its live region stands still as it lands. A modal's own stack serves meanwhile. */
+const raise = () => {
+	if (scopeOf() !== document.body) {
+		return;
+	}
+	const stack = regionIn(document.body, 'status').region.parentElement;
+	if (stack.matches(':popover-open')) {
+		stack.hidePopover();
+	}
+	gone.disconnect();
+	if (covered()) {
+		stack.popover = 'manual';
+		stack.showPopover();
+		gone.observe(document.body, {childList: true, subtree: true});
+	} else {
+		stack.removeAttribute('popover');
+	}
+};
+document.addEventListener('toggle', (event) => {
+	if (event.target instanceof Element && event.target.matches(DRAWER + '[popover]')) {
+		raise();
+	}
+}, true);
 document.addEventListener('close', (event) => {
+	if (event.target instanceof HTMLDialogElement) {
+		raise();
+	}
 	const kept = event.target instanceof HTMLDialogElement ? event.target.querySelectorAll('.toast-container .toast') : [];
 	if (kept.length > 0) {
 		const stack = regionIn(scopeOf(), 'status').region.parentElement;

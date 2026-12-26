@@ -47,6 +47,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 ## Keyboard and accessibility
 
 - A toast never takes the focus; its close button and its action are in the tab order at the end of the page.
+- An open drawer that is a popover, or a phone's sidebar, covers no toast: the stack goes over it, a popover itself meanwhile.
 - While a modal dialog is open, toasts belong to the topmost one, since everything outside it is inert: they stand at the screen's corner as the page's do, beside the dialog, and where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone - inside it at its end above its footer, so they never cover its body or its buttons; as it closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
 - The close button's name comes from the page's texts: `close` in the island `#redz-ui-text`.
 - Nothing a person must act on lives only in a toast that leaves by itself.
