@@ -5097,6 +5097,110 @@ The library has no words of its own; the editor reads these from the page's isla
 | `message.missing`, `message.no_forms`, `message.foreign`, `message.tag_lost` | Values and tags, {names} | Missing: {names}… |
 | `message.braces`, `message.quote_trap`, `message.unread` | Braces, an apostrophe, a text not read | Braces are not typed here… |
 
+# Translation mode
+
+A person who may edit the product's words clicks a text on any screen and gets the editor of its string: the text a click would open lights under the mouse, a panel lists every string of the screen, and a saved text stands in its place at once.
+
+## A package of the release
+
+The page links it only while the mode is on, after the library's script, and gives a list of what the server read, the last thing of its body. Without the list the package does nothing; with the mode off nothing of it is on the page.
+
+```html
+<link rel="stylesheet" href="redz-ui/css/redz-ui-translation.min.css">
+<script type="module" src="redz-ui/js/redz-ui-translation.min.js"></script>
+
+<script type="application/json" data-translation>{"language": "en", "reads": [
+	{"n": 17, "key": "boats.count", "script": false, "shown": [{"args": {"n": 3}, "text": "3 boats leave before noon"}]}
+]}</script>
+```
+
+## Example
+
+Click a text of the card. The keyboard acts as always - `Enter` on the link follows it -, and so does a click where no string stands. A press on the button hits two strings, its words and its tooltip, so the mode asks which. The button with a number opens the panel. While a `table-stack` is cards, the words over each cell are its column head's string, opened there.
+
+```html
+<section class="card max-w-560" aria-labelledby="translation-card-title" data-docs-translated>
+	<div class="card-header"><h3 id="translation-card-title" data-docs-strings='{"": "boats.title"}'>Boats of the day</h3><span class="ms-auto" data-translation-opener></span></div>
+	<div class="card-body vstack gap-12">
+		<p data-docs-strings='{"": "boats.count"}' data-docs-args='{"n": 3}'>3 boats leave before noon</p>
+		<p data-docs-strings='{"": "boats.guide"}'>Read <strong>the guide</strong> before you board</p>
+		<label class="form-field"><span class="form-label" data-docs-strings='{"": "boats.find"}'>Find a boat</span><input class="form-control" type="search" name="boat" placeholder="Its name or pier" data-docs-strings='{"placeholder": "boats.find_hint"}'></label>
+		<div class="hstack flex-wrap gap-8">
+			<button class="btn btn-primary" type="button" title="Goes to every guide" data-docs-run="toast-info" data-docs-strings='{"": "boats.send", "title": "boats.send_hint"}'>Send the list</button>
+			<a class="btn btn-text" href="#translation-reference" data-docs-strings='{"": "boats.how"}'>How it works</a>
+		</div>
+	</div>
+</section>
+<script type="application/json" data-translation>{"language": "en", "panel": false, "reads": []}</script>
+```
+
+Here the page's script writes the marks and the list a server would. Where the text stands on a control, the dialog has a **Press** button: it closes the dialog and does what the press would have done outside the mode, so a finger can follow a link or open a menu without leaving the mode.
+
+## The marks
+
+The one function of the server that reads a string wraps it in characters of no width, so no template changes and every screen is covered. The script takes them out as they reach the page, from texts, attributes and the values of fields, and keeps where each string stands; `script`, `style` and `template` are left until a script shows what they hold.
+
+- Before the string: `U+2060`, its number in base 4 by the digits `U+2061` to `U+2064`, `U+2060`. After it: `U+2060 U+2060`. Strings may stand in one another.
+- The number means one key in the page and in its parts. Where a release came between the page and a part, the part's own list tells its strings.
+- The marks never leave the screens of the mode: a letter, an export, an answer a script compares carries none.
+
+## What the page does
+
+The page answers `redz:translate` with the editor of the string, an element or a promise of one; it lands in the dialog's body, which is busy meanwhile. A refusal closes the dialog and says its words in a toast. A form in it with `data-track` asks before the dialog closes, and a question the page opens over it acts as always.
+
+```js
+document.addEventListener('redz:translate', (event) => {
+	const {key, language, args, text, respondWith} = event.detail;
+	respondWith(editorOf(key, language, args));
+});
+```
+
+Once a string is saved, `REDZ.ui.translation.saved(key, renew)` puts the new text in its places. `renew` gets each different text of the key that stands on the screen, with the values the list recorded for it, or `null` where the list has not that text, and answers a new text for each, or `null` for one that waits. A string over several nodes, with a tag inside it, and a word only scripts hold wait too, and one inside another keeps its place where the new words still say it: the panel says what waits beside a button that loads the screen again, by `redz:translation-refresh` when the page cancels it.
+
+```js
+await REDZ.ui.translation.saved(key, (places) => places.map(({text, args}) => format(saved, args)));
+```
+
+A part loaded later brings its own list, given before its markup lands. With the mode off the package is not there, so the call asks for it.
+
+```js
+REDZ.ui.translation?.read(answer.strings);
+REDZ.ui.swap(region, part);
+```
+
+## Reference
+
+| Name | What it does |
+| --- | --- |
+| `script[data-translation]` | The list, JSON: `language` of the screen, `reads` of `{n, key, script, shown}` - `script` for a string only scripts read, `shown` its texts with their values -, and `"panel": false` to keep the panel from opening by itself |
+| `data-translation-own` | On the page's own controls of the mode, its switch say: never lit, never offered, not in the panel |
+| `data-translation-opener` | An empty element that gets the panel's button with the number of strings; several may stand |
+| `redz:translate` | A string is opened: `{key, language, args, text, respondWith}` |
+| `redz:translation-refresh` | The screen is to load again; left alone, the page reloads |
+| `REDZ.ui.translation.read(list)` | Takes the list of a part before it lands |
+| `REDZ.ui.translation.saved(key, renew)` | Puts a saved string in its places; a promise of `{places, later}` |
+
+From 1200 px up the panel opens by itself, beside the main column and over no text - the package moves `app-main` and `app-credit` aside by `margin-inline-end`, so a page's own margin there gives way to it; narrower it waits behind its button. Its three groups: on the screen, not on it now - closed menus, dialogs, empty states -, and those scripts show when needed. Pointing at a row lights its place, a press opens its editor.
+
+## Accessibility
+
+- The keyboard is never caught: every control works, and the panel lists each string for a person who does not point.
+- The words of the marks are gone before a screen reader meets them; an `aria-label` and an `alt` are offered as texts of their own.
+- The light takes the page's own text color, readable on a filled button too; what the browser cannot light by its text is outlined.
+
+## Texts
+
+The library has no words of its own; the mode reads these from the page's island `#redz-ui-text`, with `close` and `busy`.
+
+| Key | For | In English |
+| --- | --- | --- |
+| `translation.edit`, `translation.pick` | The dialogs' titles | Edit the text, Which text? |
+| `translation.press`, `translation.press_hint` | The button and its tooltip | Press, Do what a press here does outside the translation mode |
+| `translation.kind.text`, `translation.kind.title`, `translation.kind.hint`, `translation.kind.picture`, `translation.kind.label` | What each text is | Text, Tooltip, Hint in a field, Picture description, For a screen reader |
+| `translation.panel`, `translation.seen`, `translation.hidden`, `translation.scripts` | The panel and its groups | Strings of this screen, On the screen, Not on the screen now, Shown by scripts when needed |
+| `translation.later`, `translation.refresh` | A text that waits | Shows after the screen loads again, Load the screen again |
+| `translation.failed` | An answer that is no element | The text did not open |
+
 # Sign-in
 
 The browser's side of a sign-in: passkeys by the JSON forms a server gives and takes, the way out of an app's own browser to the real one, the proof of work a form solves before it is sent, the box that waits for a code to a phone, and the trip to a sign-in elsewhere and back. The page fetches and posts everything; the library holds no network and no words of its own.

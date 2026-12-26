@@ -5761,6 +5761,140 @@ window.REDZ_BEHAVE = (() => {
 			}
 			stage.remove();
 		}]},
+		translationMode: {target: '#translation-card [data-docs-strings]', steps: [async (out) => {
+			// REDZ CMS's translation mode, a package: the marks are gone, a pointer's click on a text asks the page for its
+			// editor in a dialog, a key's passes, several strings are asked about, "Press" does what the press would have
+			// done, and a saved text stands in its place with its values.
+			const card = $('#translation-card');
+			await until(() => $('[data-translation-opener] button', card)?.lastElementChild.textContent === '8');
+			const marked = (words) => [...words].some((char) => char.charCodeAt(0) >= 0x2060 && char.charCodeAt(0) <= 0x2064);
+			const left = [card.textContent, ...$$('*', card).flatMap((el) => [...el.attributes].map((attr) => attr.value))].filter(marked);
+			if (left.length > 0) {
+				out.push('marks of the translation mode are left on the page: ' + say(left.slice(0, 3)));
+			}
+			const count = $('[data-translation-opener] button', card)?.lastElementChild.textContent;
+			if (count !== '8') {
+				out.push('the panel\'s button counts ' + count + ' strings, not the 8 of the card');
+			}
+			const click = (el, detail = 1) => {
+				el.scrollIntoView({block: 'center'});
+				const range = document.createRange();
+				range.selectNodeContents(document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode() ?? el);
+				const box = el.matches('input') ? el.getBoundingClientRect() : range.getClientRects()[0];
+				el.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2}));
+			};
+			const editor = '#redz-translation-editor[open]';
+			const shut = async () => {
+				$$('dialog[data-translation-own][open]').forEach((dialog) => dialog.close());
+				await until(() => $('dialog[data-translation-own]') === null);
+			};
+			let pressed = 0;
+			const link = $('a', card);
+			const hear = (event) => {
+				pressed++;
+				event.preventDefault();
+			};
+			link.addEventListener('click', hear);
+			click(link, 0);
+			await settled();
+			if (pressed !== 1 || $(editor) !== null) {
+				out.push('a key\'s press on a link in the translation mode: ' + say([pressed, $(editor) !== null]) + ', not the link\'s own');
+			}
+			click(link);
+			await until(() => $(editor + ' textarea') !== null);
+			if (pressed !== 1 || $(editor + ' textarea') === null) {
+				out.push('a click on a link\'s text opens no editor, or presses the link: ' + say([pressed, $(editor) !== null]));
+			}
+			$(editor + ' [data-translation-press]')?.click();
+			await until(() => pressed === 2);
+			if (pressed !== 2 || $(editor) !== null) {
+				out.push('"Press" in the editor\'s dialog does not press the link: ' + say([pressed, $(editor) !== null]));
+			}
+			link.removeEventListener('click', hear);
+			await shut();
+			click($('button.btn-primary', card));
+			await settled();
+			const asked = $$('#redz-translation-pick[open] .list-group-item > :last-child').map((words) => words.textContent);
+			if (asked.length !== 2) {
+				out.push('a button with words and a tooltip asks which text: ' + say(asked));
+			}
+			await shut();
+			click($('input', card));
+			await until(() => $(editor + ' textarea') !== null);
+			if ($(editor + ' code')?.textContent !== 'boats.find_hint') {
+				out.push('a click on a field with a placeholder opens ' + say($(editor + ' code')?.textContent));
+			}
+			await shut();
+			const line = $('[data-docs-args]', card);
+			click(line);
+			await until(() => $(editor + ' textarea') !== null);
+			const field = $(editor + ' textarea');
+			if (field === null || !field.value.includes('{n}')) {
+				out.push('the editor of a string with a value holds ' + say(field?.value));
+				return;
+			}
+			input(field, '{n} x {n}');
+			$(editor + ' form .btn').click();
+			await until(() => line.textContent === '3 x 3', 5000);
+			if (line.textContent !== '3 x 3') {
+				out.push('a saved text does not stand in its place with its values: ' + say(line.textContent));
+			}
+			await shut();
+			// A string over several nodes waits, and the panel says so; a moved element keeps its string.
+			const saved = await within(globalThis.REDZ.ui.translation.saved('boats.guide', (places) => places.map(() => 'x')));
+			if (say(saved) !== say({places: 0, later: true}) || $('strong', card) === null) {
+				out.push('a string with a tag inside it is not left to a refresh: ' + say(saved));
+			}
+			const panel = $('.translation-panel');
+			panel.showPopover();
+			await until(() => $$('[data-translation-key]', panel).length > 0);
+			if ($$('[data-translation-key]', panel).length !== 8 || $('.alert button', panel) === null) {
+				out.push('the panel lists ' + $$('[data-translation-key]', panel).length + ' strings of 8, its refresh ' + ($('.alert button', panel) === null ? 'missing' : 'there'));
+			}
+			panel.hidePopover();
+			line.parentElement.append(line);
+			await settled();
+			const again = await within(globalThis.REDZ.ui.translation.saved('boats.count', (places) => places.map(({args}) => args.n + ' boats')));
+			if (say(again) !== say({places: 1, later: false}) || line.textContent !== '3 boats') {
+				out.push('a moved element loses its string: ' + say([again, line.textContent]));
+			}
+			// A card of a table-stack says its column head's words over each cell, and a row added later says them too: a
+			// click there opens the head's string. A string inside a saved one is found again in its new words.
+			const mark = (number, words) => '\u2060' + [...number.toString(4)].map((digit) => String.fromCharCode(0x2061 + Number(digit))).join('') + '\u2060' + words + '\u2060\u2060';
+			const stage = document.createElement('div');
+			stage.style.cssText = 'container: region / inline-size; inline-size: 20rem';
+			card.append(stage);
+			globalThis.REDZ.ui.translation.read({reads: [['stage.price', 'Price'], ['stage.outer', 'Leave from the pier'], ['stage.inner', 'the pier']].map(([key, words], i) => ({n: 900 + i, key, script: true, shown: [{args: {}, text: words}]}))});
+			stage.innerHTML = trusted('<table class="table table-stack"><thead><tr><th>Boat</th><th>' + mark(900, 'Price') + '</th></tr></thead><tbody><tr><th>One</th><td>10</td></tr></tbody></table><p>' + mark(901, 'Leave from ' + mark(902, 'the pier')) + '</p>');
+			await settled();
+			$('tbody', stage).insertAdjacentHTML('beforeend', trusted('<tr><th>Two</th><td>20</td></tr>'));
+			await until(() => $$('td[data-label="Price"]', stage).length === 2);
+			await settled();
+			const opened = [];
+			const catches = (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				opened.push(event.detail.key);
+			};
+			document.documentElement.addEventListener('redz:translate', catches);
+			for (const cell of $$('td', stage)) {
+				cell.scrollIntoView({block: 'center'});
+				const box = cell.getBoundingClientRect();
+				for (const y of [box.top + 4, box.bottom - 4]) {
+					cell.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1, clientX: box.left + 4, clientY: y}));
+				}
+			}
+			document.documentElement.removeEventListener('redz:translate', catches);
+			if (say(opened) !== say(['stage.price', 'stage.price'])) {
+				out.push('a click on the label over each of two cells, and on its value of no string, opens ' + say(opened));
+			}
+			await within(globalThis.REDZ.ui.translation.saved('stage.outer', () => ['At the pier you board']));
+			const inside = await within(globalThis.REDZ.ui.translation.saved('stage.inner', () => ['the quay']));
+			if (inside?.places !== 1 || $('p', stage).textContent !== 'At the quay you board') {
+				out.push('a string inside a saved one is lost: ' + say([inside, $('p', stage).textContent]));
+			}
+			stage.remove();
+		}]},
 		messageBare: {target: '#message-basic .message-input', steps: [async (out) => {
 			// A target that says a number by its bare value with no plural, as Thai and Burmese do with their one form, or a
 			// value the source has not: each is a mark, the preview says the number, an edit writes it whole. redz.build's
@@ -12125,6 +12259,27 @@ window.REDZ_BEHAVE = (() => {
 			await wait(50);
 			if (say(inside) !== say([true, true]) || say(after) !== say([[true, true, true, true], [true, true, true, true]]) || again !== 0 || mine().length !== 0) {
 				out.push('toasts shown in a modal ' + say(inside) + ' (in it, seen), after it closes ' + say(after) + ' (out of every dialog, seen, in the page\'s stack, out of its live regions), ' + again + ' in it as it opens again, ' + mine().length + ' left after they close');
+			}
+			// The first toast of a dialog waits a moment for its live region, and the dialog may close or go meanwhile, as an
+			// editor does once it is saved: the toast was lost with it. One closed before it lands does not come.
+			for (const gone of [false, true]) {
+				const brief = document.createElement('dialog');
+				brief.className = 'dialog';
+				document.body.append(brief);
+				brief.showModal();
+				const end = REDZ.ui.toast({title: 'Kept on, at once', tone: 'success'});
+				REDZ.ui.toast({title: 'Kept on, taken back'})();
+				brief.close();
+				if (gone) {
+					brief.remove();
+				}
+				await wait(400);
+				const landed = mine().map((one) => [one.textContent, one.closest('dialog') === null && one.checkVisibility()]);
+				if (say(landed) !== say([['Kept on, at once', true]])) {
+					out.push('a toast shown as its dialog closes' + (gone ? ' and leaves the page' : '') + ': ' + say(landed) + ', not it alone, seen on the page');
+				}
+				end();
+				brief.remove();
 			}
 		}]},
 		chips: {target: '#form-chips-days', steps: [async (out) => {

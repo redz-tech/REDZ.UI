@@ -4,6 +4,34 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Added
+- The translation mode, a package of the release from `translation/` - `css/redz-ui-translation.min.css` and the module
+  `js/redz-ui-translation.min.js`, linked by the page only while the mode is on: a person who may edit the product's words
+  clicks a text on any screen and gets the editor of its string. The server wraps each string it reads in characters of
+  no width (U+2060 to U+2064) and lists what it read in `<script type="application/json" data-translation>`; the script
+  takes the marks out of texts, attributes and fields, now and as more appears, and keeps where each string stands. The
+  text a click would open is lit under a mouse; a click asks the page for the editor by `redz:translate`
+  (`{key, language, args, text, respondWith}`) and shows it in a dialog, "Which text?" first where several strings meet.
+  The keyboard acts as always, and "Press" in the dialog does what the press would have done, the way about for a finger.
+  A card of a `table-stack` offers the words over each cell too, its column head's string.
+  A panel lists the strings of the screen in three groups; its button stands in `[data-translation-opener]`, and
+  `data-translation-own` keeps the page's own controls of the mode out. `REDZ.ui.translation.read(list)` takes the list
+  of a part loaded later, `REDZ.ui.translation.saved(key, renew)` puts a saved text in its places, and
+  `redz:translation-refresh` is the page's to cancel. From REDZ CMS's translation mode, for the CMS and the ERP.
+  Its words, the page's texts, in English: `translation.edit` "Edit the text"; `translation.pick` "Which text?";
+  `translation.press` "Press"; `translation.press_hint` "Do what a press here does outside the translation mode";
+  `translation.panel` "Strings of this screen"; `translation.seen` "On the screen"; `translation.hidden` "Not on the
+  screen now"; `translation.scripts` "Shown by scripts when needed"; `translation.later` "Shows after the screen loads
+  again"; `translation.refresh` "Load the screen again"; `translation.failed` "The text did not open";
+  `translation.kind.text` "Text"; `translation.kind.title` "Tooltip"; `translation.kind.hint` "Hint in a field";
+  `translation.kind.picture` "Picture description"; `translation.kind.label` "For a screen reader".
+
+### Fixed
+- The first toast shown in a dialog that closes at once, as an editor does once it is saved, was lost with the dialog: it
+  waited 100 ms for its live region there. It goes on over the page now. A toast closed before it lands does not come.
+
 ## 0.60.1 - 2026-12-26
 
 ### Changed

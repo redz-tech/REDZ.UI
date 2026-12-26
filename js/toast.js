@@ -20,6 +20,7 @@ const ICONS = {primary: 'bi-bell-fill', success: 'bi-check-circle-fill', danger:
 const returns = new WeakMap();
 const born = new WeakMap();
 const groups = new Map();
+const closed = new WeakSet();
 let made = 0;
 
 /** The toasts of the stack, the oldest first: in its live regions, and those a closed dialog left beside them. */
@@ -189,6 +190,7 @@ document.addEventListener('close', (event) => {
 
 /** Removes the toast; when it holds the focus, the focus goes back where it came from. */
 const close = (toast) => {
+	closed.add(toast);
 	if (toast.contains(document.activeElement)) {
 		focus(returns.get(toast));
 	}
@@ -201,7 +203,7 @@ const close = (toast) => {
 
 /** Shows a toast: {title, text, tone, action: {label, run}, persistent, group}; answers a function that closes it. */
 export const toast = ({title = '', text: detail = '', tone = 'info', action = null, persistent = false, group = ''} = {}) => {
-	if (group !== '' && groups.get(group)?.isConnected) {
+	if (groups.has(group)) {
 		close(groups.get(group));
 	}
 	const node = document.createElement('div');
@@ -267,15 +269,26 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 		run();
 	}
 
-	const {region, fresh} = regionIn(scopeOf(), tone === 'danger' ? 'alert' : 'status');
-	const add = () => {
-		region.append(node);
-		settle(region.parentElement);
+	// A live region made now is heard a moment later; the dialog may close meanwhile, and the toast looks for its stack again.
+	const land = () => {
+		const {region, fresh} = regionIn(scopeOf(), tone === 'danger' ? 'alert' : 'status');
+		const add = () => {
+			if (closed.has(node)) {
+				return;
+			}
+			if (!region.isConnected || region.closest('dialog')?.open === false) {
+				land();
+				return;
+			}
+			region.append(node);
+			settle(region.parentElement);
+		};
+		if (fresh) {
+			setTimeout(add, 100);
+		} else {
+			add();
+		}
 	};
-	if (fresh) {
-		setTimeout(add, 100);
-	} else {
-		add();
-	}
+	land();
 	return () => close(node);
 };

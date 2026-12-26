@@ -4503,6 +4503,7 @@ tracking-wide
 translate-middle
 translate-middle-x
 translate-middle-y
+translation-panel
 tree
 tree-actions
 tree-group

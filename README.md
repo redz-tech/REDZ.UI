@@ -276,6 +276,13 @@ Eight more packages, linked on the screens that show them, listed in the passpor
   textarea stays the truth: the whole message goes back into it only after an edit, each switch as it was spaced, an
   empty form left out; a text it does not read opens as it is and is never rewritten. Warnings never stop a save;
   `data-message-strict` makes the language's forms, values, tags and cases errors.
+- `css/redz-ui-translation.min.css` and the module `js/redz-ui-translation.min.js` - the translation mode: a person who
+  may edit the product's words clicks a text on any screen and gets the editor of its string. The server wraps each
+  string it reads in characters of no width and lists what it read in `<script type="application/json"
+  data-translation>`; the script takes the marks out, lights the text a click would open, asks the page for its editor
+  by `redz:translate` and shows it in a dialog, lists the strings of the screen in a panel, and puts a saved text in its
+  places by `REDZ.ui.translation.saved(key, renew)`. The keyboard acts as always, and "Press" in the dialog does what
+  the press would have done. Linked by the page only while the mode is on.
 - `css/redz-ui-crop.min.css` and the module `js/redz-ui-crop.min.js` - a photo framed in the browser before it is
   sent: a paper straightened from four corners, an avatar under a circle, a photo in a frame of a ratio;
   `data-crop`, `data-crop="avatar"` or `data-crop="photo"` on an `input type="file"`, or `REDZ.ui.crop(file, options)`;
@@ -283,7 +290,7 @@ Eight more packages, linked on the screens that show them, listed in the passpor
 
 Their budgets, gzipped: charts 3 KB of styles and 2 KB of script, the calendar 4 KB of styles and 14 KB of script, the
 frame 1 KB of each, the document window 2 KB of styles and 8 KB of script, the media library 2 KB, QR codes 4 KB of
-script, the QR scanner 2 KB of styles and 12 KB of script, the message editor 2 KB of styles and 10 KB of script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
+script, the QR scanner 2 KB of styles and 12 KB of script, the message editor 2 KB of styles and 10 KB of script, the translation mode 1 KB of styles and 8 KB of script, the crop 2 KB of styles and 11 KB of script, the sign-in 2 KB of styles and 8 KB of script, the proof 2 KB of
 script.
 
 A page may leave the calendar, the frame, the document window, the charts, the QR codes, the QR scanner, the message

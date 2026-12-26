@@ -1,0 +1,18 @@
+@layer components {
+	/* The translation mode, translation/translation.js's: the text a click would open, or the string its panel points at,
+	   lit where it stands, its words the page's own color on any ground, a filled button's too; what cannot be lit by its
+	   text is outlined, a card's label by itself. The panel is a drawer that leaves the page as it is, and on a wide screen stands below the header
+	   beside the main column, over no text. */
+	@supports selector(::highlight(redz-translation)) {
+		::highlight(redz-translation) {background-color: var(--redz-warning-subtle); color: var(--redz-text)}
+	}
+	[data-translation-lit] {outline: 2px dashed var(--redz-warning-fill); outline-offset: 2px}
+	[data-translation-lit="label"] {outline: 0}
+	[data-translation-lit="label"]::after {outline: 2px dashed var(--redz-warning-fill); outline-offset: 2px}
+	.translation-panel::backdrop {background: none}
+	@media (width >= 75rem) {
+		:root:has(.app-header) .translation-panel {margin-block-start: calc(var(--redz-app-header-height) + var(--redz-app-banner-height, 0px) + var(--redz-space-8)); block-size: calc(100dvh - var(--redz-app-header-height) - var(--redz-app-banner-height, 0px) - var(--redz-space-16)); max-block-size: none}
+		:root:has(.translation-panel:popover-open) :is(.app-main, .app > .app-credit),
+		body:not(:has(.app-main)):has(> .translation-panel:popover-open) {margin-inline-end: 29rem}
+	}
+}

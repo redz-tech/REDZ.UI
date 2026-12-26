@@ -823,4 +823,53 @@
 			button.closest('.docs-example').querySelector('[data-docs-returned]').textContent = 'This tab cannot keep anything: the trip stays here';
 		}
 	});
+
+	// The translation mode: what a server does - each text marked by its string's number, the list of them - and the
+	// page's half, an editor of one field whose save takes 600 ms and refuses an empty text.
+	const strings = new Map();
+	const markOf = (number) => '\u2060' + [...number.toString(4)].map((digit) => String.fromCharCode(0x2061 + Number(digit))).join('') + '\u2060';
+	document.addEventListener('DOMContentLoaded', () => {
+		const translation = globalThis.REDZ?.ui?.translation;
+		const boxes = translation === undefined ? [] : [...document.querySelectorAll('[data-docs-translated] [data-docs-strings]')];
+		const texts = boxes.flatMap((box) => Object.entries(JSON.parse(box.dataset.docsStrings)).map(([attr, key]) => ({box, attr, key, args: JSON.parse(box.dataset.docsArgs ?? '{}'), text: attr === '' ? box.textContent : box.getAttribute(attr)})));
+		texts.forEach(({key, args, text}) => strings.set(key, {args, text: Object.entries(args).reduce((words, [name, value]) => words.replace(String(value), '{' + name + '}'), text)}));
+		translation?.read({reads: texts.map(({key, args, text}, i) => ({n: i + 1, key, script: false, shown: [{args, text}]}))});
+		texts.forEach(({box, attr, text}, i) => {
+			if (attr === '') {
+				box.prepend(markOf(i + 1));
+				box.append('\u2060\u2060');
+				box.normalize();
+			} else {
+				box.setAttribute(attr, markOf(i + 1) + text + '\u2060\u2060');
+			}
+		});
+	});
+	document.addEventListener('redz:translate', (event) => {
+		const {key, language, respondWith} = event.detail;
+		const field = Object.assign(document.createElement('textarea'), {className: 'form-control', name: 'text', rows: 2, value: strings.get(key).text, defaultValue: strings.get(key).text});
+		field.lang = language;
+		field.setAttribute('aria-label', key);
+		const form = Object.assign(document.createElement('form'), {className: 'vstack gap-12 align-items-start'});
+		form.dataset.track = '';
+		form.dataset.docsString = key;
+		form.append(Object.assign(document.createElement('code'), {textContent: key}), field, Object.assign(document.createElement('button'), {className: 'btn btn-primary', textContent: 'Save'}));
+		respondWith(new Promise((done) => setTimeout(() => done(form), 200)));
+	});
+	document.addEventListener('redz:save', (event) => {
+		const key = event.target.dataset.docsString;
+		if (key === undefined) {
+			return;
+		}
+		event.preventDefault();
+		const text = String(event.detail.data.get('text')).trim();
+		event.detail.respondWith(new Promise((saved, refused) => setTimeout(() => {
+			if (text === '') {
+				refused({message: '', fields: {text: 'A text cannot be empty'}});
+				return;
+			}
+			strings.get(key).text = text;
+			REDZ.ui.translation.saved(key, (places) => places.map(({args}) => args === null ? null : Object.entries(args).reduce((words, [name, value]) => words.replaceAll('{' + name + '}', value), text)));
+			saved();
+		}, 600)));
+	});
 })();
