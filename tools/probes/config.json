@@ -77,7 +77,7 @@
 			{"label": "the More button of links that do not fit", "do": "focus", "target": "#nav-overflow .nav-overflow-toggle", "expect": ["More"]},
 			{"label": "Enter on it: the menu opens on the first link that folded, which the fonts choose", "do": "key", "key": "Enter", "expect": []},
 			{"label": "End in the menu", "do": "key", "key": "End", "expect": ["Questions"]},
-			{"label": "Escape in the menu", "do": "key", "key": "Escape", "expect": ["More"]}
+			{"label": "Escape in the menu", "do": "key", "key": "Escape", "expect": ["More"], "unsteady": {"voiceover": "VoiceOver 15 says the More button the focus is back on, or nothing: silent in three runs of five on 0.61.0 and in one of two on 0.60.1, through every hearing of the run (measured 2026-12-27)."}}
 		],
 		"docs/navbar.html": [
 			{"label": "the button of a header that always folds", "do": "focus", "target": "#navbar-folded .navbar-toggler", "expect": ["Menu"]},
