@@ -9,7 +9,7 @@ function PROBE__FirefoxStart(string $binary, string $dir, array $prefs = [], boo
 {
 	@mkdir($dir . '/profile', 0777, true);
 	$lines = [];
-	foreach (['media.navigator.streams.fake' => true, 'browser.shell.checkDefaultBrowser' => false, 'datareporting.policy.dataSubmissionEnabled' => false, 'toolkit.telemetry.reportingpolicy.firstRun' => false, ...$prefs] as $pref => $value) {
+	foreach (['permissions.default.camera' => 2, 'permissions.default.microphone' => 2, 'browser.shell.checkDefaultBrowser' => false, 'datareporting.policy.dataSubmissionEnabled' => false, 'toolkit.telemetry.reportingpolicy.firstRun' => false, ...$prefs] as $pref => $value) {
 		$lines[] = 'user_pref(' . json_encode($pref) . ', ' . json_encode($value) . ');';
 	}
 	file_put_contents($dir . '/profile/user.js', implode("\n", $lines) . "\n");
