@@ -59,4 +59,4 @@ A button or a link whose `aria-keyshortcuts` names a combination with `Control`,
 
 From [`css/components/palette.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/palette.css), which declares no custom property of its own.
 
-It reads the theme's `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-text`, `--redz-space-16`, `--redz-fs-16`, `--redz-text-muted`, `--redz-focus`, `--redz-space-4`, `--redz-space-8`, `--redz-bg-hover`, `--redz-fs-12`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-dialog-shift`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-text`, `--redz-space-16`, `--redz-fs-16`, `--redz-text-muted`, `--redz-focus`, `--redz-space-4`, `--redz-space-8`, `--redz-bg-hover`, `--redz-fs-12`, `--redz-ease`.

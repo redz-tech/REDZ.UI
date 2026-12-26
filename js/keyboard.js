@@ -1,13 +1,14 @@
 // REDZ.UI, the on-screen keyboard: while it covers the bottom of the window, data-keyboard stands on the root for any
-// stylesheet to ask. A browser keeps the page's height under it, so a modal dialog or drawer with the focus in it takes
-// the room left above, by --redz-dialog-room and --redz-dialog-shift on it, the page behind it stays where it was, and
-// the field in use is brought into view once - a redraw that focuses the same field again, by its id or name, moves
-// nothing. With dialogs one over another only the one with the focus is fitted. Below 240 px of room, a phone on its
-// side, the browser moves the page as it does without the script. A combobox's sheet takes the room the same way: with
-// its dialog, or by itself on a page and where the dialog has too little. A page zoomed by the fingers is no keyboard.
+// stylesheet to ask. A browser keeps the page's height under it, so a modal dialog, drawer or palette with the focus
+// in it takes the room left above, by --redz-dialog-room and --redz-dialog-shift on it, the page behind it stays where
+// it was, and the field in use is brought into view once - a redraw that focuses the same field again, by its id or
+// name, moves nothing. With dialogs one over another only the one with the focus is fitted. Below 240 px of room, a
+// phone on its side, the browser moves the page as it does without the script. A combobox's sheet takes the room the
+// same way: with its dialog, or by itself on a page and where the dialog has too little. A page zoomed by the fingers
+// is no keyboard.
 import {sheeted} from './sheet.js';
 
-const LAYER = ':is(.dialog, .drawer):modal';
+const LAYER = ':is(.dialog, .drawer, .palette):modal';
 const SHEET = '.combobox-menu:popover-open';
 const BODY = '.dialog-body, .drawer-body';
 const KEYBOARD = 120;
@@ -87,7 +88,7 @@ const show = () => {
 };
 
 const update = () => {
-	const room = Math.round(view.height * view.scale);
+	const room = Math.round(view.height * Math.max(1, view.scale));
 	const held = layer !== null;
 	open = root.clientHeight - room > KEYBOARD;
 	root.toggleAttribute('data-keyboard', open);

@@ -173,8 +173,9 @@
 		}
 
 		@starting-style {
+			/* Not from 0: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger. */
 			.dialog[open] {
-				opacity: 0;
+				opacity: 0.1;
 				scale: 0.97;
 			}
 

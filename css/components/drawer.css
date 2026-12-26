@@ -76,9 +76,10 @@
 		}
 
 		@starting-style {
+			/* Not from 0: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger. */
 			.drawer:is([open], :popover-open) {
 				translate: 1.5rem 0;
-				opacity: 0;
+				opacity: 0.1;
 			}
 
 			.drawer:is([open], :popover-open):dir(rtl),

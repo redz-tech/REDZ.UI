@@ -8,13 +8,22 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ### Changed
 - Under a finger a combobox's panel with options opens without the on-screen keyboard, the whole list in view: 9 rows on
-  a small Android phone and 10 on an iPhone where 2 and 4 had room. A press on the search brings the keyboard. The search
-  has `inputmode="none"` until then and its own `inputmode` after; the focus comes to it with the panel's `toggle` event,
-  a moment after the panel shows. A list with no options yet opens with the keyboard at once, as before.
+  a small Android phone and 10 on an iPhone where 2 and 4 had room. The panel has the focus then, by its `toggle` event;
+  a press on the search brings the keyboard, and a key of a real one goes on to the search. A list with no options yet
+  opens with the keyboard at once, as before.
+- The main stylesheet's budget is 43 KB gzipped, 42.1 used.
 - Over the on-screen keyboard a combobox's sheet gives the room of its grab bar and title to the list: Close stands
   beside the search, a `combobox-action` under it.
 
 ### Fixed
+- On iOS a list did not follow the finger, or not every time, in a dialog, a drawer, a palette or a combobox's panel
+  that opens with the focus in a field outside that list: iOS leaves a list dead when a field takes the focus in a layer
+  under 1% opaque, and these layers faded in from 0. They fade in from 0.1 now; a product's own layer needs the same.
+- A finger lights no row of a menu or a list: on iOS the row it left stayed gray after a scroll. `.menu-item:hover`
+  stands inside `@media (hover: hover)`, and a menu's item is gray while it is pressed.
+- A palette takes the room above the on-screen keyboard, as a dialog does: the keyboard covered the end of its list. In
+  Safari 26 its list had no height at all.
+- `data-keyboard` no longer stands on a page wider than the phone, which the browser shows at a smaller scale.
 - On a page, outside a dialog, the on-screen keyboard covered the end of a combobox's sheet, and its last rows could not
   be scrolled into view. The sheet takes the room above the keyboard now, as one in a dialog does since 0.59.0; and in a
   dialog too where the keyboard leaves less than 240 px, too little for the dialog itself.

@@ -68,10 +68,15 @@
 		font-weight: 400;
 	}
 
-	.menu-item:hover,
-	.menu-item:focus-visible {
+	.menu-item:is(:focus-visible, :active:not([role="option"])) {
 		background: var(--redz-bg-hover);
 		outline-offset: -2px;
+	}
+
+	@media (hover: hover) {
+		.menu-item:hover {
+			background: var(--redz-bg-hover);
+		}
 	}
 
 	.menu-item[aria-checked="true"],
@@ -136,11 +141,18 @@
 	}
 
 	@media (forced-colors: active) {
-		.menu-item:hover,
 		.menu-item:focus-visible {
 			forced-color-adjust: none;
 			background: Highlight;
 			color: HighlightText;
+		}
+
+		@media (hover: hover) {
+			.menu-item:hover {
+				forced-color-adjust: none;
+				background: Highlight;
+				color: HighlightText;
+			}
 		}
 
 		@supports (forced-color-adjust: preserve-parent-color) {
@@ -159,8 +171,9 @@
 		}
 
 		@starting-style {
+			/* Not from 0: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger. */
 			.menu:popover-open {
-				opacity: 0;
+				opacity: 0.1;
 				scale: 0.97;
 			}
 		}

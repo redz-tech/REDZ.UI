@@ -164,7 +164,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 ## Over the on-screen keyboard
 
-On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog` or `drawer` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
+On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog`, `drawer` or `palette` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
 
 While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
 
@@ -173,6 +173,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 ```
 
 - Where the keyboard leaves less than 240 px, as on a phone on its side, the dialog keeps its height and the browser moves the page to the field; a combobox's sheet in it is still fitted.
+- A layer of a product's own that fades in starts from `opacity: 0.1`, as the library's do: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger.
 - A page with `interactive-widget=resizes-content` in its viewport `meta` - Chrome, Firefox, Safari from 27.3 - has its whole window made smaller by the browser, its dialogs with it. The script then finds nothing covered, and `data-keyboard` is not set.
 
 ## Keyboard and accessibility

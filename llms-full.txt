@@ -39,7 +39,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 </head>
 ```
 
-- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 42 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
+- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 43 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
 - `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 69 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
@@ -4087,7 +4087,7 @@ The face is a button with `role="combobox"` that opens its panel by the browser'
 
 On a window narrower than 576 px the panel is a sheet from a 36 px strip of the dimmed page to the bottom: a grab bar, a head with the words of the face's label and a Close button the library makes, the search and the list, each option 52 px. A `combobox-action` the page puts in the panel - "New language" here - stands in that head beside Close, and under the list on a wider window. Dragged down by its head past a third of its height the sheet closes; short of that it goes back.
 
-Under a finger (`pointer: coarse`) a panel with options opens without the on-screen keyboard, the whole list in view; a press on the search brings the keyboard. The library holds it back with `inputmode="none"` on the search until then and gives the search its own `inputmode` back. A list with no options yet - free values, or options the page finds for the words typed - opens with the keyboard at once. Over the keyboard the sheet takes the room left above it, on a page as in a dialog, so the last option is always in reach; the grab bar and the title give their room to the list, Close stands beside the search and a `combobox-action` under it.
+Under a finger (`pointer: coarse`) a panel with options opens without the on-screen keyboard, the whole list in view; the panel itself has the focus. A press on the search brings the keyboard, and a key of a real one goes on to the search. A list with no options yet - free values, or options the page finds for the words typed - opens with the keyboard at once. Over the keyboard the sheet takes the room left above it, on a page as in a dialog, so the last option is always in reach; the grab bar and the title give their room to the list, Close stands beside the search and a `combobox-action` under it.
 
 ```html
 <div class="form-floating">
@@ -8998,7 +8998,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 ## Over the on-screen keyboard
 
-On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog` or `drawer` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
+On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog`, `drawer` or `palette` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
 
 While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
 
@@ -9007,6 +9007,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 ```
 
 - Where the keyboard leaves less than 240 px, as on a phone on its side, the dialog keeps its height and the browser moves the page to the field; a combobox's sheet in it is still fitted.
+- A layer of a product's own that fades in starts from `opacity: 0.1`, as the library's do: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger.
 - A page with `interactive-widget=resizes-content` in its viewport `meta` - Chrome, Firefox, Safari from 27.3 - has its whole window made smaller by the browser, its dialogs with it. The script then finds nothing covered, and `data-keyboard` is not set.
 
 ## Keyboard and accessibility
@@ -10872,7 +10873,7 @@ A button or a link whose `aria-keyshortcuts` names a combination with `Control`,
 
 From [`css/components/palette.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/palette.css), which declares no custom property of its own.
 
-It reads the theme's `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-text`, `--redz-space-16`, `--redz-fs-16`, `--redz-text-muted`, `--redz-focus`, `--redz-space-4`, `--redz-space-8`, `--redz-bg-hover`, `--redz-fs-12`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-dialog-shift`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-text`, `--redz-space-16`, `--redz-fs-16`, `--redz-text-muted`, `--redz-focus`, `--redz-space-4`, `--redz-space-8`, `--redz-bg-hover`, `--redz-fs-12`, `--redz-ease`.
 
 # App shell
 

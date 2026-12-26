@@ -9,9 +9,10 @@
 // role="combobox" belongs on type="text" - refuses words it does not hold. Options in levels (data-level: an option has
 // no aria-level) keep the page's order, a match shown with its parents. A button with command="--clear" for the search
 // empties it and keeps the focus there. On a phone a panel is a sheet: its head shows the face's words and Close, made
-// here, beside the page's combobox-action; and under a finger a panel with options opens without the on-screen
-// keyboard, which a press on its search brings. Its lists are .combobox-list and .palette-list: any other listbox and its
-// combobox are another widget's - a phone field's country search - and left alone.
+// here, beside the page's combobox-action; and under a finger a panel with options opens with the focus on itself: the
+// on-screen keyboard comes when its search is pressed, a key of a real one goes to the search. Its lists are
+// .combobox-list and .palette-list: any other listbox and its combobox are another widget's - a phone field's country
+// search - and left alone.
 import {ask} from './answer.js';
 import {locales, text, textCount} from './text.js';
 import {focus, keyed} from './focus.js';
@@ -29,8 +30,7 @@ const timers = new WeakMap();
 const watchers = new WeakMap();
 const waiting = new WeakSet();
 const kept = new WeakSet();
-const modes = new WeakMap();
-const late = new WeakSet();
+const hushed = new WeakSet();
 const marks = new Map();
 let pending = '';
 let made = 0;
@@ -464,7 +464,7 @@ const create = (option) => {
 	const input = searchOf(list);
 	const label = option.dataset.label;
 	const many = list.getAttribute('aria-multiselectable') === 'true';
-	if (input?.validity.patternMismatch || input?.validity.typeMismatch || ((modes.get(input) ?? input?.inputMode) === 'email' && !Object.assign(document.createElement('input'), {type: 'email', value: label}).validity.valid)) {
+	if (input?.validity.patternMismatch || input?.validity.typeMismatch || (input?.inputMode === 'email' && !Object.assign(document.createElement('input'), {type: 'email', value: label}).validity.valid)) {
 		input.setAttribute('aria-invalid', 'true');
 		sayLater(list, text('chip.invalid', {label}));
 		return;
@@ -555,36 +555,20 @@ const fresh = (input) => {
 	statusOf(listOf(input)).textContent = '';
 };
 
-/** Holds the on-screen keyboard back from the search of a panel about to open over a list with options, under a finger;
- *  one a key opens has a keyboard and takes the next key at once. The search's autofocus waits for the open panel, where
- *  the focus can be moved without a scroll: iOS scrolls the page behind to a field focused with no keyboard. */
+/** Takes the autofocus of a panel's search about to open over a list with options, under a finger: the open panel has the
+ *  focus then, and no on-screen keyboard comes before the search is pressed. One a key opens has a keyboard already. */
 const hush = (input) => {
-	if (!keyed() && matchMedia('(pointer: coarse)').matches && !modes.has(input) && shownOf(listOf(input)).length > 0) {
-		modes.set(input, input.getAttribute('inputmode'));
-		input.inputMode = 'none';
-		if (input.autofocus) {
-			late.add(input);
-			input.autofocus = false;
-		}
+	if (input.autofocus && !keyed() && matchMedia('(pointer: coarse)').matches && shownOf(listOf(input)).length > 0) {
+		hushed.add(input);
+		input.autofocus = false;
 	}
 };
 
 /** Gives the search its autofocus back; answers whether it was taken. */
-const unwait = (input) => {
-	const waits = late.delete(input);
-	input.autofocus ||= waits;
-	return waits;
-};
-
-/** Gives the search its own inputmode back; answers whether it was held. */
 const unhush = (input) => {
-	const mode = modes.get(input);
-	if (mode === null) {
-		input.removeAttribute('inputmode');
-	} else if (mode !== undefined) {
-		input.setAttribute('inputmode', mode);
-	}
-	return modes.delete(input);
+	const taken = hushed.delete(input);
+	input.autofocus ||= taken;
+	return taken;
 };
 
 const observer = new ResizeObserver((entries) => {
@@ -651,7 +635,7 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-	const target = event.target;
+	let target = event.target;
 	if (target instanceof HTMLButtonElement && target.classList.contains('combobox-toggle')) {
 		const panel = document.getElementById(target.getAttribute('commandfor') || '');
 		const opens = event.key === 'ArrowDown' || event.key === 'ArrowUp' || (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey);
@@ -661,6 +645,10 @@ document.addEventListener('keydown', (event) => {
 			target.click();
 		}
 		return;
+	}
+	if (target instanceof HTMLElement && target.matches('.combobox-menu') && !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) {
+		target = target.querySelector('input[role="combobox"]');
+		focus(target);
 	}
 	if (!(target instanceof HTMLInputElement) || target.getAttribute('role') !== 'combobox' || listOf(target) === null) {
 		return;
@@ -727,7 +715,7 @@ document.addEventListener('mousedown', (event) => {
 });
 
 document.addEventListener('pointermove', (event) => {
-	const option = event.target instanceof Element ? event.target.closest(OPTION) : null;
+	const option = event.pointerType !== 'touch' && event.target instanceof Element ? event.target.closest(OPTION) : null;
 	const list = option?.closest(LIST);
 	const input = list ? searchOf(list) : null;
 	if (input !== null && input !== undefined && usable(option) && !option.hasAttribute('data-active')) {
@@ -806,32 +794,19 @@ document.addEventListener('toggle', (event) => {
 	if (list === null) {
 		return;
 	}
-	const waits = unwait(input);
+	const taken = unhush(input);
 	if (event.newState === 'open') {
-		if (waits) {
-			focus(input, {preventScroll: true});
+		if (taken) {
+			panel.tabIndex = -1;
+			focus(panel, {preventScroll: true});
 		}
 		return;
 	}
 	unwatch(list, input);
-	unhush(input);
 	if (face !== null) {
 		fit(face, list);
 	}
 }, true);
-
-/** A press on a held search brings the keyboard: iOS raises none for a field that has the focus, so the search gives it up
- *  and the press's own focus follows; a screen reader's press is a click alone. */
-for (const type of ['pointerdown', 'click']) {
-	document.addEventListener(type, (event) => {
-		if (event.target instanceof HTMLInputElement && unhush(event.target)) {
-			event.target.blur();
-			if (type === 'click') {
-				focus(event.target);
-			}
-		}
-	}, true);
-}
 
 document.addEventListener('focusin', (event) => {
 	const list = event.target instanceof HTMLInputElement && event.target.matches('[role="combobox"]') ? listOf(event.target) : null;

@@ -9822,9 +9822,9 @@ window.REDZ_BEHAVE = (() => {
 			}
 		}]},
 		// A combobox's sheet and the on-screen keyboard, in a phone's window with a finger, the keyboard a visual viewport made
-		// small by hand: with options the panel opens without the keyboard, a press on its search brings it, and the search
-		// keeps its own inputmode; over the keyboard every row is reached, the title's room the list's - on a page, in a
-		// dialog, and in a dialog under 240 px of room, which itself is left alone.
+		// small by hand: with options the panel has the focus as it opens, not its search, and a key goes on to the search; no
+		// finger lights a row; over the keyboard every row is reached, the title's room the list's - on a page, in a dialog,
+		// and in a dialog under 240 px of room, which itself is left alone.
 		comboKeyboard: {target: '#combobox-one-panel', steps: [async (out) => {
 			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'combobox.html'});
 			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 390px; block-size: 700px; border: 0';
@@ -9854,9 +9854,12 @@ window.REDZ_BEHAVE = (() => {
 					one(id + '-panel').hidePopover();
 					await wait(300);
 				};
-				const mode = (id) => one(id + '-search').getAttribute('inputmode');
-				const at = (id) => page.activeElement?.id === id + '-search';
-				const press = (id, type) => one(id + '-search').dispatchEvent(new view.PointerEvent(type, {bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true}));
+				const at = () => page.activeElement?.id;
+				const key = (name) => page.activeElement.dispatchEvent(new view.KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true}));
+				const over = (option, pointerType) => {
+					option.dispatchEvent(new view.PointerEvent('pointermove', {bubbles: true, pointerType, isPrimary: true}));
+					return option.hasAttribute('data-active');
+				};
 				const shown = (part) => part.getClientRects().length > 0;
 				// The panel's edges, whether its last row can be scrolled into the room, and which of the head's parts show.
 				const read = (id, room) => {
@@ -9867,7 +9870,7 @@ window.REDZ_BEHAVE = (() => {
 					return [Math.round(box.top), Math.round(box.bottom - room), row.bottom <= room + 0.6, shown(panel.querySelector('.combobox-title')), shown(panel.querySelector('.combobox-close'))];
 				};
 				const got = {};
-				// iOS scrolls the page behind to a field focused with no keyboard, unless it is told not to.
+				// The page behind stays where it was: no focus moves without preventScroll.
 				const still = [];
 				const own = view.HTMLElement.prototype.focus;
 				view.HTMLElement.prototype.focus = function (options) {
@@ -9877,10 +9880,13 @@ window.REDZ_BEHAVE = (() => {
 				await open('combobox-one');
 				view.HTMLElement.prototype.focus = own;
 				got.still = [still, one('combobox-one-search').autofocus];
-				got.opened = [mode('combobox-one'), at('combobox-one'), ...read('combobox-one', full)];
-				press('combobox-one', 'pointerdown');
-				got.pressed = [mode('combobox-one'), at('combobox-one'), one('combobox-one-panel').matches(':popover-open')];
-				one('combobox-one-search').focus();
+				got.opened = [at(), ...read('combobox-one', full)];
+				const option = one('combobox-one-list').lastElementChild;
+				got.finger = [over(option, 'touch'), over(option, 'mouse')];
+				key('Shift');
+				got.shift = at();
+				key('ArrowDown');
+				got.key = [at(), one('combobox-one-search').getAttribute('aria-activedescendant') !== null];
 				await set(264);
 				got.over = read('combobox-one', 264);
 				await set(180);
@@ -9888,35 +9894,18 @@ window.REDZ_BEHAVE = (() => {
 				await set(full);
 				got.away = [...read('combobox-one', full), one('combobox-one-panel').style.cssText];
 				await shut('combobox-one');
-				await open('combobox-one');
-				press('combobox-one', 'click');
-				got.clicked = [mode('combobox-one'), at('combobox-one')];
-				await shut('combobox-one');
-				await open('combobox-one');
-				await shut('combobox-one');
-				got.closed = mode('combobox-one');
 				one('combobox-one-face').dispatchEvent(new view.KeyboardEvent('keydown', {key: 'r', bubbles: true, cancelable: true}));
-				got.keyed = [mode('combobox-one'), at('combobox-one'), one('combobox-one-search').value];
 				await wait(300);
+				got.keyed = [at(), one('combobox-one-search').value];
 				await shut('combobox-one');
-				press('combobox-many', 'pointerdown');
-				one('combobox-many-search').setAttribute('inputmode', 'email');
-				one('combobox-many-list').dataset.create = 'new[]';
-				await open('combobox-many');
-				const held = mode('combobox-many');
-				one('combobox-many-search').value = 'no address';
-				one('combobox-many-search').dispatchEvent(new view.Event('input', {bubbles: true}));
-				one('combobox-many-list').querySelector('.combobox-create').click();
-				got.refused = [held, one('combobox-many-search').getAttribute('aria-invalid')];
-				await shut('combobox-many');
-				got.own = mode('combobox-many');
+				view.dispatchEvent(new view.PointerEvent('pointerdown', {bubbles: true, pointerType: 'touch', isPrimary: true}));
 				one('combobox-one-list').replaceChildren();
 				await open('combobox-one');
-				got.empty = mode('combobox-one');
+				got.empty = at();
 				await shut('combobox-one');
 				finger = false;
 				await open('combobox-many');
-				got.mouse = mode('combobox-many');
+				got.mouse = at();
 				await shut('combobox-many');
 				const box = Object.assign(page.createElement('dialog'), {className: 'dialog dialog-fullscreen'});
 				box.setAttribute('aria-label', 'Form');
@@ -9930,11 +9919,82 @@ window.REDZ_BEHAVE = (() => {
 				got.dialogLow = [...read('combobox-many', 180), box.style.getPropertyValue('--redz-dialog-room')];
 				await set(full);
 				got.dialogAway = [...read('combobox-many', full), box.style.cssText + one('combobox-many-panel').style.cssText];
-				const want = {still: [['combobox-one-search true'], true], opened: ['none', true, 36, 0, true, true, true], pressed: [null, false, true], over: [0, 0, true, false, true], low: [0, 0, true, false, true], away: [36, 0, true, true, true, ''], clicked: [null, true], closed: null, keyed: [null, true, 'r'], refused: ['none', 'true'], own: 'email', empty: null, mouse: 'email', dialog: [0, 0, true, false, true, '264px'], dialogLow: [0, 0, true, false, true, ''], dialogAway: [36, 0, true, true, true, '']};
+				const want = {still: [['combobox-one-panel true'], true], opened: ['combobox-one-panel', 36, 0, true, true, true], finger: [false, true], shift: 'combobox-one-panel', key: ['combobox-one-search', true], over: [0, 0, true, false, true], low: [0, 0, true, false, true], away: [36, 0, true, true, true, ''], keyed: ['combobox-one-search', 'r'], empty: 'combobox-one-search', mouse: 'combobox-many-search', dialog: [0, 0, true, false, true, '264px'], dialogLow: [0, 0, true, false, true, ''], dialogAway: [36, 0, true, true, true, '']};
 				for (const name of Object.keys(want)) {
 					if (say(got[name]) !== say(want[name])) {
 						out.push('a combobox\'s sheet and the on-screen keyboard, ' + name + ': ' + say(got[name]) + ', not ' + say(want[name]));
 					}
+				}
+			} finally {
+				frame.remove();
+			}
+		}]},
+		// A list under a finger: no layer fades in from under a tenth, where iOS leaves its list dead to the finger once a
+		// field takes the focus; no row is lit by a hover the finger leaves behind; and over the on-screen keyboard a palette
+		// takes the room left, its last row in reach. A page wider than the phone, shown at a smaller scale, is no keyboard.
+		fingerLists: {target: '#palette-demo-dialog', steps: [async (out) => {
+			const seen = {fades: 0, hovers: 0};
+			const walk = (rules, starting, mouse) => {
+				for (const rule of rules) {
+					const start = starting || rule instanceof CSSStartingStyleRule;
+					const hover = mouse || (rule instanceof CSSMediaRule && rule.conditionText.includes('hover: hover'));
+					if (start && rule.style?.opacity && !rule.selectorText.includes('::backdrop') && /\.(dialog|drawer|palette|menu)\b/.test(rule.selectorText)) {
+						seen.fades++;
+						if (Number(rule.style.opacity) < 0.1) {
+							out.push(rule.selectorText + ' fades in from ' + rule.style.opacity + ', not from 0.1 or more');
+						}
+					}
+					if (rule.selectorText?.includes('.menu-item:hover')) {
+						seen.hovers++;
+						if (!hover) {
+							out.push(rule.selectorText + ' stands outside @media (hover: hover)');
+						}
+					}
+					walk(rule.styleSheet?.cssRules ?? rule.cssRules ?? [], start, hover);
+				}
+			};
+			for (const sheet of document.styleSheets) {
+				walk(sheet.cssRules, false, false);
+			}
+			if (seen.fades < 4 || seen.hovers < 2) {
+				out.push('the walk of the stylesheets found too little: ' + say(seen));
+			}
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'palette.html'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 390px; block-size: 700px; border: 0';
+			document.body.append(frame);
+			try {
+				await until(() => frame.contentWindow.location.pathname.endsWith('/palette.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const view = frame.contentWindow;
+				const box = frame.contentDocument.getElementById('palette-demo-dialog');
+				const list = box.querySelector('.palette-list');
+				const read = (room) => {
+					list.scrollTop = 99999;
+					const [at, row] = [box, [...list.querySelectorAll('.menu-item')].at(-1)].map((part) => part.getBoundingClientRect());
+					return [at.top >= 0, at.bottom <= room, row.bottom <= at.bottom, list.clientHeight > 100];
+				};
+				box.showModal();
+				await wait(300);
+				for (const [height, want] of [[392, true], [264, true], [180, false], [frame.contentDocument.documentElement.clientHeight, true]]) {
+					for (const [name, value] of Object.entries({height, scale: 1, offsetTop: 0})) {
+						Object.defineProperty(view.visualViewport, name, {configurable: true, value});
+					}
+					view.visualViewport.dispatchEvent(new view.Event('resize'));
+					await settled();
+					const got = read(height);
+					if (say(got) !== say([true, want, true, true])) {
+						out.push('a palette in ' + height + ' px of room (its top in, its end in, its last row reached, its list not squeezed): ' + say(got));
+					}
+				}
+				for (const [name, value] of Object.entries({height: frame.contentDocument.documentElement.clientHeight, scale: 0.4, offsetTop: 0})) {
+					Object.defineProperty(view.visualViewport, name, {configurable: true, value});
+				}
+				view.visualViewport.dispatchEvent(new view.Event('resize'));
+				await settled();
+				if (frame.contentDocument.documentElement.hasAttribute('data-keyboard')) {
+					out.push('a page shown at a scale of 0.4 passes for one under the keyboard');
+				}
+				if (box.style.cssText !== '') {
+					out.push('a palette keeps the keyboard\'s room after it: ' + box.style.cssText);
 				}
 			} finally {
 				frame.remove();

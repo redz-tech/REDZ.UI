@@ -1,8 +1,8 @@
 @layer components {
 	.palette {
 		inline-size: min(40rem, calc(100vw - 1rem));
-		max-block-size: min(32rem, calc(100dvh - 2rem));
-		margin: max(1rem, 10dvh) auto auto;
+		max-block-size: min(32rem, calc(var(--redz-dialog-room, 100dvh) - max(1rem, 10dvh) - 1rem));
+		margin: calc(max(1rem, 10dvh) + var(--redz-dialog-shift, 0px)) auto auto;
 		padding: 0;
 		border: 1px solid var(--redz-border);
 		border-radius: var(--redz-radius-12);
@@ -45,7 +45,7 @@
 	}
 
 	.palette-list {
-		flex: 1;
+		flex: 1 1 auto;
 		min-block-size: 0;
 		padding: var(--redz-space-4) var(--redz-space-8) var(--redz-space-8);
 		overflow-y: auto;
@@ -64,6 +64,13 @@
 		border-block-start: 1px solid var(--redz-border);
 		color: var(--redz-text-muted);
 		font-size: var(--redz-fs-12);
+	}
+
+	@media (width < 36rem) {
+		:root[data-keyboard] .palette {
+			max-block-size: min(32rem, calc(var(--redz-dialog-room, 100dvh) - 2rem));
+			margin-block-start: calc(1rem + var(--redz-dialog-shift, 0px));
+		}
 	}
 
 	@media (forced-colors: active) {
@@ -85,8 +92,9 @@
 		}
 
 		@starting-style {
+			/* Not from 0: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger. */
 			.palette[open] {
-				opacity: 0;
+				opacity: 0.1;
 				translate: 0 -0.5rem;
 			}
 

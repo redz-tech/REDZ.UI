@@ -36,6 +36,10 @@
 		padding: 0;
 	}
 
+	.combobox-menu:focus {
+		outline: none;
+	}
+
 	@supports (inline-size: anchor-size(inline)) {
 		.combobox-menu {
 			inline-size: min(max(16rem, anchor-size(inline)), calc(100vw - 1rem));
@@ -195,9 +199,12 @@
 			margin-inline: var(--redz-space-4) var(--redz-space-8);
 		}
 
+		/* A scroll box of its own: after a press on a field that touch-action: none holds, Chrome on Android loses the next drag. */
 		.combobox-menu > .combobox-search {
 			grid-area: search;
 			padding: var(--redz-space-8) var(--redz-space-12);
+			overflow: auto;
+			overscroll-behavior: contain;
 		}
 
 		.combobox-menu > .combobox-search > .bi {
@@ -242,7 +249,7 @@
 		}
 
 		:root[data-keyboard] .combobox-menu > .combobox-search {
-			padding-inline-end: 0;
+			padding-inline-end: 2px;
 		}
 
 		:root[data-keyboard] .combobox-menu > .combobox-action {
