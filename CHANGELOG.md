@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## 0.61.0 - 2026-12-26
+## 0.61.0 - 2026-12-27
 
 ### Added
 - The translation mode, a package of the release from `translation/` - `css/redz-ui-translation.min.css` and the module
