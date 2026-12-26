@@ -3,8 +3,12 @@
 // the room left above, by --redz-dialog-room and --redz-dialog-shift on it, the page behind it stays where it was, and
 // the field in use is brought into view once - a redraw that focuses the same field again, by its id or name, moves
 // nothing. With dialogs one over another only the one with the focus is fitted. Below 240 px of room, a phone on its
-// side, the browser moves the page as it does without the script. A page zoomed by the fingers is no keyboard.
+// side, the browser moves the page as it does without the script. A combobox's sheet takes the room the same way: with
+// its dialog, or by itself on a page and where the dialog has too little. A page zoomed by the fingers is no keyboard.
+import {sheeted} from './sheet.js';
+
 const LAYER = ':is(.dialog, .drawer):modal';
+const SHEET = '.combobox-menu:popover-open';
 const BODY = '.dialog-body, .drawer-body';
 const KEYBOARD = 120;
 const LEAST = 240;
@@ -18,10 +22,13 @@ let home = 0;
 let shown = null;
 let later = 0;
 
-/** The dialog to fit: the one with the focus; the last one while nothing has it. */
-const layerNow = () => {
+/** The layer to fit in the room: the dialog with the focus, else the sheet with it; the last one while nothing has it. */
+const layerNow = (room) => {
 	const at = document.activeElement;
-	return at === null || at === document.body ? (layer?.matches(LAYER) ? layer : null) : at.closest(LAYER);
+	const part = at === null || at === document.body ? layer : at;
+	const dialog = room < LEAST ? null : part?.closest(LAYER);
+	const sheet = part?.closest(SHEET);
+	return dialog ?? (sheet && sheeted(sheet) ? sheet : null);
 };
 
 /** Puts the page behind the dialog back where it was, and the dialog into the view: iOS may keep the view shifted inside
@@ -84,7 +91,7 @@ const update = () => {
 	const held = layer !== null;
 	open = root.clientHeight - room > KEYBOARD;
 	root.toggleAttribute('data-keyboard', open);
-	const next = open && room >= LEAST ? layerNow() : null;
+	const next = open ? layerNow(room) : null;
 	if (next !== layer) {
 		layer?.style.removeProperty('--redz-dialog-room');
 		layer?.style.removeProperty('--redz-dialog-shift');

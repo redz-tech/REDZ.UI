@@ -7,7 +7,7 @@
 // second focus() changes nothing, so the part is blurred first. The browser's own moves and another script's - into an
 // opening modal dialog, back from a closing one - lose a ring after a pointer's press the same way. Such a blur and
 // focus of one part reach no other listener. pressed(key) names the input of a press handed over late
-// (js/hold-head.js), watch(window) takes the inputs of a frame. One state serves the page, whichever of the library's
+// (js/hold-head.js), keyed() tells the last one, watch(window) takes the inputs of a frame. One state serves the page, whichever of the library's
 // scripts came first (Symbol.for('redz-ui.focus')). Chrome before 145 and Safari before 18.4 have no focusVisible and
 // keep their guess.
 const ON = Symbol.for('redz-ui.focus');
@@ -49,6 +49,9 @@ export const watch = (target) => {
 export const pressed = (key) => {
 	state.key = key;
 };
+
+/** Whether the last input was a key's press. */
+export const keyed = () => state.key === true;
 
 /** Focuses the part, when there is one, its ring by the last input or by options.focusVisible. */
 export const focus = (part, options = {}) => {

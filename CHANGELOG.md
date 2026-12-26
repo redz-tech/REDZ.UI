@@ -6,7 +6,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Changed
+- Under a finger a combobox's panel with options opens without the on-screen keyboard, the whole list in view: 9 rows on
+  a small Android phone and 10 on an iPhone where 2 and 4 had room. A press on the search brings the keyboard. The search
+  has `inputmode="none"` until then and its own `inputmode` after; the focus comes to it with the panel's `toggle` event,
+  a moment after the panel shows. A list with no options yet opens with the keyboard at once, as before.
+- Over the on-screen keyboard a combobox's sheet gives the room of its grab bar and title to the list: Close stands
+  beside the search, a `combobox-action` under it.
+
 ### Fixed
+- On a page, outside a dialog, the on-screen keyboard covered the end of a combobox's sheet, and its last rows could not
+  be scrolled into view. The sheet takes the room above the keyboard now, as one in a dialog does since 0.59.0; and in a
+  dialog too where the keyboard leaves less than 240 px, too little for the dialog itself.
 - One Escape closes an open menu though the mouse rests on a titled control elsewhere and its tooltip is shown: the
   tooltip took the first press, and only a second closed the menu. Over a dialog the first still hides the tooltip alone.
 
