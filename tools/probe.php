@@ -729,26 +729,38 @@ function PROBE__Behave(array &$h, string $page, string $url, int $height, array 
 	if ($checks === []) {
 		return $findings;
 	}
-	PROBE__Do($h, 'Load', $url, 1440, $height, 'light', false);
-	PROBE__Do($h, 'Inject', $run['page']);
-	PROBE__Do($h, 'Eval', 'document.fonts.ready.then(() => true)');
-	PROBE__Do($h, 'Inject', $run['behave']);
+	$fresh = function () use (&$h, $url, $height, $run): void {
+		PROBE__Do($h, 'Load', $url, 1440, $height, 'light', false);
+		PROBE__Do($h, 'Inject', $run['page']);
+		PROBE__Do($h, 'Eval', 'document.fonts.ready.then(() => true)');
+		PROBE__Do($h, 'Inject', $run['behave']);
+	};
+	$fresh();
 	$cell = $h['cell']['page'] ?? $page;
 	foreach ($checks as $check) {
 		$h['cell'] = ['page' => $cell . ', the behaviour of ' . $check, 'since' => microtime(true), 'slowest' => 0.0, 'call' => ''];
 		$walked[] = 'the behaviour of ' . $check;
 		for ($step = 0; $step < PROBE_BEHAVE_STEPS; $step++) {
 			$answer = PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.step(' . json_encode($check) . ')');
-			if (isset($answer['input'])) {
-				PROBE__Input($h, $answer['input']);
+			if (isset($answer['input']) || isset($answer['drag'])) {
+				try {
+					PROBE__Input($h, $answer['input'] ?? ['drag' => $answer['drag']]);
+				} catch (RuntimeException $e) {
+					if (($h['ios'] ?? '') === '' || !str_contains($e->getMessage(), 'move target out of bounds')) {
+						throw $e;
+					}
+					echo 'note: ', $check, ' is not walked on a phone: it presses a place of the 1440 px page off its screen', "\n";
+					array_pop($walked);
+					$fresh();
+					break;
+				}
+				if (isset($answer['drag'])) {
+					PROBE__Settle($h, 200, true);
+				}
 				continue;
 			}
-			if (!isset($answer['drag'])) {
-				$findings = [...$findings, ...PROBE__Heard($h, 'the behaviour of ' . $check, array_map(fn(string $finding): string => 'the behaviour of ' . $check . ': ' . $finding, $answer['findings'] ?? ['answered nothing']))];
-				break;
-			}
-			PROBE__Do($h, 'Drag', ...array_map('intval', $answer['drag']));
-			PROBE__Settle($h, 200, true);
+			$findings = [...$findings, ...PROBE__Heard($h, 'the behaviour of ' . $check, array_map(fn(string $finding): string => 'the behaviour of ' . $check . ': ' . $finding, $answer['findings'] ?? ['answered nothing']))];
+			break;
 		}
 	}
 	foreach ($h['kind'] === 'safari' ? PROBE__Do($h, 'Eval', 'REDZ_PROBE.errors()') : PROBE__Do($h, 'Errors') as $error) {
