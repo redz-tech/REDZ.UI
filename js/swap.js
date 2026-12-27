@@ -7,8 +7,10 @@
 // over its fields - a time-input, a date-input, a date-pick, a pin - is one part, by its own id or its first field's,
 // and nothing in it is a part of its own: it stays whole or comes new whole. The swap waits until what it takes out or
 // moves is calm - no menu, popover or dialog open in it or opened from it, no tracked form with changes (js/track.js),
-// no words being composed - and tries again as those end, never on a timer; a newer swap of the region overtakes a
-// waiting one, which answers false, as an aborted signal does; a swap done answers true. What the person set is carried
+// no words being composed - and tries again as those end, never on a timer; a newer swap of the region, or of one round
+// it, overtakes a waiting one, which answers false, as an aborted signal does; a swap done answers true. A region
+// swapped by itself is a part of the regions round it: what it brought is what they compare with next, and what an older
+// swap of theirs, still waiting, brings there. What the person set is carried
 // to the new parts by id: a filter's choice and a search's words (js/filter.js), a table's sort (js/sort.js), the
 // checks of a selection (js/select.js), the selected tab, an open details, a --toggle region or tree group, the scroll
 // of the region, of its scroll boxes - by id, else by place among its .table-scroll - and of the window, and the focus
@@ -30,7 +32,7 @@ const FIELD = 'input, select, textarea';
 const BUILT = '.time-input, .date-input, .date-pick, .pin';
 // The copy of each live part the last swap brought.
 const copies = new WeakMap();
-// The swap each region waits with: its next try and its answer.
+// The swap each region waits with, in the order they were called: its next try, its answer and what it brings.
 const waiting = new Map();
 let composing = null;
 
@@ -257,6 +259,33 @@ const settle = (notes) => {
 	});
 };
 
+/** Puts what the region gets into the copies of the parts it lies in and into the older swaps waiting round it; an older
+ *  one waiting in it is overtaken. */
+const remember = (region, box) => {
+	const inside = (node) => region.id === '' ? null : node.querySelector('#' + CSS.escape(region.id));
+	const places = [];
+	for (let part = region; part !== null; part = part.parentElement) {
+		const copy = copies.get(part);
+		const place = copy === undefined || part === region ? copy : inside(copy);
+		if (place) {
+			places.push(place);
+		} else {
+			copies.delete(part);
+		}
+	}
+	for (const [other, done] of waiting) {
+		if (other === region) {
+			break;
+		}
+		if (other.contains(region)) {
+			places.push(inside(done.box));
+		} else if (region.contains(other)) {
+			done(false);
+		}
+	}
+	places.forEach((place) => place?.replaceChildren(box.cloneNode(true)));
+};
+
 /** Puts the new nodes into the region, the live parts that stay moved into their places; answers false while it must wait. */
 const put = (region, box) => {
 	const kept = plan(region, box);
@@ -264,6 +293,7 @@ const put = (region, box) => {
 		return false;
 	}
 	const notes = note(region);
+	remember(region, box);
 	for (const next of keyed(box)) {
 		if (!kept.has(next) && ![...kept.keys()].some((part) => part.contains(next))) {
 			copies.set(next, next.cloneNode(true));
@@ -335,6 +365,7 @@ const swapRegion = (region, source, {signal} = {}) => {
 			return false;
 		};
 		done.retry = tried;
+		done.box = box;
 		signal?.addEventListener('abort', () => done(false), {once: true});
 		if (!tried()) {
 			waiting.set(region, done);

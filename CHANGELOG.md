@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- `REDZ.ui.swap()` left a part's own new content on the page when the part was swapped by itself and then the region round
+  it brought the part as it was before, as an undo does: the region was compared with what its last swap brought, not with
+  what the part had got since. Now a part swapped by itself counts for every region round it: a region that brings it
+  as it was puts it back, one that brings the same content leaves it alive, and an older swap of the region, still
+  waiting, does not take the part back.
+- A swap that waits is overtaken, and answers `false`, by a newer swap of a region round it too: it put its older content
+  over the newer.
+
 ## 0.61.0 - 2026-12-27
 
 ### Added

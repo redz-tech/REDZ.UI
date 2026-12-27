@@ -10774,6 +10774,74 @@ window.REDZ_BEHAVE = (() => {
 				}
 			}
 		}]},
+		// A part swapped by itself is what the server last sent, for the parts it lies in too: an undo that brings the
+		// region round it as it was before puts the old part back, where the part's own new words stayed on the screen. The
+		// order of the calls holds where one of the two waits for a menu to close. A part nobody swapped stays as it is.
+		swapInner: {target: '#swap-servers', steps: [async (out) => {
+			const fragment = (markup) => document.createRange().createContextualFragment(trusted(markup));
+			const menu = (name) => '<button class="btn" type="button" commandfor="probe-inner-' + name + '" command="toggle-popover">More</button><div class="menu" id="probe-inner-' + name + '" popover><p>More words</p></div>';
+			const card = (price) => '<div id="probe-inner-box"><p>Prices</p><div id="probe-inner-card"><input class="form-control" aria-label="Price" value="' + price + '">' + menu('card-menu') + '</div></div>';
+			const table = (price, other = 'x') => fragment(card(price) + '<div id="probe-inner-other"><p>' + other + '</p>' + menu('other-menu') + '</div>');
+			const own = (price) => fragment('<input class="form-control" aria-label="Price" value="' + price + '">' + menu('card-menu'));
+			const region = Object.assign(document.createElement('div'), {id: 'probe-inner'});
+			document.body.append(region);
+			const price = () => $('#probe-inner-card input').getAttribute('value');
+			const swap = (target, source) => within(REDZ.ui.swap(target === '' ? region : $('#probe-inner-' + target), source));
+			const start = async () => {
+				region.replaceChildren(table(1700));
+				await swap('', table(1800));
+				await swap('', table(1900));
+			};
+			const seen = {};
+			await start();
+			const other = $('#probe-inner-other');
+			// Where the browser moves no node alive, a menu open in a part that stays holds the swap.
+			const alive = typeof region.moveBefore === 'function';
+			if (alive) {
+				$('#probe-inner-other-menu').showPopover();
+			}
+			await swap('card', own(2000));
+			seen['the part swapped'] = [price(), '2000'];
+			await swap('', table(1900));
+			seen['an undo by the region round it'] = [price(), '1900'];
+			seen['the part nobody swapped, its menu open'] = [[$('#probe-inner-other') === other, $('#probe-inner-other-menu').matches(':popover-open')], [true, alive]];
+			$('#probe-inner-other-menu').hidePopover();
+			await swap('card', own(2000));
+			const kept = $('#probe-inner-card');
+			const box = $('#probe-inner-box');
+			await swap('', table(2000));
+			seen['the region round it with the part\'s own words'] = [$('#probe-inner-card') === kept && $('#probe-inner-box') === box, true];
+			// The region waits with older words, the part comes meanwhile.
+			await start();
+			$('#probe-inner-other-menu').showPopover();
+			const older = REDZ.ui.swap(region, table(1900, 'y'));
+			await swap('card', own(2000));
+			$('#probe-inner-other-menu').hidePopover();
+			seen['an older swap of the region, landing after the part\'s'] = [[await within(older), price(), $('#probe-inner-other p').textContent], [true, '2000', 'y']];
+			// The part waits with older words, the region comes meanwhile.
+			await start();
+			$('#probe-inner-card-menu').showPopover();
+			const early = REDZ.ui.swap($('#probe-inner-card'), own(2000));
+			const late = REDZ.ui.swap(region, table(1900, 'y'));
+			await wait(100);
+			$('#probe-inner-card-menu').hidePopover();
+			await within(late);
+			await wait(100);
+			seen['an older swap of the part, after the region\'s'] = [[await within(early), price(), $('#probe-inner-other p').textContent], [!alive, '1900', 'y']];
+			// Both wait: they land in the order they were called.
+			await start();
+			$('#probe-inner-card-menu').showPopover();
+			const first = REDZ.ui.swap(region, table(1950, 'y'));
+			await wait(50);
+			seen['a swap that changes a part in use'] = [price(), '1900'];
+			$('#probe-inner-card-menu').hidePopover();
+			seen['and lands once it is calm'] = [[await within(first), price()], [true, '1950']];
+			region.remove();
+			const wrong = Object.entries(seen).filter(([, [is, want]]) => say(is) !== say(want)).map(([name, [is, want]]) => name + ': ' + say(is) + ', not ' + say(want));
+			if (wrong.length > 0) {
+				out.push('a part swapped between two swaps of the region round it - ' + wrong.join('; '));
+			}
+		}]},
 		// A swap into an open dialog itself, or into its part holding its own Close, does not wait for it to close: the
 		// dialog stays; a popover open in it still holds the swap until it closes.
 		swapLayer: {target: '#swap-servers', steps: [async (out) => {
