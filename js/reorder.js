@@ -299,9 +299,6 @@ const drop = (cancel = false) => {
 			copy.animate([{translate: copy.style.translate || '0 0'}, {translate: (to.left - parseFloat(copy.style.left)) + 'px ' + (to.top - parseFloat(copy.style.top)) + 'px'}], {...EASE, fill: 'forwards'}).finished.then(land, land);
 		}
 		swallow = true;
-		setTimeout(() => {
-			swallow = false;
-		});
 		if (item.parentElement !== left[0] || item.nextElementSibling !== left[1]) {
 			moved(item, left);
 		}
@@ -381,8 +378,18 @@ document.addEventListener('pointermove', (event) => {
 	follow();
 });
 
-document.addEventListener('pointerup', () => drop());
-document.addEventListener('pointercancel', () => drop(true));
+/** Ends the press: the click that follows it is the drag's, one given up by Escape before it too. */
+const released = (cancel) => {
+	drop(cancel);
+	if (swallow) {
+		setTimeout(() => {
+			swallow = false;
+		});
+	}
+};
+
+document.addEventListener('pointerup', () => released(false));
+document.addEventListener('pointercancel', () => released(true));
 document.addEventListener('keydown', (event) => {
 	if (event.key === 'Escape' && drag?.left) {
 		event.preventDefault();

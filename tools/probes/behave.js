@@ -4629,6 +4629,35 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a third answer: footer ' + say(order) + ', focus on ' + say(focused) + ', narrow ' + say(stacked) + ', answers ' + say(chosen));
 			}
 		}]},
+		// Chrome 135 to 138 know commands but not this one.
+		requestClose: {target: '#dialog-edit-note', steps: [async (out) => {
+			const dialog = Object.assign(document.createElement('dialog'), {className: 'dialog', id: 'probe-request-close', innerHTML: trusted('<button class="btn" type="button" commandfor="probe-request-close" command="request-close" value="later">Later</button>')});
+			document.body.append(dialog);
+			const heard = [];
+			let refused = 'command';
+			for (const type of ['command', 'cancel']) {
+				dialog.addEventListener(type, (event) => {
+					heard.push(event.command ?? type);
+					if (refused === type) {
+						event.preventDefault();
+					}
+				});
+			}
+			dialog.showModal();
+			const open = [];
+			for (refused of ['command', 'cancel', '']) {
+				$('button', dialog).click();
+				await wait(50);
+				open.push(dialog.open);
+			}
+			const seen = [open, dialog.returnValue, heard.join(' ')];
+			dialog.close();
+			dialog.remove();
+			const want = [[true, true, false], 'later', 'request-close request-close cancel request-close cancel'];
+			if (say(seen) !== say(want)) {
+				out.push('a button of command="request-close" pressed three times, its command refused, its cancel refused, neither: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
 		dialogWait: {target: '#dialog-wait-form-panel', steps: [async (out) => {
 			const dialog = $('#dialog-wait-form-panel');
 			dialog.showModal();
@@ -7351,10 +7380,11 @@ window.REDZ_BEHAVE = (() => {
 			yield {click: center(face)};
 			await settled();
 			seen.steps.push(state());
+			// The month opens by a transition of its scale.
+			await ended([panel]);
 			const box = panel.getBoundingClientRect();
-			// The day's height by layout: the month's opening transition scales its box.
 			const day = cell('2026-12-02', panel).offsetHeight;
-			seen.place = coarse ? [getComputedStyle(panel).getPropertyValue('--redz-sheet').trim(), Math.round(innerHeight - box.bottom), Math.round(box.left), Math.round(document.documentElement.clientWidth - box.width), day].join(' ') : [Math.round(box.top - face.getBoundingClientRect().bottom), Math.abs(box.left - face.getBoundingClientRect().left) <= 3 ? 0 : Math.round(box.left - face.getBoundingClientRect().left), Math.abs(box.width - 360) <= 6 ? 360 : Math.round(box.width), day].join(' ');
+			seen.place = coarse ? [getComputedStyle(panel).getPropertyValue('--redz-sheet').trim(), Math.round(innerHeight - box.bottom), Math.round(box.left), Math.round(document.documentElement.clientWidth - box.width), day].join(' ') : [Math.round(box.top - face.getBoundingClientRect().bottom), Math.round(box.left - face.getBoundingClientRect().left), Math.round(box.width), day].join(' ');
 			yield {key: ['ArrowLeft', 'Enter']};
 			await settled();
 			seen.steps.push(state() + ' ' + changes);
@@ -8161,6 +8191,58 @@ window.REDZ_BEHAVE = (() => {
 		// last item, moved to another list by the menu, its own list's item unavailable; a refusal puts it back across;
 		// both lists' fields written, an emptied one's empty; the status names the list; redz:move names the list left;
 		// no list keeps the drag's class.
+		// A drag given up, by Escape or by the browser, in a list and into another one: all as it was, nothing told, and the
+		// release on the handle after Escape opens no menu.
+		dragGivenUp: {target: '#list-group-board', steps: [async (out) => {
+			const moves = [];
+			addEventListener('redz:move', (event) => moves.push(event.type));
+			for (const [name, handle, goal, down, menu] of [
+				['in a list', $('#list-group-moves-list [data-value="pier"] .drag-handle'), $('#list-group-moves-list [data-value="beach"]'), 0.8, $('#list-group-moves-menu')],
+				['into another list', $('#list-group-board [data-value="harbor"] .drag-handle'), $('#list-group-board-van-2'), 0.5, null],
+			]) {
+				const whole = handle.closest('#list-group-moves-list, #list-group-board');
+				const layout = () => $$('[data-value]', whole).map((item) => item.parentElement.id + '/' + item.dataset.value).join(' ');
+				const pointer = (type, [x, y]) => handle.dispatchEvent(new PointerEvent(type, {bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y}));
+				whole.scrollIntoView({block: 'center', behavior: 'instant'});
+				// A pointer made by hand cannot be captured.
+				handle.setPointerCapture = () => {};
+				for (const how of ['Escape', 'pointercancel']) {
+					const before = layout();
+					pointer('pointerdown', center(handle));
+					const [from, to] = [center(handle), center(goal, 0.5, down)];
+					for (const part of [0.2, 0.6, 1]) {
+						pointer('pointermove', from.map((at, k) => at + (to[k] - at) * part));
+						// The items glide from one move before the next is taken.
+						await wait(250);
+					}
+					const dragged = layout() !== before && $('[data-drag-copy]') !== null;
+					if (how === 'Escape') {
+						handle.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+						await wait(400);
+						pointer('pointerup', center(handle));
+						handle.click();
+					} else {
+						pointer('pointercancel', to);
+					}
+					await wait(400);
+					const menus = $$('.menu:popover-open');
+					const seen = [dragged, layout() === before, $$('[data-drag-copy], [data-dragging], .reordering').length, moves.length, menus.length];
+					if (say(seen) !== say([true, true, 0, 0, 0])) {
+						out.push('a drag ' + name + ' given up by ' + how + ': moved, back, leftovers, moves told, menus open ' + say(seen) + ', not [true,true,0,0,0]');
+					}
+					menus.forEach((one) => one.hidePopover());
+					if (how === 'Escape' && menu !== null) {
+						handle.click();
+						await wait(100);
+						if (!menu.matches(':popover-open')) {
+							out.push('after a drag given up by Escape the next press on the handle opens no menu');
+						}
+						menu.hidePopover();
+						await wait(100);
+					}
+				}
+			}
+		}]},
 		board: {target: '#list-group-board', steps: [
 			() => {
 				const board = $('#list-group-board');

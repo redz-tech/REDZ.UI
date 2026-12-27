@@ -194,9 +194,14 @@
 			inset: min(0px, (100% - 2.75rem) / 2);
 		}
 
-		/* A check alone in a table's cell answers in the whole cell: 44 px around it would spill out of a narrow column. */
+		/* A check alone in a table's cell answers in the whole cell, 44 px high at least: 44 px around it would spill out of
+		   a narrow column. */
 		.table :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"]) {
 			position: static;
+		}
+
+		.table :is(td, th):has(> :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])) {
+			block-size: 2.75rem;
 		}
 
 		.table :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])::after {
@@ -212,6 +217,10 @@
 			.table-stack :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])::after {
 				inset: min(0px, (100% - 2.75rem) / 2);
 			}
+
+			.table-stack :is(td, th):has(> :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])) {
+				block-size: auto;
+			}
 		}
 
 		/* The same for a table-stack stacked as it does not fit; tools/build.php refuses the two apart. */
@@ -222,6 +231,10 @@
 
 			.table-stack:where([data-stacked]) :is(td, th) > :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])::after {
 				inset: min(0px, (100% - 2.75rem) / 2);
+			}
+
+			.table-stack:where([data-stacked]) :is(td, th):has(> :is(.check, .radio, .switch):only-child:not(label *, [aria-busy="true"])) {
+				block-size: auto;
 			}
 		}
 	}

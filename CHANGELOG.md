@@ -30,6 +30,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - Where a tree's rows have a handle or a check before the toggle, that of a row without a toggle stood a toggle's width
   off the others: the empty place now comes after it, as the toggle does. The copy of a row a drag shows stands as the row
   did.
+- A button with `command="request-close"` did nothing in Chrome 135 to 138, which know invoker commands but not this one:
+  `js/commands.js` stands in for it there.
+- An item's drag given up by Escape opened the menu of moves in Firefox when the mouse was then let go on the handle.
+- A check alone in a table's cell answered a finger in 40 px of height, as high as its row: the row of such a check is
+  44 px high at least under a finger, as every control is.
 
 ## 0.61.0 - 2026-12-27
 

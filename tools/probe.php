@@ -376,6 +376,9 @@ function PROBE__Do(array &$h, string $verb, mixed ...$args): mixed
 	} elseif ($verb !== 'Stop' && isset($h['cell']) && microtime(true) - $h['cell']['since'] > PROBE_CELL_MAX) {
 		throw new RuntimeException(sprintf('%s ran over %d s - the engine is stalling; its slowest call, %.0f s: %s', $h['cell']['page'], PROBE_CELL_MAX, $h['cell']['slowest'], $h['cell']['call']));
 	}
+	if ($h['kind'] === 'safari' && $h['ios'] === '' && in_array($verb, ['Click', 'Hover', 'Drag', 'Key', 'Type'], true)) {
+		$h['deaf'] = ($h['deaf'] ?? false) || PROBE__SafariEval($h, 'document.hasFocus()') === false;
+	}
 	$start = microtime(true);
 	try {
 		$answer = ('PROBE__' . ucfirst($h['kind']) . $verb)($h, ...$args);
@@ -393,6 +396,15 @@ function PROBE__Do(array &$h, string $verb, mixed ...$args): mixed
 		$h['cell']['call'] = $what;
 	}
 	return $answer;
+}
+
+/** The $findings of a walk by real input since the last call here, or one line in their place where Safari's window stood
+ *  behind another one meanwhile: macOS gives its page no press then, so they tell nothing of the library. */
+function PROBE__Heard(array &$h, string $walk, array $findings): array
+{
+	$deaf = $h['deaf'] ?? false;
+	$h['deaf'] = false;
+	return $deaf && $findings !== [] ? [$walk . ' is not judged: Safari\'s window stood behind another one, where macOS gives a page no real input - run it again and leave that window in front'] : $findings;
 }
 
 /** Runs every cell of engine $name, then its forced colors and print, into $report; the minifier's cell in the first
@@ -614,10 +626,10 @@ function PROBE__Cell(array &$h, string $name, string $page, string $combo, strin
 	}
 	if ($width === 1440 && $mode === 'normal') {
 		if ($theme === 'light' && $dir === 'ltr') {
-			$findings = [...$findings, ...PROBE__Mirror($h)];
+			$findings = [...$findings, ...PROBE__Heard($h, 'the docs\' mirror of states', PROBE__Mirror($h))];
 		}
 		$walked = [];
-		$findings = [...$findings, ...PROBE__KeyWalk($h, $walked), ...PROBE__Notices($h)];
+		$findings = [...$findings, ...PROBE__Heard($h, 'the keyboard walk', PROBE__KeyWalk($h, $walked)), ...PROBE__Notices($h)];
 		foreach ($walked as $widget) {
 			$report['walked'][$page][$widget][$name] = true;
 		}
@@ -732,9 +744,7 @@ function PROBE__Behave(array &$h, string $page, string $url, int $height, array 
 				continue;
 			}
 			if (!isset($answer['drag'])) {
-				foreach ($answer['findings'] ?? ['answered nothing'] as $finding) {
-					$findings[] = 'the behaviour of ' . $check . ': ' . $finding;
-				}
+				$findings = [...$findings, ...PROBE__Heard($h, 'the behaviour of ' . $check, array_map(fn(string $finding): string => 'the behaviour of ' . $check . ': ' . $finding, $answer['findings'] ?? ['answered nothing']))];
 				break;
 			}
 			PROBE__Do($h, 'Drag', ...array_map('intval', $answer['drag']));

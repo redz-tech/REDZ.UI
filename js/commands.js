@@ -1,12 +1,13 @@
 // REDZ.UI, commands: where the browser has no invoker commands (Chrome before 135, Firefox before 144, Safari before
-// 26.2), stands in for commandfor and command. A popover command becomes the browser's own popovertarget inside the
-// click, so the browser still returns focus and anchors the popover; a dialog command calls the dialog; every command
-// first dispatches the command event, which a listener may cancel, as on the platform. In every browser the button that
-// opened a popover by commandfor says it is open in aria-expanded, and every other button opening the same popover - the
-// handles of a list sharing one menu of moves - says it is not: Firefox gives such a button no expanded state of its
-// own. The opener is the toggle event's source where the engine names it, else the button just pressed, else the one
-// with the focus, else the only one there is. The state is written before the popover opens or closes, as a closing
-// popover hands the focus back to its button at once, and when the button takes the focus.
+// 26.2), stands in for commandfor and command, and in Chrome 135 to 138 for request-close alone, which they lack. A
+// popover command becomes the browser's own popovertarget inside the click, so the browser still returns focus and
+// anchors the popover; a dialog command calls the dialog; every command first dispatches the command event, which a
+// listener may cancel, as on the platform. In every browser the button that opened a popover by commandfor says it is
+// open in aria-expanded, and every other button opening the same popover - the handles of a list sharing one menu of
+// moves - says it is not: Firefox gives such a button no expanded state of its own. The opener is the toggle event's
+// source where the engine names it, else the button just pressed, else the one with the focus, else the only one there
+// is. The state is written before the popover opens or closes, as a closing popover hands the focus back to its button
+// at once, and when the button takes the focus.
 const OPENERS = ['toggle-popover', 'show-popover'];
 // The button each open popover was opened by.
 const openers = new WeakMap();
@@ -51,13 +52,18 @@ document.addEventListener('focusin', (event) => {
 	}
 });
 
-if (!('command' in HTMLButtonElement.prototype)) {
+const model = document.createElement('button');
+model.setAttribute('command', 'request-close');
+if (model.command !== 'request-close') {
+	const none = model.command === undefined;
 	const builtIn = ['show-modal', 'close', 'request-close', 'toggle-popover', 'show-popover', 'hide-popover'];
+	const lacking = none ? builtIn : ['request-close'];
 
-	/** The command of the button as the platform reads it: a built-in one in lower case, a custom one as written, else ''. */
+	/** The command of the button to stand in for, as the platform reads it: a built-in one in lower case, a custom one as
+	 *  written, else ''. */
 	const commandOf = (button) => {
 		const written = button.getAttribute('command') || '';
-		return written.startsWith('--') ? written : (builtIn.includes(written.toLowerCase()) ? written.toLowerCase() : '');
+		return none && written.startsWith('--') ? written : (lacking.includes(written.toLowerCase()) ? written.toLowerCase() : '');
 	};
 
 	/** Hands a popover command of the button to the browser's own popovertarget. */
