@@ -78,8 +78,10 @@ export const prompt = ({title = '', text: detail = '', label = '', value = '', p
 			input.setSelectionRange(0, input.value.length);
 		}
 		dialog.showModal();
-		if (typed && input.selectionEnd !== input.value.length) {
-			setTimeout(() => document.activeElement === input && input.selectionStart === input.selectionEnd && input.select(), 300);
+		const first = input.value;
+		const dropped = () => first !== '' && input.selectionStart === input.selectionEnd;
+		if (typed && dropped()) {
+			setTimeout(() => document.activeElement === input && input.value === first && dropped() && input.select(), 300);
 		}
 	};
 	kind === undefined ? open() : queueMicrotask(open);

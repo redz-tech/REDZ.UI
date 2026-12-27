@@ -377,7 +377,7 @@ function PROBE__Do(array &$h, string $verb, mixed ...$args): mixed
 		throw new RuntimeException(sprintf('%s ran over %d s - the engine is stalling; its slowest call, %.0f s: %s', $h['cell']['page'], PROBE_CELL_MAX, $h['cell']['slowest'], $h['cell']['call']));
 	}
 	if ($h['kind'] === 'safari' && $h['ios'] === '' && in_array($verb, ['Click', 'Hover', 'Drag', 'Key', 'Type'], true)) {
-		$h['deaf'] = ($h['deaf'] ?? false) || PROBE__SafariEval($h, 'document.hasFocus()') === false;
+		$h['deaf'] = ($h['deaf'] ?? false) || (PROBE__SafariEval($h, 'document.hasFocus()') === false && PROBE__SafariBehind($h));
 	}
 	$start = microtime(true);
 	try {

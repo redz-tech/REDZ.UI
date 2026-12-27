@@ -3670,6 +3670,19 @@ window.REDZ_BEHAVE = (() => {
 			if (say(lengths) !== say(['2', 64])) {
 				out.push('a prompt with minlength 2 and maxlength 64 gives its field ' + say(lengths));
 			}
+			// What is typed at once is not selected by the late selection of WebKit's field: the next key would replace it.
+			const quick = REDZ.ui.prompt({title: 'Rename the folder', value: 'Tours 2026'});
+			await wait(50);
+			const typed = $('dialog[open] input');
+			typed.setSelectionRange(10, 10);
+			typed.setRangeText('7', 10, 10, 'end');
+			await wait(400);
+			const caret = [typed.value, typed.selectionStart, typed.selectionEnd];
+			$('dialog[open] .dialog-footer > .btn:first-child').click();
+			await quick;
+			if (say(caret) !== say(['Tours 20267', 11, 11])) {
+				out.push('a prompt typed into at once keeps its caret: ' + say(caret));
+			}
 			const plain = REDZ.ui.prompt({title: 'Plain?'});
 			await wait(100);
 			const free = [$('dialog[open] input').hasAttribute('minlength'), $('dialog[open] input').hasAttribute('maxlength')];

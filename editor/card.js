@@ -40,6 +40,9 @@ export const cardOf = (ed) => {
 			ed.paintPick();
 		}
 	};
+	/** Takes a tried change back as the pointer leaves the choices: by pointerout, as Safari sends no pointerleave where the
+	 *  element the pointer came from went away meanwhile - the bar draws itself anew under every trial. */
+	const tryWithin = (choices) => choices?.addEventListener('pointerout', (event) => choices.contains(event.relatedTarget) || tryOff());
 	const tryKeep = () => {
 		trial = null;
 		ed.settle();
@@ -47,6 +50,7 @@ export const cardOf = (ed) => {
 	};
 	ed.tryOn = tryOn;
 	ed.tryOff = tryOff;
+	ed.tryWithin = tryWithin;
 	ed.tryKeep = tryKeep;
 
 	const choose = (one, on, keep) => {
@@ -103,7 +107,7 @@ export const cardOf = (ed) => {
 			for (const one of seg.querySelectorAll('button')) {
 				choose(one, () => tryOn(blockNow(), (fresh) => writeProp(nodeAt(fresh, path), prop, one.dataset.value)), again);
 			}
-			seg.addEventListener('pointerleave', tryOff);
+			tryWithin(seg);
 		}
 		const stepper = (index, more) => {
 			const now = blockNow();
@@ -142,7 +146,7 @@ export const cardOf = (ed) => {
 			choose(one, () => tryOn(blockNow(), (fresh) => headToggle(nodeAt(fresh, path), one.dataset.value === '1')), again);
 		}
 		const head = body.querySelector('[data-editor-head]');
-		head?.addEventListener('pointerleave', tryOff);
+		tryWithin(head);
 		const value = body.querySelector('#' + CSS.escape(ed.id + '-value'));
 		if (value !== null) {
 			value.oninput = () => {
@@ -183,7 +187,7 @@ export const cardOf = (ed) => {
 			};
 			choose(one, () => tryOn(blockNow(), set), again);
 		}
-		body.querySelector('.editor-icons')?.addEventListener('pointerleave', tryOff);
+		tryWithin(body.querySelector('.editor-icons'));
 	};
 
 	/** The tab of forms: the same words as a list, cards, an accordion, steps or a table. */
@@ -199,7 +203,7 @@ export const cardOf = (ed) => {
 				}
 			});
 		}
-		body.firstElementChild?.nextElementSibling?.addEventListener('pointerleave', tryOff);
+		tryWithin(body.firstElementChild?.nextElementSibling);
 	};
 
 	/** The tab of history: this block's earlier versions, tried on, one taken back alone. */
@@ -232,7 +236,7 @@ export const cardOf = (ed) => {
 				}
 			});
 		}
-		body.querySelector('[role="group"]')?.addEventListener('pointerleave', tryOff);
+		tryWithin(body.querySelector('[role="group"]'));
 	};
 
 	/** The tab of protection. */

@@ -92,7 +92,7 @@ export const toolbarOf = (ed) => {
 				}
 			}
 		});
-		list.addEventListener('pointerleave', ed.tryOff);
+		ed.tryWithin(list);
 	};
 
 	const paint = (name) => {

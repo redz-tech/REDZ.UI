@@ -86,6 +86,14 @@ function PROBE__SafariPid(string $app): string
 	}
 }
 
+/** Whether another program than the Safari of $h is in front on the Mac. A page alone does not tell it: its
+ *  document.hasFocus() is false in the front window too, once a press has landed in a frame of the page. */
+function PROBE__SafariBehind(array $h): bool
+{
+	$front = PROBE__Run(['/usr/bin/lsappinfo', 'info', '-only', 'pid', trim(PROBE__Run(['/usr/bin/lsappinfo', 'front']))]);
+	return preg_match('~\bpid ?= ?(\d+)~', $front, $m) === 1 && $m[1] !== ($h['app'] ?: PROBE__SafariPid('Safari'));
+}
+
 /** Whether safaridriver answers its status. */
 function PROBE__SafariReady(array $h): bool
 {
@@ -111,16 +119,31 @@ function PROBE__SafariSimulator(string $ios): array
 	foreach ($version === '' ? [] : $list['devices'][$runtime] ?? [] as $device) {
 		if (str_starts_with($device['name'], 'iPhone')) {
 			if ($device['state'] === 'Booted') {
+				PROBE__SafariNoOffer($device['udid'], (int)$version);
 				return [$device['udid'], '', $version];
 			}
 			PROBE__Run(['xcrun', 'simctl', 'boot', $device['udid']]);
 			PROBE__Run(['xcrun', 'simctl', 'bootstatus', $device['udid'], '-b']);
 			PROBE__Run(['xcrun', 'simctl', 'launch', $device['udid'], 'com.apple.mobilesafari']);
 			PROBE__Run(['xcrun', 'simctl', 'terminate', $device['udid'], 'com.apple.mobilesafari']);
+			PROBE__SafariNoOffer($device['udid'], (int)$version);
 			return [$device['udid'], $device['udid'], $version];
 		}
 	}
 	throw new RuntimeException('no iPhone simulator of iOS ' . $ios);
+}
+
+/** Answers for good, in the simulator $udid of iOS $major, the offer of an adaptive dark mode Safari makes since 27, the
+ *  mode left off: in a dark simulator the offer slides in over a light page and moves it down in the middle of a check. */
+function PROBE__SafariNoOffer(string $udid, int $major): void
+{
+	if ($major < 27) {
+		return;
+	}
+	$settings = trim(PROBE__Run(['xcrun', 'simctl', 'get_app_container', $udid, 'com.apple.mobilesafari', 'data'])) . '/Library/Preferences/com.apple.mobilesafari';
+	foreach (['WBSDidCompleteAutoDarkModeOnboarding' => 'true', 'WBSAutoDarkModeEnabled' => 'false'] as $name => $value) {
+		PROBE__Run(['xcrun', 'simctl', 'spawn', $udid, 'defaults', 'write', $settings, $name, '-bool', $value]);
+	}
 }
 
 /** Sends a WebDriver command and answers its value; an error answer throws. It waits past the session's script

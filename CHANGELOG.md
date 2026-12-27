@@ -35,6 +35,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - An item's drag given up by Escape opened the menu of moves in Firefox when the mouse was then let go on the handle.
 - A check alone in a table's cell answered a finger in 40 px of height, as high as its row: the row of such a check is
   44 px high at least under a finger, as every control is.
+- The value `REDZ.ui.prompt()` opens with was not selected on an iPhone, the caret stood after it: typing added to the old
+  value instead of replacing it. And where Safari selects it a moment late, what is typed by then is left as it is.
+- In the editor, a setting tried on by hovering stayed on the block in Safari as the pointer left the choices, where it had
+  come onto them straight from the element's bar.
 
 ## 0.61.0 - 2026-12-27
 
