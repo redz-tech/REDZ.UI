@@ -219,6 +219,7 @@
 				option.dataset.value = name.toLowerCase().replace(/\W+/g, '.');
 				return option;
 			}));
+			list.setAttribute('aria-busy', 'false');
 		}, 400);
 	});
 

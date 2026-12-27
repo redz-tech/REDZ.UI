@@ -4293,7 +4293,7 @@ Options sit in groups - `role="group"` named by its `menu-header` - and carry an
 
 ### Options from the server
 
-A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in - or sets `aria-busy="false"` when it cannot. This example answers from a short list after 400 ms.
+A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search: none is active, and `Enter` takes none. This example answers from a short list after 400 ms.
 
 ```html
 <div class="form-floating">
@@ -4321,7 +4321,8 @@ document.addEventListener('redz:search', (event) => {
 	fetch('/people?q=' + encodeURIComponent(query), {signal})
 		.then((answer) => answer.json())
 		.then((people) => list.replaceChildren(...people.map(option)))
-		.catch(() => signal.aborted || list.setAttribute('aria-busy', 'false'));
+		.catch(() => {})
+		.then(() => signal.aborted || list.setAttribute('aria-busy', 'false')); // none found, or no answer
 });
 ```
 

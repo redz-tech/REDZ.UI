@@ -4,6 +4,20 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A combobox or a palette whose options the page finds (`redz:search` cancelled) kept the first of the older options active
+  until the answer came: Enter or a comma pressed before it took a record nobody looked for, took a chosen tag away, or
+  opened an old link of a palette. Now no option is active while the page looks, and neither key takes one; an option the
+  arrow keys reach is still taken.
+- Such a list went on waiting where the page put its options in within the event itself, and stopped waiting before the
+  answer where "Create …" was on offer as the next letter was typed.
+- The documentation's code for such a list left it busy where nothing was found, its "Nobody found" never shown: an empty
+  answer over an empty list changes nothing the library could see, so the page sets `aria-busy="false"` after every answer.
+- In a list with `data-create`, Enter pressed twice while the page was making the new value made it twice, and what was
+  typed for the next one meanwhile was emptied as it came: now it stays, without the words already taken.
+
 ## 0.61.1 - 2026-12-27
 
 ### Changed

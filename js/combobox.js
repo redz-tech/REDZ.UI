@@ -29,6 +29,7 @@ const aborts = new WeakMap();
 const timers = new WeakMap();
 const watchers = new WeakMap();
 const waiting = new WeakSet();
+const making = new WeakMap();
 const kept = new WeakSet();
 const hushed = new WeakSet();
 const marks = new Map();
@@ -215,7 +216,7 @@ const offer = (input) => {
 };
 
 /** After the options changed: "Create …" offered or not, the first shown active while a query stands, the empty state,
- *  the matches. */
+ *  the matches. While the page looks for the options none is active: those there answer an older search. */
 const settle = (input) => {
 	offer(input);
 	const list = listOf(input);
@@ -227,7 +228,7 @@ const settle = (input) => {
 		empty.hidden = shown.length > 0 || list.getAttribute('aria-busy') === 'true';
 	}
 	const active = list.querySelector('[data-active]');
-	activate(input, words.length > 0 ? shown.find((option) => usable(option) && !kept.has(option)) : (shown.includes(active) ? active : null));
+	activate(input, waiting.has(list) ? null : (words.length > 0 ? shown.find((option) => usable(option) && !kept.has(option)) : (shown.includes(active) ? active : null)));
 	highlight(list, words);
 };
 
@@ -458,12 +459,16 @@ const sayLater = (list, words) => requestAnimationFrame(() => setTimeout(() => {
 
 /** Takes "Create “…”": redz:create asks the page, which may answer {value, label} - an option of the list from then on,
  *  chosen - or reject with words the status says; left alone, the label is held in the field data-create names. The
- *  search empties for the next one, and a list of many, its panel still open, says the new label politely. */
+ *  search empties for the next one, what is typed of it meanwhile stays, and a list of many, its panel still open, says
+ *  the new label politely. A label being made is not asked for again. */
 const create = (option) => {
 	const list = option.closest(LIST);
 	const input = searchOf(list);
 	const label = option.dataset.label;
 	const many = list.getAttribute('aria-multiselectable') === 'true';
+	if (making.get(list) === label) {
+		return;
+	}
 	if (input?.validity.patternMismatch || input?.validity.typeMismatch || (input?.inputMode === 'email' && !Object.assign(document.createElement('input'), {type: 'email', value: label}).validity.valid)) {
 		input.setAttribute('aria-invalid', 'true');
 		sayLater(list, text('chip.invalid', {label}));
@@ -484,39 +489,73 @@ const create = (option) => {
 		return;
 	}
 	list.setAttribute('aria-busy', 'true');
+	making.set(list, label);
+	const typed = () => input.value.trim().replace(/\s+/g, ' ');
+	const end = () => {
+		if (making.get(list) === label) {
+			making.delete(list);
+		}
+		if (!waiting.has(list) && !making.has(list)) {
+			list.removeAttribute('aria-busy');
+		}
+	};
 	answer.then((answered) => {
 		const made = typeof answered === 'object' && answered !== null ? answered : {value: answered};
-		list.removeAttribute('aria-busy');
+		end();
 		const added = Object.assign(document.createElement('div'), {className: 'menu-item', textContent: made.label ?? label});
 		added.setAttribute('role', 'option');
 		added.dataset.value = String(made.value ?? label);
-		list.append(added);
-		fresh(input);
-		choose(added);
+		byHand(list, input, () => {
+			list.append(added);
+			if (typed() === label) {
+				fresh(input);
+			}
+			choose(added);
+		});
+		if (typed().startsWith(label)) {
+			input.value = typed().slice(label.length).trimStart();
+			input.dispatchEvent(new Event('input', {bubbles: true}));
+		} else if (input.value !== '' && !waiting.has(list)) {
+			filter(input);
+		}
 		if (many) {
 			sayLater(list, added.textContent);
 		}
 	}, (words) => {
-		list.removeAttribute('aria-busy');
-		input.setAttribute('aria-invalid', 'true');
+		end();
+		if (typed() === label) {
+			input.setAttribute('aria-invalid', 'true');
+		}
 		statusOf(list).textContent = String(words ?? '');
 	});
 };
 
-/** Watches the list while the page fills it: its options landing, or aria-busy="false", end the wait. */
+/** Ends the list's wait where the page has answered: options landed, or aria-busy="false". */
+const arrived = (list, input, records) => {
+	if (!waiting.has(list) || !(records.some((record) => record.type === 'childList') || list.getAttribute('aria-busy') === 'false')) {
+		return;
+	}
+	waiting.delete(list);
+	list.setAttribute('aria-busy', 'false');
+	paint(list);
+	settle(input);
+};
+
+/** Changes the list by the library's own hand, which is no answer of the page; what the page put in before it is one. */
+const byHand = (list, input, act) => {
+	const watcher = watchers.get(list);
+	const records = watcher?.takeRecords() ?? [];
+	act();
+	watcher?.takeRecords();
+	arrived(list, input, records);
+};
+
+/** Watches the list while the page fills it. */
 const watch = (list, input) => {
 	if (watchers.has(list)) {
 		return;
 	}
-	const watcher = new MutationObserver((records) => {
-		if (!waiting.has(list) || !(records.some((record) => record.type === 'childList') || list.getAttribute('aria-busy') === 'false')) {
-			return;
-		}
-		waiting.delete(list);
-		list.setAttribute('aria-busy', 'false');
-		paint(list);
-		settle(input);
-	});
+	const watcher = new MutationObserver((records) => arrived(list, input, records));
 	watcher.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy']});
 	watchers.set(list, watcher);
 };
@@ -620,16 +659,16 @@ document.addEventListener('input', (event) => {
 	aborts.get(input)?.abort();
 	const controller = new AbortController();
 	aborts.set(input, controller);
+	waiting.add(list);
+	list.setAttribute('aria-busy', 'true');
+	watch(list, input);
 	const asked = new CustomEvent('redz:search', {bubbles: true, cancelable: true, detail: {query: input.value.trim(), signal: controller.signal}});
 	if (input.dispatchEvent(asked)) {
 		waiting.delete(list);
 		list.removeAttribute('aria-busy');
 		filter(input);
 	} else {
-		waiting.add(list);
-		list.setAttribute('aria-busy', 'true');
-		watch(list, input);
-		settle(input);
+		byHand(list, input, () => settle(input));
 	}
 	announce(input);
 });
@@ -678,7 +717,7 @@ document.addEventListener('keydown', (event) => {
 		const pick = list.querySelector(':scope > .combobox-create') ?? list.querySelector('[data-active]');
 		if (pick !== null) {
 			choose(pick);
-		} else if (target.value.trim() !== '') {
+		} else if (target.value.trim() !== '' && !waiting.has(list)) {
 			fresh(target);
 		}
 		return;
@@ -718,7 +757,7 @@ document.addEventListener('pointermove', (event) => {
 	const option = event.pointerType !== 'touch' && event.target instanceof Element ? event.target.closest(OPTION) : null;
 	const list = option?.closest(LIST);
 	const input = list ? searchOf(list) : null;
-	if (input !== null && input !== undefined && usable(option) && !option.hasAttribute('data-active')) {
+	if (input !== null && input !== undefined && usable(option) && !waiting.has(list) && !option.hasAttribute('data-active')) {
 		activate(input, option);
 	}
 });

@@ -11031,6 +11031,131 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a combobox put in after load draws its options and face as ' + say(drawn) + ', not German chosen on its face');
 			}
 		}]},
+		// While the page looks for a list's options, those there answer an older search: none of them is active, and Enter or
+		// a comma takes none - in a palette it opened an old link. The wait ends as the page answers and not before: in the
+		// event itself, with a "Create …" on offer taken away, with nothing found. A label being made is asked for once,
+		// and what is typed meanwhile stays.
+		comboboxWait: {target: '#combobox-remote', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {id: 'probe-wait'});
+			const field = (id) => '<input class="form-control" id="' + id + '" type="text" role="combobox" aria-controls="' + id + '-list" aria-expanded="true" aria-label="Find">';
+			const row = (value, tag = 'div', more = '') => '<' + tag + ' class="menu-item" role="option" data-label="' + value + '"' + (tag === 'a' ? ' href="#' + value + '"' : ' data-value="' + value + '"') + more + '>' + value + '</' + tag + '>';
+			box.innerHTML = trusted('<div>' + field('probe-wait-one') + '<div class="combobox-list" id="probe-wait-one-list" role="listbox" aria-label="People" data-name="probe-one"></div><p class="combobox-no-results" hidden>Nobody</p></div>'
+				+ '<div>' + field('probe-wait-tags') + '<div class="combobox-list" id="probe-wait-tags-list" role="listbox" aria-label="Tags" aria-multiselectable="true" data-name="probe-tags[]" data-create="probe-new[]">' + row('old') + '</div><input type="hidden" name="probe-tags[]" value="old" data-label="old"></div>'
+				+ '<dialog class="palette" id="probe-wait-palette" aria-label="Go to">' + field('probe-wait-go') + '<div class="palette-list" id="probe-wait-go-list" role="listbox" aria-label="Places">' + row('probe-old', 'a') + '</div></dialog>');
+			document.body.append(box);
+			const [one, tags, go] = ['one', 'tags', 'go'].map((name) => $('#probe-wait-' + name));
+			const listOf = (search) => $('#' + search.id + '-list');
+			const put = (search, ...values) => listOf(search).replaceChildren(...values.map((value) => {
+				const option = Object.assign(document.createElement(search === go ? 'a' : 'div'), {className: 'menu-item', textContent: value});
+				option.setAttribute('role', 'option');
+				if (search === go) {
+					option.href = '#' + value;
+				} else {
+					option.dataset.value = value;
+				}
+				return option;
+			}));
+			const press = (search, key) => search.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+			const held = (search) => $$('input[type="hidden"]', search.parentElement).map((holder) => holder.value).join();
+			const state = (search) => [listOf(search).getAttribute('aria-busy'), $('[data-active]', listOf(search))?.textContent ?? null, search.getAttribute('aria-activedescendant') !== null];
+			const tell = (what, got, want) => say(got) === say(want) || out.push(what + ': ' + say(got) + ', not ' + say(want));
+			let atOnce = null;
+			let query = null;
+			const search = (event) => {
+				if (box.contains(event.target)) {
+					query = event.detail.query;
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					atOnce?.(event.target);
+				}
+			};
+			const makes = [];
+			const make = (event) => {
+				if (box.contains(event.target)) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					event.detail.respondWith(new Promise((done, fail) => makes.push([event.detail.label, done, fail])));
+				}
+			};
+			const links = [];
+			const link = (event) => {
+				const at = event.target.closest?.('#probe-wait-palette a');
+				if (at) {
+					event.preventDefault();
+					links.push(at.textContent);
+				}
+			};
+			window.addEventListener('redz:search', search, true);
+			window.addEventListener('redz:create', make, true);
+			window.addEventListener('click', link, true);
+			try {
+				atOnce = (target) => put(target, 'ann');
+				input(one, 'a');
+				await wait(0);
+				tell('options put in within the event itself end the wait (busy, active, named)', state(one), ['false', 'ann', true]);
+				atOnce = null;
+				input(one, 'island');
+				tell('while the page looks, an older option is active (busy, active, named)', state(one), ['true', null, false]);
+				listOf(one).firstElementChild.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, pointerType: 'mouse'}));
+				press(one, 'Enter');
+				tell('Enter before the answer takes', held(one), '');
+				put(one, 'island 77', 'island 78');
+				await wait(0);
+				tell('after the answer (busy, active, named)', state(one), ['false', 'island 77', true]);
+				press(one, 'Enter');
+				tell('Enter after the answer takes', held(one), 'island 77');
+				input(one, 'is');
+				press(one, 'ArrowDown');
+				tell('an arrow key still reaches an older option', state(one)[1], 'island 77');
+				put(one);
+				listOf(one).setAttribute('aria-busy', 'false');
+				await wait(0);
+				tell('nothing found is said', [state(one)[0], $('.combobox-no-results', box).hidden], ['false', false]);
+
+				input(tags, 'zeb');
+				press(tags, ',');
+				tell('a comma before the answer (held, typed)', [held(tags), tags.value], ['old', 'zeb']);
+				put(tags, 'zebra');
+				await wait(0);
+				tell('"Create …" is offered', $('.combobox-create', box) !== null, true);
+				input(tags, 'zebr');
+				await wait(0);
+				tell('with "Create …" on offer the next letter waits (busy, active, named)', state(tags), ['true', null, false]);
+				put(tags, 'zebra');
+				await wait(0);
+				tell('and ends as the page answers', state(tags).slice(0, 2), ['false', 'zebra']);
+
+				input(tags, 'quokka');
+				put(tags);
+				listOf(tags).setAttribute('aria-busy', 'false');
+				await wait(0);
+				press(tags, 'Enter');
+				press(tags, 'Enter');
+				tell('Enter twice asks for', makes.map(([label]) => label), ['quokka']);
+				input(tags, 'quokkawom');
+				makes[0]?.[1]({value: 'made', label: 'quokka'});
+				await wait(0);
+				tell('typed on while a label is made (typed, asked, held, busy, active, named)', [tags.value, query, held(tags), ...state(tags)], ['wom', 'wom', 'old,made', 'true', null, false]);
+				put(tags, 'wombat');
+				await wait(0);
+				tell('and answered', state(tags).slice(0, 2), ['false', 'wombat']);
+
+				$('#probe-wait-palette').showModal();
+				input(go, 'zoo');
+				press(go, 'Enter');
+				tell('Enter in a palette before the answer opens (links, open)', [links, $('#probe-wait-palette').open], [[], true]);
+				put(go, 'probe-new');
+				await wait(0);
+				press(go, 'Enter');
+				tell('Enter in a palette after the answer opens', links, ['probe-new']);
+			} finally {
+				window.removeEventListener('redz:search', search, true);
+				window.removeEventListener('redz:create', make, true);
+				window.removeEventListener('click', link, true);
+				$('#probe-wait-palette').close();
+				box.remove();
+			}
+		}]},
 		// Another widget's combobox - a phone field's country search: a listbox that is no .combobox-list or .palette-list -
 		// is left alone in a modal dialog: its typing, arrows and Escape are its own, its option pressed closes no dialog. A
 		// list of the library's lying in a dialog itself, the palette, closes it as a button of it is pressed; "Create …" of
