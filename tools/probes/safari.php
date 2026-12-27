@@ -17,7 +17,7 @@ function PROBE__SafariStart(string $dir, string $ios = '', string $driver = '/us
 	}
 	// A browser of its own that the session starts, not the Mac owner's Safari, is quit after it: open, it would refuse
 	// the next run's session.
-	$h = ['kind' => 'safari', 'proc' => $proc, 'base' => 'http://127.0.0.1:' . $port, 'session' => '', 'ios' => $ios, 'booted' => '', 'quit' => $ios === '' && $browser !== 'safari' ? $browser : '', 'app' => ''];
+	$h = ['kind' => 'safari', 'from' => [$dir, $ios, $driver, $browser], 'proc' => $proc, 'base' => 'http://127.0.0.1:' . $port, 'session' => '', 'ios' => $ios, 'booted' => '', 'quit' => $ios === '' && $browser !== 'safari' ? $browser : '', 'app' => ''];
 	for ($tries = 0; !PROBE__SafariReady($h); $tries++) {
 		if ($tries > 40) {
 			PROBE__SafariStop($h);
@@ -172,7 +172,18 @@ function PROBE__SafariLoad(array &$h, string $url, int $width, int $height): voi
 	if ($h['ios'] === '') {
 		PROBE__SafariCall($h, 'POST', $h['session'] . '/window/rect', ['width' => $width, 'height' => $height]);
 	}
-	PROBE__SafariCall($h, 'POST', $h['session'] . '/url', ['url' => $url]);
+	try {
+		PROBE__SafariCall($h, 'POST', $h['session'] . '/url', ['url' => $url]);
+	} catch (RuntimeException $e) {
+		// A simulator's driver ends now and then as it loads a page, "Empty reply from server": a new one loads it.
+		if ($h['ios'] === '' || !str_contains($e->getMessage(), 'Empty reply')) {
+			throw $e;
+		}
+		fwrite(STDERR, 'note: safaridriver ended loading ' . $url . ' and was started anew' . "\n");
+		PROBE__SafariStop($h);
+		$h = [...$h, ...PROBE__SafariStart(...$h['from'])];
+		PROBE__SafariCall($h, 'POST', $h['session'] . '/url', ['url' => $url]);
+	}
 }
 
 /** Runs the script $source in the page. */
