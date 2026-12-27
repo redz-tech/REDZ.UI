@@ -23,6 +23,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   waiting, does not take the part back.
 - A swap that waits is overtaken, and answers `false`, by a newer swap of a region round it too: it put its older content
   over the newer.
+- In a tree, the name in a row without a toggle started 4 px before the names of its level that have one: the row's gap
+  after the toggle was not counted.
 
 ## 0.61.0 - 2026-12-27
 

@@ -11923,6 +11923,27 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog or where the dialog holds it, as one with a transform does');
 			}
 		}]},
+		// The names of one level stand in one line, with a toggle and without, whatever stands before the name.
+		treeNames: {target: '#tree-pages', steps: [(out) => {
+			const toggle = '<button class="btn btn-sm btn-icon btn-text tree-toggle" type="button" aria-expanded="false" aria-label="Open"></button>';
+			const handle = '<button class="btn btn-sm btn-icon btn-text drag-handle" type="button" aria-label="Move"></button>';
+			const check = '<input class="check" type="checkbox" aria-label="Choose">';
+			const row = (lead) => '<li class="tree-item"><div class="tree-row">' + lead + '<a href="#tree-pages">Islands</a></div></li>';
+			const list = Object.assign(document.createElement('ul'), {className: 'tree'});
+			$('#tree-pages').append(list);
+			for (const [dir, density] of [['ltr', ''], ['rtl', ''], ['ltr', 'compact']]) {
+				list.dir = dir;
+				list.dataset.density = density;
+				for (const [name, lead] of [['a name', ''], ['a check', check], ['a handle', handle], ['a handle and a check', handle + check]]) {
+					list.innerHTML = trusted(row(toggle + lead) + row(lead));
+					const [branch, leaf] = $$('a', list).map((link) => link.getBoundingClientRect()[dir === 'rtl' ? 'right' : 'left']);
+					if (Math.abs(branch - leaf) > 0.5) {
+						out.push('a tree row of ' + name + ' without a toggle, ' + dir + ' ' + density + ': its name starts ' + Math.round(Math.abs(branch - leaf) * 10) / 10 + ' px off the one with a toggle');
+					}
+				}
+			}
+			list.remove();
+		}]},
 		// A phone's on-screen keyboard, a visual viewport made small by hand in a phone's window, the seconds twenty times
 		// quicker: the stack stands at the top of the room left, at its end where the top would cover the field in use, and
 		// goes back as the keyboard does; one toast shows, the others keep their time; under 240 px of room all stay and wait.
