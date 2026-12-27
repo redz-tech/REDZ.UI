@@ -8,10 +8,13 @@
 // action stay until closed. A stack shows three: the newest, errors before the rest and the one holding the focus
 // always; the others fold behind a bar at its top, outside the live regions - a button that opens the whole stack,
 // named by the page's text "toast.more" with their count, and one that closes every toast of the stack,
-// "toast.close_all". A toast of a group takes the place of the group's toast before it. The words come from the caller;
-// the buttons' names from the page's texts.
+// "toast.close_all". A toast of a group takes the place of the group's toast before it. While a phone's keyboard is up,
+// the stack stands in the room over it, at the top, or at the end where the top would cover the field in use, and shows
+// one toast; the others, and all where the keyboard leaves too little room, wait with their time until it goes. The
+// words come from the caller; the buttons' names from the page's texts.
 import {text, textCount} from './text.js';
 import {focus} from './focus.js';
+import {roomNow, watchKeyboard} from './keyboard.js';
 
 const LIFE = 8000;
 const SHOWN = 3;
@@ -22,7 +25,11 @@ const returns = new WeakMap();
 const born = new WeakMap();
 const groups = new Map();
 const closed = new WeakSet();
+// For each toast that leaves by itself: runs its time while it can be seen, holds it while it cannot.
+const lives = new WeakMap();
 let made = 0;
+// The on-screen keyboard: '' while it is down, 'open', or 'tight' where it leaves too little room.
+let keyboard = '';
 
 /** The toasts of the stack, the oldest first: in its live regions, and those a closed dialog left beside them. */
 const toastsOf = (stack) => [...stack.querySelectorAll(':scope > .toast, :scope > [role] > .toast')].sort((a, b) => (born.get(a) ?? 0) - (born.get(b) ?? 0));
@@ -56,13 +63,55 @@ const barOf = (stack) => {
 	return bar;
 };
 
+/** How much of the field in use the stack covers, in px of its height: of its caret, where the browser tells its place. */
+const covered = (stack) => {
+	const at = document.activeElement;
+	const editable = at?.isContentEditable === true;
+	if (!editable && !at?.matches('input, select, textarea')) {
+		return 0;
+	}
+	const caret = editable && getSelection().rangeCount > 0 ? getSelection().getRangeAt(0).getBoundingClientRect() : null;
+	const field = caret?.height > 0 ? caret : at.getBoundingClientRect();
+	const own = stack.getBoundingClientRect();
+	return Math.max(0, Math.min(own.bottom, field.bottom + 4) - Math.max(own.top, field.top - 4));
+};
+
+/** Puts the stack in the room over the on-screen keyboard, or back. It leaves its side only for one that covers less of the
+ *  field in use, and stands at the end only where the page there, or a dialog's body, keeps as much free: in a small
+ *  dialog it would leave the finger nothing to scroll, while the top is the dialog's head. */
+const lift = (stack) => {
+	const room = keyboard === 'open' && toastsOf(stack).length > 0 ? roomNow() : null;
+	if (room === null) {
+		if (stack.hasAttribute('data-lifted')) {
+			stack.removeAttribute('data-lifted');
+			stack.style.removeProperty('--redz-toast-lift');
+			dock(stack);
+		}
+		return;
+	}
+	const at = (side) => {
+		stack.dataset.lifted = side;
+		stack.style.setProperty('--redz-toast-lift', Math.round(room[side]) + 'px');
+		return covered(stack);
+	};
+	const dialog = stack.closest('dialog');
+	const free = dialog === null ? room.height : dialog.querySelector('.dialog-body, .drawer-body')?.clientHeight ?? 0;
+	const small = free < 2 * stack.offsetHeight;
+	const side = small ? 'top' : stack.dataset.lifted ?? 'top';
+	const here = at(side);
+	if (here > 0 && !small && at(side === 'top' ? 'end' : 'top') >= here) {
+		at(side);
+	}
+};
+
 /** Folds what the stack cannot show: the oldest first, an error after every other toast, never the one holding the
  *  focus; the bar shows while anything is folded, and the open stack closes once nothing is. */
-const settle = (stack) => {
+const fold = (stack) => {
+	const most = keyboard === 'open' ? 1 : SHOWN;
 	const toasts = toastsOf(stack);
 	const kept = new Set(toasts.filter((one) => one.contains(document.activeElement)));
 	for (const one of [...toasts].reverse().sort((a, b) => Number(b.matches('.toast-danger')) - Number(a.matches('.toast-danger')))) {
-		if (kept.size >= SHOWN) {
+		if (kept.size >= most) {
 			break;
 		}
 		kept.add(one);
@@ -71,7 +120,7 @@ const settle = (stack) => {
 	for (const one of toasts) {
 		one.toggleAttribute('data-folded', folded.includes(one));
 	}
-	if (folded.length === 0) {
+	if (folded.length === 0 || keyboard === 'open') {
 		stack.removeAttribute('data-open');
 	}
 	if (folded.length === 0 && stack.querySelector(':scope > .toast-bar') === null) {
@@ -87,6 +136,13 @@ const settle = (stack) => {
 	more.textContent = open ? text('toast.fewer') : textCount('toast.more', folded.length);
 	more.setAttribute('aria-expanded', String(open));
 	all.textContent = text('toast.close_all');
+};
+
+/** Settles the stack after any change: what it shows, where it stands, whose time runs. */
+const settle = (stack) => {
+	fold(stack);
+	lift(stack);
+	toastsOf(stack).forEach((one) => lives.get(one)?.());
 };
 
 /** The dialog's footer height on the dialog, as --redz-dialog-footer-height, while it holds a stack. */
@@ -108,7 +164,7 @@ const held = new WeakSet();
 const dock = (stack) => {
 	const dialog = stack.parentElement;
 	const page = document.body.querySelector(':scope > .toast-container');
-	if (!(dialog instanceof HTMLDialogElement) || !dialog.open || page === null) {
+	if (!(dialog instanceof HTMLDialogElement) || !dialog.open || page === null || stack.hasAttribute('data-lifted')) {
 		return;
 	}
 	const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -176,9 +232,18 @@ const regionIn = (scope, role) => {
 
 regionIn(document.body, 'status');
 
-const covered = () => document.querySelector(DRAWER + ':popover-open') !== null;
+const stacks = () => document.querySelectorAll('.toast-container');
+watchKeyboard(() => {
+	const room = roomNow();
+	const was = keyboard;
+	keyboard = room === null ? '' : room.tight ? 'tight' : 'open';
+	stacks().forEach(keyboard === was ? lift : settle);
+});
+addEventListener('scroll', () => keyboard === 'open' && stacks().forEach(lift), {capture: true, passive: true});
+
+const drawn = () => document.querySelector(DRAWER + ':popover-open') !== null;
 // An open drawer the page takes out tells nobody.
-const gone = new MutationObserver(() => covered() || raise());
+const gone = new MutationObserver(() => drawn() || raise());
 
 /** Puts the page's stack over the drawers that are popovers, in the top layer too, while one is open: before a toast
  *  comes, so its live region stands still as it lands. A modal's own stack serves meanwhile. */
@@ -191,7 +256,7 @@ const raise = () => {
 		stack.hidePopover();
 	}
 	gone.disconnect();
-	if (covered()) {
+	if (drawn()) {
 		stack.popover = 'manual';
 		stack.showPopover();
 		gone.observe(document.body, {childList: true, subtree: true});
@@ -290,11 +355,13 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 				left -= Date.now() - started;
 			}
 		};
+		const unseen = () => keyboard === 'tight' || (keyboard === 'open' && node.hasAttribute('data-folded'));
 		const resume = () => {
-			if (timer === 0 && !node.matches(':hover') && !node.contains(document.activeElement)) {
+			if (timer === 0 && !unseen() && !node.matches(':hover') && !node.contains(document.activeElement)) {
 				run();
 			}
 		};
+		lives.set(node, () => (unseen() ? hold() : resume()));
 		node.addEventListener('pointerenter', hold);
 		node.addEventListener('focusin', hold);
 		node.addEventListener('pointerleave', resume);

@@ -11923,6 +11923,124 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog or where the dialog holds it, as one with a transform does');
 			}
 		}]},
+		// A phone's on-screen keyboard, a visual viewport made small by hand in a phone's window, the seconds twenty times
+		// quicker: the stack stands at the top of the room left, at its end where the top would cover the field in use, and
+		// goes back as the keyboard does; one toast shows, the others keep their time; under 240 px of room all stay and wait.
+		toastKeyboard: {target: '#toast-calls', steps: [async (out) => {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'toast.html'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 390px; block-size: 700px; border: 0';
+			document.body.append(frame);
+			try {
+				await until(() => frame.contentWindow.location.pathname.endsWith('/toast.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const page = frame.contentDocument;
+				const view = frame.contentWindow;
+				const later = view.setTimeout.bind(view);
+				view.setTimeout = (run, ms, ...rest) => later(run, ms > 1000 ? ms / 20 : ms, ...rest);
+				const full = page.documentElement.clientHeight;
+				const set = async (height, offsetTop = 0) => {
+					for (const [name, value] of Object.entries({height, scale: 1, offsetTop})) {
+						Object.defineProperty(view.visualViewport, name, {configurable: true, value});
+					}
+					view.visualViewport.dispatchEvent(new view.Event('resize'));
+					await settled();
+				};
+				const input = Object.assign(page.createElement('input'), {className: 'form-control', type: 'text'});
+				input.setAttribute('aria-label', 'Price');
+				page.body.append(input);
+				const field = (top) => {
+					input.style.cssText = 'position: fixed; inset-inline: 16px; block-size: 44px; inset-block-start: ' + top + 'px';
+				};
+				const stack = page.querySelector('body > .toast-container');
+				const place = (root = stack) => {
+					const shown = [...root.querySelectorAll('.toast')].filter((one) => one.getClientRects().length > 0);
+					const [first, last] = [shown[0], shown.at(-1)].map((one) => one?.getBoundingClientRect());
+					const bar = root.querySelector('.toast-bar');
+					return [shown.map((one) => one.querySelector('strong').textContent).join(), Math.round(first?.top), Math.round(last?.bottom), bar !== null && bar.getClientRects().length > 0];
+				};
+				const near = (is, want) => is.every((one, i) => typeof one === 'number' ? Math.abs(one - want[i]) <= 10 : one === want[i]);
+				const got = {};
+				const tell = (title, more = {}) => view.REDZ.ui.toast({title, tone: 'success', ...more});
+				const undo = {action: {label: 'Undo', run: () => null}};
+				field(250);
+				input.focus({preventScroll: true});
+				await set(285, 100);
+				const tall = () => stack.querySelector('.toast').offsetHeight;
+				let end = tell('One', undo);
+				await settled();
+				got.top = [place(), ['One', 112, 112 + tall(), false]];
+				field(140);
+				view.dispatchEvent(new view.Event('scroll'));
+				got.end = [place(), ['One', 373 - tall(), 373, false]];
+				field(200);
+				view.dispatchEvent(new view.Event('scroll'));
+				got['the side it has'] = [place(), ['One', 373 - tall(), 373, false]];
+				end();
+				end = tell('Two', undo);
+				await settled();
+				got['a new one'] = [place(), ['Two', 112, 112 + tall(), false]];
+				await set(300, 60);
+				got['the room moved'] = [place(), ['Two', 72, 72 + tall(), false]];
+				end();
+				// Of three only the newest shows; the time of the others starts as they do.
+				tell('A');
+				tell('B');
+				tell('C');
+				await settled();
+				got.one = [place().slice(0, 1), ['C']];
+				await until(() => place()[0] !== 'C', 2000);
+				got.next = [[place()[0], stack.querySelectorAll('.toast').length], ['B', 2]];
+				await set(full);
+				got.away = [[...place(), stack.hasAttribute('data-lifted'), stack.style.cssText], ['A,B', full - 16 - 2 * stack.querySelector('.toast').offsetHeight - 8, full - 16, false, false, '']];
+				await until(() => stack.querySelector('.toast') === null, 2000);
+				got.gone = [[stack.querySelectorAll('.toast').length], [0]];
+				await set(180);
+				tell('Low');
+				await wait(900);
+				got.low = [place(), ['Low', full - 16 - (stack.querySelector('.toast')?.offsetHeight ?? 0), full - 16, false]];
+				await set(full);
+				await until(() => stack.querySelector('.toast') === null, 2000);
+				got['low, gone'] = [[stack.querySelectorAll('.toast').length], [0]];
+				// In a dialog, fitted in the room itself: at its top, over its head, else above its footer.
+				const box = Object.assign(page.createElement('dialog'), {className: 'dialog'});
+				box.setAttribute('aria-label', 'Form');
+				box.innerHTML = trusted('<div class="dialog-header"><h2 class="dialog-title">Form</h2></div><div class="dialog-body">' + Array.from({length: 9}, (_, i) => '<p><input class="form-control" id="lift-' + i + '" aria-label="' + i + '"></p>').join('') + '</div><div class="dialog-footer"><button class="btn" type="button">Save</button></div>');
+				page.body.append(box);
+				box.showModal();
+				await wait(400);
+				box.getAnimations().forEach((one) => one.finish());
+				page.querySelector('#lift-1').focus({preventScroll: true});
+				await set(400);
+				end = tell('In', undo);
+				await until(() => box.querySelector('.toast') !== null);
+				await settled();
+				const own = box.querySelector('.toast-container');
+				const top = Math.round(box.getBoundingClientRect().top);
+				const foot = Math.round(box.querySelector('.dialog-footer').getBoundingClientRect().top);
+				const body = box.querySelector('.dialog-body');
+				const height = own.querySelector('.toast').offsetHeight;
+				got['in a dialog'] = [place(own), ['In', top + 12, top + 12 + height, false]];
+				body.scrollTop = 40;
+				await settled();
+				page.querySelector('#lift-0').focus({preventScroll: true});
+				body.scrollTop = 0;
+				await settled();
+				const first = page.querySelector('#lift-0').getBoundingClientRect();
+				got['in a dialog, its first field'] = [place(own), first.top < top + 16 + height ? ['In', foot - 16 - height, foot - 16, false] : ['In', top + 12, top + 12 + height, false]];
+				await set(250);
+				got['in a dialog, little room'] = [place(own), ['In', top + 12, top + 12 + height, false]];
+				await set(full);
+				got['in a dialog, away'] = [[own.hasAttribute('data-lifted'), own.hasAttribute('data-docked'), own.style.cssText], [false, true, '']];
+				end();
+				box.close();
+				for (const [name, [is, want]] of Object.entries(got)) {
+					if (!near(is, want)) {
+						out.push('toasts and the on-screen keyboard, ' + name + ' (what shows, its top and end, the bar): ' + say(is) + ', not ' + say(want));
+					}
+				}
+			} finally {
+				frame.remove();
+			}
+		}]},
 		toastBar: {target: '#save-bar-live', steps: [async (out) => {
 			// The page's stack stands above the save bar while it shows: 8 px over the bar, which stands 12 px over the foot.
 			const name = $('#save-bar-form').elements.name;

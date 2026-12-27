@@ -5,7 +5,7 @@
 // name, moves nothing. With dialogs one over another only the one with the focus is fitted. Below 240 px of room, a
 // phone on its side, the browser moves the page as it does without the script. A combobox's sheet takes the room the
 // same way: with its dialog, or by itself on a page and where the dialog has too little. A page zoomed by the fingers
-// is no keyboard.
+// is no keyboard. What else stands by the keyboard, the notices (js/toast.js), asks roomNow() and watchKeyboard().
 import {sheeted} from './sheet.js';
 
 const LAYER = ':is(.dialog, .drawer, .palette):modal';
@@ -22,6 +22,16 @@ let layer = null;
 let home = 0;
 let shown = null;
 let later = 0;
+const watchers = [];
+
+/** Calls back as the keyboard rises, goes or changes its height, as the room over it moves, and as a field takes the focus. */
+export const watchKeyboard = (tell) => watchers.push(tell);
+
+const tellAll = () => watchers.forEach((tell) => tell());
+
+/** The room the keyboard leaves: how far from the window's top and from its end it lies, its height, and whether it is too
+	little to fit anything in; null while there is no keyboard. */
+export const roomNow = () => (open ? {top: view.offsetTop, end: root.clientHeight - view.offsetTop - view.height, height: view.height, tight: view.height * Math.max(1, view.scale) < LEAST} : null);
 
 /** The layer to fit in the room: the dialog with the focus, else the sheet with it; the last one while nothing has it. */
 const layerNow = (room) => {
@@ -110,12 +120,18 @@ const update = () => {
 	if (held || layer !== null) {
 		hold();
 	}
+	tellAll();
 };
 
 if (view) {
 	view.addEventListener('resize', update);
 	const still = () => layer !== null && hold();
-	view.addEventListener('scroll', still);
+	view.addEventListener('scroll', () => {
+		still();
+		if (open) {
+			tellAll();
+		}
+	});
 	addEventListener('scroll', still);
 	addEventListener('focusin', () => {
 		if (layer === null) {

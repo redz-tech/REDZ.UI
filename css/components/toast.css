@@ -47,6 +47,30 @@
 		max-block-size: calc(100% - var(--redz-toast-end) - var(--redz-space-16));
 	}
 
+	/* Over a phone's on-screen keyboard, js/toast.js lifts a stack to the top of the room left, or to its end. A modal
+	   dialog stands in that room itself. */
+	.toast-container[data-lifted] {
+		inset-block: calc(var(--redz-toast-lift) + var(--redz-space-12)) auto;
+	}
+
+	.toast-container[data-lifted="end"] {
+		inset-block: auto calc(var(--redz-toast-lift) + var(--redz-space-12));
+	}
+
+	dialog > .toast-container[data-lifted] {
+		position: absolute;
+		inset-block: var(--redz-space-12) auto;
+		inline-size: min(24rem, calc(100% - 2rem));
+	}
+
+	dialog > .toast-container[data-lifted="end"] {
+		inset-block: auto calc(var(--redz-dialog-footer-height, 0px) + var(--redz-space-16));
+	}
+
+	.toast-container[data-lifted] > .toast-bar {
+		display: none;
+	}
+
 	.toast-container:not([data-open]) .toast[data-folded] {
 		display: none;
 	}

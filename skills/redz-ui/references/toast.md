@@ -49,6 +49,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 - A toast never takes the focus; its close button and its action are in the tab order at the end of the page.
 - An open drawer that is a popover, or a phone's sidebar, covers no toast: the stack goes over it, a popover itself meanwhile.
 - While a modal dialog is open, toasts belong to the topmost one, since everything outside it is inert: they stand at the screen's corner as the page's do, beside the dialog, and where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone - inside it at its end above its footer, so they never cover its body or its buttons; as it closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
+- While a phone's on-screen keyboard is up, the stack stands in the room it leaves: at the top, or just over the keyboard where the top would cover the field in use; in a modal dialog at its top, or above its footer. It shows one toast; the others keep their 8 seconds until they show. On a phone on its side, where under 240 px are left, all of them wait until the keyboard goes.
 - The close button's name comes from the page's texts: `close` in the island `#redz-ui-text`.
 - Nothing a person must act on lives only in a toast that leaves by itself.
 - The bar sits outside the live regions, so opening the stack says nothing again; its first button tells a screen reader whether the stack is open by `aria-expanded`.
@@ -57,7 +58,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 
 From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-end`, `--redz-toast-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
+It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-toast-lift`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
 
 ## From Bootstrap 5.3
 

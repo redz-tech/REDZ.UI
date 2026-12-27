@@ -6,7 +6,16 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Changed
+- The main script's budget is 70 KB gzipped, from 69, for the notices over the on-screen keyboard.
+
 ### Fixed
+- A phone's on-screen keyboard covered the toasts: one that leaves by itself was gone before the keyboard was. While the
+  keyboard is up, the stack stands at the top of the room it leaves, or just over the keyboard where the top would cover
+  the field in use. In a modal dialog it stands at the dialog's top, or above its footer in the same way where the body
+  has the room. As the keyboard goes, the stack is back at its corner. It shows one toast meanwhile, the others keep
+  their 8 seconds until they show, and where the keyboard leaves under 240 px, as on a phone on its side, all of them
+  wait until it goes.
 - `REDZ.ui.swap()` left a part's own new content on the page when the part was swapped by itself and then the region round
   it brought the part as it was before, as an undo does: the region was compared with what its last swap brought, not with
   what the part had got since. Now a part swapped by itself counts for every region round it: a region that brings it
