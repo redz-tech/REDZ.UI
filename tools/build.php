@@ -1171,6 +1171,39 @@ function BUILD__MixCheck(): array
 }
 
 /**
+ * No rule styles a part by :has() of the page or the frame round it - html:has(…) .x, .app:has(…) > .x: Chrome then
+ * styles the whole page anew at every element inserted anywhere in it, 45 ms on a page of 13,000. A property set on the
+ * frame itself hands the answer down instead. Print is aside: nothing is inserted there. Answers what is wrong.
+ * @return list<string>
+ */
+function BUILD__HasCheck(): array
+{
+	$group = '~\((?:[^()]++|(?R))*\)~';
+	$wrong = [];
+	foreach (array_merge(...array_map(fn(string $pattern): array => glob(BUILD_ROOT . '/' . $pattern) ?: [], BUILD_STYLES)) as $file) {
+		$css = (string)preg_replace_callback('~/\*.*?\*/~s', fn(array $m): string => str_repeat("\n", substr_count($m[0], "\n")), (string)file_get_contents($file));
+		foreach (BUILD__MediaBlocks($css, '@media print')[0] as $print) {
+			$css = str_replace($print, str_repeat("\n", substr_count($print, "\n")), $css);
+		}
+		preg_match_all('~[^{};]+(?=\{)~', $css, $heads, PREG_OFFSET_CAPTURE);
+		foreach ($heads[0] as [$head, $at]) {
+			foreach (str_contains($head, ':has(') && !str_contains($head, '@') ? BUILD__Parts($head . ')', 0) : [] as $selector) {
+				$flat = (string)preg_replace_callback(['~\[[^\]]*\]~', $group], fn(array $m): string => str_repeat('_', strlen($m[0])), trim($selector));
+				$parts = preg_split('~[\s>+\~]+~', $flat, -1, PREG_SPLIT_OFFSET_CAPTURE) ?: [];
+				foreach (array_slice($parts, 0, -1) as [$part, $from]) {
+					$own = substr(trim($selector), $from, strlen($part));
+					$less = (string)preg_replace('~:has(\((?:[^()]++|(?1))*\))~', '', $own);
+					if ($less !== $own && preg_match('~(?<![\w.#-])(?:html|body)(?![\w-])|:root|\.app(?![\w-])~', $less) === 1) {
+						$wrong[] = substr($file, strlen(BUILD_ROOT) + 1) . ':' . (substr_count($css, "\n", 0, $at + strlen($head) - strlen(ltrim($head))) + 1) . '  ' . trim($selector) . ' styles a part by :has() of the page or the frame: Chrome styles the whole page anew at every insert';
+					}
+				}
+			}
+		}
+	}
+	return $wrong;
+}
+
+/**
  * A table-stack that does not fit its room stacks at any width, marked data-stacked: each stylesheet's blocks for a
  * region under 576 px that name .table-stack come again, in its blocks for a region of 576 px and over, on
  * .table-stack:where([data-stacked]), rule for rule. Answers what is wrong.
@@ -1395,7 +1428,7 @@ function BUILD__Main(array $argv): int
 	$check = in_array('--check', $argv, true);
 	$alone = $check && in_array('--files', $argv, true);
 	$vocab = BUILD__Vocabulary();
-	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__StackCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__FocusCheck(), ...BUILD__ChecksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__OptionsCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
+	$wrong = $alone ? [] : [...BUILD__TextsCheck($vocab), ...BUILD__CommandsCheck(), ...BUILD__SamplesCheck(), ...BUILD__MotionCheck(), ...BUILD__MixCheck(), ...BUILD__HasCheck(), ...BUILD__StackCheck(), ...BUILD__LocalesCheck(), ...BUILD__SinksCheck(), ...BUILD__FocusCheck(), ...BUILD__ChecksCheck(), ...BUILD__TrackCheck(), ...BUILD__SwapCheck(), ...BUILD__ChipsCheck(), ...BUILD__TypesCheck(), ...BUILD__OptionsCheck(), ...BUILD__BudgetWordsCheck(), ...BUILD__CatalogCheck(), ...BUILD__ToolsCalls(), ...array_map(fn(string $failure): string => 'tools/min.php  ' . $failure, MIN__SelfTest())];
 	if ($wrong !== []) {
 		fwrite(STDERR, implode("\n", $wrong) . "\n");
 		return 1;

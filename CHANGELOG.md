@@ -8,6 +8,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ### Changed
 - The main script's budget is 70 KB gzipped, from 69, for the notices over the on-screen keyboard.
+- Chrome no longer styles the whole page anew at every element a script inserts into the `app` frame: 0.2 ms instead of 43
+  on a page of 13,000 elements. One rule asked `.app:has()` for the edge of the main column; now the frame hands that edge
+  down by a property, and nothing moves. The translation mode did the same and is mended too. Inside a long table an
+  insert still costs by the table's length.
 
 ### Fixed
 - A phone's on-screen keyboard covered the toasts: one that leaves by itself was gone before the keyboard was. While the
@@ -37,6 +41,7 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   44 px high at least under a finger, as every control is.
 - The value `REDZ.ui.prompt()` opens with was not selected on an iPhone, the caret stood after it: typing added to the old
   value instead of replacing it. And where Safari selects it a moment late, what is typed by then is left as it is.
+- The translation mode's panel, open while the page is printed, was printed over it.
 - In the editor, a setting tried on by hovering stayed on the block in Safari as the pointer left the choices, where it had
   come onto them straight from the element's bar.
 

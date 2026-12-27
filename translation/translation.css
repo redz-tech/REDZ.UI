@@ -10,9 +10,17 @@
 	[data-translation-lit="label"] {outline: 0}
 	[data-translation-lit="label"]::after {outline: 2px dashed var(--redz-warning-fill); outline-offset: 2px}
 	.translation-panel::backdrop {background: none}
-	@media (width >= 75rem) {
-		:root:has(.app-header) .translation-panel {margin-block-start: calc(var(--redz-app-header-height) + var(--redz-app-banner-height, 0px) + var(--redz-space-8)); block-size: calc(100dvh - var(--redz-app-header-height) - var(--redz-app-banner-height, 0px) - var(--redz-space-16)); max-block-size: none}
-		:root:has(.translation-panel:popover-open) :is(.app-main, .app > .app-credit),
+	/* The page says by properties what the parts take: a rule of :root:has() .app-main would have Chrome style the whole
+	   page anew at every element inserted. */
+	@media screen and (width >= 75rem) {
+		:root:has(.app-header) {--redz-translation-below: 1}
+		:root:has(.translation-panel:popover-open) {--redz-translation-aside: 29rem}
+		.translation-panel {--redz-translation-top: calc(var(--redz-translation-below, 0) * (var(--redz-app-header-height) + var(--redz-app-banner-height, 0px)) + var(--redz-space-8)); margin-block-start: var(--redz-translation-top); block-size: calc(var(--redz-dialog-room, 100dvh) - var(--redz-translation-top) - var(--redz-space-8)); max-block-size: none}
+		.app-main {margin-inline-end: var(--redz-translation-aside, var(--redz-space-8))}
+		.app > .app-credit {margin-inline-end: var(--redz-translation-aside, 0px)}
 		body:not(:has(.app-main)):has(> .translation-panel:popover-open) {margin-inline-end: 29rem}
+	}
+	@media print {
+		.translation-panel {display: none}
 	}
 }

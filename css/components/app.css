@@ -9,6 +9,7 @@
 
 	.app {
 		--redz-sticky-top: calc(var(--redz-app-header-height) + var(--redz-space-12) + var(--redz-app-banner-height, 0px));
+		--redz-app-main-start: 0px;
 		display: grid;
 		grid-template-columns: 15rem minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
@@ -219,7 +220,7 @@
 		container: region / inline-size;
 		min-inline-size: 0;
 		margin-block-end: var(--redz-space-8);
-		margin-inline-end: var(--redz-space-8);
+		margin-inline: var(--redz-app-main-start, 0px) var(--redz-space-8);
 		padding: var(--redz-space-24) var(--redz-space-32) var(--redz-space-32);
 		border: 1px solid var(--redz-border);
 		border-radius: var(--redz-radius-12);
@@ -233,13 +234,12 @@
 		gap: var(--redz-space-16);
 	}
 
+	/* The main region's own edge by a property, not by a rule of .app:has() > .app-main: under such a rule Chrome styles the
+	   whole page anew at every element inserted anywhere in the frame. */
 	.app:not(:has(> .app-sidebar)) {
+		--redz-app-main-start: var(--redz-space-8);
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas: "header" "main";
-	}
-
-	:where(.app:not(:has(> .app-sidebar))) > .app-main {
-		margin-inline-start: var(--redz-space-8);
 	}
 
 	.app-banner {
