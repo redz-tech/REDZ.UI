@@ -22,12 +22,32 @@ jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.out.outputs.ready }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
+      # GitHub deploys a commit once: a later run of the same commit reports success and changes nothing. So the run
+      # after main's probes, while the new tag's release is not out yet, would leave the site without its sheet.
+      - name: Is the latest tag's release out - if not, the run after the tag's probes brings the site
+        id: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          tag=$(git tag --list 'v*' --sort=v:refname | tail -n 1)
+          ready=true
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ -n "$tag" ] && [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)" != false ]; then
+            ready=false
+            echo "the release of ${tag} is not out yet"
+          fi
+          echo "ready=${ready}" >> "$GITHUB_OUTPUT"
+
       - name: Assemble the site - the latest release at the root, main as next/, a folder per release from 0.17.0; an older one stays in its tag and its release
+        if: steps.out.outputs.ready == 'true'
         run: |
           set -eu
           mkdir -p _site/next
@@ -41,6 +61,7 @@ jobs:
           git archive "${latest:-origin/main}" | tar -x -C _site
 
       - name: Add the sheets of the probes - main's latest as next/checks, the latest release's as <version>/checks and checks; an older one stays in its release's checks.zip, as a published site may hold 1 GB
+        if: steps.out.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -70,15 +91,27 @@ jobs:
           if [ -d "$from" ]; then
             cp -R "$from" _site/checks
           fi
+          # An older release's notes name its <version>/checks too: a page there says where its sheet is.
+          for tag in $(git tag --list 'v*' --sort=v:refname | sed -n '/^v0\.17\.0$/,$p'); do
+            there="_site/${tag#v}/checks"
+            if [ ! -d "$there" ]; then
+              mkdir -p "$there"
+              page="https://github.com/${GH_REPO}/releases/tag/${tag}"
+              printf '<!DOCTYPE html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>REDZ.UI %s: checks</title>\n<p>The sheet of the probes of REDZ.UI %s is <code>checks.zip</code> in <a href="%s">its release</a>, where GitHub ran them.</p></html>\n' "${tag#v}" "${tag#v}" "$page" > "$there/index.html"
+            fi
+          done
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: steps.out.outputs.ready == 'true'
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: steps.out.outputs.ready == 'true'
         with:
           path: _site
 
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
