@@ -25,6 +25,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   over the newer.
 - In a tree, the name in a row without a toggle started 4 px before the names of its level that have one: the row's gap
   after the toggle was not counted.
+- A tree with no toggle at all kept an empty place for one at the start of every row. Now a handle stands at the row's
+  start, a name or a check 8 px from it.
+- Where a tree's rows have a handle or a check before the toggle, that of a row without a toggle stood a toggle's width
+  off the others: the empty place now comes after it, as the toggle does. The copy of a row a drag shows stands as the row
+  did.
 
 ## 0.61.0 - 2026-12-27
 

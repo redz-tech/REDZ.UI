@@ -174,6 +174,13 @@ const copyOf = (item, box) => {
 			twin.children[k].style.inlineSize = cell.getBoundingClientRect().width + 'px';
 		});
 	}
+	// A tree places its rows by what the whole of it holds, and the copy stands outside it.
+	const placed = '.tree-row, .tree-row > :is(.drag-handle, .check)';
+	const own = item.querySelectorAll(placed);
+	twin.querySelectorAll(placed).forEach((one, k) => {
+		const {paddingInlineStart, marginInlineEnd} = getComputedStyle(own[k]);
+		Object.assign(one.style, {paddingInlineStart, marginInlineEnd});
+	});
 	for (const named of [shell, ...shell.querySelectorAll('[id]')]) {
 		named.removeAttribute('id');
 	}

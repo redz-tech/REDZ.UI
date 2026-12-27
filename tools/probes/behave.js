@@ -11923,27 +11923,72 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a toast in a short modal and in one as wide as the window: ' + say(seen) + ' - at the screen\'s end corner beside the dialog, nothing of it covered; docked above the footer where it would meet the dialog or where the dialog holds it, as one with a transform does');
 			}
 		}]},
-		// The names of one level stand in one line, with a toggle and without, whatever stands before the name.
-		treeNames: {target: '#tree-pages', steps: [(out) => {
-			const toggle = '<button class="btn btn-sm btn-icon btn-text tree-toggle" type="button" aria-expanded="false" aria-label="Open"></button>';
-			const handle = '<button class="btn btn-sm btn-icon btn-text drag-handle" type="button" aria-label="Move"></button>';
-			const check = '<input class="check" type="checkbox" aria-label="Choose">';
-			const row = (lead) => '<li class="tree-item"><div class="tree-row">' + lead + '<a href="#tree-pages">Islands</a></div></li>';
+		// What the rows of one level share stands in one line, with a toggle and without, wherever the toggle comes in the row; a
+		// tree with no toggle keeps no place for one; the copy a drag shows stands as its item did.
+		treeNames: {target: '#tree-pages', steps: ((parts) => [(out) => {
+			const names = {t: 'toggle', h: 'handle', c: 'check', n: 'name'};
 			const list = Object.assign(document.createElement('ul'), {className: 'tree'});
+			const row = (order) => '<li class="tree-item" data-value="' + order + '"><div class="tree-row">' + [...order].map((part) => parts[part]).join('') + '</div></li>';
+			/** How far from the row's start each part of each row stands. */
+			const starts = (...orders) => {
+				list.innerHTML = trusted(orders.map(row).join(''));
+				return $$('.tree-row', list).map((one, k) => Object.fromEntries([...orders[k]].map((part, i) => {
+					const [box, own] = [one, one.children[i]].map((el) => el.getBoundingClientRect());
+					return [part, Math.round((list.dir === 'rtl' ? box.right - own.right : own.left - box.left) * 10) / 10];
+				})));
+			};
 			$('#tree-pages').append(list);
 			for (const [dir, density] of [['ltr', ''], ['rtl', ''], ['ltr', 'compact']]) {
 				list.dir = dir;
 				list.dataset.density = density;
-				for (const [name, lead] of [['a name', ''], ['a check', check], ['a handle', handle], ['a handle and a check', handle + check]]) {
-					list.innerHTML = trusted(row(toggle + lead) + row(lead));
-					const [branch, leaf] = $$('a', list).map((link) => link.getBoundingClientRect()[dir === 'rtl' ? 'right' : 'left']);
-					if (Math.abs(branch - leaf) > 0.5) {
-						out.push('a tree row of ' + name + ' without a toggle, ' + dir + ' ' + density + ': its name starts ' + Math.round(Math.abs(branch - leaf) * 10) / 10 + ' px off the one with a toggle');
+				for (const order of ['tn', 'tcn', 'thn', 'thcn', 'ctn', 'htn', 'hctn', 'htcn']) {
+					const [branch, leaf] = starts(order, order.replace('t', ''));
+					const off = Object.keys(leaf).filter((part) => Math.abs(leaf[part] - branch[part]) > 0.5);
+					if (off.length > 0) {
+						out.push('a tree of rows ' + [...order].map((part) => names[part]).join(', ') + ' (' + dir + ' ' + density + '): in a row without a toggle ' + off.map((part) => 'the ' + names[part] + ' stands at ' + leaf[part] + ', not ' + branch[part]).join(', '));
 					}
+				}
+				const bare = starts('n', 'cn', 'hn').map((one) => Math.min(...Object.values(one)));
+				if (say(bare) !== '[8,8,0]') {
+					out.push('a tree with no toggle (' + dir + ' ' + density + ') starts a name, a check and a handle at ' + say(bare) + ', not at 8, 8 and 0');
 				}
 			}
 			list.remove();
-		}]},
+		}, ...['htn', 'thn'].flatMap((order) => [async () => {
+			const list = Object.assign(document.createElement('ul'), {className: 'tree', id: 'tree-names-drag'});
+			list.dataset.reorder = 'probe[]';
+			list.innerHTML = trusted([order.replace('t', ''), order, order].map((one, k) => '<li class="tree-item" data-value="' + k + '"><div class="tree-row">' + [...one].map((part) => parts[part]).join('') + '</div></li>').join(''));
+			$('#tree-pages').append(list);
+			list.scrollIntoView({block: 'center', behavior: 'instant'});
+			await wait(100);
+			const handle = $('.drag-handle', list);
+			const places = (root) => [$('.drag-handle', root), $('a', root)].map((el) => Math.round(el.getBoundingClientRect().left));
+			const own = places(list);
+			const seen = [];
+			const guard = new MutationObserver(() => {
+				const copy = $('[data-drag-copy]');
+				if (copy !== null && seen.length === 0) {
+					const moved = parseFloat(getComputedStyle(copy).translate) || 0;
+					seen.push(...places(copy).map((x) => Math.round(x - moved)));
+				}
+			});
+			guard.observe(document.body, {childList: true});
+			const at = handle.getBoundingClientRect();
+			const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+			return {drag: [x, y, x, y + at.height], own, seen, guard, list};
+		}, async (out, {own, seen, guard, list}) => {
+			await wait(100);
+			guard.disconnect();
+			list.remove();
+			if (say(seen) !== say(own)) {
+				out.push('a row without a toggle, dragged in a tree of rows ' + order + ': its copy has the handle and the name at ' + say(seen) + ', the row had them at ' + say(own));
+			}
+		}])])({
+			t: '<button class="btn btn-sm btn-icon btn-text tree-toggle" type="button" aria-expanded="false" aria-label="Open"></button>',
+			h: '<button class="btn btn-sm btn-icon btn-text drag-handle" type="button" aria-label="Move"></button>',
+			c: '<input class="check" type="checkbox" aria-label="Choose">',
+			n: '<a href="#tree-pages">Islands</a>',
+		})},
 		// A phone's on-screen keyboard, a visual viewport made small by hand in a phone's window, the seconds twenty times
 		// quicker: the stack stands at the top of the room left, at its end where the top would cover the field in use, and
 		// goes back as the keyboard does; one toast shows, the others keep their time; under 240 px of room all stay and wait.

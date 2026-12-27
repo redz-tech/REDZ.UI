@@ -6726,7 +6726,7 @@ Pages under pages, a menu's items, folders: a list whose items open their own li
 
 ## Examples
 
-`tree` on the list, `tree-item` on each item, its `tree-row` holding a `tree-toggle` - a `--toggle` button naming the item's `tree-group` in `aria-controls`, as on [collapse](collapse.md) - and the item's link. The groups close as `hidden="until-found"`, so the browser's find in page still opens them. A button with `command="--expand-all"` or `"--collapse-all"` for the tree opens or closes every group that holds items.
+`tree` on the list, `tree-item` on each item, its `tree-row` holding a `tree-toggle` - a `--toggle` button naming the item's `tree-group` in `aria-controls`, as on [collapse](collapse.md) - and the item's link. The groups close as `hidden="until-found"`, so the browser's find in page still opens them. A row without a toggle keeps the place of one empty, so the names of a level line up; a `drag-handle` or a `check` may stand before the toggles or after them, the same in every row. A tree with no toggle at all keeps no place. A button with `command="--expand-all"` or `"--collapse-all"` for the tree opens or closes every group that holds items.
 
 ```html
 <div class="hstack gap-8">
