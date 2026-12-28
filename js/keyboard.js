@@ -100,7 +100,8 @@ const show = () => {
 };
 
 /** iOS takes taps for a stuck part - a save bar, a header - at the place it had over the keyboard until the page scrolls,
-	and gives those at its new place to what lies under it: the page goes a pixel away and back. */
+	and gives those at its new place to what lies under it, or goes on painting it at the old one: the page goes a pixel
+	away and back. */
 const refresh = () => {
 	const top = scrollY;
 	for (const at of [top > 0 ? top - 1 : 1, top]) {

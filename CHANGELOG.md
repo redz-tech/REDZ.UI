@@ -55,7 +55,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   scroll padding where it is. The room over the bar is 24px now, from 12px.
 - Undo in the save bar took the focus with it as its ten seconds ended: Save gets it.
 - On an iPhone, after a field was typed in and the keyboard closed, the first tap on Save went to the field under the bar
-  and opened the keyboard again: Safari kept the place the bar had over the keyboard. It now takes the new places of all
+  and opened the keyboard again: Safari kept the place the bar had over the keyboard. On some pages it also went on
+  painting the bar there, in the middle of the screen, and the header not at all. It now takes the new places of all
   the stuck parts of a page, a header or a bar of the page's own too, as the keyboard goes.
 - Under a finger the check of a file in a `media-grid` with `data-view="list"` answered in the whole row: a press of the
   row's buttons, Delete too, ticked the file. It answers in 44px around it, as elsewhere. A check with a place of its own,
