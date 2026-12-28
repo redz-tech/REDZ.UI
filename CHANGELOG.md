@@ -56,6 +56,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   itself, and the first tap elsewhere only closed it; Safari 26 lost the focus instead. The field gets the focus a moment
   later, when nothing opens. So do a row added by `--add`, the field a refused save brings into view and every other
   focus the library moves within a tap.
+- The words of an `.alert` with `flex-fill` fell under the icon where they did not fit one line, at any width, and a
+  button after them under the words: they stay beside the icon, as words without it do.
 - On iOS 26 a toast over an open side navigation, or over a drawer that is a popover, was stretched to half the screen and
   stood at its top: it keeps its size and its place.
 - While an image of the viewer was loading, the one before it stood under the new caption: its place is empty until it is

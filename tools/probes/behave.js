@@ -5184,6 +5184,37 @@ window.REDZ_BEHAVE = (() => {
 			}
 			host.remove();
 		}]},
+		// The words of an alert that fill it stay beside its icon at a phone's width and at a page's, where the button after them
+		// stays on their line; two buttons that fill it share a row still.
+		alertFill: {target: '#alert-tones', steps: [async (out) => {
+			const host = document.body.appendChild(Object.assign(document.createElement('div'), {dir: 'ltr'}));
+			const words = 'The plan ends in three days, and the pages of the site close with it until it is paid for the next year.';
+			const buy = '<button class="btn btn-sm" type="button">Buy</button>';
+			const kinds = {
+				div: '<div class="flex-fill">' + words + '</div>' + buy,
+				span: '<span class="flex-fill">' + words + '</span>' + buy,
+				row: '<div class="hstack flex-wrap gap-8 flex-fill"><span>' + words + '</span>' + buy + '</div>',
+				stack: '<div class="flex-fill vstack gap-8"><strong>The plan</strong><span>' + words + '</span></div>' + buy,
+			};
+			host.innerHTML = trusted(Object.values(kinds).map((one) => '<div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>' + one + '</div>').join('') + '<div class="alert"><button class="btn flex-fill" type="button">Yes</button><button class="btn flex-fill" type="button">No</button></div>');
+			for (const width of [280, 328, 358, 640]) {
+				host.style.inlineSize = width + 'px';
+				await settled();
+				Object.keys(kinds).forEach((kind, k) => {
+					const [icon, text, button] = [...host.children[k].children].map((one) => one.getBoundingClientRect());
+					if (text.left < icon.right || text.top > icon.bottom) {
+						out.push('an alert ' + width + ' px wide puts the words that fill it (' + kind + ') under its icon');
+					} else if (width === 640 && button !== undefined && button.top > text.bottom) {
+						out.push('an alert ' + width + ' px wide puts the button after the words that fill it (' + kind + ') under them');
+					}
+				});
+				const [yes, no] = [...host.lastChild.children].map((one) => one.getBoundingClientRect());
+				if (yes.top !== no.top || Math.abs(yes.width - no.width) > 12) {
+					out.push('two buttons that fill an alert ' + width + ' px wide do not share its row');
+				}
+			}
+			host.remove();
+		}]},
 		selectionBarNarrow: {target: '#selection-bar-list', steps: [async (out) => {
 			const host = document.body.appendChild(Object.assign(document.createElement('div'), {dir: 'ltr'}));
 			host.style.inlineSize = '360px';

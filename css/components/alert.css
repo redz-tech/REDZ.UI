@@ -76,7 +76,7 @@
 }
 
 @layer utilities {
-	.alert > .vstack {
+	.alert > :is(.vstack, .flex-fill:not(.btn)) {
 		flex-basis: min(16rem, 100% - 1.125rem - var(--redz-space-12));
 	}
 }

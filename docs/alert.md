@@ -69,7 +69,7 @@ REDZ.ui.alert(box, null);
 
 ### A title over its text
 
-The words may be a `vstack`: it stays beside the icon however long its text.
+The words may be a `vstack`: it stays beside the icon however long its text. So do words with `flex-fill`, a `<span>` too.
 
 ```html
 <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div class="vstack gap-4"><strong>The backup is two days old</strong><span>The nightly copy stopped on Tuesday, so today's changes are not in it yet. Run one by hand before the next update.</span></div></div>
