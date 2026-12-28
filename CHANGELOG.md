@@ -19,6 +19,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   which stands beside it, up or down to close, the page showing through. A move far enough or a quick flick carries on, a
   short slow one lets the image back; a pinch zooms as before. The buttons and the arrow keys glide to the image too, not
   under reduced motion, and the images before and after the shown one are loaded once it is there.
+- `data-secret` on a `textarea` is a service's key, which Chrome and Safari do not offer to save as a password, as Chrome
+  does over an `input type="password"` and Safari over any input with hidden letters: its letters are hidden, `--reveal`,
+  `--clear` and the save bar work as with a password. With `rows="1"` it looks and answers as an input, with more it takes a key of
+  several lines. An `input type="password"` with `data-secret` works as before.
 
 ### Changed
 - `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together

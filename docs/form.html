@@ -467,6 +467,33 @@
 	&lt;div class="form-text" id="form-password-hint"&gt;At least 12 characters. A phrase of a few words is easy to remember.&lt;/div&gt;
 &lt;/div&gt;</code></pre></div>
 
+					<h3 id="form-secret">A service's key</h3>
+					<p>A key the page keeps for a service - a payment key, a mail server's password - is no sign-in, yet browsers offer to save it as one: Chrome over an <code>input type="password"</code>, Safari over any <code>input</code> with hidden letters, whatever its <code>autocomplete</code>. <code>data-secret</code> on a <code>textarea</code> is a field they leave alone: its letters are hidden, and <code>--reveal</code> shows them as it does a password's. With <code>rows="1"</code> it looks and answers as an input: <kbd>Enter</kbd> presses the form's submit button, and the line breaks round a pasted key go. With more rows it takes a key of several lines, a certificate's. The script keeps what is typed out of the browser's memory and its spelling check and, while it is hidden, off the clipboard. A screen reader reads the typed letters out, where it says bullets of a password: the page never sends a stored key back, it shows an empty field and says a key is stored - see <a href="save-bar.html#save-bar-leaving">the save bar</a>. A person's own password stays <code>type="password"</code>.</p>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="form-key">
+						<div class="form-field">
+							<label class="form-label" for="form-key-payment">Payment key</label>
+							<div class="input-group">
+								<textarea class="form-control" id="form-key-payment" rows="1" placeholder="Stored - type to replace" data-secret></textarea>
+								<button class="btn btn-icon" type="button" commandfor="form-key-payment" command="--reveal" aria-pressed="false" aria-label="Show the key"><i class="bi bi-eye" aria-hidden="true"></i></button>
+							</div>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="form-key-certificate">Certificate's key</label>
+							<textarea class="form-control" id="form-key-certificate" rows="4" placeholder="Paste the whole file" data-secret></textarea>
+						</div>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;div class="form-field"&gt;
+	&lt;label class="form-label" for="form-key-payment"&gt;Payment key&lt;/label&gt;
+	&lt;div class="input-group"&gt;
+		&lt;textarea class="form-control" id="form-key-payment" rows="1" placeholder="Stored - type to replace" data-secret&gt;&lt;/textarea&gt;
+		&lt;button class="btn btn-icon" type="button" commandfor="form-key-payment" command="--reveal" aria-pressed="false" aria-label="Show the key"&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+	&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="form-field"&gt;
+	&lt;label class="form-label" for="form-key-certificate"&gt;Certificate's key&lt;/label&gt;
+	&lt;textarea class="form-control" id="form-key-certificate" rows="4" placeholder="Paste the whole file" data-secret&gt;&lt;/textarea&gt;
+&lt;/div&gt;</code></pre></div>
+
 					<h3>A range</h3>
 					<p><code>form-range</code> on an <code>&lt;input type="range"&gt;</code> is the browser's own slider in the theme's accent: it keeps its keys (the arrows, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>) and its look in forced colors. The label says what it sets; when the number matters, write it beside the slider.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="form-range">
@@ -951,8 +978,8 @@ REDZ.ui.follow(form);</code></pre>
 
 						<section class="vstack gap-12" aria-labelledby="form-tokens">
 							<h2 id="form-tokens">Tokens</h2>
-							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/form.css"><code>css/components/form.css</code></a>. It declares <code>--redz-float-start</code> on its root, never on rows or items.</p>
-							<p>It reads the theme's <code>--redz-space-4</code>, <code>--redz-text</code>, <code>--redz-fs-12</code>, <code>--redz-text-muted</code>, <code>--redz-link</code>, <code>--redz-motion</code>, <code>--redz-ease</code>, <code>--redz-danger-text</code>, <code>--redz-warning-text</code>, <code>--redz-control-height</code>, <code>--redz-space-12</code>, <code>--redz-border-strong</code>, <code>--redz-radius-8</code>, <code>--redz-bg</code>, <code>--redz-focus</code>, <code>--redz-space-8</code>, <code>--redz-grow-rows</code>, <code>--redz-form-select-chevron</code>, <code>--redz-warning-fill</code>, <code>--redz-danger-fill</code>, <code>--redz-warning-subtle</code>, <code>--redz-danger-subtle</code>, <code>--redz-success-fill</code>, <code>--redz-success-subtle</code>, <code>--redz-radius-4</code>, <code>--redz-radius-6</code>, <code>--redz-bg-page</code>, <code>--redz-primary-subtle</code>, <code>--redz-control-height-sm</code>, <code>--redz-control-height-lg</code>, <code>--redz-fs-16</code>, <code>--redz-control-height-float</code>, <code>--redz-fs-14</code>, <code>--redz-primary-fill</code>.</p>
+							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/form.css"><code>css/components/form.css</code></a>. It declares <code>--redz-key-height</code>, <code>--redz-float-start</code> on its root, never on rows or items.</p>
+							<p>It reads the theme's <code>--redz-space-4</code>, <code>--redz-text</code>, <code>--redz-fs-12</code>, <code>--redz-text-muted</code>, <code>--redz-link</code>, <code>--redz-motion</code>, <code>--redz-ease</code>, <code>--redz-danger-text</code>, <code>--redz-warning-text</code>, <code>--redz-control-height</code>, <code>--redz-space-12</code>, <code>--redz-border-strong</code>, <code>--redz-radius-8</code>, <code>--redz-bg</code>, <code>--redz-focus</code>, <code>--redz-space-8</code>, <code>--redz-grow-rows</code>, <code>--redz-control-height-sm</code>, <code>--redz-control-height-lg</code>, <code>--redz-form-select-chevron</code>, <code>--redz-warning-fill</code>, <code>--redz-danger-fill</code>, <code>--redz-warning-subtle</code>, <code>--redz-danger-subtle</code>, <code>--redz-success-fill</code>, <code>--redz-success-subtle</code>, <code>--redz-radius-4</code>, <code>--redz-radius-6</code>, <code>--redz-bg-page</code>, <code>--redz-primary-subtle</code>, <code>--redz-fs-16</code>, <code>--redz-control-height-float</code>, <code>--redz-fs-14</code>, <code>--redz-primary-fill</code>.</p>
 						</section>
 
 						<section class="vstack gap-12" aria-labelledby="form-from-bootstrap">

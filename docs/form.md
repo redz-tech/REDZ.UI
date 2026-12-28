@@ -219,6 +219,24 @@ A button with `command="--reveal"` for a password field shows its text and hides
 </div>
 ```
 
+### A service's key
+
+A key the page keeps for a service - a payment key, a mail server's password - is no sign-in, yet browsers offer to save it as one: Chrome over an `input type="password"`, Safari over any `input` with hidden letters, whatever its `autocomplete`. `data-secret` on a `textarea` is a field they leave alone: its letters are hidden, and `--reveal` shows them as it does a password's. With `rows="1"` it looks and answers as an input: `Enter` presses the form's submit button, and the line breaks round a pasted key go. With more rows it takes a key of several lines, a certificate's. The script keeps what is typed out of the browser's memory and its spelling check and, while it is hidden, off the clipboard. A screen reader reads the typed letters out, where it says bullets of a password: the page never sends a stored key back, it shows an empty field and says a key is stored - see [the save bar](save-bar.md#save-bar-leaving). A person's own password stays `type="password"`.
+
+```html
+<div class="form-field">
+	<label class="form-label" for="form-key-payment">Payment key</label>
+	<div class="input-group">
+		<textarea class="form-control" id="form-key-payment" rows="1" placeholder="Stored - type to replace" data-secret></textarea>
+		<button class="btn btn-icon" type="button" commandfor="form-key-payment" command="--reveal" aria-pressed="false" aria-label="Show the key"><i class="bi bi-eye" aria-hidden="true"></i></button>
+	</div>
+</div>
+<div class="form-field">
+	<label class="form-label" for="form-key-certificate">Certificate's key</label>
+	<textarea class="form-control" id="form-key-certificate" rows="4" placeholder="Paste the whole file" data-secret></textarea>
+</div>
+```
+
 ### A range
 
 `form-range` on an `<input type="range">` is the browser's own slider in the theme's accent: it keeps its keys (the arrows, `Home`, `End`, `Page Up` and `Page Down`) and its look in forced colors. The label says what it sets; when the number matters, write it beside the slider.
@@ -538,9 +556,9 @@ The library has no words of its own; it reads these from the page's island `#red
 
 ## Tokens
 
-From [`css/components/form.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/form.css). It declares `--redz-float-start` on its root, never on rows or items.
+From [`css/components/form.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/form.css). It declares `--redz-key-height`, `--redz-float-start` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-4`, `--redz-text`, `--redz-fs-12`, `--redz-text-muted`, `--redz-link`, `--redz-motion`, `--redz-ease`, `--redz-danger-text`, `--redz-warning-text`, `--redz-control-height`, `--redz-space-12`, `--redz-border-strong`, `--redz-radius-8`, `--redz-bg`, `--redz-focus`, `--redz-space-8`, `--redz-grow-rows`, `--redz-form-select-chevron`, `--redz-warning-fill`, `--redz-danger-fill`, `--redz-warning-subtle`, `--redz-danger-subtle`, `--redz-success-fill`, `--redz-success-subtle`, `--redz-radius-4`, `--redz-radius-6`, `--redz-bg-page`, `--redz-primary-subtle`, `--redz-control-height-sm`, `--redz-control-height-lg`, `--redz-fs-16`, `--redz-control-height-float`, `--redz-fs-14`, `--redz-primary-fill`.
+It reads the theme's `--redz-space-4`, `--redz-text`, `--redz-fs-12`, `--redz-text-muted`, `--redz-link`, `--redz-motion`, `--redz-ease`, `--redz-danger-text`, `--redz-warning-text`, `--redz-control-height`, `--redz-space-12`, `--redz-border-strong`, `--redz-radius-8`, `--redz-bg`, `--redz-focus`, `--redz-space-8`, `--redz-grow-rows`, `--redz-control-height-sm`, `--redz-control-height-lg`, `--redz-form-select-chevron`, `--redz-warning-fill`, `--redz-danger-fill`, `--redz-warning-subtle`, `--redz-danger-subtle`, `--redz-success-fill`, `--redz-success-subtle`, `--redz-radius-4`, `--redz-radius-6`, `--redz-bg-page`, `--redz-primary-subtle`, `--redz-fs-16`, `--redz-control-height-float`, `--redz-fs-14`, `--redz-primary-fill`.
 
 ## From Bootstrap 5.3
 

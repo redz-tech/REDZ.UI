@@ -59,7 +59,7 @@
 				<div class="form-field">
 					<label class="form-label" for="save-bar-key">Payment key</label>
 					<div class="input-group">
-						<input class="form-control" id="save-bar-key" name="key" type="password" autocomplete="off" placeholder="Stored - type to replace" data-secret aria-describedby="save-bar-key-hint">
+						<textarea class="form-control" id="save-bar-key" name="key" rows="1" placeholder="Stored - type to replace" data-secret aria-describedby="save-bar-key-hint"></textarea>
 						<button class="btn" type="button" command="--clear" commandfor="save-bar-key" aria-pressed="false" data-clear="key_clear">Clear</button>
 					</div>
 					<div class="form-text" id="save-bar-key-hint">Left empty, the stored key stays.</div>
@@ -198,7 +198,7 @@
 
 <section class="vstack gap-12" aria-labelledby="save-bar-saving">
 	<h2 id="save-bar-saving">Saving</h2>
-	<p>Save, <kbd>Control</kbd> <kbd>S</kbd>, <kbd>Enter</kbd> in a field or <code>REDZ.ui.track.save()</code> takes the words left in the chips fields' entries first - a refused one holds the save, the focus on it - then fires the cancelable <code>redz:save</code> on each changed form in turn, and stops at the first refusal. The page answers with <code>event.detail.respondWith(promise)</code>; what the form held when it was sent becomes the saved state once the promise resolves, so what the person typed meanwhile stays changed. Nothing changed: the bar says so, and nothing is sent.</p>
+	<p>Save, <kbd>Control</kbd> <kbd>S</kbd>, <kbd>Enter</kbd> in a field of a form with a submit button or <code>REDZ.ui.track.save()</code> takes the words left in the chips fields' entries first - a refused one holds the save, the focus on it - then fires the cancelable <code>redz:save</code> on each changed form in turn, and stops at the first refusal. The page answers with <code>event.detail.respondWith(promise)</code>; what the form held when it was sent becomes the saved state once the promise resolves, so what the person typed meanwhile stays changed. Nothing changed: the bar says so, and nothing is sent.</p>
 	<table class="table docs-table">
 		<thead><tr><th scope="col">In <code>redz:save</code></th><th scope="col">What it is</th></tr></thead>
 		<tbody>
@@ -209,7 +209,7 @@
 		</tbody>
 	</table>
 	<ul>
-		<li>Resolved: every password field is emptied, then <code>redz:saved</code> <code>{form, value}</code> bubbles from the form with what the promise resolved to - the place to reload or go on.</li>
+		<li>Resolved: every password field and every key is emptied, then <code>redz:saved</code> <code>{form, value}</code> bubbles from the form with what the promise resolved to - the place to reload or go on.</li>
 		<li>Refused with <code>{message, fields}</code>: each field <code>fields</code> names gets <code>aria-invalid="true"</code> and its sentence in an <code>invalid-feedback</code> under its control, above its hints, first in its <code>aria-describedby</code>; the bar says how many are left to fix, with the message; the first is brought into view as a person would open its way - its tab selected, its fold opened, a <code>hidden="until-found"</code> region opened as find in page does, a row closed by <code>--toggle</code> opened by its button, and each closed dialog or drawer round it, the outermost first, opened by pressing its <code>command="show-modal"</code> button, so closing it puts the focus back on that button (<code>showModal()</code> where it has none) - then focused, and the bar's words are said in the dialog it opened. A page that opens its dialog in its own way, not modal, cancels the <code>command</code> event and calls <code>show()</code>; a dialog left closed ends the reveal there. A field refused with <code>''</code> is marked without words; a sentence goes once the field is edited, or changed by code and <code>refresh()</code> called. An <code>AbortError</code> is silent.</li>
 		<li>A refusal is never silent. The sentence of a field the page does not show, a hidden value with no group or a name the form has not, joins the bar's message; a refusal that marks nothing and brings no words says the page's <code>changes.failed</code>. A dialog's form that nothing waits for, its dialog closed, says its refusal in a danger toast.</li>
 		<li>A field refused as <code>{text, stored}</code> - another person saved it meanwhile - shows the words in a warning under it with Keep mine, which takes <code>stored</code> as the saved state and keeps the person's value, and Take saved, which puts <code>stored</code> in the field. A combobox takes <code>{value, label}</code> there, or a list of them, so that a record its list never had shows its name.</li>
@@ -223,7 +223,7 @@
 		<li>Discard puts the saved values back, each with <code>input</code> and <code>change</code> so whatever a field drives follows, empties the chips fields' entries, fires <code>redz:discard</code> on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.</li>
 		<li>While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's <code>data-zoom</code>, a document's <code>data-document</code> - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.</li>
 		<li>A script that leaves the page asks the same by <code>REDZ.ui.track.leave()</code>, before it does what cannot be undone, such as signing out: <code>if (await REDZ.ui.track.leave()) { … }</code>. It answers <code>true</code> at once when nothing is changed, <code>true</code> once the changes are saved or discarded, the browser's own question then lifted for ten seconds, and <code>false</code> for Stay and a refused save. A form left to the browser is submitted as usual, and the answer is <code>false</code>: the browser goes to that form's answer.</li>
-		<li>An <code>input type="password"</code> with <code>data-secret</code> keeps the stored value while it is empty. A button with <code>command="--clear"</code> for it and <code>data-clear</code> clears it: the field is disabled and emptied, <code>aria-pressed="true"</code>, and the form sends the name <code>data-clear</code> gives as <code>1</code>.</li>
+		<li>A service's key, <code>data-secret</code> on a <a href="form.html#form-secret"><code>textarea</code></a>, keeps the stored value while it is empty; so does an <code>input type="password"</code> with it, which browsers offer to save. A button with <code>command="--clear"</code> for it and <code>data-clear</code> clears it: the field is disabled and emptied, <code>aria-pressed="true"</code>, and the form sends the name <code>data-clear</code> gives as <code>1</code>.</li>
 	</ul>
 </section>
 

@@ -908,6 +908,19 @@ Boat C	 9 trips	201 seats</pre>
 							<div class="form-text" id="form-password-hint">12 حرفًا على الأقل. العبارة المكونة من بضع كلمات سهلة التذكر.</div>
 						</div>
 					</div>
+					<div class="docs-example docs-example-stack" id="form-key">
+						<div class="form-field">
+							<label class="form-label" for="form-key-payment">مفتاح الدفع</label>
+							<div class="input-group">
+								<textarea class="form-control" id="form-key-payment" rows="1" placeholder="محفوظ - اكتب للاستبدال" data-secret=""></textarea>
+								<button class="btn btn-icon" type="button" commandfor="form-key-payment" command="--reveal" aria-pressed="false" aria-label="إظهار المفتاح"><i class="bi bi-eye" aria-hidden="true"></i></button>
+							</div>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="form-key-certificate">مفتاح الشهادة</label>
+							<textarea class="form-control" id="form-key-certificate" rows="4" placeholder="الصق الملف كاملًا" data-secret=""></textarea>
+						</div>
+					</div>
 					<div class="docs-example docs-example-stack" id="form-range">
 						<div class="form-field">
 							<label class="form-label" for="form-range-quality">جودة الصور</label>
@@ -4449,7 +4462,7 @@ If you did not ask to sign in, ignore this letter: nobody can sign in without th
 								<div class="form-field">
 									<label class="form-label" for="save-bar-key">مفتاح الدفع</label>
 									<div class="input-group">
-										<input class="form-control" id="save-bar-key" name="key" type="password" autocomplete="off" placeholder="محفوظ - اكتب للاستبدال" data-secret="" aria-describedby="save-bar-key-hint">
+										<textarea class="form-control" id="save-bar-key" name="key" rows="1" placeholder="محفوظ - اكتب للاستبدال" data-secret="" aria-describedby="save-bar-key-hint"></textarea>
 										<button class="btn" type="button" command="--clear" commandfor="save-bar-key" aria-pressed="false" data-clear="key_clear">مسح</button>
 									</div>
 									<div class="form-text" id="save-bar-key-hint">إذا تُرك فارغًا يبقى المفتاح المحفوظ.</div>

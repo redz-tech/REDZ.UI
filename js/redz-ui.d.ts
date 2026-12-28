@@ -339,7 +339,7 @@ interface RedzEventMap {
 	'redz:files': CustomEvent<RedzAsk<{file: File; row: Element; progress(fraction: number): void; signal: AbortSignal; original?: File; points?: [number, number][]}, Blob | string | number | void>>;
 	/** A row to take away: an upload's stored file (id) answers with respondWith; a repeat's row is kept when canceled. */
 	'redz:remove': CustomEvent<{id?: string; row: Element; respondWith?(answer: unknown): void}>;
-	/** A password shown or hidden. */
+	/** A password or a key shown or hidden. */
 	'redz:reveal': CustomEvent<{revealed: boolean}>;
 	/** Contents to load the first time the region shows; group is the element with data-lazy. */
 	'redz:load': CustomEvent<RedzAsk<{region: Element; group: Element}>>;

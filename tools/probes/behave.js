@@ -12832,46 +12832,117 @@ window.REDZ_BEHAVE = (() => {
 			c: '<input class="check" type="checkbox" aria-label="Choose">',
 			n: '<a href="#tree-pages">Islands</a>',
 		})},
+		// A stored secret whose text --reveal shows is a secret still, a key in a textarea as a password in an input: the page
+		// is told so, Save hides and empties it, and Clear answers while it is shown.
 		secretShown: {target: '#save-bar-live', steps: [async (out) => {
-			// A stored secret whose text --reveal shows is a secret still: the page is told so, Save hides and empties it, and
-			// Clear answers while it is shown.
 			const form = $('#save-bar-live form');
-			const key = form.elements.key;
+			const own = form.elements.key;
 			const clear = $('[command="--clear"]', form);
 			const eye = Object.assign(document.createElement('button'), {type: 'button', className: 'btn', textContent: 'Show'});
-			eye.setAttribute('commandfor', key.id);
+			eye.setAttribute('commandfor', own.id);
 			eye.setAttribute('command', '--reveal');
-			key.after(eye);
-			const told = [];
-			const hear = (event) => told.push(...event.detail.changed);
-			document.addEventListener('redz:save', hear, true);
+			own.after(eye);
 			$('#save-bar-answer').value = 'saved';
-			input(key, 'probe-key-1');
-			eye.click();
-			await settled();
-			const shown = key.type;
-			$('#save-bar-live [data-track-action="save"]').click();
-			await until(() => !REDZ.ui.track.dirty(form), 3000);
-			document.removeEventListener('redz:save', hear, true);
-			const saved = [shown, told.length, told[0]?.secret, told[0]?.was, key.type, key.value, eye.getAttribute('aria-pressed'), REDZ.ui.track.dirty(form)];
-			if (say(saved) !== say(['text', 1, true, null, 'password', '', 'false', false])) {
-				out.push('a secret shown as it is saved, [its type, changes told, secret, was, then its type, value, the eye pressed, the form changed]: ' + say(saved) + ' - told as a secret, then hidden and emptied');
-			}
-			input(key, 'probe-key-2');
-			if (key.type === 'password') {
+			const password = Object.assign(document.createElement('input'), {type: 'password', className: 'form-control', id: own.id, name: 'key'});
+			password.dataset.secret = '';
+			for (const key of [own, password]) {
+				own.replaceWith(key);
+				const seen = () => ('revealed' in key.dataset) && key.type !== 'password' && getComputedStyle(key).webkitTextSecurity === 'none';
+				const told = [];
+				const hear = (event) => told.push(...event.detail.changed);
+				document.addEventListener('redz:save', hear, true);
+				input(key, 'probe-key-1');
 				eye.click();
+				await settled();
+				const shown = seen();
+				$('#save-bar-live [data-track-action="save"]').click();
+				await until(() => !REDZ.ui.track.dirty(form), 3000);
+				document.removeEventListener('redz:save', hear, true);
+				const saved = [shown, told.length, told[0]?.secret, told[0]?.was, seen(), key.value, eye.getAttribute('aria-pressed'), REDZ.ui.track.dirty(form)];
+				if (say(saved) !== say([true, 1, true, null, false, '', 'false', false])) {
+					out.push(key.localName + ': a secret shown as it is saved, [shown, changes told, secret, was, then shown, its value, the eye pressed, the form changed]: ' + say(saved) + ' - told as a secret, then hidden and emptied');
+				}
+				input(key, 'probe-key-2');
+				if (!seen()) {
+					eye.click();
+				}
+				clear.click();
+				await settled();
+				const [change] = REDZ.ui.track.changed(form);
+				const cleared = [key.disabled, key.value, clear.getAttribute('aria-pressed'), change?.cleared, new FormData(form).get('key_clear')];
+				if (say(cleared) !== say([true, '', 'true', true, '1'])) {
+					out.push(key.localName + ': Clear of a secret that is shown, [disabled, value, pressed, cleared, its flag]: ' + say(cleared));
+				}
+				$('#save-bar-live [data-track-action="discard"]').click();
+				eye.click();
+				if (key === own) {
+					key.replaceWith(password);
+				}
 			}
-			clear.click();
-			await settled();
-			const [change] = REDZ.ui.track.changed(form);
-			const cleared = [key.disabled, key.value, clear.getAttribute('aria-pressed'), change?.cleared, new FormData(form).get('key_clear')];
-			if (say(cleared) !== say([true, '', 'true', true, '1'])) {
-				out.push('Clear of a secret that is shown, [disabled, value, pressed, cleared, its flag]: ' + say(cleared));
-			}
-			$('#save-bar-live [data-track-action="discard"]').click();
-			eye.click();
+			password.replaceWith(own);
 			eye.remove();
 		}]},
+		// A service's key in a textarea: hidden letters but not its placeholder's, the height of an input with rows="1", kept
+		// from the browser's memory and spelling once it is typed in, off the clipboard while hidden; as a line, Enter presses
+		// the form's submit button and the breaks round a paste go, those inside stay; with more rows Enter is the browser's.
+		serviceKey: {target: '#form-key', walk: async function* (out) {
+			const line = $('#form-key-payment');
+			const area = $('#form-key-certificate');
+			const eye = $('[commandfor="form-key-payment"]');
+			const plain = Object.assign(document.createElement('input'), {type: 'password', className: 'form-control'});
+			const small = Object.assign(document.createElement('textarea'), {className: 'form-control form-control-sm', rows: 1});
+			const smallInput = Object.assign(document.createElement('input'), {className: 'form-control form-control-sm'});
+			small.dataset.secret = '';
+			$('#form-key').append(plain, small, smallInput);
+			await settled();
+			const hidden = (field, part) => getComputedStyle(field, part).webkitTextSecurity;
+			const looks = [line.offsetHeight === plain.offsetHeight, small.offsetHeight === smallInput.offsetHeight, hidden(line), hidden(area)];
+			for (const one of [plain, small, smallInput]) {
+				one.remove();
+			}
+			if (say(looks) !== say([true, true, 'disc', 'disc'])) {
+				out.push('a key as a line, [as high as an input, a small one too, its letters, those of an area]: ' + say(looks));
+			}
+			const form = document.createElement('form');
+			const send = Object.assign(document.createElement('button'), {type: 'submit', textContent: 'Send'});
+			let sent = 0;
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				sent++;
+			});
+			const place = $('#form-key');
+			place.before(form);
+			form.append(place, send);
+			const entered = [];
+			for (const field of [line, area]) {
+				field.focus();
+				yield {type: 'Q'};
+				yield {key: 'Enter'};
+				entered.push(field.value, sent);
+			}
+			form.before(place);
+			form.remove();
+			if (say(entered) !== say(['Q', 1, 'Q\n', 1])) {
+				out.push('Enter in a key, [the text of a line, sent, of an area, sent]: ' + say(entered));
+			}
+			const kept = ['autocomplete', 'autocapitalize', 'spellcheck'].map((name) => line.getAttribute(name));
+			if (say(kept) !== say(['off', 'none', 'false'])) {
+				out.push('a key typed in has autocomplete, autocapitalize and spellcheck ' + say(kept) + ' - the browser remembers it or sends it to its spelling');
+			}
+			input(line, '\n\nprobe\nkey\n');
+			input(area, 'probe\nkey\n');
+			const copies = (field) => field.dispatchEvent(new ClipboardEvent('copy', {bubbles: true, cancelable: true}));
+			const copied = [copies(line), (eye.click(), copies(line)), hidden(line), (eye.click(), hidden(line)), copies($('#form-otp-code'))];
+			const held = [line.value, area.value];
+			input(line, '');
+			input(area, '');
+			if (say(held) !== say(['probe\nkey', 'probe\nkey\n'])) {
+				out.push('a key pasted with line breaks round it is ' + say(held[0]) + ' in a line and ' + say(held[1]) + ' in an area');
+			}
+			if (say(copied) !== say([false, true, 'none', 'disc', true])) {
+				out.push('a key, [copied while hidden, while shown, its letters shown, hidden again, another field copied]: ' + say(copied));
+			}
+		}},
 		saveNext: {target: '#save-bar-live', steps: [async (out) => {
 			// The page's own primary button in the bar's placeholder: it stands after Save, which is plain while it shows and
 			// its icon alone where the buttons do not fit one row, and the words stand above where that is not enough; pressed with REDZ.ui.track.save(form, button) it shows it is

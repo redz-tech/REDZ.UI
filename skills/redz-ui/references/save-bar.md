@@ -61,7 +61,7 @@ A tracked form remembers what it held and marks what changed since; the bar at t
 		<div class="form-field">
 			<label class="form-label" for="save-bar-key">Payment key</label>
 			<div class="input-group">
-				<input class="form-control" id="save-bar-key" name="key" type="password" autocomplete="off" placeholder="Stored - type to replace" data-secret aria-describedby="save-bar-key-hint">
+				<textarea class="form-control" id="save-bar-key" name="key" rows="1" placeholder="Stored - type to replace" data-secret aria-describedby="save-bar-key-hint"></textarea>
 				<button class="btn" type="button" command="--clear" commandfor="save-bar-key" aria-pressed="false" data-clear="key_clear">Clear</button>
 			</div>
 			<div class="form-text" id="save-bar-key-hint">Left empty, the stored key stays.</div>
@@ -211,7 +211,7 @@ A tracked form in a dialog keeps its own button, which takes `Control` `S` when 
 
 ## Saving
 
-Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the words left in the chips fields' entries first - a refused one holds the save, the focus on it - then fires the cancelable `redz:save` on each changed form in turn, and stops at the first refusal. The page answers with `event.detail.respondWith(promise)`; what the form held when it was sent becomes the saved state once the promise resolves, so what the person typed meanwhile stays changed. Nothing changed: the bar says so, and nothing is sent.
+Save, `Control` `S`, `Enter` in a field of a form with a submit button or `REDZ.ui.track.save()` takes the words left in the chips fields' entries first - a refused one holds the save, the focus on it - then fires the cancelable `redz:save` on each changed form in turn, and stops at the first refusal. The page answers with `event.detail.respondWith(promise)`; what the form held when it was sent becomes the saved state once the promise resolves, so what the person typed meanwhile stays changed. Nothing changed: the bar says so, and nothing is sent.
 
 | In `redz:save` | What it is |
 | --- | --- |
@@ -220,7 +220,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 | `submitter` | The button that saved: the bar's Save, the form's own, or the page's that `REDZ.ui.track.save(form, button)` names |
 | `signal` | Aborted when a dialog that waits is closed by code |
 
-- Resolved: every password field is emptied, then `redz:saved` `{form, value}` bubbles from the form with what the promise resolved to - the place to reload or go on.
+- Resolved: every password field and every key is emptied, then `redz:saved` `{form, value}` bubbles from the form with what the promise resolved to - the place to reload or go on.
 - Refused with `{message, fields}`: each field `fields` names gets `aria-invalid="true"` and its sentence in an `invalid-feedback` under its control, above its hints, first in its `aria-describedby`; the bar says how many are left to fix, with the message; the first is brought into view as a person would open its way - its tab selected, its fold opened, a `hidden="until-found"` region opened as find in page does, a row closed by `--toggle` opened by its button, and each closed dialog or drawer round it, the outermost first, opened by pressing its `command="show-modal"` button, so closing it puts the focus back on that button (`showModal()` where it has none) - then focused, and the bar's words are said in the dialog it opened. A page that opens its dialog in its own way, not modal, cancels the `command` event and calls `show()`; a dialog left closed ends the reveal there. A field refused with `''` is marked without words; a sentence goes once the field is edited, or changed by code and `refresh()` called. An `AbortError` is silent.
 - A refusal is never silent. The sentence of a field the page does not show, a hidden value with no group or a name the form has not, joins the bar's message; a refusal that marks nothing and brings no words says the page's `changes.failed`. A dialog's form that nothing waits for, its dialog closed, says its refusal in a danger toast.
 - A field refused as `{text, stored}` - another person saved it meanwhile - shows the words in a warning under it with Keep mine, which takes `stored` as the saved state and keeps the person's value, and Take saved, which puts `stored` in the field. A combobox takes `{value, label}` there, or a list of them, so that a record its list never had shows its name.
@@ -231,7 +231,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 - Discard puts the saved values back, each with `input` and `change` so whatever a field drives follows, empties the chips fields' entries, fires `redz:discard` on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.
 - While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's `data-zoom`, a document's `data-document` - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.
 - A script that leaves the page asks the same by `REDZ.ui.track.leave()`, before it does what cannot be undone, such as signing out: `if (await REDZ.ui.track.leave()) { … }`. It answers `true` at once when nothing is changed, `true` once the changes are saved or discarded, the browser's own question then lifted for ten seconds, and `false` for Stay and a refused save. A form left to the browser is submitted as usual, and the answer is `false`: the browser goes to that form's answer.
-- An `input type="password"` with `data-secret` keeps the stored value while it is empty. A button with `command="--clear"` for it and `data-clear` clears it: the field is disabled and emptied, `aria-pressed="true"`, and the form sends the name `data-clear` gives as `1`.
+- A service's key, `data-secret` on a [`textarea`](form.md#form-secret), keeps the stored value while it is empty; so does an `input type="password"` with it, which browsers offer to save. A button with `command="--clear"` for it and `data-clear` clears it: the field is disabled and emptied, `aria-pressed="true"`, and the form sends the name `data-clear` gives as `1`.
 
 ## For a page's probes
 

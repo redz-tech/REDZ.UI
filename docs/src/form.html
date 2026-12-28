@@ -194,6 +194,22 @@
 		</div>
 	</div>
 
+	<h3 id="form-secret">A service's key</h3>
+	<p>A key the page keeps for a service - a payment key, a mail server's password - is no sign-in, yet browsers offer to save it as one: Chrome over an <code>input type="password"</code>, Safari over any <code>input</code> with hidden letters, whatever its <code>autocomplete</code>. <code>data-secret</code> on a <code>textarea</code> is a field they leave alone: its letters are hidden, and <code>--reveal</code> shows them as it does a password's. With <code>rows="1"</code> it looks and answers as an input: <kbd>Enter</kbd> presses the form's submit button, and the line breaks round a pasted key go. With more rows it takes a key of several lines, a certificate's. The script keeps what is typed out of the browser's memory and its spelling check and, while it is hidden, off the clipboard. A screen reader reads the typed letters out, where it says bullets of a password: the page never sends a stored key back, it shows an empty field and says a key is stored - see <a href="save-bar.html#save-bar-leaving">the save bar</a>. A person's own password stays <code>type="password"</code>.</p>
+	<div class="docs-example docs-example-stack" id="form-key">
+		<div class="form-field">
+			<label class="form-label" for="form-key-payment">Payment key</label>
+			<div class="input-group">
+				<textarea class="form-control" id="form-key-payment" rows="1" placeholder="Stored - type to replace" data-secret></textarea>
+				<button class="btn btn-icon" type="button" commandfor="form-key-payment" command="--reveal" aria-pressed="false" aria-label="Show the key"><i class="bi bi-eye" aria-hidden="true"></i></button>
+			</div>
+		</div>
+		<div class="form-field">
+			<label class="form-label" for="form-key-certificate">Certificate's key</label>
+			<textarea class="form-control" id="form-key-certificate" rows="4" placeholder="Paste the whole file" data-secret></textarea>
+		</div>
+	</div>
+
 	<h3>A range</h3>
 	<p><code>form-range</code> on an <code>&lt;input type="range"&gt;</code> is the browser's own slider in the theme's accent: it keeps its keys (the arrows, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>) and its look in forced colors. The label says what it sets; when the number matters, write it beside the slider.</p>
 	<div class="docs-example docs-example-stack" id="form-range">

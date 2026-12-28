@@ -106,6 +106,27 @@
 		resize: none;
 	}
 
+	/* A service's key: hidden letters in a textarea, as Safari offers to save those of an input as a password. */
+	textarea[data-secret]:not([data-revealed]) {
+		-webkit-text-security: disc;
+	}
+
+	textarea.form-control[data-secret][rows="1"] {
+		min-block-size: 0;
+		padding-block: calc((var(--redz-key-height, var(--redz-control-height)) - 1lh - 2px) / 2);
+		overflow: hidden;
+		white-space: pre;
+		resize: none;
+	}
+
+	:is(.form-control-sm, .input-group-sm > *)[data-secret] {
+		--redz-key-height: var(--redz-control-height-sm);
+	}
+
+	.form-control-lg[data-secret] {
+		--redz-key-height: var(--redz-control-height-lg);
+	}
+
 	@supports (field-sizing: content) {
 		textarea.form-control[data-grow] {
 			field-sizing: content;
@@ -347,6 +368,11 @@
 	.form-floating > textarea.form-control {
 		block-size: 7rem;
 		padding-block-start: 1.625rem;
+	}
+
+	.form-floating > textarea.form-control[data-secret][rows="1"] {
+		block-size: var(--redz-control-height-float);
+		padding-block: 1.625rem 0.25rem;
 	}
 
 	.form-floating > textarea.form-control[data-grow] {
