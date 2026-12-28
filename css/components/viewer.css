@@ -1,3 +1,9 @@
+@property --redz-viewer-dark {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
 @layer components {
 	.viewer {
 		inline-size: 100%;
@@ -10,10 +16,16 @@
 		background: transparent;
 		color: #fff;
 		color-scheme: dark;
+		touch-action: pinch-zoom;
+	}
+
+	.viewer-zoomed {
+		touch-action: auto;
 	}
 
 	.viewer[open] {
 		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
 	}
 
@@ -21,12 +33,26 @@
 		background: rgb(8 10 14 / 0.9);
 	}
 
+	.viewer::backdrop,
+	.viewer .btn,
+	.viewer-caption {
+		opacity: var(--redz-viewer-dark);
+	}
+
 	.viewer-figure {
-		display: grid;
-		justify-items: center;
+		display: flex;
+		flex-direction: column;
+		grid-area: 1 / 1;
+		align-items: center;
 		gap: var(--redz-space-12);
 		max-inline-size: 100%;
+		max-block-size: 100%;
 		margin: 0;
+	}
+
+	.viewer-beside {
+		overflow: clip;
+		visibility: hidden;
 	}
 
 	.viewer-image {
@@ -34,11 +60,13 @@
 		inline-size: auto;
 		max-inline-size: 100%;
 		block-size: auto;
+		min-block-size: 4rem;
 		max-block-size: calc(100dvh - 9rem);
-		object-fit: contain;
+		object-fit: scale-down;
 	}
 
 	.viewer-caption {
+		flex: none;
 		max-inline-size: 40rem;
 		font-size: var(--redz-fs-14);
 		text-align: center;

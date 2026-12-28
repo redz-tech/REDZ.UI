@@ -145,6 +145,7 @@
 				<section class="vstack gap-16" aria-labelledby="viewer-examples">
 					<h2 id="viewer-examples">Examples</h2>
 					<p>An <code>a</code> with <code>data-zoom</code> whose <code>href</code> is the full image, around its thumbnail. Links with the same word in <code>data-zoom</code> make a set, in the page's order: the arrow keys - mirrored right to left - and the viewer's buttons step through it, wrapping, and the count says where it is. The caption is the link's <code>title</code>, or its image's <code>alt</code>. <kbd>Escape</kbd>, × and a click beside the image close it, and the focus goes back to the link; a click with a modifier key opens the image as a link does.</p>
+					<p>Under a finger or a pen the image goes along: left or right to its neighbor in the set, which stands beside it, up or down to close, the page showing through. A move far enough or a quick flick carries on, a short slow one lets the image back. A pinch zooms the page as everywhere, and while it is zoomed the finger moves the page. The images before and after the shown one are loaded once it is there, so a step shows them at once.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="viewer-set">
 						<div class="grid cols-3 gap-12">
 							<a href="img/lagoon.svg" data-zoom="tour" title="The lagoon at North Bay"><img class="w-100 ratio-16x9 rounded" src="img/lagoon.svg" alt="A lagoon under green hills"></a>
@@ -191,6 +192,7 @@
 					<ul>
 						<li>The viewer is a modal dialog named by its caption: the focus starts on ×, <kbd>Tab</kbd> stays inside it, and <kbd>Escape</kbd> closes it.</li>
 						<li>In a set, <kbd>←</kbd> and <kbd>→</kbd> step - mirrored right to left -, and the caption with the count is said politely when it changes.</li>
+						<li>What a swipe does the buttons and the keys do too. For a reader who asks for reduced motion the image still follows the finger, and once let go it changes at once, with no glide.</li>
 						<li>The image keeps the thumbnail's <code>alt</code>; a link whose image has none is named by its <code>title</code>.</li>
 					</ul>
 				</section>
@@ -211,7 +213,7 @@
 						<section class="vstack gap-12" aria-labelledby="viewer-tokens">
 							<h2 id="viewer-tokens">Tokens</h2>
 							<p>From <a href="https://github.com/redz-tech/REDZ.UI/blob/main/css/components/viewer.css"><code>css/components/viewer.css</code></a>. It declares <code>--redz-btn-bg</code>, <code>--redz-btn-fg</code>, <code>--redz-btn-hover</code> on its root, never on rows or items.</p>
-							<p>It reads the theme's <code>--redz-space-64</code>, <code>--redz-space-16</code>, <code>--redz-space-24</code>, <code>--redz-space-12</code>, <code>--redz-fs-14</code>.</p>
+							<p>It reads the theme's <code>--redz-space-64</code>, <code>--redz-space-16</code>, <code>--redz-space-24</code>, <code>--redz-viewer-dark</code>, <code>--redz-space-12</code>, <code>--redz-fs-14</code>.</p>
 						</section>
 				<footer class="d-flex flex-wrap justify-content-between gap-8 pt-16 border-top text-muted fs-12">
 					<span>MIT license · © 2026 Red Z Group · includes Bootstrap Icons (MIT)</span>

@@ -8,6 +8,8 @@ A picture opened large over the page: a link to the full image with `data-zoom`,
 
 An `a` with `data-zoom` whose `href` is the full image, around its thumbnail. Links with the same word in `data-zoom` make a set, in the page's order: the arrow keys - mirrored right to left - and the viewer's buttons step through it, wrapping, and the count says where it is. The caption is the link's `title`, or its image's `alt`. `Escape`, × and a click beside the image close it, and the focus goes back to the link; a click with a modifier key opens the image as a link does.
 
+Under a finger or a pen the image goes along: left or right to its neighbor in the set, which stands beside it, up or down to close, the page showing through. A move far enough or a quick flick carries on, a short slow one lets the image back. A pinch zooms the page as everywhere, and while it is zoomed the finger moves the page. The images before and after the shown one are loaded once it is there, so a step shows them at once.
+
 ```html
 <div class="grid cols-3 gap-12">
 	<a href="img/lagoon.svg" data-zoom="tour" title="The lagoon at North Bay"><img class="w-100 ratio-16x9 rounded" src="img/lagoon.svg" alt="A lagoon under green hills"></a>
@@ -38,6 +40,7 @@ The viewer is in the top layer: opened from a dialog, it covers the dialog, and 
 
 - The viewer is a modal dialog named by its caption: the focus starts on ×, `Tab` stays inside it, and `Escape` closes it.
 - In a set, `←` and `→` step - mirrored right to left -, and the caption with the count is said politely when it changes.
+- What a swipe does the buttons and the keys do too. For a reader who asks for reduced motion the image still follows the finger, and once let go it changes at once, with no glide.
 - The image keeps the thumbnail's `alt`; a link whose image has none is named by its `title`.
 
 ## Texts
@@ -54,4 +57,4 @@ The library has no words of its own; it reads these from the page's island `#red
 
 From [`css/components/viewer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/viewer.css). It declares `--redz-btn-bg`, `--redz-btn-fg`, `--redz-btn-hover` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-64`, `--redz-space-16`, `--redz-space-24`, `--redz-space-12`, `--redz-fs-14`.
+It reads the theme's `--redz-space-64`, `--redz-space-16`, `--redz-space-24`, `--redz-viewer-dark`, `--redz-space-12`, `--redz-fs-14`.

@@ -2693,6 +2693,17 @@ window.REDZ_BEHAVE = (() => {
 			if (followed !== true || viewer.open) {
 				out.push('a click with Control does not open the image as a link does');
 			}
+			// An image still on its way leaves its place empty: the one before does not stand over its caption.
+			const {href} = links[1];
+			links[1].href = href + '?fresh=' + Math.random();
+			links[1].click();
+			const held = [$('.viewer-image', viewer).offsetWidth, $('.viewer-caption', viewer).textContent];
+			links[1].href = href;
+			viewer.close();
+			if (say(held) !== say([0, 'The pier at sunset · 2 of 3'])) {
+				out.push('while an image loads the viewer shows ' + say(held) + ', the image before it under the new caption');
+			}
+			await wait(50);
 			const room = $('#viewer-dialog-room');
 			room.showModal();
 			$('a[data-zoom]', room).click();
@@ -2704,6 +2715,106 @@ window.REDZ_BEHAVE = (() => {
 			room.close();
 			if (say(above) !== say([true, true]) || say(after) !== say([false, true, true])) {
 				out.push('opened from a dialog the viewer and the dialog are ' + say(above) + ' open, then ' + say(after) + ' with the focus in the dialog');
+			}
+		}]},
+		// The viewer under a finger: the image goes along with its neighbor beside it, a far move or a flick steps or
+		// closes, a short or a canceled one lets it back, a mouse drags nothing, and nothing is left on the figures.
+		viewerSwipe: {target: '#viewer-set', steps: [async (out) => {
+			const links = $$('#viewer-set a[data-zoom]');
+			links[0].click();
+			const viewer = $('dialog.viewer');
+			const [figure, before, after] = $$('.viewer-figure', viewer);
+			const file = (one) => $('img', one).src.split('/').pop();
+			const now = () => viewer.open ? $('.viewer-caption', viewer).textContent.split(' · ').pop() : 'closed';
+			const left = () => [viewer, ...$$('.viewer-figure', viewer)].some((one) => one.getAttribute('style') || one.getAnimations().length > 0);
+			const rested = () => until(() => !left(), 3000);
+			await until(() => after !== undefined && file(after) === 'pier.svg' && $('img', after).complete, 3000);
+			if (after === undefined) {
+				out.push('the viewer has no images beside the shown one');
+				viewer.close();
+				return;
+			}
+			const seen = {beside: [file(before), file(after), getComputedStyle(after).visibility].join(' ')};
+			const want = {beside: 'cliffs.svg pier.svg hidden'};
+			const [cx, cy] = [Math.round(innerWidth / 2), Math.round(innerHeight / 2)];
+			const finger = (type, x, y, pointerType = 'touch') => figure.dispatchEvent(new PointerEvent(type, {pointerId: 31, pointerType, isPrimary: true, button: 0, clientX: cx + x, clientY: cy + y, bubbles: true, cancelable: true}));
+			// The finger's way in four moves; a slow one holds still at the end, as no flick does.
+			const swipe = async (x, y, {slow = false, by = 'touch'} = {}) => {
+				finger('pointerdown', 0, 0, by);
+				for (const part of [0.25, 0.5, 0.75, 1]) {
+					finger('pointermove', x * part, y * part, by);
+				}
+				if (slow) {
+					await wait(120);
+				}
+				finger('pointerup', x, y, by);
+				await rested();
+				return now();
+			};
+			finger('pointerdown', 0, 0);
+			finger('pointermove', -10, 1);
+			finger('pointermove', -110, 10);
+			const [shown, next] = [figure.getBoundingClientRect(), after.getBoundingClientRect()];
+			seen.along = [parseFloat(getComputedStyle(figure).translate), getComputedStyle(after).visibility, next.left > shown.right].join(' ');
+			want.along = '-100 visible true';
+			finger('pointercancel', 0, 0);
+			await rested();
+			seen.canceled = now();
+			want.canceled = '1 of 3';
+			// A second finger is a pinch's: the image goes back, and the first finger moves it no more.
+			finger('pointerdown', 0, 0);
+			finger('pointermove', 0, -10);
+			finger('pointermove', 0, -100);
+			figure.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 32, pointerType: 'touch', isPrimary: false, button: 0, clientX: cx, clientY: cy, bubbles: true}));
+			finger('pointermove', 0, -200);
+			finger('pointerup', 0, -200);
+			await rested();
+			seen.pinch = now();
+			want.pinch = '1 of 3';
+			seen.steps = [await swipe(-180, 20, {slow: true}), await swipe(-60, 0), await swipe(-180, 0), await swipe(180, 0), await swipe(60, 0)].join(', ');
+			want.steps = '2 of 3, 3 of 3, 1 of 3, 3 of 3, 2 of 3';
+			seen.back = [await swipe(-60, 0, {slow: true}), await swipe(0, 60, {slow: true}), await swipe(-200, 0, {by: 'mouse'}), await swipe(0, 200, {by: 'mouse'})].join(', ');
+			want.back = '2 of 3, 2 of 3, 2 of 3, 2 of 3';
+			document.documentElement.dir = 'rtl';
+			seen.mirrored = [await swipe(180, 0), await swipe(-180, 0)].join(', ');
+			want.mirrored = '3 of 3, 2 of 3';
+			document.documentElement.dir = 'ltr';
+			// The page shows through as the image goes down.
+			const down = Math.round(viewer.offsetHeight * 0.3);
+			finger('pointerdown', 0, 0);
+			finger('pointermove', 0, 10);
+			finger('pointermove', 0, down + 10);
+			seen.dark = [getComputedStyle(viewer, '::backdrop').opacity, getComputedStyle($('.viewer-close', viewer)).opacity].map((one) => (+one).toFixed(1)).join(' ');
+			want.dark = '0.5 0.5';
+			finger('pointerup', 0, down);
+			await until(() => !viewer.open && document.activeElement === links[1], 3000);
+			await rested();
+			seen.closed = [now(), document.activeElement === links[1]].join(' ');
+			want.closed = 'closed true';
+			links[0].click();
+			seen.up = await swipe(0, -60);
+			want.up = 'closed';
+			// No glide for a reader who asks for no motion: the next image is there as the finger goes.
+			links[0].click();
+			const asked = window.matchMedia;
+			window.matchMedia = (query) => query.includes('reduced-motion') ? {matches: true} : asked.call(window, query);
+			swipe(-180, 0);
+			seen.still = [now(), left()].join(' ');
+			want.still = '2 of 3 false';
+			window.matchMedia = asked;
+			viewer.close();
+			await wait(50);
+			const room = $('#viewer-dialog-room');
+			room.showModal();
+			$('a[data-zoom]', room).click();
+			await swipe(-180, 0);
+			const across = viewer.open;
+			await swipe(0, 180);
+			seen.alone = [across, viewer.open, room.open].join(' ');
+			want.alone = 'true false true';
+			room.close();
+			if (say(seen) !== say(want)) {
+				out.push('the viewer under a finger is ' + say(seen) + ', not ' + say(want));
 			}
 		}]},
 		// The document window: a link opens it over the page with the door's pages, zooms, closes back to the link; a door

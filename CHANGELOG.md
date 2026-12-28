@@ -15,6 +15,10 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   fit one row Save is its icon alone, and where that is not enough the words take the row above.
 - `REDZ.ui.track.save(form, button)` saves by a button of the page's: that button shows it is busy and is the `submitter`
   in `redz:save`.
+- The image viewer (`data-zoom`) under a finger or a pen: the image goes along, left or right to its neighbor in the set,
+  which stands beside it, up or down to close, the page showing through. A move far enough or a quick flick carries on, a
+  short slow one lets the image back; a pinch zooms as before. The buttons and the arrow keys glide to the image too, not
+  under reduced motion, and the images before and after the shown one are loaded once it is there.
 
 ### Changed
 - `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together
@@ -23,9 +27,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   `data-track-action="discard"`.
 - `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
 - The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
-- The script's budget is 72 KB gzipped, from 71.
+- The script's budget is 73 KB gzipped, from 71.
 
 ### Fixed
+- While an image of the viewer was loading, the one before it stood under the new caption: its place is empty until it is
+  there. A caption of several lines in a low window makes the image smaller, where the viewer had to be scrolled.
 - A save bar that grew at an edit covered the edited field right above it: the page goes up by what the bar newly covers.
 - A tracked form its page saves in its own `submit` switched the guard of the whole page off for good: links asked nothing
   and the browser neither. A dialog's form with `method="dialog"` did too.
