@@ -4332,7 +4332,7 @@ document.addEventListener('redz:search', (event) => {
 
 ### A value set from the page
 
-`REDZ.ui.combobox.set(list, values)` sets what a list holds as a choice does: its hidden fields, its button or chips, then `input` and `change`. `list` is the listbox or its selector, `values` one value or a list of them. A form's own `reset` goes back to the value the page came with; a Discard that goes back to the last saved value calls this.
+`REDZ.ui.combobox.set(list, values)` sets what a list holds as a choice does: its hidden fields, its button or chips, then `input` and `change`. `list` is the listbox or its selector, `values` one value or a list of them. A label comes from the value's option or, once that has left the list, from when the list held the value. A form's own `reset` goes back to the value the page came with; a Discard that goes back to the last saved value calls this.
 
 ### A list in the page
 

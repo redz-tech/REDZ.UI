@@ -142,6 +142,9 @@ const fieldsOf = (form) => {
 		fields.set(control.name, field);
 	}
 	for (const list of form.querySelectorAll('[role="listbox"][data-name]')) {
+		if (fields.get(list.dataset.create)?.kind !== 'list') {
+			fields.delete(list.dataset.create);
+		}
 		if (list.closest('[data-track="off"]') === null) {
 			fields.set(list.dataset.name, {name: list.dataset.name, kind: 'list', controls: [list]});
 		}

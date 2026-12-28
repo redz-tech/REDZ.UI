@@ -4,6 +4,16 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A combobox whose options the page finds lost a value's label once its option had left the list: Discard and Undo of a
+  form with `data-track`, and `REDZ.ui.combobox.set()` with a value the list held before, showed the value itself, and in
+  a list with `data-create` sent it as a new label in the field `data-create` names, an existing tag 5 as a new tag "5".
+  Now a list remembers what it held, the label and the field.
+- In a form with `data-track` the new labels of a list with `data-create` and no panel counted as a change of their own:
+  one new tag was "2 unsaved changes".
+
 ## 0.61.2 - 2026-12-28
 
 ### Changed

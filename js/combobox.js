@@ -25,6 +25,7 @@ const PAUSE = 700;
 const index = new WeakMap();
 const places = new WeakMap();
 const firsts = new WeakMap();
+const recall = new WeakMap();
 const aborts = new WeakMap();
 const timers = new WeakMap();
 const watchers = new WeakMap();
@@ -404,6 +405,7 @@ const hold = (list, pairs) => {
 		console.error('REDZ.UI: the listbox #' + list.id + ' has no data-name for its value');
 		return;
 	}
+	recall.set(list, new Map([...(recall.get(list) ?? []), ...pairsOf(list).map((pair) => [pair[0], pair])]));
 	for (const holder of holdersOf(list)) {
 		holder.remove();
 	}
@@ -936,7 +938,7 @@ export const setList = (target, values) => {
 	const wanted = [values].flat().map(String).filter((value) => value !== '');
 	hold(list, (list.getAttribute('aria-multiselectable') === 'true' ? wanted : wanted.slice(0, 1)).map((value) => {
 		const option = [...list.querySelectorAll('[role="option"]')].find((one) => one.dataset.value === value);
-		return option === undefined ? held.find(([one]) => one === value) ?? [value, value, 'create' in list.dataset] : [value, labelOf(option), false];
+		return option === undefined ? held.find(([one]) => one === value) ?? recall.get(list)?.get(value) ?? [value, value, 'create' in list.dataset] : [value, labelOf(option), false];
 	}));
 };
 

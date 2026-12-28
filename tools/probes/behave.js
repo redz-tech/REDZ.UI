@@ -12759,6 +12759,56 @@ window.REDZ_BEHAVE = (() => {
 			host.remove();
 			await wait(100);
 		}]},
+		trackLists: {target: '#save-bar-live', steps: [async (out) => {
+			// Lists whose options the server finds: Discard, Undo and combobox.set() bring a value back with its label and in its
+			// own field after its option left the list; a list's new labels count with the list, in a panel and without one.
+			const host = document.createElement('div');
+			const held = (name, value, label) => '<input type="hidden" name="' + name + '" value="' + value + '" data-label="' + label + '">';
+			const list = (id, attributes) => '<input class="form-control" type="text" id="' + id + '-search" role="combobox" aria-controls="' + id + '-list" aria-expanded="true" aria-autocomplete="list" aria-label="Find"><div class="combobox-list" id="' + id + '-list" role="listbox" aria-label="' + id + '" data-name="' + id + '" ' + attributes + '></div>';
+			const panel = (id, attributes, fields) => '<button class="form-select combobox-toggle" type="button" id="' + id + '-face" role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-label="' + id + '" commandfor="' + id + '-panel" command="toggle-popover"><span class="combobox-value"></span></button>'
+				+ '<div class="menu combobox-menu" id="' + id + '-panel" popover role="dialog" aria-label="' + id + '">' + list(id, attributes) + fields + '</div>';
+			host.innerHTML = trusted('<form data-track="Probe" id="lists-probe">' + panel('person', '', held('person', '17', 'Ann'))
+				+ panel('tags', 'aria-multiselectable="true" data-create="tags_new"', held('tags', '5', 'Summer') + held('tags_new', 'Hill', 'Hill'))
+				+ '<div>' + list('places', 'aria-multiselectable="true" data-create="places_new"') + held('places', '7', 'Lake') + '</div></form>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const form = $('#lists-probe');
+			REDZ.ui.track.baseline(form);
+			const bar = $('#save-bar-live .save-bar[data-track]');
+			const fields = () => ['person', 'tags', 'places'].map((name) => $$('input[type="hidden"]', $('#' + name + '-list').parentElement).map((one) => one.name + '=' + one.value + '|' + one.dataset.label).join(' '));
+			const first = ['person=17|Ann', 'tags=5|Summer tags_new=Hill|Hill', 'places=7|Lake'];
+			const same = (what, got, want) => {
+				if (say(got) !== say(want)) {
+					out.push(what + ': ' + say(got) + ', not ' + say(want));
+				}
+			};
+			const found = (name, value, label) => {
+				const option = Object.assign(document.createElement('div'), {className: 'menu-item', textContent: label});
+				option.setAttribute('role', 'option');
+				option.dataset.value = value;
+				$('#' + name + '-list').replaceChildren(option);
+				option.click();
+			};
+			found('person', '22', 'Cy');
+			REDZ.ui.combobox.set('#tags-list', []);
+			found('tags', '6', 'Winter');
+			input($('#places-search'), 'Cape');
+			$('#places-list .combobox-create').click();
+			await wait(100);
+			const next = ['person=22|Cy', 'tags=6|Winter', 'places=7|Lake places_new=Cape|Cape'];
+			same('picked and made', [fields(), REDZ.ui.track.changed(form).map((change) => change.name).sort()], [next, ['person', 'places', 'tags']]);
+			$$('[role="listbox"]', form).forEach((one) => one.replaceChildren());
+			$('[data-track-action="discard"]', bar).click();
+			same('Discard, the options gone', [fields(), $('#person-face .combobox-value').textContent, REDZ.ui.track.dirty(form)], [first, 'Ann', false]);
+			$('[data-track-action="undo"]', bar).click();
+			same('Undo, the options gone', [fields(), $('#person-face .combobox-value').textContent], [next, 'Cy']);
+			REDZ.ui.combobox.set('#person-list', '17');
+			REDZ.ui.combobox.set('#tags-list', ['Hill', '5', 'Never']);
+			same('combobox.set() of values held before, and of one never held', fields().slice(0, 2), ['person=17|Ann', 'tags_new=Hill|Hill tags=5|Summer tags_new=Never|Never']);
+			REDZ.ui.track.reset(form);
+			host.remove();
+			await wait(100);
+		}]},
 		trackOwed: {target: '#save-bar-live', steps: [async (out) => {
 			// A field typed in and saved by the keyboard fires its change as the focus leaves it, after the answer: no edit,
 			// so the refusal, the bar's words, "Saved" and Undo stay. A change with a new value, or with no input before it,
