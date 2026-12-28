@@ -4792,7 +4792,7 @@ window.REDZ_BEHAVE = (() => {
 			$('.dialog-footer > .btn:last-child', second).click();
 			second.close();
 			const early = await forced;
-			await wait(300);
+			await until(() => $$('.toast-danger').some((one) => one.textContent.includes('Too late')));
 			const toast = $$('.toast-danger').some((one) => one.textContent.includes('Too late: true'));
 			if (early !== false || !toast) {
 				out.push('a confirm closed by code while it waits answers ' + say(early) + ' and its later refusal ' + (toast ? 'is' : 'is not') + ' a danger toast with the aborted signal');
@@ -7470,15 +7470,21 @@ window.REDZ_BEHAVE = (() => {
 				yield {click: center($('#beside-under'))};
 				got.together = await now();
 				$('#beside-drawer:popover-open')?.hidePopover();
-				$('#beside-dialog').showModal();
-				await wait(300);
-				await press('own');
-				yield {click: [Math.round(innerWidth / 2), 12]};
-				got.backdrop = await now();
-				yield {click: [Math.round(innerWidth / 2), 12]};
-				await came(() => !$('#beside-dialog').open);
-				await wait(300);
-				got.dialog = await now(false);
+				// Firefox before 133 and Safari before 18.4 keep the shield within the dialog, a size container: the press falls on
+				// the dialog's own backdrop.
+				for (const [held, closed] of [['backdrop', 'dialog'], ['held', 'heldDialog']]) {
+					$('#beside-dialog').style.contain = held === 'held' ? 'layout' : '';
+					$('#beside-dialog').showModal();
+					await wait(300);
+					await press('own');
+					yield {click: [Math.round(innerWidth / 2), 12]};
+					got[held] = await now();
+					yield {click: [Math.round(innerWidth / 2), 12]};
+					await until(() => !$('#beside-dialog').open, 1500);
+					await wait(300);
+					got[closed] = await now(false);
+					$('#beside-dialog[open]')?.close();
+				}
 				await press('open');
 				yield {key: 'Escape'};
 				got.escape = await now(false);
@@ -7498,13 +7504,13 @@ window.REDZ_BEHAVE = (() => {
 				host.remove();
 			}
 			const all = 'pointerdown mousedown click';
-			const want = {beside: '||beside-open|false', next: '|' + all + '|beside-under|false', frame: '||beside-open|false', both: 'drawer sheet||beside-in|true', sheet: 'drawer||beside-in|true', drawer: '||beside-open|false', together: '||beside-open|false', backdrop: 'dialog||beside-own|false', dialog: '||beside-open|false', escape: '||beside-open|false', manual: 'manual|' + all + '|beside-under|false', menu: '|' + all + '|beside-under|false', gone: '||beside-open|false'};
+			const want = {beside: '||beside-open|false', next: '|' + all + '|beside-under|false', frame: '||beside-open|false', both: 'drawer sheet||beside-in|true', sheet: 'drawer||beside-in|true', drawer: '||beside-open|false', together: '||beside-open|false', backdrop: 'dialog||beside-own|false', dialog: '||beside-open|false', held: 'dialog||beside-own|false', heldDialog: '||beside-open|false', escape: '||beside-open|false', manual: 'manual|' + all + '|beside-under|false', menu: '|' + all + '|beside-under|false', gone: '||beside-open|false'};
 			// The browser decides where the focus goes by a press on the page: Safari gives a button none.
 			const page = (words) => words.split('|').toSpliced(2, 1).join('|');
 			// Past the sheet and the drawer under it: the drawer's shield reaches there only where a container holds no fixed part.
 			want.together = got.together === want.sheet ? want.sheet : want.together;
 			for (const [name, seen] of Object.entries(got)) {
-				if (['next', 'dialog', 'manual', 'menu'].includes(name) ? page(seen) !== page(want[name]) : seen !== want[name]) {
+				if (['next', 'dialog', 'heldDialog', 'manual', 'menu'].includes(name) ? page(seen) !== page(want[name]) : seen !== want[name]) {
 					out.push('a press beside a layer that dims the page, "' + name + '": open|heard|focus|shield ' + seen + ', not ' + want[name]);
 				}
 			}
