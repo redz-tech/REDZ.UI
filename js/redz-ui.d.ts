@@ -170,6 +170,10 @@ interface RedzChange {
 	was: unknown;
 	/** Its value now; null for a secret. */
 	now: unknown;
+	/** A combobox's: the label of its saved value, a list of them for one that takes many; null for none. */
+	wasLabel?: string | string[] | null;
+	/** A combobox's: the label of its value now, in the same form. */
+	nowLabel?: string | string[] | null;
 	/** A secret's field: its values are not told. */
 	secret?: boolean;
 	/** The secret was cleared. */
@@ -193,6 +197,9 @@ interface RedzTrack {
 	/** Saves the form, or every changed one: whether it saved. */
 	save(form?: HTMLFormElement): Promise<boolean>;
 }
+
+/** A value of a combobox's list: alone, or with the label to show where no option of the list has it. */
+type RedzListValue = string | number | {value: string | number; label?: string};
 
 /** The library's calls, REDZ.ui; a project or a package adds its own by declaring interface RedzUi again. */
 interface RedzUi {
@@ -243,7 +250,7 @@ interface RedzUi {
 	};
 	combobox: {
 		/** Sets what a list holds from the page, as a choice does; a TypeError for no list. */
-		set(list: Element | string, values: string | string[]): void;
+		set(list: Element | string, values: RedzListValue | RedzListValue[]): void;
 	};
 	track: RedzTrack;
 	/** Puts new content into the region and keeps what the person was doing there: a promise of true once done, false

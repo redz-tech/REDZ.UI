@@ -405,7 +405,7 @@ const hold = (list, pairs) => {
 		console.error('REDZ.UI: the listbox #' + list.id + ' has no data-name for its value');
 		return;
 	}
-	recall.set(list, new Map([...(recall.get(list) ?? []), ...pairsOf(list).map((pair) => [pair[0], pair])]));
+	remember(list, pairsOf(list));
 	for (const holder of holdersOf(list)) {
 		holder.remove();
 	}
@@ -927,6 +927,29 @@ document.addEventListener('close', (event) => {
 	}
 }, true);
 
+/** What a list knows of a value, [value, label, made here]: from its option, else from when it held it or was told its
+ *  label, else the value itself, a new one in a list with data-create. */
+const pairOf = (list, value) => {
+	const option = optionsOf(list).find((one) => one.dataset.value === value);
+	return option === undefined ? pairsOf(list).find(([one]) => one === value) ?? recall.get(list)?.get(value) ?? [value, value, 'create' in list.dataset] : [value, labelOf(option), false];
+};
+
+/** What a page gives for a list - a value, {value, label} or a list of them - as pairs, the empty ones left out. */
+const readPairs = (list, values) => [values].flat().map((one) => [String((one instanceof Object ? one.value : one) ?? ''), String(one?.label ?? '')]).filter(([value]) => value !== '').map(([value, label]) => label === '' ? pairOf(list, value) : [value, label, false]);
+
+/** Keeps the pairs for a value whose option leaves the list. */
+const remember = (list, pairs) => recall.set(list, new Map([...(recall.get(list) ?? []), ...pairs.map((pair) => [pair[0], pair])]));
+
+/** Has a list remember the labels the page gives beside values; answers the values alone. */
+export const learn = (list, values) => {
+	const pairs = readPairs(list, values);
+	remember(list, pairs);
+	return pairs.map(([value]) => value);
+};
+
+/** The labels of the values a list holds, as it shows them, or held. */
+export const labelsFor = (list, values) => values.map((value) => pairsOf(list).find(([one]) => one === value)?.[1] || pairOf(list, value)[1] || value);
+
 /** Sets what a list holds from the page, as a choice does: its fields, its face, then input and change. */
 export const setList = (target, values) => {
 	const list = typeof target === 'string' ? document.querySelector(target) : target;
@@ -934,12 +957,8 @@ export const setList = (target, values) => {
 		throw new TypeError('REDZ.ui.combobox.set: no list ' + String(target));
 	}
 	keepFirst(list);
-	const held = pairsOf(list);
-	const wanted = [values].flat().map(String).filter((value) => value !== '');
-	hold(list, (list.getAttribute('aria-multiselectable') === 'true' ? wanted : wanted.slice(0, 1)).map((value) => {
-		const option = [...list.querySelectorAll('[role="option"]')].find((one) => one.dataset.value === value);
-		return option === undefined ? held.find(([one]) => one === value) ?? recall.get(list)?.get(value) ?? [value, value, 'create' in list.dataset] : [value, labelOf(option), false];
-	}));
+	const pairs = readPairs(list, values);
+	hold(list, list.getAttribute('aria-multiselectable') === 'true' ? pairs : pairs.slice(0, 1));
 };
 
 document.addEventListener('command', (event) => {

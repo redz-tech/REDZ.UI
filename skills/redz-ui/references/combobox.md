@@ -251,7 +251,16 @@ document.addEventListener('redz:search', (event) => {
 
 ### A value set from the page
 
-`REDZ.ui.combobox.set(list, values)` sets what a list holds as a choice does: its hidden fields, its button or chips, then `input` and `change`. `list` is the listbox or its selector, `values` one value or a list of them. A label comes from the value's option or, once that has left the list, from when the list held the value. A form's own `reset` goes back to the value the page came with; a Discard that goes back to the last saved value calls this.
+`REDZ.ui.combobox.set(list, values)` sets what a list holds as a choice does: its hidden fields, its button or chips, then `input` and `change`. `list` is the listbox or its selector, `values` one value or a list of them. A value's label comes from its option or, once that has left the list, from when the list held the value. A form's own `reset` goes back to the value the page came with; a Discard that goes back to the last saved value calls this.
+
+A value the list never had, picked in a window of the page's own or sent by the server, comes with its label: `{value, label}` in the place of a value, alone or in a list, beside plain values too. The label given is the one shown, over the option's own. In a list with `data-create` such a value is a record that exists and goes into the field `data-name` names; a plain value the list does not know is a new label there.
+
+```js
+REDZ.ui.combobox.set('#people', 'ann'); // an option of the list, or a value it held
+REDZ.ui.combobox.set('#people', {value: '204', label: 'Elliot Grey'});
+REDZ.ui.combobox.set('#tags', ['summer', {value: '31', label: 'Island tours'}]);
+REDZ.ui.combobox.set('#tags', []); // none
+```
 
 ### A list in the page
 

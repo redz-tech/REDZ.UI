@@ -12769,7 +12769,7 @@ window.REDZ_BEHAVE = (() => {
 				+ '<div class="menu combobox-menu" id="' + id + '-panel" popover role="dialog" aria-label="' + id + '">' + list(id, attributes) + fields + '</div>';
 			host.innerHTML = trusted('<form data-track="Probe" id="lists-probe">' + panel('person', '', held('person', '17', 'Ann'))
 				+ panel('tags', 'aria-multiselectable="true" data-create="tags_new"', held('tags', '5', 'Summer') + held('tags_new', 'Hill', 'Hill'))
-				+ '<div>' + list('places', 'aria-multiselectable="true" data-create="places_new"') + held('places', '7', 'Lake') + '</div></form>');
+				+ '<div>' + list('places', 'aria-multiselectable="true" data-create="places_new"') + held('places', '7', 'Lake') + '</div><input class="form-control" name="note" value="a" aria-label="Note"></form>');
 			$('#save-bar-live').append(host);
 			await wait(100);
 			const form = $('#lists-probe');
@@ -12805,7 +12805,43 @@ window.REDZ_BEHAVE = (() => {
 			REDZ.ui.combobox.set('#person-list', '17');
 			REDZ.ui.combobox.set('#tags-list', ['Hill', '5', 'Never']);
 			same('combobox.set() of values held before, and of one never held', fields().slice(0, 2), ['person=17|Ann', 'tags_new=Hill|Hill tags=5|Summer tags_new=Never|Never']);
+			// A value with its label, {value, label}: in set(), in a refusal's stored; the names beside a change's was and now.
+			const names = () => REDZ.ui.track.changed(form).map((change) => [change.name, change.was, change.now, change.wasLabel, change.nowLabel]).sort((one, other) => one[0].localeCompare(other[0]));
 			REDZ.ui.track.reset(form);
+			REDZ.ui.combobox.set('#person-list', {value: 40, label: 'Dee'});
+			REDZ.ui.combobox.set('#tags-list', [{value: '9', label: 'Autumn'}, 5, 'Hill', {value: '', label: 'None'}]);
+			REDZ.ui.combobox.set('#places-list', []);
+			same('combobox.set() with labels', [fields(), $('#person-face .combobox-value').textContent], [['person=40|Dee', 'tags=9|Autumn tags=5|Summer tags_new=Hill|Hill', ''], 'Dee']);
+			same('the names of a change', names(), [['person', '17', '40', 'Ann', 'Dee'], ['places', ['7'], [], ['Lake'], []], ['tags', ['5', 'Hill'], ['9', '5', 'Hill'], ['Summer', 'Hill'], ['Autumn', 'Summer', 'Hill']]]);
+			found('person', '40', 'Dee, moved');
+			REDZ.ui.combobox.set('#person-list', {value: '40', label: 'Dee Orr'});
+			const given = [fields()[0], names()[0][4]];
+			REDZ.ui.combobox.set('#person-list', {value: '40', label: null});
+			const optional = fields()[0];
+			REDZ.ui.combobox.set('#person-list', null);
+			same('a label given stands over the option\'s, in a change too; without one the option\'s; null holds none', [given, optional, fields()[0]], [['person=40|Dee Orr', 'Dee Orr'], 'person=40|Dee, moved', '']);
+			const refuse = async (stored, action) => {
+				form.addEventListener('redz:save', (event) => {
+					event.preventDefault();
+					event.detail.respondWith(Promise.reject({message: 'Not saved.', fields: Object.fromEntries(Object.entries(stored).map(([name, value]) => [name, {text: 'Changed meanwhile.', stored: value}]))}));
+				}, {once: true});
+				await REDZ.ui.track.save(form);
+				$$('[data-track-conflict] [data-track-action="' + action + '"]').forEach((button) => button.click());
+			};
+			found('person', '22', 'Cy');
+			$('#person-list').replaceChildren();
+			input(form.elements.note, 'b');
+			await refuse({person: {value: 51, label: 'Eve'}, tags: [{value: 12, label: 'Spring'}], note: 7}, 'keep');
+			const mine = names();
+			REDZ.ui.track.reset(form);
+			same('Keep mine, then Discard', [mine, fields(), form.elements.note.value, REDZ.ui.track.dirty(form)], [[['note', '7', 'b', undefined, undefined], ['person', '51', '22', 'Eve', 'Cy'], ['places', ['7'], [], ['Lake'], []], ['tags', ['12'], ['9', '5', 'Hill'], ['Spring'], ['Autumn', 'Summer', 'Hill']]], ['person=51|Eve', 'tags=12|Spring', 'places=7|Lake'], '7', false]);
+			REDZ.ui.combobox.set('#person-list', '17');
+			input(form.elements.note, 'c');
+			await refuse({person: {value: 60, label: 'Fay'}, note: null}, 'take');
+			same('Take saved', [fields()[0], $('#person-face .combobox-value').textContent, form.elements.note.value, REDZ.ui.track.dirty(form)], ['person=60|Fay', 'Fay', '', false]);
+			$('#places-list').remove();
+			$('[name="places"]', form).remove();
+			same('a list taken out of the form keeps its names', names(), [['places', ['7'], null, ['Lake'], null]]);
 			host.remove();
 			await wait(100);
 		}]},

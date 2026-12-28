@@ -6,7 +6,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- `REDZ.ui.combobox.set(list, values)` takes `{value, label}` in the place of a value, alone or in a list: a record the
+  list has no option for, picked in a window of the page's own, shows its name and not its value. The label given is
+  shown over the option's own, and in a list with `data-create` such a value is a record that exists.
+- A refusal's `stored` for a combobox takes `{value, label}` too, or a list of them: Take saved shows the name of a
+  record the list never had.
+- A combobox's change in `redz:save` and `REDZ.ui.track.changed()` has `wasLabel` and `nowLabel` beside `was` and `now`:
+  the names of the two values, a list of them for a list of many.
+
 ### Fixed
+- A refusal's `stored` sent as a number, or as `null` for an empty text field, left the field changed after Take saved.
+- `REDZ.ui.combobox.set(list, null)` put the word "null" into the field: now it holds none, as an empty list does.
 - A combobox whose options the page finds lost a value's label once its option had left the list: Discard and Undo of a
   form with `data-track`, and `REDZ.ui.combobox.set()` with a value the list held before, showed the value itself, and in
   a list with `data-create` sent it as a new label in the field `data-create` names, an existing tag 5 as a new tag "5".

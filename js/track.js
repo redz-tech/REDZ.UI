@@ -11,10 +11,11 @@
 // data-track-save while the form that carries it is the only changed one. Every save - the bar's, a
 // question's Save and go, REDZ.ui.track.save() - takes the words left in the chips fields' entries first, and a refused
 // one holds it, then fires the cancelable redz:save on each changed form in turn - {form, changed: [{name, label, was,
-// now}], data, submitter, signal} - and, answered with a promise, what was sent becomes the saved state once it
-// resolves, then redz:saved {form, value}, and the fields the bar's save took flash (js/flash.js); a refusal {message,
-// fields} marks each named field under its control - {text, stored} offers Keep mine and Take saved - and reveals the
-// first, opening its way: tabs, folds, until-found regions, --toggle rows, closed dialogs by their openers. A hidden
+// now}], data, submitter, signal}, a combobox's change with wasLabel and nowLabel too - and, answered with a promise,
+// what was sent becomes the saved state once it resolves, then redz:saved {form, value}, and the fields the bar's save
+// took flash (js/flash.js); a refusal {message, fields} marks each named field under its control - {text, stored} offers
+// Keep mine and Take saved, a combobox's stored a value or {value, label} - and reveals the first, opening its way:
+// tabs, folds, until-found regions, --toggle rows, closed dialogs by their openers. A hidden
 // value a control of the page's own writes shows both on that control, the nearest group round it inside its
 // .form-field, which wears data-changed and data-refused; the sentence of a field the page does not show joins the
 // refusal's message, and a refusal without a word says the page's own. Left alone,
@@ -29,7 +30,7 @@
 import {ask} from './answer.js';
 import {busy} from './busy.js';
 import {left, settle} from './chip-input.js';
-import {setList} from './combobox.js';
+import {labelsFor, learn, setList} from './combobox.js';
 import {confirm} from './confirm.js';
 import {flash} from './flash.js';
 import {announce} from './say.js';
@@ -214,7 +215,17 @@ const labelOf = (field) => {
 const entries = (form, words) => [...form.querySelectorAll(ENTRY)].map((entry) => [entry, words ?? entry.value]);
 const valuesOf = (form) => new Map([...[...fieldsOf(form)].map(([name, field]) => [name, valueOf(field)]), ...entries(form)]);
 
-/** The changes of a form against its saved state: [{name, label, was, now}], a secret's with secret and cleared. */
+/** The labels of a combobox's value, in the form of the value; undefined for another field. */
+const namesOf = (field, value) => {
+	if (field.kind !== 'list') {
+		return undefined;
+	}
+	const names = labelsFor(field.controls[0], [value ?? []].flat());
+	return Array.isArray(value) ? names : names[0] ?? null;
+};
+
+/** The changes of a form against its saved state: [{name, label, was, now}], a secret's with secret and cleared, a
+ *  combobox's with wasLabel and nowLabel. */
 const changesOf = (form) => {
 	const before = saved.get(form);
 	if (before === undefined) {
@@ -232,16 +243,19 @@ const changesOf = (form) => {
 		if (field.kind === 'secret') {
 			changes.push({name, label: labelOf(field), secret: true, ...(now === CLEARED ? {cleared: true} : {}), was: null, now: now === CLEARED ? null : now});
 		} else {
-			changes.push({name, label: labelOf(field), was: had === undefined ? null : had.value, now});
+			changes.push({name, label: labelOf(field), was: had === undefined ? null : had.value, now, ...(field.kind === 'list' ? {wasLabel: had?.names ?? null, nowLabel: namesOf(field, now)} : {})});
 		}
 	}
 	for (const [name, had] of before) {
 		if (!fields.has(name)) {
-			changes.push({name, label: had.label, was: had.value, now: null});
+			changes.push({name, label: had.label, was: had.value, now: null, ...(had.names === undefined ? {} : {wasLabel: had.names, nowLabel: null})});
 		}
 	}
 	return changes;
 };
+
+/** A field's saved state: its value, its words and, for a combobox, the labels of its value. */
+const stateOf = (field, value) => ({value, label: labelOf(field), names: namesOf(field, value)});
 
 /** Takes what the form holds now as its saved state: a secret and every password as empty. */
 const baseline = (form, values = valuesOf(form)) => {
@@ -249,7 +263,7 @@ const baseline = (form, values = valuesOf(form)) => {
 	saved.set(form, new Map([...values].filter(([name]) => fields.has(name)).map(([name, value]) => {
 		const field = fields.get(name);
 		const empty = Array.isArray(value) ? value.map(() => '') : '';
-		return [name, {value: field.kind === 'secret' || field.controls[0].type === 'password' ? empty : value, label: labelOf(field)}];
+		return [name, stateOf(field, field.kind === 'secret' || field.controls[0].type === 'password' ? empty : value)];
 	})));
 	undos.delete(form);
 	if (form.closest('dialog') !== null) {
@@ -433,6 +447,13 @@ const place = (field, first, box) => {
 	top.after(box);
 };
 
+/** A value the page gives for a field, as the field itself holds one: text, a list of it for a kind that sends several. */
+const readFor = (field, value) => {
+	const now = valueOf(field);
+	const values = field.kind === 'list' ? learn(field.controls[0], value) : [value ?? []].flat().map(String);
+	return Array.isArray(now) ? values : values[0] ?? (field.kind === 'one' ? '' : null);
+};
+
 /** A conflict under a field: the page's words, then Keep mine - its saved state becomes the stored value - and Take saved. */
 const conflictOf = (form, field, {text: words, stored}) => {
 	const box = tag('div', 'alert alert-warning align-items-start');
@@ -443,10 +464,11 @@ const conflictOf = (form, field, {text: words, stored}) => {
 		const button = Object.assign(tag('button', 'btn btn-sm'), {type: 'button', textContent: label});
 		button.dataset.trackAction = action;
 		button.addEventListener('click', () => {
-			saved.get(form)?.set(field.name, {value: stored, label: labelOf(field)});
+			const value = readFor(field, stored);
+			saved.get(form)?.set(field.name, stateOf(field, value));
 			unmark(form, field.name, true);
 			if (take) {
-				restore(form, new Map([[field.name, stored]]));
+				restore(form, new Map([[field.name, field.kind === 'list' ? stored : value]]));
 			}
 			paint();
 			focus(landOf(targetOf(field.controls[0])));

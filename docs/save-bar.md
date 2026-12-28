@@ -173,7 +173,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 
 | In `redz:save` | What it is |
 | --- | --- |
-| `changed` | The changed fields, `{name, label, was, now}`: a value is a string, a list for a kind that sends several, `null` for one that sends nothing. A secret's has `secret: true`, `was: null`, and `cleared: true` once cleared. |
+| `changed` | The changed fields, `{name, label, was, now}`: a value is a string, a list for a kind that sends several, `null` for one that sends nothing. A combobox's has `wasLabel` and `nowLabel` too, the words a person reads for the two values, in the same form. A secret's has `secret: true`, `was: null`, and `cleared: true` once cleared. |
 | `data` | The whole form's `FormData` |
 | `submitter` | The button that saved: the bar's Save or the form's own |
 | `signal` | Aborted when a dialog that waits is closed by code |
@@ -181,7 +181,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 - Resolved: every password field is emptied, then `redz:saved` `{form, value}` bubbles from the form with what the promise resolved to - the place to reload or go on.
 - Refused with `{message, fields}`: each field `fields` names gets `aria-invalid="true"` and its sentence in an `invalid-feedback` under its control, above its hints, first in its `aria-describedby`; the bar says how many are left to fix, with the message; the first is brought into view as a person would open its way - its tab selected, its fold opened, a `hidden="until-found"` region opened as find in page does, a row closed by `--toggle` opened by its button, and each closed dialog or drawer round it, the outermost first, opened by pressing its `command="show-modal"` button, so closing it puts the focus back on that button (`showModal()` where it has none) - then focused, and the bar's words are said in the dialog it opened. A page that opens its dialog in its own way, not modal, cancels the `command` event and calls `show()`; a dialog left closed ends the reveal there. A field refused with `''` is marked without words; a sentence goes once the field is edited, or changed by code and `refresh()` called. An `AbortError` is silent.
 - A refusal is never silent. The sentence of a field the page does not show, a hidden value with no group or a name the form has not, joins the bar's message; a refusal that marks nothing and brings no words says the page's `changes.failed`. A dialog's form that nothing waits for, its dialog closed, says its refusal in a danger toast.
-- A field refused as `{text, stored}` - another person saved it meanwhile - shows the words in a warning under it with Keep mine, which takes `stored` as the saved state and keeps the person's value, and Take saved, which puts `stored` in the field.
+- A field refused as `{text, stored}` - another person saved it meanwhile - shows the words in a warning under it with Keep mine, which takes `stored` as the saved state and keeps the person's value, and Take saved, which puts `stored` in the field. A combobox takes `{value, label}` there, or a list of them, so that a record its list never had shows its name.
 - Left alone, a lone changed form is submitted as usual.
 
 ## Discarding and leaving
