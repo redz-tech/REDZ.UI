@@ -12832,6 +12832,46 @@ window.REDZ_BEHAVE = (() => {
 			c: '<input class="check" type="checkbox" aria-label="Choose">',
 			n: '<a href="#tree-pages">Islands</a>',
 		})},
+		secretShown: {target: '#save-bar-live', steps: [async (out) => {
+			// A stored secret whose text --reveal shows is a secret still: the page is told so, Save hides and empties it, and
+			// Clear answers while it is shown.
+			const form = $('#save-bar-live form');
+			const key = form.elements.key;
+			const clear = $('[command="--clear"]', form);
+			const eye = Object.assign(document.createElement('button'), {type: 'button', className: 'btn', textContent: 'Show'});
+			eye.setAttribute('commandfor', key.id);
+			eye.setAttribute('command', '--reveal');
+			key.after(eye);
+			const told = [];
+			const hear = (event) => told.push(...event.detail.changed);
+			document.addEventListener('redz:save', hear, true);
+			$('#save-bar-answer').value = 'saved';
+			input(key, 'probe-key-1');
+			eye.click();
+			await settled();
+			const shown = key.type;
+			$('#save-bar-live [data-track-action="save"]').click();
+			await until(() => !REDZ.ui.track.dirty(form), 3000);
+			document.removeEventListener('redz:save', hear, true);
+			const saved = [shown, told.length, told[0]?.secret, told[0]?.was, key.type, key.value, eye.getAttribute('aria-pressed'), REDZ.ui.track.dirty(form)];
+			if (say(saved) !== say(['text', 1, true, null, 'password', '', 'false', false])) {
+				out.push('a secret shown as it is saved, [its type, changes told, secret, was, then its type, value, the eye pressed, the form changed]: ' + say(saved) + ' - told as a secret, then hidden and emptied');
+			}
+			input(key, 'probe-key-2');
+			if (key.type === 'password') {
+				eye.click();
+			}
+			clear.click();
+			await settled();
+			const [change] = REDZ.ui.track.changed(form);
+			const cleared = [key.disabled, key.value, clear.getAttribute('aria-pressed'), change?.cleared, new FormData(form).get('key_clear')];
+			if (say(cleared) !== say([true, '', 'true', true, '1'])) {
+				out.push('Clear of a secret that is shown, [disabled, value, pressed, cleared, its flag]: ' + say(cleared));
+			}
+			$('#save-bar-live [data-track-action="discard"]').click();
+			eye.click();
+			eye.remove();
+		}]},
 		saveNext: {target: '#save-bar-live', steps: [async (out) => {
 			// The page's own primary button in the bar's placeholder: it stands after Save, which is plain while it shows and
 			// its icon alone where the buttons do not fit one row, and the words stand above where that is not enough; pressed with REDZ.ui.track.save(form, button) it shows it is

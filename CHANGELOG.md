@@ -70,6 +70,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - On an iPhone, with the page moved up for the keyboard, a menu, a list or a tooltip the library places itself stood
   higher than its field by as much as the page had moved, mostly out of sight: iOS counts the place of an element from
   what is seen and not from the window.
+- A password field whose text `--reveal` shows was a plain text field to the save bar: after a save the key or the password
+  stayed in it for all to see, a `data-secret` was told to the page without `secret`, and its Clear did nothing. It is a
+  secret still, and is hidden as the form is saved.
 
 ## 0.62.0 - 2026-12-28
 

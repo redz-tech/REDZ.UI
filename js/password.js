@@ -1,5 +1,5 @@
 // REDZ.UI, passwords: a button with commandfor naming a password field and command="--reveal" shows its text and
-// hides it again, saying which in aria-pressed, and the field is hidden again on its form's submit and when the page
+// hides it again, saying which in aria-pressed, and the field is hidden again on its form's submit or save and when the page
 // comes back from the history; each change bubbles from the field as redz:reveal (detail.revealed). Each element with data-strength naming the field shows its level as it is typed - 0
 // nothing, 1 shorter than its minlength (8 without one), 2 long enough, 3 long enough with four characters more or three
 // kinds of characters (small or uncased letters, capitals, digits, punctuation and symbols; a space, a mark or an
@@ -111,10 +111,12 @@ document.addEventListener('input', (event) => {
 	}
 }, true);
 
-document.addEventListener('submit', (event) => {
-	if (event.target instanceof HTMLFormElement) {
-		conceal(event.target);
-	}
-}, true);
+for (const name of ['submit', 'redz:save']) {
+	document.addEventListener(name, (event) => {
+		if (event.target instanceof HTMLFormElement) {
+			conceal(event.target);
+		}
+	}, true);
+}
 
 addEventListener('pageshow', () => conceal(document));

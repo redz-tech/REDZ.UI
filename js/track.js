@@ -148,6 +148,8 @@ const landOf = (target) => {
 /** Whether a control has nothing on the page to show it: a hidden field that no chips field, time input, date input nor
  *  group of the page's own draws. */
 const unseen = (control) => targetOf(control).type === 'hidden';
+/** A password field, its text shown by --reveal or not. */
+const isPassword = (control) => control.type === 'password' || (control instanceof HTMLInputElement && 'revealed' in control.dataset);
 
 /** The fields of a form by name: their kind and controls, a combobox's list standing for the hidden fields it writes, a
  *  checkbox or a radio group for the hidden field of its name that sends a value while none is checked - the field's
@@ -159,7 +161,7 @@ const fieldsOf = (form) => {
 		if (!usable || control.name === '' || PLAIN.test(control.type) || kept.has(control) || control.closest('.combobox-menu, [data-track="off"], [data-apply]') !== null) {
 			continue;
 		}
-		const kind = control.type === 'radio' || control.type === 'checkbox' ? control.type : control instanceof HTMLSelectElement && control.multiple ? 'many' : control.type === 'password' && 'secret' in control.dataset ? 'secret' : 'one';
+		const kind = control.type === 'radio' || control.type === 'checkbox' ? control.type : control instanceof HTMLSelectElement && control.multiple ? 'many' : isPassword(control) && 'secret' in control.dataset ? 'secret' : 'one';
 		const field = fields.get(control.name) ?? {name: control.name, kind, controls: []};
 		field.controls.push(control);
 		fields.set(control.name, field);
@@ -285,7 +287,7 @@ const baseline = (form, values = valuesOf(form)) => {
 	saved.set(form, new Map([...values].filter(([name]) => fields.has(name)).map(([name, value]) => {
 		const field = fields.get(name);
 		const empty = Array.isArray(value) ? value.map(() => '') : '';
-		return [name, stateOf(field, field.kind === 'secret' || field.controls[0].type === 'password' ? empty : value)];
+		return [name, stateOf(field, field.kind === 'secret' || isPassword(field.controls[0]) ? empty : value)];
 	})));
 	undos.delete(form);
 	if (form.closest('dialog') !== null) {
@@ -829,7 +831,7 @@ const leave = () => {
 /** What was sent is the saved state: every password emptied, every Clear released, redz:saved told. */
 const keep = (form, values, value) => {
 	for (const control of form.elements) {
-		if (control instanceof HTMLInputElement && control.type === 'password') {
+		if (isPassword(control)) {
 			press(control, false);
 			control.value = '';
 		}
@@ -1206,7 +1208,7 @@ document.addEventListener('submit', (event) => {
 
 document.addEventListener('command', (event) => {
 	const field = event.target;
-	if (event.command === CLEAR && field instanceof HTMLInputElement && field.type === 'password') {
+	if (event.command === CLEAR && isPassword(field)) {
 		press(field, clearOf(field)?.getAttribute('aria-pressed') !== 'true');
 		field.dispatchEvent(new Event('change', {bubbles: true}));
 	}
