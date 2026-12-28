@@ -6,6 +6,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Added
+- `REDZ.ui.track.leave()` asks a link's question - Save and go, Discard, Stay - for a script that leaves the page, before
+  it does what cannot be undone, such as signing out: `true` at once with nothing changed and once the changes are saved
+  or discarded, `false` for Stay and a refused save.
+
 ### Changed
 - `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together
   at the end of the second, where Save fell alone to the start of a second row; at rest there is one row, without
@@ -13,9 +18,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   `data-track-action="discard"`.
 - `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
 - The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
+- The script's budget is 72 KB gzipped, from 71.
 
 ### Fixed
 - A save bar that grew at an edit covered the edited field right above it: the page goes up by what the bar newly covers.
+- A tracked form its page saves in its own `submit` switched the guard of the whole page off for good: links asked nothing
+  and the browser neither. A dialog's form with `method="dialog"` did too.
+- Save and go of a changed form in a dialog that is left to the browser went on to the link while the form was being sent,
+  which could stop it: now the browser goes to that form's answer, as with a form of the page.
+- A question, a prompt or a dialog that a menu item's script opened lost the focus as it closed: the browser gives it back
+  to the item, gone with the menu. The menu's button takes it, as it does after an item with `command="show-modal"`.
+- In Safari a menu, a list or a date's panel that was open as a script opened a dialog closed without its `beforetoggle`
+  and `toggle` (WebKit 334957), and its button went on telling a screen reader it is open: the library sends them.
 - In Firefox a field reached by Tab could stand 3px under the save bar: it leaves a field less than half hidden by the
   scroll padding where it is. The room over the bar is 24px now, from 12px.
 - Undo in the save bar took the focus with it as its ten seconds ended: Save gets it.

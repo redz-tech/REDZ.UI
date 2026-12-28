@@ -740,9 +740,11 @@ function PROBE__Behave(array &$h, string $page, string $url, int $height, array 
 	foreach ($checks as $check) {
 		$h['cell'] = ['page' => $cell . ', the behaviour of ' . $check, 'since' => microtime(true), 'slowest' => 0.0, 'call' => ''];
 		$walked[] = 'the behaviour of ' . $check;
+		$pointed = false;
 		for ($step = 0; $step < PROBE_BEHAVE_STEPS; $step++) {
 			$answer = PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.step(' . json_encode($check) . ')');
 			if (isset($answer['input']) || isset($answer['drag'])) {
+				$pointed = $pointed || isset($answer['drag']) || array_intersect_key($answer['input'], ['click' => 0, 'hover' => 0, 'drag' => 0]) !== [];
 				try {
 					PROBE__Input($h, $answer['input'] ?? ['drag' => $answer['drag']]);
 				} catch (RuntimeException $e) {
@@ -759,8 +761,19 @@ function PROBE__Behave(array &$h, string $page, string $url, int $height, array 
 				}
 				continue;
 			}
+			// A simulator's driver may lose every press: such a walk tells nothing of the page.
+			if (($h['ios'] ?? '') !== '' && $pointed && ($answer['findings'] ?? []) !== [] && !PROBE__Do($h, 'Eval', 'REDZ_BEHAVE.landed()')) {
+				echo 'note: ', $check, ' is not walked on a phone: none of its presses reached the page', "\n";
+				array_pop($walked);
+				$fresh();
+				break;
+			}
 			$findings = [...$findings, ...PROBE__Heard($h, 'the behaviour of ' . $check, array_map(fn(string $finding): string => 'the behaviour of ' . $check . ': ' . $finding, $answer['findings'] ?? ['answered nothing']))];
 			break;
+		}
+		// A pointer left where a check pressed would hold what the next one shows there.
+		if ($pointed && ($h['ios'] ?? '') === '') {
+			PROBE__Do($h, 'Hover', 2, 2);
 		}
 	}
 	foreach ($h['kind'] === 'safari' ? PROBE__Do($h, 'Eval', 'REDZ_PROBE.errors()') : PROBE__Do($h, 'Errors') as $error) {

@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 43 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 71 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 72 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -10295,6 +10295,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 
 - Discard puts the saved values back, each with `input` and `change` so whatever a field drives follows, empties the chips fields' entries, fires `redz:discard` on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.
 - While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's `data-zoom`, a document's `data-document` - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.
+- A script that leaves the page asks the same by `REDZ.ui.track.leave()`, before it does what cannot be undone, such as signing out: `if (await REDZ.ui.track.leave()) { … }`. It answers `true` at once when nothing is changed, `true` once the changes are saved or discarded, the browser's own question then lifted for ten seconds, and `false` for Stay and a refused save. A form left to the browser is submitted as usual, and the answer is `false`: the browser goes to that form's answer.
 - An `input type="password"` with `data-secret` keeps the stored value while it is empty. A button with `command="--clear"` for it and `data-clear` clears it: the field is disabled and emptied, `aria-pressed="true"`, and the form sends the name `data-clear` gives as `1`.
 
 ## For a page's probes
@@ -10310,7 +10311,7 @@ The bar's height in pixels stands in `--redz-save-bar-height` on the root while 
 | Actions | `save`, `discard`, `undo`, `keep`, `take` |
 | Attributes | `data-track`, `data-track-label`, `data-track-save`, `data-changed`, `data-refused`, `data-secret`, `data-clear`, `data-state`, `data-track-action`, `data-track-error`, `data-track-conflict`, `aria-invalid`, `aria-describedby` |
 | Events | `redz:save`, `redz:saved`, `redz:discard` |
-| `REDZ.ui.track` | `refresh`, `baseline`, `reset`, `dirty`, `changed`, `save` |
+| `REDZ.ui.track` | `refresh`, `baseline`, `reset`, `dirty`, `changed`, `save`, `leave` |
 | Custom property | `--redz-save-bar-height` |
 
 ## Accessibility

@@ -466,6 +466,7 @@
 					<ul>
 						<li>Discard puts the saved values back, each with <code>input</code> and <code>change</code> so whatever a field drives follows, empties the chips fields' entries, fires <code>redz:discard</code> on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.</li>
 						<li>While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's <code>data-zoom</code>, a document's <code>data-document</code> - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.</li>
+						<li>A script that leaves the page asks the same by <code>REDZ.ui.track.leave()</code>, before it does what cannot be undone, such as signing out: <code>if (await REDZ.ui.track.leave()) { … }</code>. It answers <code>true</code> at once when nothing is changed, <code>true</code> once the changes are saved or discarded, the browser's own question then lifted for ten seconds, and <code>false</code> for Stay and a refused save. A form left to the browser is submitted as usual, and the answer is <code>false</code>: the browser goes to that form's answer.</li>
 						<li>An <code>input type="password"</code> with <code>data-secret</code> keeps the stored value while it is empty. A button with <code>command="--clear"</code> for it and <code>data-clear</code> clears it: the field is disabled and emptied, <code>aria-pressed="true"</code>, and the form sends the name <code>data-clear</code> gives as <code>1</code>.</li>
 					</ul>
 				</section>
@@ -482,7 +483,7 @@
 							<tr><td>Actions</td><td><code>save</code>, <code>discard</code>, <code>undo</code>, <code>keep</code>, <code>take</code></td></tr>
 							<tr><td>Attributes</td><td><code>data-track</code>, <code>data-track-label</code>, <code>data-track-save</code>, <code>data-changed</code>, <code>data-refused</code>, <code>data-secret</code>, <code>data-clear</code>, <code>data-state</code>, <code>data-track-action</code>, <code>data-track-error</code>, <code>data-track-conflict</code>, <code>aria-invalid</code>, <code>aria-describedby</code></td></tr>
 							<tr><td>Events</td><td><code>redz:save</code>, <code>redz:saved</code>, <code>redz:discard</code></td></tr>
-							<tr><td><code>REDZ.ui.track</code></td><td><code>refresh</code>, <code>baseline</code>, <code>reset</code>, <code>dirty</code>, <code>changed</code>, <code>save</code></td></tr>
+							<tr><td><code>REDZ.ui.track</code></td><td><code>refresh</code>, <code>baseline</code>, <code>reset</code>, <code>dirty</code>, <code>changed</code>, <code>save</code>, <code>leave</code></td></tr>
 							<tr><td>Custom property</td><td><code>--redz-save-bar-height</code></td></tr>
 						</tbody>
 					</table>

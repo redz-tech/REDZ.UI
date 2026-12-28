@@ -3622,7 +3622,7 @@ window.REDZ_BEHAVE = (() => {
 					raw.call(part);
 					by(how);
 					const from = asked.length;
-					await REDZ.ui.busy(host, wait(30));
+					await REDZ.ui.busy(host, until(() => document.activeElement !== part, 2000));
 					await until(() => document.activeElement === part, 2000);
 					return [asked.slice(from), part.matches(':focus-visible')];
 				};
@@ -12526,18 +12526,18 @@ window.REDZ_BEHAVE = (() => {
 				await settled();
 				got.one = [place().slice(0, 1), ['C']];
 				await until(() => place()[0] !== 'C', 2000);
-				got.next = [[place()[0], stack.querySelectorAll('.toast').length], ['B', 2]];
+				got.next = [[place()[0], String(stack.querySelectorAll('.toast').length)], ['B', '2']];
 				await set(full);
 				got.away = [[...place(), stack.hasAttribute('data-lifted'), stack.style.cssText], ['A,B', full - 16 - 2 * stack.querySelector('.toast').offsetHeight - 8, full - 16, false, false, '']];
 				await until(() => stack.querySelector('.toast') === null, 2000);
-				got.gone = [[stack.querySelectorAll('.toast').length], [0]];
+				got.gone = [[String(stack.querySelectorAll('.toast').length)], ['0']];
 				await set(180);
 				tell('Low');
 				await wait(900);
 				got.low = [place(), ['Low', full - 16 - (stack.querySelector('.toast')?.offsetHeight ?? 0), full - 16, false]];
 				await set(full);
 				await until(() => stack.querySelector('.toast') === null, 2000);
-				got['low, gone'] = [[stack.querySelectorAll('.toast').length], [0]];
+				got['low, gone'] = [[String(stack.querySelectorAll('.toast').length)], ['0']];
 				// In a dialog, fitted in the room itself: at its top, over its head, else above its footer.
 				const box = Object.assign(page.createElement('dialog'), {className: 'dialog'});
 				box.setAttribute('aria-label', 'Form');
@@ -12815,6 +12815,161 @@ window.REDZ_BEHAVE = (() => {
 			dialog.close();
 			host.remove();
 			await wait(100);
+		}]},
+		menuBack: {target: '#save-bar-live', steps: [async (out) => {
+			// A question, a prompt and the page's own dialog opened by a menu item's script give the focus back to the menu's
+			// button, the one of two that opened it, however they are closed; a page that moves the focus itself keeps it. As
+			// the menu closes under them both its closing events come once and no button says it is open; Safari sends none.
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<button type="button" id="back-one" commandfor="back-menu" command="toggle-popover">One</button><button type="button" id="back-two" commandfor="back-menu" command="toggle-popover">Two</button>'
+				+ '<div class="menu" id="back-menu" popover role="menu"><button class="menu-item" type="button" role="menuitem">First</button><button class="menu-item" type="button" role="menuitem" id="back-item">Delete…</button></div>'
+				+ '<dialog class="dialog" id="back-dialog" aria-label="Probe"><button type="button">Inside</button></dialog><button type="button" id="back-else">Elsewhere</button>');
+			$('#save-bar-live').append(host);
+			const [menu, item, own] = [$('#back-menu'), $('#back-item'), $('#back-dialog')];
+			const ways = {
+				confirm: () => REDZ.ui.confirm({title: 'Delete the boat?'}),
+				prompt: () => REDZ.ui.prompt({title: 'Rename', label: 'Name'}),
+				dialog: () => own.showModal(),
+				moved: () => REDZ.ui.confirm({title: 'Delete the boat?'}).then(() => $('#back-else').focus()),
+			};
+			const seen = {};
+			let told = [];
+			for (const type of ['beforetoggle', 'toggle']) {
+				menu.addEventListener(type, (event) => event.newState === 'closed' && told.push(type));
+			}
+			try {
+				for (const [name, run] of Object.entries(ways)) {
+					for (const [from, end] of [['back-two', 'close'], ['back-one', 'button']]) {
+						told = [];
+						item.onclick = run;
+						$('#' + from).click();
+						await until(() => menu.matches(':popover-open'));
+						await settled();
+						item.focus();
+						item.click();
+						await until(() => $('dialog[open]') !== null);
+						await settled();
+						const dialog = $('dialog[open]');
+						const said = ['back-one', 'back-two'].map((id) => $('#' + id).getAttribute('aria-expanded'));
+						if (end === 'close') {
+							dialog.close();
+						} else {
+							dialog.addEventListener('click', () => dialog.close(), {once: true});
+							$('button', dialog).focus();
+							$('button', dialog).click();
+						}
+						await until(() => $('dialog[open]') === null);
+						await wait(60);
+						seen[name + ' ' + from] = [menu.matches(':popover-open'), document.activeElement?.id || document.activeElement?.tagName, ...said, told.join()];
+					}
+				}
+			} finally {
+				$$('dialog[open]').forEach((dialog) => dialog.close());
+				host.remove();
+			}
+			const wanted = Object.fromEntries(Object.keys(ways).flatMap((name) => ['back-two', 'back-one'].map((from) => [name + ' ' + from, [false, name === 'moved' ? 'back-else' : from, 'false', 'false', 'beforetoggle,toggle']])));
+			if (say(seen) !== say(wanted)) {
+				out.push('after a dialog opened by a menu item\'s script, whether the menu is open, where the focus is, both buttons\' aria-expanded, the closing events: ' + say(seen) + ', not ' + say(wanted));
+			}
+		}]},
+		trackLeave: {target: '#save-bar-live', steps: [async (out) => {
+			// REDZ.ui.track.leave() asks a link's question for a script that leaves the page: true at once with nothing
+			// changed, one question for two calls, Stay and a refused save false, a save and Discard true with the browser's
+			// question lifted, a form in a closed dialog asked about too. A form its page saves in its own submit is
+			// guarded while it is not saved, and one left to the browser is no "go on": the browser is sending it.
+			const same = (what, got, want) => {
+				if (say(got) !== say(want)) {
+					out.push(what + ': ' + say(got) + ', not ' + say(want));
+				}
+			};
+			const guards = () => {
+				const event = new Event('beforeunload', {cancelable: true});
+				dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			const asked = () => $$('dialog[open][role="alertdialog"]');
+			const press = async (label) => {
+				await until(() => asked().length > 0);
+				$$('button', asked()[0]).find((button) => button.textContent === label)?.click();
+			};
+			const host = document.createElement('div');
+			host.innerHTML = trusted('<form data-track="Probe" id="leave-probe"><input class="form-control" name="word" value="a" aria-label="Word"></form>'
+				+ '<dialog class="dialog" id="leave-dialog" aria-label="Probe"><form data-track="Inside" id="leave-inside" action="about:blank" method="get" target="leave-frame"><input class="form-control" name="word" value="a" aria-label="Word"><button type="submit">Save</button></form></dialog>'
+				+ '<iframe name="leave-frame" title="An answer" hidden></iframe>'
+				+ '<button type="button" id="leave-menu-button" commandfor="leave-menu" command="toggle-popover">Person</button><div class="menu" id="leave-menu" popover><button class="menu-item" type="button">Sign out</button></div>');
+			$('#save-bar-live').append(host);
+			await wait(100);
+			const [form, inside] = [$('#leave-probe'), $('#leave-inside')];
+			[form, inside].forEach((one) => REDZ.ui.track.baseline(one));
+			let answer = () => Promise.resolve({});
+			const save = (event) => {
+				event.preventDefault();
+				event.detail.respondWith(answer());
+			};
+			const own = (event) => event.preventDefault();
+			try {
+				form.addEventListener('submit', own);
+				input(form.elements.word, 'e');
+				const before = guards();
+				await REDZ.ui.track.save(form);
+				same('a form its page saves in its own submit, not saved yet: the guard before and after', [before, guards()], [true, true]);
+				form.removeEventListener('submit', own);
+				REDZ.ui.track.reset(form);
+				if (typeof REDZ.ui.track.leave !== 'function') {
+					out.push('there is no REDZ.ui.track.leave()');
+					return;
+				}
+				form.addEventListener('redz:save', save);
+				input(form.elements.word, 'b');
+				const both = [REDZ.ui.track.leave(), REDZ.ui.track.leave()];
+				await until(() => asked().length > 0);
+				same('two calls at once: the questions, the focus', [asked().length, document.activeElement.textContent], [1, 'Save and go']);
+				await press('Stay');
+				same('Stay: both answers, the form changed, the guard', [await within(Promise.all(both)), REDZ.ui.track.dirty(form), guards()], [[false, false], true, true]);
+				answer = () => Promise.reject({message: 'No.', fields: {word: 'Not this one'}});
+				let one = REDZ.ui.track.leave();
+				await press('Save and go');
+				same('a refused save: the answer, the field, the guard', [await within(one), form.elements.word.getAttribute('aria-invalid'), guards()], [false, 'true', true]);
+				answer = () => Promise.resolve({});
+				$('#leave-menu-button').click();
+				await until(() => $('#leave-menu').matches(':popover-open'));
+				$('#leave-menu .menu-item').focus();
+				one = REDZ.ui.track.leave();
+				await press('Stay');
+				await within(one);
+				await settled();
+				same('asked from a menu, after Stay: the menu open, the focus', [$('#leave-menu').matches(':popover-open'), document.activeElement?.id || document.activeElement?.tagName], [false, 'leave-menu-button']);
+				input(inside.elements.word, 'b');
+				one = REDZ.ui.track.leave();
+				await until(() => asked().length > 0);
+				same('a form in a closed dialog too: the question names both', ['Probe', 'Inside'].map((name) => asked()[0]?.textContent.includes(name)), [true, true]);
+				await press('Stay');
+				same('and Stay', await within(one), false);
+				REDZ.ui.track.reset(form);
+				let sent = 0;
+				inside.addEventListener('submit', () => sent++);
+				one = REDZ.ui.track.leave();
+				await press('Save and go');
+				same('a dialog\'s form left to the browser: the answer, how often it was sent', [await within(one), sent], [false, 1]);
+				REDZ.ui.track.reset(inside);
+				same('nothing changed: the answer, the questions', [await within(REDZ.ui.track.leave(), 1000), asked().length], [true, 0]);
+				input(form.elements.word, 'c');
+				one = REDZ.ui.track.leave();
+				await press('Save and go');
+				same('saved: the answer, the form changed', [await within(one), REDZ.ui.track.dirty(form)], [true, false]);
+				input(form.elements.word, 'd');
+				same('typed right after a yes: the guard', guards(), false);
+				one = REDZ.ui.track.leave();
+				await press('Discard');
+				same('Discard: the answer, the value', [await within(one), form.elements.word.value], [true, 'c']);
+			} finally {
+				asked().forEach((dialog) => dialog.close());
+				[form, inside].forEach((one) => REDZ.ui.track.reset(one));
+				host.remove();
+				// The page is guarded again, as after the way back to it.
+				dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+				await wait(50);
+			}
 		}]},
 		trackSeveral: {target: '#save-bar-live', steps: [async (out) => {
 			// Fields of one name are one field, its value the list of theirs: a change of any is a change, marked on that one
@@ -14617,7 +14772,16 @@ window.REDZ_BEHAVE = (() => {
 	};
 
 	const runs = {};
+	let running = null;
+	let landed = null;
+	addEventListener('pointerdown', (event) => {
+		landed = event.isTrusted ? running : landed;
+	}, true);
 	return {
+		/** Whether a press of the engine's own pointer reached the page in the check now run. */
+		landed() {
+			return landed !== null && landed === running;
+		},
 		targets() {
 			return Object.keys(checks).filter((name) => $(checks[name].target) !== null);
 		},
@@ -14626,6 +14790,7 @@ window.REDZ_BEHAVE = (() => {
 		},
 		async step(name) {
 			const run = runs[name] ??= {at: 0, out: [], last: null};
+			running = name;
 			try {
 				if (checks[name].walk !== undefined) {
 					run.walking ??= checks[name].walk(run.out);

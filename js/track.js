@@ -24,7 +24,8 @@
 // aria-keyshortcuts. Discard puts the saved values back, each with input and change, empties the chips fields' entries,
 // fires redz:discard and offers Undo, which brings all of it back, until the next edit or ten seconds. While anything
 // is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask
-// first - Save and go, Discard, Stay - and the browser's own question guards the rest. An
+// first - Save and go, Discard, Stay -, REDZ.ui.track.leave() asks the same for a script, and the browser's own question
+// guards the rest. An
 // input[type=password][data-secret] keeps the stored value while it is empty; a button with command="--clear" for it
 // and data-clear empties and disables it, and the form then sends that name as 1.
 import {ask} from './answer.js';
@@ -817,23 +818,27 @@ const request = (form, submitter, own) => {
 	return [...ask(form, 'redz:save', {form, changed: changesOf(form), data, submitter, signal: controller.signal}), values, controller];
 };
 
-/** Submits a form the usual way, its guard lifted - unless the browser's checks hold it. */
+/** Submits a form the usual way, its guard lifted while the browser sends it; whether it does: its checks may hold the
+ *  form, and the page's own submit or a method="dialog" keeps the page. */
 const submitPlain = (form, submitter) => {
-	let held = false;
-	const stop = () => {
-		held = true;
+	let goes = false;
+	const see = (event) => {
+		goes ||= event.target === form && !event.defaultPrevented && (event.submitter?.getAttribute('formmethod') ?? form.getAttribute('method'))?.toLowerCase() !== 'dialog';
 	};
-	form.addEventListener('invalid', stop, true);
+	addEventListener('submit', see);
 	sent.add(form);
 	leaving = true;
 	paint();
 	form.requestSubmit(submitter !== null && submitter.form === form ? submitter : undefined);
-	form.removeEventListener('invalid', stop, true);
+	removeEventListener('submit', see);
 	sent.delete(form);
-	if (held) {
+	if (goes) {
+		leave();
+	} else {
 		leaving = false;
 		paint();
 	}
+	return goes;
 };
 
 /** Saves one of the page's forms by the bar's Save; a promise of whether it was saved. */
@@ -968,8 +973,8 @@ const saveForms = async (forms) => {
 		const submitter = [...form.elements].find((one) => one.type === 'submit') ?? null;
 		const [taken, answer, values, controller] = request(form, submitter, true);
 		if (answer === null) {
-			if (!taken) {
-				submitPlain(form, submitter);
+			if (!taken && submitPlain(form, submitter)) {
+				return false;
 			}
 			continue;
 		}
@@ -1040,6 +1045,21 @@ const decide = (forms) => {
 		return answer === true ? saveForms(forms) : false;
 	});
 };
+
+let asking = null;
+
+/** A link's question for a script that leaves the page, one for calls at once: a promise of whether to go on, the browser's
+ *  own question then lifted as after a link. */
+const mayLeave = () => asking ??= (async () => {
+	const forms = dirtyForms();
+	const go = forms.length === 0 || await decide(forms);
+	if (go) {
+		leave();
+	}
+	return go;
+})().finally(() => {
+	asking = null;
+});
 
 /** Tracks the forms in a part of the page not tracked yet. */
 const scan = (root) => {
@@ -1234,7 +1254,7 @@ addEventListener('pageshow', (event) => {
 /** Whether the browser's own question guards the page now: a navigation then may still be refused. */
 export const guarding = () => guarded;
 
-/** The tracked forms for code: refresh, baseline, reset, dirty, changed and save. */
+/** The tracked forms for code: refresh, baseline, reset, dirty, changed, save and leave. */
 export const track = {
 	refresh: () => {
 		tracked().forEach(outgrown);
@@ -1252,4 +1272,5 @@ export const track = {
 	dirty: (form) => form === undefined ? dirtyForms() : changesOf(form).length > 0,
 	changed: (form) => changesOf(form),
 	save: (form) => saveForms(form === undefined ? dirtyForms() : dirtyForms([form])),
+	leave: mayLeave,
 };

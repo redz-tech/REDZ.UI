@@ -197,6 +197,8 @@ interface RedzTrack {
 	changed(form: HTMLFormElement): RedzChange[];
 	/** Saves the form, or every changed one: whether it saved. */
 	save(form?: HTMLFormElement): Promise<boolean>;
+	/** Asks before a script leaves the page, as a link does: true at once with nothing changed, true once saved or discarded, false for Stay and a refused save. */
+	leave(): Promise<boolean>;
 }
 
 /** A value of a combobox's list: alone, or with the label to show where no option of the list has it. */

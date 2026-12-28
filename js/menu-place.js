@@ -9,6 +9,7 @@ const anchors = CSS.supports('position-area', 'block-end');
 const overrides = ['position-area', 'position-try-fallbacks', 'inset', 'top', 'left', 'margin'];
 const open = new Map();
 let invoker = null;
+let left = null;
 let frame = 0;
 
 /** The button that opened the menu: the last one clicked, when it names the menu. */
@@ -107,6 +108,9 @@ export const follow = (menu, button) => {
 	schedule();
 };
 
+/** The button of the menu or the popover that closed just now, or null. */
+export const leftNow = () => left;
+
 document.addEventListener('click', (event) => {
 	invoker = event.target instanceof Element ? event.target.closest('button[commandfor], button[popovertarget]') : null;
 }, true);
@@ -118,6 +122,12 @@ document.addEventListener('beforetoggle', (event) => {
 	}
 	if (event.newState !== 'open') {
 		if (open.has(menu)) {
+			if (!menu.classList.contains('tooltip')) {
+				left = open.get(menu);
+				setTimeout(() => {
+					left = null;
+				});
+			}
 			sized.unobserve(open.get(menu));
 			sized.unobserve(menu);
 			open.delete(menu);

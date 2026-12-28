@@ -207,6 +207,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 
 - Discard puts the saved values back, each with `input` and `change` so whatever a field drives follows, empties the chips fields' entries, fires `redz:discard` on the form, and offers Undo, which brings all of it back, until the next edit or ten seconds.
 - While anything is changed, a link that leaves the page, a tab whose pane holds a changed form and a dialog's cancel or close ask first: Save and go - the focus starts there -, Discard, Stay. A link that opens in a layer - an image's `data-zoom`, a document's `data-document` - leaves no page and asks nothing. The browser's own question guards the rest, and only while something is changed.
+- A script that leaves the page asks the same by `REDZ.ui.track.leave()`, before it does what cannot be undone, such as signing out: `if (await REDZ.ui.track.leave()) { … }`. It answers `true` at once when nothing is changed, `true` once the changes are saved or discarded, the browser's own question then lifted for ten seconds, and `false` for Stay and a refused save. A form left to the browser is submitted as usual, and the answer is `false`: the browser goes to that form's answer.
 - An `input type="password"` with `data-secret` keeps the stored value while it is empty. A button with `command="--clear"` for it and `data-clear` clears it: the field is disabled and emptied, `aria-pressed="true"`, and the form sends the name `data-clear` gives as `1`.
 
 ## For a page's probes
@@ -222,7 +223,7 @@ The bar's height in pixels stands in `--redz-save-bar-height` on the root while 
 | Actions | `save`, `discard`, `undo`, `keep`, `take` |
 | Attributes | `data-track`, `data-track-label`, `data-track-save`, `data-changed`, `data-refused`, `data-secret`, `data-clear`, `data-state`, `data-track-action`, `data-track-error`, `data-track-conflict`, `aria-invalid`, `aria-describedby` |
 | Events | `redz:save`, `redz:saved`, `redz:discard` |
-| `REDZ.ui.track` | `refresh`, `baseline`, `reset`, `dirty`, `changed`, `save` |
+| `REDZ.ui.track` | `refresh`, `baseline`, `reset`, `dirty`, `changed`, `save`, `leave` |
 | Custom property | `--redz-save-bar-height` |
 
 ## Accessibility
