@@ -8,6 +8,7 @@
 // While hovered, the title is held back so the browser does not show its own as well; an element whose only name was
 // its title is named by it meanwhile. The tooltip is hidden from screen readers: they say the title already.
 // A tap or a click on a control that cannot run (aria-disabled) shows its title for three seconds and says it.
+import {boxShift} from './box-shift.js';
 import {announce} from './say.js';
 
 const DELAY = 400;
@@ -101,7 +102,7 @@ const show = (owner, pointer = false) => {
 	const height = one.offsetHeight;
 	const beside = owner.closest('[data-folded]') !== null;
 	const start = beside ? (rtl ? box.left - width - 6 : box.right + 6) : (rtl ? box.right - width : box.left);
-	one.style.top = (beside ? box.top + (box.height - height) / 2 : (box.top - height - 6 >= 4 ? box.top - height - 6 : box.bottom + 6)) + 'px';
+	one.style.top = boxShift() + (beside ? box.top + (box.height - height) / 2 : (box.top - height - 6 >= 4 ? box.top - height - 6 : box.bottom + 6)) + 'px';
 	one.style.left = Math.min(Math.max(4, start), document.documentElement.clientWidth - width - 4) + 'px';
 };
 

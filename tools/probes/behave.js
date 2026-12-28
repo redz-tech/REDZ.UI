@@ -358,13 +358,18 @@ window.REDZ_BEHAVE = (() => {
 		// Over the on-screen keyboard, here a visual viewport made small by hand, the list keeps to what is left of the window.
 		const slashAt = doc.getSelection().getRangeAt(0).getBoundingClientRect();
 		const slashLine = {top: frame.getBoundingClientRect().top + slashAt.top, bottom: frame.getBoundingClientRect().top + slashAt.bottom};
-		for (const [name, offsetTop, height] of [['above', slashLine.top - 140, slashLine.bottom - slashLine.top + 150], ['under', slashLine.top - 10, slashLine.bottom - slashLine.top + 150]]) {
-			Object.defineProperty(visualViewport, 'offsetTop', {configurable: true, value: offsetTop});
+		// iOS counts an element's box from the top of what is seen, 200 px down the window here, a fixed layer from the window's.
+		for (const [name, seenFrom, height, ios] of [['above', slashLine.top - 140, slashLine.bottom - slashLine.top + 150, 0], ['under', slashLine.top - 10, slashLine.bottom - slashLine.top + 150, 0], ['above', 0, slashLine.bottom + 10, 200]]) {
+			Object.defineProperty(visualViewport, 'offsetTop', {configurable: true, value: seenFrom + ios});
+			Object.defineProperty(visualViewport, 'pageTop', {configurable: true, value: scrollY + seenFrom});
 			Object.defineProperty(visualViewport, 'height', {configurable: true, value: height});
 			visualViewport.dispatchEvent(new Event('resize'));
-			const at = slash.getBoundingClientRect();
-			say('the / menu stands ' + name + ' its line over a keyboard', at.top >= offsetTop && at.bottom <= offsetTop + height && at.height >= 40 && (name === 'above' ? at.bottom <= slashLine.top : at.top >= slashLine.bottom), [at.top, at.bottom, offsetTop, offsetTop + height, slashLine.top, slashLine.bottom].map(Math.round).join(' '));
+			const drawn = slash.getBoundingClientRect();
+			const at = {top: drawn.top - ios, bottom: drawn.bottom - ios, height: drawn.height};
+			const offsetTop = seenFrom;
+			say('the / menu stands ' + name + ' its line over a keyboard' + (ios === 0 ? '' : ' of an iPhone'), at.top >= offsetTop && at.bottom <= offsetTop + height && at.height >= 40 && (name === 'above' ? at.bottom <= slashLine.top && at.bottom > slashLine.top - 20 : at.top >= slashLine.bottom && at.top < slashLine.bottom + 20), [at.top, at.bottom, offsetTop, offsetTop + height, slashLine.top, slashLine.bottom].map(Math.round).join(' '));
 			delete visualViewport.offsetTop;
+			delete visualViewport.pageTop;
 			delete visualViewport.height;
 			visualViewport.dispatchEvent(new Event('resize'));
 		}
@@ -10683,7 +10688,7 @@ window.REDZ_BEHAVE = (() => {
 					Object.defineProperty(view, name, {configurable: true, value});
 				}
 				if (own === null) {
-					['height', 'offsetTop', 'scale'].forEach((name) => delete view[name]);
+					['height', 'offsetTop', 'pageTop', 'scale'].forEach((name) => delete view[name]);
 				}
 				view.dispatchEvent(new Event('resize'));
 				await settled();
@@ -10705,9 +10710,18 @@ window.REDZ_BEHAVE = (() => {
 				return [list.matches(':popover-open'), it.top >= view.offsetTop - 1, it.bottom <= face.getBoundingClientRect().top + 1, list.scrollHeight > list.clientHeight + 1, list.style.maxBlockSize !== ''];
 			};
 			const seen = {};
-			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 180), scale: 1});
+			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 180), pageTop: scrollY + Math.round(at - 180), scale: 1});
 			seen.over = read();
-			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 60), scale: 1});
+			// iOS counts the field's box from the top of what is seen: its place is the room over it, however far the view is down.
+			// Its pageTop is late by a script's scroll.
+			seen.iphone = [];
+			for (const late of [0, 60]) {
+				await set({height: root.clientHeight - 300, offsetTop: 250, pageTop: scrollY + late, scale: 1});
+				seen.iphone.push(Math.abs(parseFloat(list.style.maxBlockSize) - at) < 20);
+			}
+			await set({height: root.clientHeight - 300, offsetTop: 0, pageTop: scrollY + 60, scale: 1});
+			seen.iphone.push(Math.abs(parseFloat(list.style.maxBlockSize) - at) < 20);
+			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 60), pageTop: scrollY + Math.round(at - 60), scale: 1});
 			seen.tight = list.style.maxBlockSize;
 			await set(null);
 			// On a phone the tap before may have brought the phone's own keyboard.
@@ -10720,7 +10734,7 @@ window.REDZ_BEHAVE = (() => {
 			list.style.removeProperty('position-area');
 			source.replaceChildren(...kept);
 			await settled();
-			const want = {over: [true, true, true, true, true], tight: '', without: [true, '']};
+			const want = {over: [true, true, true, true, true], iphone: [true, true, true], tight: '', without: [true, '']};
 			if (say(seen) !== say(want)) {
 				out.push('a field\'s times above it over the keyboard [open, under the seen top, over the field, scrolling, fitted], with no room for two, without the keyboard: ' + say(seen) + ', not ' + say(want));
 			}

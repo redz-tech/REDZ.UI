@@ -27,7 +27,7 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   `data-track-action="discard"`.
 - `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
 - The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
-- The script's budget is 73 KB gzipped, from 71.
+- The script's budget is 74 KB gzipped, from 71.
 
 ### Fixed
 - While an image of the viewer was loading, the one before it stood under the new caption: its place is empty until it is
@@ -67,6 +67,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   it does a menu.
 - On a phone the editor's `/` and `@` list went out of sight over the keyboard and lay over the typed line: it stands on
   the side of the line with more room, in what the keyboard leaves of the window, and scrolls.
+- On an iPhone, with the page moved up for the keyboard, a menu, a list or a tooltip the library places itself stood
+  higher than its field by as much as the page had moved, mostly out of sight: iOS counts the place of an element from
+  what is seen and not from the window.
 
 ## 0.62.0 - 2026-12-28
 

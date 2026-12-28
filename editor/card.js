@@ -8,6 +8,7 @@ import {choices, elementOf, readProp, writeProp} from './props.js';
 import {columnAdd, columnDrop, columnsOf, headToggle, rowAdd, rowDrop, rowsOf} from './parts.js';
 import {FORMS, formNow, toForm} from './forms.js';
 import {backCloses} from '../js/back.js';
+import {boxShift} from '../js/box-shift.js';
 import {focus} from '../js/focus.js';
 
 const ICONS = ['info-circle', 'check-circle', 'exclamation-triangle', 'x-octagon', 'stars', 'star', 'heart', 'person-check', 'cup-hot', 'compass', 'life-preserver', 'sun', 'water', 'camera', 'geo-alt', 'clock', 'shield-check', 'wallet2', 'ticket-perforated', 'map', 'tree', 'bicycle', 'car-front', 'airplane', 'house', 'telephone', 'envelope', 'chat-dots', 'calendar', 'cart', 'gift', 'lightning'];
@@ -349,11 +350,11 @@ export const cardOf = (ed) => {
 		const end = ed.config.dir === 'rtl' ? box.left - width - 8 : box.right + 8;
 		if (end >= 8 && end + width <= innerWidth - 8) {
 			panel.style.left = end + 'px';
-			panel.style.top = Math.max(8, Math.min(rect.top + frame.top - 40, innerHeight - panel.offsetHeight - 8)) + 'px';
+			panel.style.top = Math.max(8, Math.min(rect.top + frame.top + boxShift() - 40, innerHeight - panel.offsetHeight - 8)) + 'px';
 		} else {
 			top.scrollIntoView({block: 'nearest'});
 			const shown = top.getBoundingClientRect();
-			const start = shown.top + ed.frame.getBoundingClientRect().top;
+			const start = shown.top + ed.frame.getBoundingClientRect().top + boxShift();
 			const foot = innerHeight - panel.offsetHeight - 8;
 			panel.style.left = Math.max(8, (innerWidth - width) / 2) + 'px';
 			panel.style.top = Math.max(8, start + shown.height > foot && start > panel.offsetHeight + 16 ? 8 : foot) + 'px';

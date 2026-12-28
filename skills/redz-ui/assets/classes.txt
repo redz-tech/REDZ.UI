@@ -4529,7 +4529,6 @@ viewer-image
 viewer-next
 viewer-prev
 viewer-set
-viewer-zoomed
 visible
 visually-hidden
 visually-hidden-focusable

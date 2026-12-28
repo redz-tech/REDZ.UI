@@ -4,6 +4,7 @@ import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {before, caretTo, fieldAt, topAt} from './caret.js';
 import {backCloses} from '../js/back.js';
+import {boxShift} from '../js/box-shift.js';
 import {focus} from '../js/focus.js';
 
 const LINES = {'## ': 'h2', '### ': 'h3', '#### ': 'h4', '> ': 'blockquote', '- ': 'ul', '* ': 'ul', '1. ': 'ol'};
@@ -36,7 +37,8 @@ export const typingOf = (ed) => {
 		const frame = ed.frame.getBoundingClientRect();
 		const view = visualViewport.scale > 1.01 ? {offsetTop: 0, height: innerHeight} : visualViewport;
 		const [first, last] = [view.offsetTop + 8, view.offsetTop + view.height - 8];
-		const [line, foot] = [frame.top + picking.rect.top - 6, frame.top + picking.rect.bottom + 6];
+		const start = frame.top + boxShift();
+		const [line, foot] = [start + picking.rect.top - 6, start + picking.rect.bottom + 6];
 		menu.style.maxBlockSize = '';
 		const up = menu.offsetHeight > last - foot && line - first > last - foot;
 		const room = Math.max(104, up ? line - first : last - foot);

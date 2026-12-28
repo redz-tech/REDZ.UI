@@ -16,11 +16,6 @@
 		background: transparent;
 		color: #fff;
 		color-scheme: dark;
-		touch-action: pinch-zoom;
-	}
-
-	.viewer-zoomed {
-		touch-action: auto;
 	}
 
 	.viewer[open] {

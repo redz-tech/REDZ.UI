@@ -79,7 +79,12 @@ const make = () => {
 	viewer.addEventListener('pointermove', move);
 	viewer.addEventListener('pointerup', up);
 	viewer.addEventListener('pointercancel', up);
-	visualViewport.addEventListener('resize', zoomed);
+	// Not by touch-action: Chrome on Android goes on by the old one at the first touch after a pinch (159).
+	viewer.addEventListener('touchmove', (event) => {
+		if (event.touches.length === 1 && event.cancelable && !zoomed()) {
+			event.preventDefault();
+		}
+	}, {passive: false});
 	viewer.addEventListener('close', () => {
 		drag = null;
 		rest();
@@ -91,8 +96,8 @@ const make = () => {
 /** Where the next image stands: 1 on the right, -1 on the left of a page read right to left. */
 const side = () => getComputedStyle(viewer).direction === 'rtl' ? -1 : 1;
 
-/** Whether the page is zoomed by a pinch, which gives the finger back to the page. */
-const zoomed = () => viewer.classList.toggle('viewer-zoomed', visualViewport.scale > 1.01);
+/** Whether the page is zoomed by a pinch: a finger moves the page then. */
+const zoomed = () => visualViewport.scale > 1.01;
 
 /** The set's link this many places from the shown one. */
 const near = (place) => links[(at + place + links.length) % links.length];
@@ -264,7 +269,6 @@ const open = (link) => {
 	show(links.indexOf(link));
 	if (!viewer.open) {
 		viewer.showModal();
-		zoomed();
 	}
 };
 

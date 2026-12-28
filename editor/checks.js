@@ -2,6 +2,7 @@
 // and the count of words, by the language's own word breaks, so Thai and Burmese count too. Text an AI wrote that nobody checked, a price typed by hand
 // where a fact stands, and translations left behind are stumbles too.
 import {locales} from '../js/text.js';
+import {boxShift} from '../js/box-shift.js';
 import {say, sayCount} from './words.js';
 import {escape, trusted} from './clean.js';
 import {charsOf, rangeOf, slotsOf} from './plain.js';
@@ -120,7 +121,7 @@ export const checksOf = (ed) => {
 				}
 				const box = ed.box.getBoundingClientRect();
 				panel.style.left = Math.max(8, Math.min(box.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8)) + 'px';
-				panel.style.top = Math.max(8, Math.min(box.bottom, innerHeight) - panel.offsetHeight - 44) + 'px';
+				panel.style.top = Math.max(8, Math.min(box.bottom + boxShift(), innerHeight) - panel.offsetHeight - 44) + 'px';
 			},
 		};
 	};

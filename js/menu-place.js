@@ -3,6 +3,7 @@
 // cell, Safari 26 at the bottom of a page taller than the viewport); such a layer carries data-placed="script" while it
 // is open. It looks again when the page scrolls, the window resizes, or the layer or its button changes size; a layer
 // with no box yet waits for one. A script that opens a layer with no button names what it stands by in follow().
+import {boxShift} from './box-shift.js';
 import {roomNow, watchKeyboard} from './keyboard.js';
 import {sheeted} from './sheet.js';
 
@@ -30,7 +31,8 @@ const boxOf = (menu) => {
 const wellPlaced = (menu, button) => {
 	const m = boxOf(menu);
 	const b = button.getBoundingClientRect();
-	const inside = m.left >= -1 && m.top >= -1 && m.left + m.width <= document.documentElement.clientWidth + 1 && m.top + m.height <= innerHeight + 1;
+	const top = m.top + boxShift();
+	const inside = m.left >= -1 && top >= -1 && m.left + m.width <= document.documentElement.clientWidth + 1 && top + m.height <= innerHeight + 1;
 	const near = Math.min(Math.abs(m.top - b.bottom), Math.abs(b.top - m.top - m.height)) <= 12;
 	const aligned = Math.abs(m.left - b.left) <= 2 || Math.abs(m.left + m.width - b.right) <= 2;
 	return inside && near && aligned;
@@ -42,7 +44,7 @@ const upward = (menu) => getComputedStyle(menu).getPropertyValue('--redz-above')
 /** Keeps a list above its field in what a phone's keyboard leaves of the window over the field, two rows at least. */
 const fit = (menu, button) => {
 	const room = roomNow();
-	const high = room === null || !upward(menu) ? 0 : button.getBoundingClientRect().top - room.top - 2 * GAP;
+	const high = room === null || !upward(menu) ? 0 : button.getBoundingClientRect().top + boxShift() - room.top - 2 * GAP;
 	if (high >= ROWS) {
 		menu.style.setProperty('max-block-size', Math.floor(high) + 'px');
 		fitted.add(menu);
@@ -70,8 +72,8 @@ const place = (menu, button) => {
 	const height = menu.offsetHeight;
 	const b = button.getBoundingClientRect();
 	const room = document.documentElement.clientWidth;
-	const below = b.bottom + gap;
-	const above = b.top - gap - height;
+	const below = b.bottom + boxShift() + gap;
+	const above = b.top + boxShift() - gap - height;
 	let top = up ? above : below;
 	if (up && top < 0 && below + height <= innerHeight) {
 		top = below;
