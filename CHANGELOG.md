@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- In Safari the first press on Save in the save bar was lost, on a Mac and on an iPhone, while the field typed in still had
+  the focus: its change put the button's words anew between the press and its release, and Safari makes no click then. New in
+  0.63.0; 0.62.0 and earlier are right, and so are the other browsers.
+- A service's key of one line, `<textarea rows="1" data-secret>`, in a `form-floating` is an input there too: its label
+  stands in the middle until there is a value or the focus, its letters on the line of an input's, and the box is no higher
+  than the field, so a button beside it in an `input-group` is not 5px lower. Every `textarea` in a `form-floating` left that
+  room under itself.
+
 ## 0.63.0 - 2026-12-29
 
 ### Added

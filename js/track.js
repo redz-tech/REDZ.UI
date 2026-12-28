@@ -722,7 +722,11 @@ const paintBar = (forms, changes) => {
 	const held = host.contains(document.activeElement) ? document.activeElement : null;
 	const dirty = forms.filter((form) => changes.get(form).length > 0);
 	// The only changed form may name the Save button's words (data-track-save); else they are the page's.
-	save.lastChild.textContent = (dirty.length === 1 ? dirty[0].getAttribute('data-track-save')?.trim() : '') || text('changes.save');
+	const label = (dirty.length === 1 ? dirty[0].getAttribute('data-track-save')?.trim() : '') || text('changes.save');
+	// Not put anew: a field's change comes between a press on Save and its release, and Safari makes no click on words gone meanwhile.
+	if (save.lastChild.textContent !== label) {
+		save.lastChild.textContent = label;
+	}
 	const all = dirty.flatMap((form) => changes.get(form));
 	const refusing = dirty.length > 0 ? refusalWords(forms) : '';
 	let [state, shape, said] = ['clean', 'bi-check2-circle', text('changes.none')];

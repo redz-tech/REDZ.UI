@@ -366,13 +366,14 @@
 	}
 
 	.form-floating > textarea.form-control {
+		display: block;
 		block-size: 7rem;
 		padding-block-start: 1.625rem;
 	}
 
 	.form-floating > textarea.form-control[data-secret][rows="1"] {
 		block-size: var(--redz-control-height-float);
-		padding-block: 1.625rem 0.25rem;
+		padding-block: calc(1.25rem + (var(--redz-control-height-float) - 1.5rem - 2px - 1lh) / 2) 0.25rem;
 	}
 
 	.form-floating > textarea.form-control[data-grow] {
@@ -408,7 +409,7 @@
 		color: var(--redz-text-muted);
 	}
 
-	.form-floating:has(> .form-control:focus, > .form-control:not(:placeholder-shown), > .form-select, > textarea.form-control, > .form-control[type="date"], > .form-control[type="time"], > .form-control[type="datetime-local"], > * :is(input.form-control:is(:focus, :not(:placeholder-shown)), select.form-select):not(:where(.form-floating :is([popover], dialog) *))) > label {
+	.form-floating:has(> .form-control:focus, > .form-control:not(:placeholder-shown), > .form-select, > textarea.form-control:not(:where([data-secret][rows="1"])), > .form-control[type="date"], > .form-control[type="time"], > .form-control[type="datetime-local"], > * :is(input.form-control:is(:focus, :not(:placeholder-shown)), select.form-select):not(:where(.form-floating :is([popover], dialog) *))) > label {
 		padding-block-start: 0.4375rem;
 		font-size: var(--redz-fs-12);
 		font-weight: 550;
@@ -422,7 +423,7 @@
 		line-height: 1rem;
 	}
 
-	.form-floating:has(> textarea.form-control) > label {
+	.form-floating:has(> textarea.form-control:not(:where([data-secret][rows="1"]))) > label {
 		inset-block-start: 1px;
 		inset-inline: 1px 1rem;
 		padding-inline: calc(var(--redz-space-12) - 1px);

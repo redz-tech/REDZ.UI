@@ -12825,6 +12825,65 @@ window.REDZ_BEHAVE = (() => {
 			}
 			frame.remove();
 		}},
+		// A press on the words of a button in the bar while the field still owes its change, which comes between the press and
+		// its release: Safari makes no click where the pressed words were put anew meanwhile.
+		savePress: {target: '#save-bar-live', walk: async function* (out) {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A tracked form saved at once', src: 'app.html'});
+			document.body.append(frame);
+			for (const width of innerWidth < 1100 ? [390] : [390, 1100]) {
+				frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 2147483647; inline-size: ' + width + 'px; block-size: 600px; border: 0; background: Canvas';
+				frame.contentWindow.location.replace('app.html?press=' + width);
+				await until(() => frame.contentWindow?.location.search === '?press=' + width && frame.contentDocument?.readyState === 'complete', 8000);
+				await wait(200);
+				const doc = frame.contentDocument;
+				const view = frame.contentWindow;
+				const form = doc.createElement('form');
+				form.dataset.track = 'Press';
+				form.append(Object.assign(doc.createElement('input'), {className: 'form-control', name: 'word', ariaLabel: 'Word'}));
+				const host = Object.assign(doc.createElement('div'), {className: 'save-bar', hidden: true});
+				host.dataset.track = '';
+				const own = Object.assign(doc.createElement('button'), {type: 'button', className: 'btn btn-sm', textContent: 'Next'});
+				host.append(own);
+				doc.querySelector('.app-main').append(form, host);
+				await until(() => host.querySelector('[data-track-action="save"]') !== null);
+				const field = form.elements.word;
+				let asked = 0;
+				let owed = false;
+				form.addEventListener('redz:save', (event) => {
+					event.preventDefault();
+					asked++;
+				});
+				own.addEventListener('click', () => asked++);
+				lands(view);
+				field.addEventListener('blur', () => {
+					if (owed) {
+						owed = false;
+						field.dispatchEvent(new view.Event('change', {bubbles: true}));
+					}
+				});
+				for (const [name, button] of [['Save', host.querySelector('[data-track-action="save"]')], ['the page\'s own', own]]) {
+					field.focus();
+					field.value += 'x';
+					field.dispatchEvent(new view.Event('input', {bubbles: true}));
+					owed = true;
+					await settled();
+					const range = doc.createRange();
+					range.selectNodeContents(button.lastChild);
+					const words = range.getBoundingClientRect();
+					asked = 0;
+					yield {click: [Math.round(words.left + words.width / 2), Math.round(words.top + words.height / 2)]};
+					await wait(150);
+					if (asked !== 1) {
+						out.push('at ' + width + ' px a press on ' + name + ', the field\'s change on its way, came ' + asked + ' times, not once');
+					}
+				}
+				// Nothing changed, nothing to ask as the frame goes on.
+				field.value = '';
+				field.dispatchEvent(new view.Event('input', {bubbles: true}));
+				await settled();
+			}
+			frame.remove();
+		}},
 		savePhone: {target: '#save-bar-live', steps: [async (out) => {
 			// The bar in a frame, by its width. Narrow: at rest one row, the words and Save, no Discard; with changes the words
 			// above and the buttons together at the row's end, both ways of writing. Wide: one row, Discard always there. The
@@ -13207,6 +13266,23 @@ window.REDZ_BEHAVE = (() => {
 			}
 			if (say(looks) !== say([true, true, 'disc', 'disc'])) {
 				out.push('a key as a line, [as high as an input, a small one too, its letters, those of an area]: ' + say(looks));
+			}
+			// In a form-floating it is an input too: the box no higher than the field, the label in the middle until there is a value.
+			const floats = ['<input class="form-control" id="probe-float" placeholder="Key">', '<textarea class="form-control" id="probe-float" rows="1" placeholder="Key" data-secret></textarea>'].map((field) => {
+				const box = Object.assign(document.createElement('div'), {className: 'form-floating', innerHTML: trusted(field + '<label for="probe-float">Key</label>')});
+				$('#form-key').append(box);
+				const [control, label] = box.children;
+				label.style.transition = 'none';
+				const seen = ['', 'Q'].map((value) => {
+					control.value = value;
+					const style = getComputedStyle(label);
+					return [box.offsetHeight, control.offsetHeight, label.offsetTop, style.paddingBlockStart, style.fontSize, style.backgroundColor];
+				});
+				box.remove();
+				return say(seen);
+			});
+			if (floats[0] !== floats[1]) {
+				out.push('a key in a form-floating, [box, field, its label\'s top, padding, letters, ground], empty and filled, ' + floats[1] + ', where an input has ' + floats[0]);
 			}
 			line.dispatchEvent(new InputEvent('beforeinput', {inputType: 'insertText', data: 'Q', bubbles: true, cancelable: true}));
 			const kept = ['autocomplete', 'autocapitalize', 'spellcheck'].map((name) => line.getAttribute(name));
@@ -15700,9 +15776,11 @@ window.REDZ_BEHAVE = (() => {
 			throw new Error('a press never reached the page');
 		}
 	};
-	addEventListener('pointerdown', (event) => {
+	/** Hears the presses of the engine's own pointer in a window, a frame's too. */
+	const lands = (view) => view.addEventListener('pointerdown', (event) => {
 		landed = event.isTrusted ? running : landed;
 	}, true);
+	lands(window);
 	return {
 		/** Whether the presses of the engine's own pointer reached the page in the check now run. */
 		landed() {
