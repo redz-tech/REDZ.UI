@@ -1,18 +1,18 @@
 // REDZ.UI, comboboxes (the WAI-ARIA combobox with a listbox): a search field role="combobox" filters the listbox it
 // controls as one types - case and accents aside, every word found, the best first - and the arrow keys move the active
-// option while the focus stays in the field; Enter takes it. A choice in a form: a face button shows the value and opens
-// a panel with the search, the value lives in hidden fields named by the list's data-name; the palette: the same search
-// in a dialog, its options links and buttons. A page that finds options itself cancels redz:search and puts them in. A
-// list with data-create offers "Create …" for a search no option's label equals: the page may make the value through
-// redz:create (js/answer.js), else the new label goes into a hidden field data-create names. In such a list a comma
-// takes the words as Enter does, and a search with a pattern or inputmode="email" - type="email" too, though
-// role="combobox" belongs on type="text" - refuses words it does not hold. Options in levels (data-level: an option has
-// no aria-level) keep the page's order, a match shown with its parents. A button with command="--clear" for the search
-// empties it and keeps the focus there. On a phone a panel is a sheet: its head shows the face's words and Close, made
-// here, beside the page's combobox-action; and under a finger a panel with options opens with the focus on itself: the
-// on-screen keyboard comes when its search is pressed, a key of a real one goes to the search. Its lists are
-// .combobox-list and .palette-list: any other listbox and its combobox are another widget's - a phone field's country
-// search - and left alone.
+// option while the focus stays in the field; Enter takes it. A choice in a form: a face button shows the value and
+// opens a panel with the search, the value lives in hidden fields named by the list's data-name; the palette: the same
+// search in a dialog, its options links and buttons. A page that finds options itself cancels redz:search and puts them
+// in: Enter pressed before they land takes the first of them as they do. A list with data-create offers "Create …" for
+// a search no option's label equals: the page may make the value through redz:create (js/answer.js), else the new label
+// goes into a hidden field data-create names. In such a list a comma takes the words as Enter does, and a search with a
+// pattern or inputmode="email" - type="email" too, though role="combobox" belongs on type="text" - refuses words it
+// does not hold. Options in levels (data-level: an option has no aria-level) keep the page's order, a match shown with
+// its parents. A button with command="--clear" for the search empties it and keeps the focus there. On a phone a panel
+// is a sheet: its head shows the face's words and Close, made here, beside the page's combobox-action; and under a
+// finger a panel with options opens with the focus on itself: the on-screen keyboard comes when its search is pressed,
+// a key of a real one goes to the search. Its lists are .combobox-list and .palette-list: any other listbox and its
+// combobox are another widget's - a phone field's country search - and left alone.
 import {ask} from './answer.js';
 import {locales, text, textCount} from './text.js';
 import {focus, keyed} from './focus.js';
@@ -30,6 +30,7 @@ const timers = new WeakMap();
 const watchers = new WeakMap();
 const waiting = new WeakSet();
 const making = new WeakMap();
+const early = new WeakMap();
 const kept = new WeakSet();
 const hushed = new WeakSet();
 const marks = new Map();
@@ -442,6 +443,41 @@ const choose = (option) => {
 	settled(list);
 };
 
+/** Takes what Enter or a comma asks for: the active option, for a comma "Create …" before it. While the page looks there
+ *  is none: the key is kept and comes late, with the answer. Neither a comma nor a late key takes a chosen one away; in a
+ *  list of many a late one leaves none active, so that a key pressed again meanwhile does not, and its label is said. */
+const take = (input, key, late = false) => {
+	const list = listOf(input);
+	const pick = (key === ',' ? list.querySelector(':scope > .combobox-create') : null) ?? list.querySelector('[data-active]');
+	const many = list.getAttribute('aria-multiselectable') === 'true';
+	const held = (late || key === ',') && many && pick?.getAttribute('aria-selected') === 'true';
+	if (pick !== null && !held) {
+		choose(pick);
+	} else if (pick === null && waiting.has(list)) {
+		early.set(list, key);
+	} else if (key === ',' && input.value.trim() !== '') {
+		fresh(input);
+	}
+	if (late && many && pick !== null && isValue(pick)) {
+		clearTimeout(timers.get(input));
+		activate(input, null);
+		sayLater(list, labelOf(pick));
+	}
+};
+
+/** Takes the key pressed before the page answered, once: as options landed, or over a list with none, the focus still in
+ *  the search. Where the words begin with a label being made, it waits for those left after it. */
+const takeEarly = (list, input, landed) => {
+	const key = early.get(list);
+	if (key === undefined || (making.has(list) && input.value.trim().startsWith(making.get(list)))) {
+		return;
+	}
+	early.delete(list);
+	if (document.activeElement === input && (landed || list.querySelector(OPTION + ':not(.combobox-create)') === null)) {
+		take(input, key, true);
+	}
+};
+
 /** A single choice's panel closes a frame after its value is written, so the button's new value reaches a screen
  *  reader before the focus does. */
 const settled = (list) => {
@@ -513,8 +549,13 @@ const create = (option) => {
 			choose(added);
 		});
 		if (typed().startsWith(label)) {
+			const key = early.get(list);
 			input.value = typed().slice(label.length).trimStart();
 			input.dispatchEvent(new Event('input', {bubbles: true}));
+			if (key !== undefined) {
+				early.set(list, key);
+				takeEarly(list, input, true);
+			}
 		} else if (input.value !== '' && !waiting.has(list)) {
 			filter(input);
 		}
@@ -532,19 +573,22 @@ const create = (option) => {
 
 /** Ends the list's wait where the page has answered: options landed, or aria-busy="false". */
 const arrived = (list, input, records) => {
-	if (!waiting.has(list) || !(records.some((record) => record.type === 'childList') || list.getAttribute('aria-busy') === 'false')) {
+	const landed = records.some((record) => record.type === 'childList');
+	if (!waiting.has(list) || !(landed || list.getAttribute('aria-busy') === 'false')) {
 		return;
 	}
 	waiting.delete(list);
 	list.setAttribute('aria-busy', 'false');
 	paint(list);
 	settle(input);
+	takeEarly(list, input, landed);
 };
 
-/** Changes the list by the library's own hand, which is no answer of the page; what the page put in before it is one. */
-const byHand = (list, input, act) => {
+/** Changes the list by the library's own hand, which is no answer of the page; what the page did before it is one, where
+ *  isAnswer says so of its record. */
+const byHand = (list, input, act, isAnswer = () => true) => {
 	const watcher = watchers.get(list);
-	const records = watcher?.takeRecords() ?? [];
+	const records = (watcher?.takeRecords() ?? []).filter(isAnswer);
 	act();
 	watcher?.takeRecords();
 	arrived(list, input, records);
@@ -592,6 +636,12 @@ const fresh = (input) => {
 	input.value = '';
 	filter(input);
 	statusOf(listOf(input)).textContent = '';
+};
+
+/** Empties the search as a person does: a page that finds the options is asked anew, its older question dropped. */
+const wipe = (input) => {
+	input.value = '';
+	input.dispatchEvent(new Event('input', {bubbles: true}));
 };
 
 /** Takes the autofocus of a panel's search about to open over a list with options, under a finger: the open panel has the
@@ -659,6 +709,7 @@ document.addEventListener('input', (event) => {
 	aborts.get(input)?.abort();
 	const controller = new AbortController();
 	aborts.set(input, controller);
+	early.delete(list);
 	waiting.add(list);
 	list.setAttribute('aria-busy', 'true');
 	watch(list, input);
@@ -668,7 +719,8 @@ document.addEventListener('input', (event) => {
 		list.removeAttribute('aria-busy');
 		filter(input);
 	} else {
-		byHand(list, input, () => settle(input));
+		// Options put in by now are the answer; a list only cleared still waits for it.
+		byHand(list, input, () => settle(input), (record) => [...record.addedNodes].some((node) => node instanceof Element && (node.matches(OPTION) || node.querySelector(OPTION) !== null)));
 	}
 	announce(input);
 });
@@ -705,21 +757,9 @@ document.addEventListener('keydown', (event) => {
 		to = shown[Math.min(shown.length - 1, Math.max(0, at) + PAGE)];
 	} else if (event.key === 'PageUp') {
 		to = shown[Math.max(0, at - PAGE)];
-	} else if (event.key === 'Enter' && !event.isComposing) {
+	} else if ((event.key === 'Enter' || (event.key === ',' && 'create' in list.dataset)) && !event.isComposing) {
 		event.preventDefault();
-		const active = list.querySelector('[data-active]');
-		if (active !== null) {
-			choose(active);
-		}
-		return;
-	} else if (event.key === ',' && 'create' in list.dataset && !event.isComposing) {
-		event.preventDefault();
-		const pick = list.querySelector(':scope > .combobox-create') ?? list.querySelector('[data-active]');
-		if (pick !== null) {
-			choose(pick);
-		} else if (target.value.trim() !== '' && !waiting.has(list)) {
-			fresh(target);
-		}
+		take(target, event.key);
 		return;
 	} else if (event.key === 'Escape') {
 		const layer = target.value === '' ? scopeOf(list) : null;
@@ -729,8 +769,7 @@ document.addEventListener('keydown', (event) => {
 		event.preventDefault();
 		event.stopPropagation();
 		if (layer === null) {
-			target.value = '';
-			target.dispatchEvent(new Event('input', {bubbles: true}));
+			wipe(target);
 		} else if (layer.localName !== 'dialog') {
 			layer.hidePopover();
 		} else if (typeof layer.requestClose === 'function') {
@@ -740,7 +779,11 @@ document.addEventListener('keydown', (event) => {
 		}
 		return;
 	}
-	if (to !== null && to !== undefined) {
+	if (to === null) {
+		return;
+	}
+	early.delete(list);
+	if (to !== undefined) {
 		event.preventDefault();
 		clearTimeout(timers.get(target));
 		activate(target, to);
@@ -777,6 +820,7 @@ document.addEventListener('click', (event) => {
 		return;
 	}
 	const option = target?.closest(OPTION);
+	early.delete(option?.closest(LIST));
 	if (option?.closest(LIST) && (isValue(option) || option.classList.contains('combobox-create'))) {
 		choose(option);
 	}
@@ -889,7 +933,7 @@ export const setList = (target, values) => {
 document.addEventListener('command', (event) => {
 	const input = event.target;
 	if (event.command === '--clear' && input instanceof HTMLInputElement && input.getAttribute('role') === 'combobox' && listOf(input) !== null) {
-		fresh(input);
+		wipe(input);
 		focus(input);
 	}
 }, true);

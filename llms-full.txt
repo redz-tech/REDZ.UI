@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 43 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 70 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 71 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -4293,7 +4293,7 @@ Options sit in groups - `role="group"` named by its `menu-header` - and carry an
 
 ### Options from the server
 
-A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search: none is active, and `Enter` takes none. This example answers from a short list after 400 ms.
+A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search, and none is active: `Enter` pressed then is kept and takes the first option as the answer lands, never a chosen one away. A letter, an arrow key, `Esc`, a press on an option, leaving the search or closing its panel forgets it, and so does an answer that leaves the older options there. This example answers from a short list after 400 ms.
 
 ```html
 <div class="form-floating">
@@ -4360,7 +4360,7 @@ The button carries a field's states; an option is active where the arrow keys ar
 
 | Key | On the button | In the search |
 | --- | --- | --- |
-| `Enter`, `Space` | Opens the panel, the focus in its search | `Enter` takes the active option: one closes the panel, many stay |
+| `Enter`, `Space` | Opens the panel, the focus in its search | `Enter` takes the active option: one closes the panel, many stay; while the page looks for its options, the first of them as they land |
 | `↓` / `↑` | Opens the panel | The next / the previous option, round the ends; the first press goes to the chosen option |
 | `Page Down` / `Page Up` | - | Ten options on / back |
 | A letter | Opens the panel with the letter in the search | Types; the first match becomes active |
@@ -10974,7 +10974,7 @@ A button or a link whose `aria-keyshortcuts` names a combination with `Control`,
 
 - The palette is a modal `<dialog>` with a name; a click on its backdrop closes it (`closedby="any"`). Opening it empties its search.
 - Its search is the WAI-ARIA combobox with a listbox, as in [Combobox](combobox.md): the options are plain links and buttons with `role="option"`, so a link opens in a new tab with `⌘` or the middle button as any link does. The library keeps them out of the Tab order (`tabindex="-1"`): the arrow keys reach them, as in every listbox.
-- Where the options come from - the app's menu, recent pages, a search on the server - is the page's: a server search answers `redz:search` as a combobox's does.
+- Where the options come from - the app's menu, recent pages, a search on the server - is the page's: a server search answers `redz:search` as [a combobox's](combobox.md#combobox-remote) does, and `Enter` pressed before its answer opens the first option as it lands.
 
 ## Tokens
 

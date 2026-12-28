@@ -216,7 +216,7 @@ Options sit in groups - `role="group"` named by its `menu-header` - and carry an
 
 ### Options from the server
 
-A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search: none is active, and `Enter` takes none. This example answers from a short list after 400 ms.
+A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search, and none is active: `Enter` pressed then is kept and takes the first option as the answer lands, never a chosen one away. A letter, an arrow key, `Esc`, a press on an option, leaving the search or closing its panel forgets it, and so does an answer that leaves the older options there. This example answers from a short list after 400 ms.
 
 ```html
 <div class="form-floating">
@@ -283,7 +283,7 @@ The button carries a field's states; an option is active where the arrow keys ar
 
 | Key | On the button | In the search |
 | --- | --- | --- |
-| `Enter`, `Space` | Opens the panel, the focus in its search | `Enter` takes the active option: one closes the panel, many stay |
+| `Enter`, `Space` | Opens the panel, the focus in its search | `Enter` takes the active option: one closes the panel, many stay; while the page looks for its options, the first of them as they land |
 | `↓` / `↑` | Opens the panel | The next / the previous option, round the ends; the first press goes to the chosen option |
 | `Page Down` / `Page Up` | - | Ten options on / back |
 | A letter | Opens the panel with the letter in the search | Types; the first match becomes active |

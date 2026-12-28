@@ -481,7 +481,7 @@
 &lt;/div&gt;</code></pre></div>
 
 					<h3>Options from the server</h3>
-					<p>A page that finds options itself listens for <code>redz:search</code> on the search and cancels it: the list is marked <code>aria-busy</code> until the page puts its options in or sets <code>aria-busy="false"</code>, as it must when it found none or cannot. Meanwhile the options there answer the older search: none is active, and <kbd>Enter</kbd> takes none. This example answers from a short list after 400 ms.</p>
+					<p>A page that finds options itself listens for <code>redz:search</code> on the search and cancels it: the list is marked <code>aria-busy</code> until the page puts its options in or sets <code>aria-busy="false"</code>, as it must when it found none or cannot. Meanwhile the options there answer the older search, and none is active: <kbd>Enter</kbd> pressed then is kept and takes the first option as the answer lands, never a chosen one away. A letter, an arrow key, <kbd>Esc</kbd>, a press on an option, leaving the search or closing its panel forgets it, and so does an answer that leaves the older options there. This example answers from a short list after 400 ms.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="combobox-remote">
 						<div class="form-floating">
 							<button class="form-select combobox-toggle" type="button" id="combobox-remote-face" role="combobox" aria-haspopup="dialog" aria-expanded="false" commandfor="combobox-remote-panel" command="toggle-popover"><span class="combobox-value" data-placeholder="Find a person…"></span></button>
@@ -604,7 +604,7 @@
 					<table class="table docs-table">
 						<thead><tr><th scope="col">Key</th><th scope="col">On the button</th><th scope="col">In the search</th></tr></thead>
 						<tbody>
-							<tr><td><kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Opens the panel, the focus in its search</td><td><kbd>Enter</kbd> takes the active option: one closes the panel, many stay</td></tr>
+							<tr><td><kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Opens the panel, the focus in its search</td><td><kbd>Enter</kbd> takes the active option: one closes the panel, many stay; while the page looks for its options, the first of them as they land</td></tr>
 							<tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Opens the panel</td><td>The next / the previous option, round the ends; the first press goes to the chosen option</td></tr>
 							<tr><td><kbd>Page Down</kbd> / <kbd>Page Up</kbd></td><td>-</td><td>Ten options on / back</td></tr>
 							<tr><td>A letter</td><td>Opens the panel with the letter in the search</td><td>Types; the first match becomes active</td></tr>

@@ -6,13 +6,24 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 
 ## Unreleased
 
+### Changed
+- Enter pressed in a combobox or a palette while the page looks for its options (`redz:search` cancelled) is kept and
+  takes the first of them as the answer lands, so quick typing and a barcode scanner need no second press; a comma in a
+  list with `data-create` is kept the same way. It never takes a chosen option away, and a letter, an arrow key, Esc, a
+  press on an option, leaving the search, closing its panel or an answer that leaves the older options there forgets it.
+- The script's budget is 71 KB gzipped, from 70.
+
 ### Fixed
 - A combobox or a palette whose options the page finds (`redz:search` cancelled) kept the first of the older options active
   until the answer came: Enter or a comma pressed before it took a record nobody looked for, took a chosen tag away, or
-  opened an old link of a palette. Now no option is active while the page looks, and neither key takes one; an option the
-  arrow keys reach is still taken.
+  opened an old link of a palette. Now no option is active while the page looks, and neither key takes one of the older;
+  an option the arrow keys reach is still taken.
 - Such a list went on waiting where the page put its options in within the event itself, and stopped waiting before the
-  answer where "Create …" was on offer as the next letter was typed.
+  answer where the page cleared it within the event, or where "Create …" was on offer as the next letter was typed.
+- A search's own button (`command="--clear"`) emptied it and left the page's older question open, so its answer landed
+  under an empty search: now the page is asked anew, as Esc does.
+- In a list with `data-create` a comma after the words of a chosen option took it away: now the search empties and the
+  option stays.
 - The documentation's code for such a list left it busy where nothing was found, its "Nobody found" never shown: an empty
   answer over an empty list changes nothing the library could see, so the page sets `aria-busy="false"` after every answer.
 - In a list with `data-create`, Enter pressed twice while the page was making the new value made it twice, and what was

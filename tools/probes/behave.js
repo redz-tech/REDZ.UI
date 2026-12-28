@@ -11032,9 +11032,11 @@ window.REDZ_BEHAVE = (() => {
 			}
 		}]},
 		// While the page looks for a list's options, those there answer an older search: none of them is active, and Enter or
-		// a comma takes none - in a palette it opened an old link. The wait ends as the page answers and not before: in the
-		// event itself, with a "Create …" on offer taken away, with nothing found. A label being made is asked for once,
-		// and what is typed meanwhile stays.
+		// a comma takes none - in a palette it opened an old link. The key is kept: it takes the first option as the answer
+		// lands, never a chosen one away, and a letter, an arrow, Escape, a press, the focus gone, closing or an answer that
+		// leaves the older options forgets it. The wait ends as the page answers and not before: in the event itself, with a
+		// "Create …" on offer taken away, with nothing found, not as the page clears the list for its answer. A label being
+		// made is asked for once, and what is typed meanwhile stays, its Enter too. A comma takes no chosen one away.
 		comboboxWait: {target: '#combobox-remote', steps: [async (out) => {
 			const box = Object.assign(document.createElement('div'), {id: 'probe-wait'});
 			const field = (id) => '<input class="form-control" id="' + id + '" type="text" role="combobox" aria-controls="' + id + '-list" aria-expanded="true" aria-label="Find">';
@@ -11061,9 +11063,10 @@ window.REDZ_BEHAVE = (() => {
 			const tell = (what, got, want) => say(got) === say(want) || out.push(what + ': ' + say(got) + ', not ' + say(want));
 			let atOnce = null;
 			let query = null;
+			let signal = null;
 			const search = (event) => {
 				if (box.contains(event.target)) {
-					query = event.detail.query;
+					({query, signal} = event.detail);
 					event.preventDefault();
 					event.stopImmediatePropagation();
 					atOnce?.(event.target);
@@ -11097,13 +11100,56 @@ window.REDZ_BEHAVE = (() => {
 				input(one, 'island');
 				tell('while the page looks, an older option is active (busy, active, named)', state(one), ['true', null, false]);
 				listOf(one).firstElementChild.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, pointerType: 'mouse'}));
+				one.focus();
 				press(one, 'Enter');
 				tell('Enter before the answer takes', held(one), '');
 				put(one, 'island 77', 'island 78');
 				await wait(0);
-				tell('after the answer (busy, active, named)', state(one), ['false', 'island 77', true]);
+				tell('and as the answer lands (held, busy, active, named)', [held(one), ...state(one)], ['island 77', 'false', 'island 77', true]);
+				input(one, 'island 8');
+				put(one, 'island 80', 'island 81');
+				await wait(0);
+				tell('an answer with no key before it takes (held, active)', [held(one), state(one)[1]], ['island 77', 'island 80']);
 				press(one, 'Enter');
-				tell('Enter after the answer takes', held(one), 'island 77');
+				tell('Enter after the answer takes', held(one), 'island 80');
+				const forgets = {
+					'a letter': () => input(one, 'reefs'),
+					'an arrow': () => press(one, 'ArrowDown'),
+					'Escape': () => press(one, 'Escape'),
+					'a press on an option': () => listOf(one).firstElementChild.click(),
+					'the focus gone': () => tags.focus(),
+				};
+				for (const [what, act] of Object.entries(forgets)) {
+					one.focus();
+					input(one, 'reef');
+					press(one, 'Enter');
+					act();
+					const before = held(one);
+					put(one, 'reef ' + what);
+					await wait(0);
+					tell('Enter kept, then ' + what + ': the answer takes', held(one), before);
+				}
+				one.focus();
+				input(one, 'reef');
+				press(one, 'Enter');
+				const before = held(one);
+				listOf(one).setAttribute('aria-busy', 'false');
+				await wait(0);
+				tell('Enter kept, then an answer that leaves the older options takes', held(one), before);
+				put(one, 'island 77');
+				await wait(0);
+				atOnce = (target) => listOf(target).replaceChildren();
+				input(one, 'isl');
+				await wait(0);
+				tell('a list cleared for the answer waits on (busy, nothing found said)', [state(one)[0], !$('.combobox-no-results', box).hidden], ['true', false]);
+				atOnce = null;
+				put(one, 'island 77');
+				await wait(0);
+				tell('and ends as the options land (busy, active, named)', state(one), ['false', 'island 77', true]);
+				input(one, 'is');
+				const older = signal;
+				one.dispatchEvent(Object.assign(new Event('command', {cancelable: true}), {command: '--clear'}));
+				tell('a search emptied by its button drops the older question (dropped, typed, asked)', [older.aborted, one.value, query], [true, '', '']);
 				input(one, 'is');
 				press(one, 'ArrowDown');
 				tell('an arrow key still reaches an older option', state(one)[1], 'island 77');
@@ -11112,10 +11158,31 @@ window.REDZ_BEHAVE = (() => {
 				await wait(0);
 				tell('nothing found is said', [state(one)[0], $('.combobox-no-results', box).hidden], ['false', false]);
 
+				tags.focus();
+				input(tags, 'ol');
+				press(tags, 'Enter');
+				tell('Enter before the answer over a chosen tag', held(tags), 'old');
+				put(tags, 'old');
+				await wait(0);
+				press(tags, 'Enter');
+				tell('and as the answer lands, Enter once more', held(tags), 'old');
+				input(tags, 'yak');
+				press(tags, 'Enter');
+				put(tags, 'yak', 'yakka');
+				await wait(0);
+				press(tags, 'Enter');
+				await wait(100);
+				tell('Enter before the answer in a list of many, once more just after it (held, active, said)', [held(tags), state(tags)[1], $('.combobox-status', tags.parentElement)?.textContent], ['old,yak', null, 'yak']);
+				press(tags, 'ArrowDown');
+				press(tags, 'Enter');
+				tell('and an arrow and Enter after that', held(tags), 'old');
 				input(tags, 'zeb');
 				press(tags, ',');
-				tell('a comma before the answer (held, typed)', [held(tags), tags.value], ['old', 'zeb']);
+				tell('a comma before the answer (held, typed, asked for)', [held(tags), tags.value, makes.length], ['old', 'zeb', 0]);
 				put(tags, 'zebra');
+				await wait(0);
+				tell('and as the answer lands asks for', makes.map(([label]) => label), ['zeb']);
+				makes.pop()?.[2]('');
 				await wait(0);
 				tell('"Create …" is offered', $('.combobox-create', box) !== null, true);
 				input(tags, 'zebr');
@@ -11125,6 +11192,12 @@ window.REDZ_BEHAVE = (() => {
 				await wait(0);
 				tell('and ends as the page answers', state(tags).slice(0, 2), ['false', 'zebra']);
 
+				input(tags, 'old');
+				put(tags, 'old');
+				await wait(0);
+				press(tags, ',');
+				tell('a comma after a chosen tag (held, typed)', [held(tags), tags.value], ['old', '']);
+
 				input(tags, 'quokka');
 				put(tags);
 				listOf(tags).setAttribute('aria-busy', 'false');
@@ -11133,21 +11206,37 @@ window.REDZ_BEHAVE = (() => {
 				press(tags, 'Enter');
 				tell('Enter twice asks for', makes.map(([label]) => label), ['quokka']);
 				input(tags, 'quokkawom');
+				press(tags, 'Enter');
+				put(tags, 'quokkawombat');
+				await wait(0);
+				tell('the key for words typed on while a label is made (held, asked for)', [held(tags), makes.length], ['old', 1]);
 				makes[0]?.[1]({value: 'made', label: 'quokka'});
 				await wait(0);
 				tell('typed on while a label is made (typed, asked, held, busy, active, named)', [tags.value, query, held(tags), ...state(tags)], ['wom', 'wom', 'old,made', 'true', null, false]);
 				put(tags, 'wombat');
 				await wait(0);
-				tell('and answered', state(tags).slice(0, 2), ['false', 'wombat']);
+				tell('and answered (held, busy, active)', [held(tags), ...state(tags).slice(0, 2)], ['old,made,wombat', 'false', null]);
 
-				$('#probe-wait-palette').showModal();
+				const palette = $('#probe-wait-palette');
+				palette.showModal();
+				go.focus();
 				input(go, 'zoo');
 				press(go, 'Enter');
-				tell('Enter in a palette before the answer opens (links, open)', [links, $('#probe-wait-palette').open], [[], true]);
+				tell('Enter in a palette before the answer opens (links, open)', [links, palette.open], [[], true]);
 				put(go, 'probe-new');
 				await wait(0);
+				tell('and as the answer lands (links, open)', [links, palette.open], [['probe-new'], false]);
+				palette.showModal();
+				go.focus();
+				input(go, 'zoo');
 				press(go, 'Enter');
-				tell('Enter in a palette after the answer opens', links, ['probe-new']);
+				palette.close();
+				await wait(50);
+				palette.showModal();
+				go.focus();
+				put(go, 'probe-late');
+				await wait(0);
+				tell('Enter kept, then the palette closed and opened anew opens', links, ['probe-new']);
 			} finally {
 				window.removeEventListener('redz:search', search, true);
 				window.removeEventListener('redz:create', make, true);
