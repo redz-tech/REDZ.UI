@@ -83,6 +83,12 @@
 		outline-offset: -3px;
 	}
 
+	@media (pointer: coarse) {
+		.command-line > pre {
+			padding-block: calc((var(--redz-control-height) - var(--redz-lh-20)) / 2);
+		}
+	}
+
 	@keyframes command-fade {
 		0% {
 			--redz-command-fade-start: 0px;

@@ -101,7 +101,8 @@
 	}
 
 	textarea.form-control[data-grow] {
-		min-block-size: calc(var(--redz-grow-rows, 1) * 1lh + 2 * var(--redz-space-8) + 2px);
+		min-block-size: calc(var(--redz-grow-rows, 1) * 1lh + 2 * max(var(--redz-space-8), (var(--redz-control-height) - 1lh - 2px) / 2) + 2px);
+		padding-block: max(var(--redz-space-8), (var(--redz-control-height) - 1lh - 2px) / 2);
 		resize: none;
 	}
 
@@ -350,6 +351,7 @@
 
 	.form-floating > textarea.form-control[data-grow] {
 		block-size: auto;
+		padding-block-end: 0.25rem;
 		min-block-size: max(var(--redz-control-height-float), calc(var(--redz-grow-rows, 1) * 1lh + 1.875rem + 2px));
 	}
 

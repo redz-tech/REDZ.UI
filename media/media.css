@@ -52,7 +52,7 @@
 	}
 
 	.media-tile[data-cover]:has(> .drag-handle)::after {
-		inset-inline-end: 2.5rem;
+		inset-inline-end: calc(var(--redz-control-height-sm) + var(--redz-space-12));
 	}
 
 	.media-grid-compact {
@@ -166,8 +166,10 @@
 		display: none;
 	}
 
+	/* Not static: under a finger the check answers in 44 px around its own box, not around the tile's. */
 	.media-grid[data-view="list"] :is(.media-tile-check, .media-tile > .drag-handle) {
-		position: static;
+		position: relative;
+		inset: auto;
 		flex: none;
 	}
 

@@ -500,7 +500,7 @@ REDZ.ui.follow(form);
 - A field disabled by another field is skipped by `Tab`: its reason, joined to the driving field, is heard there.
 - In a chips field, `Enter`, the separator or the `--add` button takes the entry, and `Enter` never sends the form. Each chip's remove button keeps its place in the Tab order; a click, `Delete` or `Backspace` on it removes the chip, and the focus goes to the next chip, else to the entry. `Backspace` in the entry only edits its text: a person who clears the text by it never loses a chip.
 - A refused value is said at once, in the words that stand under the box; an added or a removed value is said politely. The remove buttons and the `--add` button follow the entry's `disabled`, its fieldset's too.
-- In a time input, `Tab` goes from the hours to the minutes and then to the list of times while it is open. The up and down arrows step a part, the left and right arrows go between the parts, `Enter` in the hours goes to the minutes, and `Backspace` clears a part - in empty minutes it goes back to the hours. `Escape` closes the list. A screen reader hears the frame's label, then the part's name and its digits.
+- In a time input, `Tab` goes from the hours to the minutes and then to the list of times while it is open. The up and down arrows step a part, the left and right arrows go between the parts, `Enter` in the hours goes to the minutes, and `Backspace` clears a part - in empty minutes it goes back to the hours. `Escape` and a phone's Back close the list. A screen reader hears the frame's label, then the part's name and its digits.
 
 ## Texts
 

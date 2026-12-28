@@ -689,6 +689,17 @@
 		outline: 0;
 	}
 
+	/* Under a finger a day and a time answer in the whole height of their frame, and each end of a period has such a row. */
+	@media (pointer: coarse) {
+		.date-input-timed :is(.date-input-day, .time-input-part) {
+			block-size: calc(var(--redz-control-height) - 2px);
+		}
+
+		.date-input-timed .time-input-period {
+			line-height: calc(var(--redz-control-height) - 2px);
+		}
+	}
+
 	.date-input-part {
 		inline-size: 11ch;
 		min-inline-size: 0;

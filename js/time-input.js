@@ -18,6 +18,7 @@
 // reset draw it again - a value set after the reset stays -; the parts follow its disabled and readonly, and its focus()
 // and autofocus reach the hours. A label that takes the place of the field's own - a swap kept the box and brought the
 // label new - names the face again.
+import {backCloses} from './back.js';
 import {follow} from './menu-place.js';
 import {text} from './text.js';
 import {validityWords} from './validity.js';
@@ -386,6 +387,7 @@ const build = (box) => {
 	const list = input.hasAttribute('list') ? Object.assign(document.createElement('div'), {className: 'menu time-input-list', popover: 'manual'}) : null;
 	if (list !== null) {
 		face.after(list);
+		backCloses(list);
 	}
 	const state = {box, input, face, hours, minutes, period: null, list, label, f: formatOf(box), pm: null, fresh: null, typed: false, before: '', first: '', committed: '', limits: ''};
 	states.set(box, state);

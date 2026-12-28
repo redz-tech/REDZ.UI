@@ -41,6 +41,24 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - On an iPhone, after a field was typed in and the keyboard closed, the first tap on Save went to the field under the bar
   and opened the keyboard again: Safari kept the place the bar had over the keyboard. It now takes the new places of all
   the stuck parts of a page, a header or a bar of the page's own too, as the keyboard goes.
+- Under a finger the check of a file in a `media-grid` with `data-view="list"` answered in the whole row: a press of the
+  row's buttons, Delete too, ticked the file. It answers in 44px around it, as elsewhere. A check with a place of its own,
+  such as a tile's in the grid or `position: absolute` of the page's, keeps it under a finger: the tile's took a line of
+  its own above the picture.
+- On Android a second Back in a row closed a dialog that waits for its page - a confirm with `run`, a form's save - while
+  the work went on, and the confirm answered `false`: the browser lets a page hold one. The dialog opens again at once
+  and the page hears no close. A Back during the save of a tracked form in a dialog asked about unsaved changes.
+- The times above a time input went out of sight over a phone's keyboard, a long list by most of it: they take the room
+  between the top of what is seen and the field, and scroll.
+- Under a finger these were lower than the 44px of every control: a text field with `data-grow` of one line, 38; the copy
+  button of a `command-line`, 42; the editor's colors and alignments, 34; the days and times of a `date-input` with a
+  time, 26 - its two ends in two rows now stand clear of each other.
+- The mark of a tile's cover lay under the `drag-handle` of a finger's size.
+- On Android, Back left the page, with what was typed in it, while the times above a time input, the strings' panel of the
+  translation mode over the page, the editor's `/` and `@` list, its card or its tones were open: it closes them first, as
+  it does a menu.
+- On a phone the editor's `/` and `@` list went out of sight over the keyboard and lay over the typed line: it stands on
+  the side of the line with more room, in what the keyboard leaves of the window, and scrolls.
 
 ## 0.62.0 - 2026-12-28
 

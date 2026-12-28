@@ -18,6 +18,7 @@
 // cancelable redz:translation-refresh. A string over several nodes, a tag inside it, waits too. The library's script
 // runs first; the words are the page's texts translation.*.
 import {ask} from '../js/answer.js';
+import {backCloses} from '../js/back.js';
 import {focus} from '../js/focus.js';
 import {text} from '../js/text.js';
 
@@ -601,7 +602,12 @@ const begin = (list) => {
 	here.panel = make('aside', {class: 'drawer translation-panel', id, popover: 'manual', 'aria-labelledby': id + '-title', 'data-translation-own': ''}, make('div', {class: 'drawer-header'}, make('h2', {class: 'drawer-title', id: id + '-title'}, text('translation.panel')), make('button', {class: 'btn-close', type: 'button', commandfor: id, command: 'hide-popover', 'aria-label': text('close')})), make('div', {class: 'drawer-body vstack gap-16'}));
 	here.panel.addEventListener('toggle', draw);
 	document.body.append(here.panel);
-	if (list.panel !== false && matchMedia(WIDE).matches) {
+	// Beside the column the panel is a part of the page, over it a layer.
+	const wide = matchMedia(WIDE).matches;
+	if (!wide) {
+		backCloses(here.panel);
+	}
+	if (list.panel !== false && wide) {
 		here.panel.showPopover();
 	}
 	draw();

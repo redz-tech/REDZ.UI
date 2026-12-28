@@ -40,7 +40,7 @@ import {announce} from './say.js';
 import {selectTab} from './tabs.js';
 import {locales, text, textCount} from './text.js';
 import {toast} from './toast.js';
-import {wait} from './wait.js';
+import {wait, waits} from './wait.js';
 import {fieldIn} from './field-in.js';
 import {focus} from './focus.js';
 
@@ -1253,7 +1253,7 @@ document.addEventListener('redz:select', (event) => {
 const closing = (event) => {
 	const dialog = event.target;
 	const closes = event.type === 'cancel' || event.command === 'close' || event.command === 'request-close';
-	if (!(dialog instanceof HTMLDialogElement) || !closes || leaving || !dialog.open) {
+	if (!(dialog instanceof HTMLDialogElement) || !closes || leaving || !dialog.open || waits(dialog)) {
 		return;
 	}
 	const forms = dirtyForms().filter((form) => dialog.contains(form));

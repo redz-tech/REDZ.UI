@@ -184,7 +184,7 @@
 
 	/* Under a finger a check outside a label answers in 44 px around it; in a label the label's words answer. */
 	@media (pointer: coarse) {
-		:is(.check, .radio, .switch):not(label *, [aria-busy="true"]) {
+		:where(:is(.check, .radio, .switch):not(label *, [aria-busy="true"])) {
 			position: relative;
 		}
 

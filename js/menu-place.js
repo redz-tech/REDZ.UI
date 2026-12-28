@@ -3,11 +3,15 @@
 // cell, Safari 26 at the bottom of a page taller than the viewport); such a layer carries data-placed="script" while it
 // is open. It looks again when the page scrolls, the window resizes, or the layer or its button changes size; a layer
 // with no box yet waits for one. A script that opens a layer with no button names what it stands by in follow().
+import {roomNow, watchKeyboard} from './keyboard.js';
 import {sheeted} from './sheet.js';
 
 const anchors = CSS.supports('position-area', 'block-end');
 const overrides = ['position-area', 'position-try-fallbacks', 'inset', 'top', 'left', 'margin'];
+const GAP = 4;
+const ROWS = 104;
 const open = new Map();
+const fitted = new WeakSet();
 let invoker = null;
 let left = null;
 let frame = 0;
@@ -32,6 +36,21 @@ const wellPlaced = (menu, button) => {
 	return inside && near && aligned;
 };
 
+/** Whether the layer stands above its button first. */
+const upward = (menu) => getComputedStyle(menu).getPropertyValue('--redz-above').trim() === '1';
+
+/** Keeps a list above its field in what a phone's keyboard leaves of the window over the field, two rows at least. */
+const fit = (menu, button) => {
+	const room = roomNow();
+	const high = room === null || !upward(menu) ? 0 : button.getBoundingClientRect().top - room.top - 2 * GAP;
+	if (high >= ROWS) {
+		menu.style.setProperty('max-block-size', Math.floor(high) + 'px');
+		fitted.add(menu);
+	} else if (fitted.delete(menu)) {
+		menu.style.removeProperty('max-block-size');
+	}
+};
+
 /** Places the menu by script: below the button (a tooltip, and a layer whose --redz-above is 1, above it) or on the
  *  other side when only there it fits; its inline end edge on the button's (its start edge for .menu-start, a
  *  combobox's panel, a date input's month, a popover and a tooltip), the other edge when that one leaves the
@@ -42,7 +61,7 @@ const place = (menu, button) => {
 	const style = getComputedStyle(menu);
 	const gap = parseFloat(style.marginBlockStart) || 0;
 	const tooltip = menu.classList.contains('tooltip');
-	const up = tooltip || style.getPropertyValue('--redz-above').trim() === '1';
+	const up = tooltip || upward(menu);
 	const end = (tooltip || menu.matches('.menu-start, .combobox-menu, .date-input-menu, .popover')) === (style.direction === 'rtl');
 	for (const [property, value] of [['position-area', 'none'], ['position-try-fallbacks', 'none'], ['inset', 'auto'], ['top', '0px'], ['left', '0px'], ['margin', '0']]) {
 		menu.style.setProperty(property, value);
@@ -81,6 +100,7 @@ const unplace = (menu) => {
 const watch = () => {
 	frame = 0;
 	for (const [menu, button] of open) {
+		fit(menu, button);
 		if (sheeted(menu)) {
 			if (menu.dataset.placed === 'script') {
 				unplace(menu);
@@ -144,3 +164,4 @@ document.addEventListener('beforetoggle', (event) => {
 
 addEventListener('scroll', schedule, {capture: true, passive: true});
 addEventListener('resize', schedule, {passive: true});
+watchKeyboard(schedule);

@@ -3,6 +3,7 @@
 import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {before, caretTo, fieldAt, topAt} from './caret.js';
+import {backCloses} from '../js/back.js';
 import {focus} from '../js/focus.js';
 
 const LINES = {'## ': 'h2', '### ': 'h3', '#### ': 'h4', '> ': 'blockquote', '- ': 'ul', '* ': 'ul', '1. ': 'ol'};
@@ -23,6 +24,31 @@ export const typingOf = (ed) => {
 		}
 	};
 	ed.closePick = closePick;
+	// The focus stays in the text, and Back asks the window that has it.
+	backCloses(menu, closePick, () => ed.frame.contentWindow);
+
+	/** Stands the list under the typed line, or above it where it has more room there: in the window, and over a phone's keyboard in
+	 *  what that leaves of it, two rows at least. */
+	const put = () => {
+		if (picking === null) {
+			return;
+		}
+		const frame = ed.frame.getBoundingClientRect();
+		const view = visualViewport.scale > 1.01 ? {offsetTop: 0, height: innerHeight} : visualViewport;
+		const [first, last] = [view.offsetTop + 8, view.offsetTop + view.height - 8];
+		const [line, foot] = [frame.top + picking.rect.top - 6, frame.top + picking.rect.bottom + 6];
+		menu.style.maxBlockSize = '';
+		const up = menu.offsetHeight > last - foot && line - first > last - foot;
+		const room = Math.max(104, up ? line - first : last - foot);
+		if (menu.offsetHeight > room) {
+			menu.style.maxBlockSize = Math.floor(room) + 'px';
+		}
+		menu.style.left = Math.max(8, Math.min(frame.left + picking.rect.left, innerWidth - menu.offsetWidth - 8)) + 'px';
+		menu.style.top = (up ? line - menu.offsetHeight : foot) + 'px';
+	};
+	for (const [target, type] of [[visualViewport, 'resize'], [visualViewport, 'scroll'], [window, 'scroll']]) {
+		ed.on(target, type, put, {passive: true});
+	}
 
 	const showPick = (items, take, rect) => {
 		if (items.length === 0) {
@@ -30,7 +56,7 @@ export const typingOf = (ed) => {
 			return;
 		}
 		menu.innerHTML = trusted(items.map((one, index) => '<button class="menu-item" type="button" role="option" aria-selected="' + (index === 0) + '" data-index="' + index + '"><i class="bi bi-' + one.icon + '" aria-hidden="true"></i>' + escape(one.label) + '</button>').join(''));
-		picking = {items, take, at: 0};
+		picking = {items, take, at: 0, rect};
 		for (const one of menu.querySelectorAll('[data-index]')) {
 			one.onpointerdown = (event) => {
 				event.preventDefault();
@@ -40,10 +66,7 @@ export const typingOf = (ed) => {
 		if (!menu.matches(':popover-open')) {
 			menu.showPopover();
 		}
-		const frame = ed.frame.getBoundingClientRect();
-		const top = frame.top + rect.bottom + 6;
-		menu.style.left = Math.max(8, Math.min(frame.left + rect.left, innerWidth - menu.offsetWidth - 8)) + 'px';
-		menu.style.top = (top + menu.offsetHeight > innerHeight - 8 ? Math.max(8, frame.top + rect.top - menu.offsetHeight - 6) : top) + 'px';
+		put();
 	};
 
 	const slash = () => {

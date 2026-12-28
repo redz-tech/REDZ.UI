@@ -355,6 +355,19 @@ window.REDZ_BEHAVE = (() => {
 		const slash = box.querySelector('.editor-slash');
 		say('the / menu opens', slash.matches(':popover-open'), slash.innerHTML.slice(0, 200));
 		say('the / menu narrows', slash.querySelectorAll('[role="option"]').length >= 1 && slash.querySelectorAll('[role="option"]').length < 6, slash.querySelectorAll('[role="option"]').length);
+		// Over the on-screen keyboard, here a visual viewport made small by hand, the list keeps to what is left of the window.
+		const slashAt = doc.getSelection().getRangeAt(0).getBoundingClientRect();
+		const slashLine = {top: frame.getBoundingClientRect().top + slashAt.top, bottom: frame.getBoundingClientRect().top + slashAt.bottom};
+		for (const [name, offsetTop, height] of [['above', slashLine.top - 140, slashLine.bottom - slashLine.top + 150], ['under', slashLine.top - 10, slashLine.bottom - slashLine.top + 150]]) {
+			Object.defineProperty(visualViewport, 'offsetTop', {configurable: true, value: offsetTop});
+			Object.defineProperty(visualViewport, 'height', {configurable: true, value: height});
+			visualViewport.dispatchEvent(new Event('resize'));
+			const at = slash.getBoundingClientRect();
+			say('the / menu stands ' + name + ' its line over a keyboard', at.top >= offsetTop && at.bottom <= offsetTop + height && at.height >= 40 && (name === 'above' ? at.bottom <= slashLine.top : at.top >= slashLine.bottom), [at.top, at.bottom, offsetTop, offsetTop + height, slashLine.top, slashLine.bottom].map(Math.round).join(' '));
+			delete visualViewport.offsetTop;
+			delete visualViewport.height;
+			visualViewport.dispatchEvent(new Event('resize'));
+		}
 		yield {key: 'Enter'};
 		const group = doc.querySelector('.list-group');
 		say('Enter takes the block', group !== null && !slash.matches(':popover-open'));
@@ -2945,6 +2958,8 @@ window.REDZ_BEHAVE = (() => {
 				console.error = erring;
 				menu()?.matches(':popover-open') && menu().hidePopover();
 				win()?.close();
+				// The window's close, told a task later, gives the focus to its link: not to a part of the next check.
+				await wait(50);
 			}
 		}]},
 		// In an app added to the Home Screen of an iPhone or iPad a link to a file shows it with no way back: Download hands
@@ -7153,7 +7168,9 @@ window.REDZ_BEHAVE = (() => {
 				+ '<div class="form-floating"><input class="form-control" id="finger-float" placeholder=" "><label for="finger-float">Float</label></div>'
 				+ '<div data-density="compact"><input class="form-control" id="finger-compact" aria-label="Compact"><button class="btn btn-sm" type="button" id="finger-compact-sm">Sm</button></div>'
 				+ '<table class="table"><tbody><tr><td class="table-check"><input class="check" type="checkbox" id="finger-cell" aria-label="Cell"></td><td>Row</td></tr></tbody></table>'
-				+ '<label class="form-check"><input class="check" type="checkbox" id="finger-label"> Label</label><input class="switch" type="checkbox" role="switch" id="finger-switch" aria-label="Switch">')});
+				+ '<label class="form-check"><input class="check" type="checkbox" id="finger-label"> Label</label><input class="switch" type="checkbox" role="switch" id="finger-switch" aria-label="Switch">'
+				+ '<textarea class="form-control" id="finger-grow" rows="1" data-grow aria-label="Grow">One line</textarea>'
+				+ '<div class="command-line"><pre tabindex="0"><code>ls</code></pre><button class="btn btn-icon" type="button" id="finger-copy" aria-label="Copy">c</button></div>')});
 			document.body.append(box);
 			await settled();
 			const tall = (id) => document.getElementById(id).offsetHeight;
@@ -7167,11 +7184,13 @@ window.REDZ_BEHAVE = (() => {
 				md: tall('finger-md'), sm: tall('finger-sm'), xs: tall('finger-xs'), lg: tall('finger-lg'), float: tall('finger-float'),
 				compact: tall('finger-compact'), compactSm: tall('finger-compact-sm'), cell: zone('finger-cell'), label: zone('finger-label'), switch: zone('finger-switch'),
 				option: option.minBlockSize, search: search.minBlockSize + ' ' + search.fontSize,
+				grow: tall('finger-grow'), copy: tall('finger-copy'),
+				timed: Math.min(...$$('#calendar-date-time :is(.date-input-day, .time-input-part)').map((part) => part.offsetHeight)),
 			};
 			box.remove();
 			const want = coarse
-				? {md: 44, sm: 44, xs: 44, lg: 48, float: 52, compact: 44, compactSm: 44, cell: '44x44', label: '-', switch: '44x44', option: '48px', search: '48px 16px'}
-				: {md: 32, sm: 28, xs: 24, lg: 40, float: 52, compact: 28, compactSm: 24, cell: '-', label: '-', switch: '-', option: '32px', search: '28px 12px'};
+				? {md: 44, sm: 44, xs: 44, lg: 48, float: 52, compact: 44, compactSm: 44, cell: '44x44', label: '-', switch: '44x44', option: '48px', search: '48px 16px', grow: 44, copy: 44, timed: 42}
+				: {md: 32, sm: 28, xs: 24, lg: 40, float: 52, compact: 28, compactSm: 24, cell: '-', label: '-', switch: '-', option: '32px', search: '28px 12px', grow: 38, copy: 30, timed: 26};
 			// Under 36rem the panel is a sheet: its options 52 px, its search 48 px with 16 px words.
 			if (matchMedia('(width < 36rem)').matches) {
 				Object.assign(want, {option: '52px', search: '48px 16px'});
@@ -9246,6 +9265,39 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a stacked table\'s lone check under a finger answers past its 44 px, or not in them: ' + say(seen));
 			}
 		}]},
+		// Under a finger a file's check answers in 44 px around it in a grid and in a list, where it took the whole row and every
+		// press of the row's buttons ticked the file; a tile's picture begins at the tile's top.
+		tileCheck: {target: '#media-folder .media-tile', steps: [async (out) => {
+			if (!matchMedia('(pointer: coarse)').matches) {
+				return;
+			}
+			const grid = $('#media-folder .media-grid');
+			const was = grid.dataset.view;
+			const tile = $$('.media-tile', grid).find((one) => $('.media-tile-check', one) !== null && $('.media-tile-actions .btn', one) !== null);
+			const seen = {};
+			for (const view of ['grid', 'list']) {
+				grid.dataset.view = view;
+				tile.scrollIntoView({block: 'center', behavior: 'instant'});
+				await settled();
+				const [check, thumb] = [$('.media-tile-check', tile), $('.media-tile-thumb', tile)];
+				const zone = getComputedStyle(check, '::after');
+				const missed = $$('.media-tile-actions .btn', tile).filter((button) => {
+					button.scrollIntoView({block: 'center', behavior: 'instant'});
+					const at = button.getBoundingClientRect();
+					return !button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2));
+				});
+				seen[view] = [Math.round(parseFloat(zone.width)) + 'x' + Math.round(parseFloat(zone.height)), missed.length, view === 'list' ? 0 : Math.round(thumb.getBoundingClientRect().top - tile.getBoundingClientRect().top)];
+			}
+			if (was === undefined) {
+				delete grid.dataset.view;
+			} else {
+				grid.dataset.view = was;
+			}
+			const want = {grid: ['44x44', 0, 1], list: ['44x44', 0, 0]};
+			if (say(seen) !== say(want)) {
+				out.push('a file\'s check under a finger [its zone, buttons it covers, the picture under the tile\'s top]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
 		// An icon button's badge or dot marks its glyph's top end corner, the glyph cut around it, mirrored right to left; a dot
 		// that is a button's only content stays in its place, and a mark takes no click from its button (the ERP's bell).
 		cornerMark: {target: '#btn-count-example', steps: [async (out) => {
@@ -10421,6 +10473,184 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a waiting dialog after Escape three times is ' + (held[0] ? 'open' : 'closed') + ', its work ' + (held[1] ? 'aborted' : 'going on'));
 			}
 		}},
+		// Android's Back is no key: a browser lets the page hold the first of several in a row and closes the dialog at the
+		// next. One that waits opens again at once - the page hears no close, its work goes on, the focus stays on the pressed
+		// button -, a confirm answers what was done, and a tracked form being saved asks nothing.
+		waitBack: {target: '.dialog', steps: [async (out) => {
+			const open = () => $$('dialog[role="alertdialog"]').filter((one) => one.open).at(-1);
+			const back = (dialog) => {
+				dialog.dispatchEvent(new Event('cancel', {cancelable: false}));
+				dialog.close();
+			};
+			const seen = {};
+			for (const [name, late] of [['held', false], ['done', true]]) {
+				let aborted = false;
+				let finish = null;
+				let closes = 0;
+				const asked = REDZ.ui.confirm({title: 'Delete?', ok: 'Delete', run: ({signal}) => new Promise((done) => {
+					finish = done;
+					signal.addEventListener('abort', () => {
+						aborted = true;
+					});
+				})});
+				await settled();
+				const dialog = open();
+				const yes = $('.dialog-footer > .btn:last-child', dialog);
+				dialog.addEventListener('close', () => closes++);
+				yes.focus();
+				yes.click();
+				await settled();
+				for (let k = 0; k < 2; k++) {
+					back(dialog);
+					await wait(100);
+				}
+				const held = [dialog.open && dialog.matches(':modal'), document.activeElement === yes, yes.getAttribute('aria-busy'), aborted, closes];
+				if (late) {
+					back(dialog);
+				}
+				finish();
+				seen[name] = [...held, await asked, dialog.isConnected];
+				await wait(50);
+			}
+			const box = Object.assign(document.createElement('dialog'), {className: 'dialog', innerHTML: trusted('<form method="dialog" data-track><div class="dialog-body"><input class="form-control" name="n" value="x" aria-label="Name"></div><div class="dialog-footer"><button class="btn btn-primary" value="save">Save</button></div></form>')});
+			box.setAttribute('aria-label', 'Tracked');
+			document.body.append(box);
+			let finish = null;
+			box.addEventListener('redz:save', (event) => event.detail.respondWith(new Promise((done) => {
+				finish = done;
+			})));
+			box.showModal();
+			await settled();
+			input($('input', box), 'y');
+			await settled();
+			$('button', box).click();
+			await settled();
+			const first = new Event('cancel', {cancelable: true});
+			box.dispatchEvent(first);
+			back(box);
+			await wait(150);
+			seen.tracked = [finish !== null, first.defaultPrevented, open() === undefined, box.open];
+			finish?.();
+			await wait(100);
+			seen.tracked.push(box.open);
+			open()?.close();
+			box.close();
+			box.remove();
+			await settled();
+			const want = {held: [true, true, 'true', false, 0, true, false], done: [true, true, 'true', false, 0, true, false], tracked: [true, true, true, true, false]};
+			if (say(seen) !== say(want)) {
+				out.push('a waiting dialog under Back again and again [open, the focus on its button, busy, aborted, closes heard, the answer, left in the page], a tracked one [saving, held, no question, open, open once saved]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
+		// Over the on-screen keyboard, here a visual viewport made small by hand, the times above a field take the room between
+		// the window's seen top and the field, and scroll; without it they stand as tall as they are.
+		timesRoom: {target: '#form-time', steps: [async (out) => {
+			const view = visualViewport;
+			const root = document.documentElement;
+			const field = $('#form-time-pickup');
+			const box = field.closest('.time-input');
+			const [hours, list, source] = [$('.time-input-part', box), $('.time-input-list', box), document.getElementById(field.getAttribute('list'))];
+			const kept = [...source.children];
+			const set = async (own) => {
+				for (const [name, value] of Object.entries(own ?? {})) {
+					Object.defineProperty(view, name, {configurable: true, value});
+				}
+				if (own === null) {
+					['height', 'offsetTop', 'scale'].forEach((name) => delete view[name]);
+				}
+				view.dispatchEvent(new Event('resize'));
+				await settled();
+				await settled();
+			};
+			source.append(...Array.from({length: 14}, (_, i) => Object.assign(document.createElement('option'), {value: String(i + 6).padStart(2, '0') + ':20'})));
+			list.style.setProperty('--redz-above', '1');
+			list.style.setProperty('position-area', 'block-start span-inline-start');
+			box.scrollIntoView({block: 'center', behavior: 'instant'});
+			const face = $('.time-input-face', box);
+			const at = face.getBoundingClientRect().top;
+			hours.focus({preventScroll: true});
+			if (!document.hasFocus()) {
+				hours.dispatchEvent(new FocusEvent('focus'));
+			}
+			await settled();
+			const read = () => {
+				const it = list.getBoundingClientRect();
+				return [list.matches(':popover-open'), it.top >= view.offsetTop - 1, it.bottom <= face.getBoundingClientRect().top + 1, list.scrollHeight > list.clientHeight + 1, list.style.maxBlockSize !== ''];
+			};
+			const seen = {};
+			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 180), scale: 1});
+			seen.over = read();
+			await set({height: root.clientHeight - 300, offsetTop: Math.round(at - 60), scale: 1});
+			seen.tight = list.style.maxBlockSize;
+			await set(null);
+			// On a phone the tap before may have brought the phone's own keyboard.
+			seen.without = [list.matches(':popover-open'), root.clientHeight - view.height > 120 ? '' : list.style.maxBlockSize];
+			hours.blur();
+			if (!document.hasFocus()) {
+				hours.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+			}
+			list.style.removeProperty('--redz-above');
+			list.style.removeProperty('position-area');
+			source.replaceChildren(...kept);
+			await settled();
+			const want = {over: [true, true, true, true, true], tight: '', without: [true, '']};
+			if (say(seen) !== say(want)) {
+				out.push('a field\'s times above it over the keyboard [open, under the seen top, over the field, scrolling, fitted], with no room for two, without the keyboard: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
+		// Android's Back closes the times above a field, a layer of popover="manual" the browser leaves open: the page went away
+		// under it with what was typed. Back is a close watcher's, here a stand-in; a mouse gets none, a list closed gives it up.
+		timesBack: {target: '#form-time', steps: [async (out) => {
+			const field = $('#form-time-pickup');
+			const box = field.closest('.time-input');
+			const [hours, list] = [$('.time-input-part', box), $('.time-input-list', box)];
+			const own = Object.getOwnPropertyDescriptor(globalThis, 'CloseWatcher');
+			const made = [];
+			Object.defineProperty(globalThis, 'CloseWatcher', {configurable: true, writable: true, value: class extends EventTarget {
+				constructor() {
+					super();
+					made.push(this);
+				}
+				destroy() {
+					this.gone = true;
+				}
+			}});
+			const open = async () => {
+				hours.focus({preventScroll: true});
+				if (!document.hasFocus()) {
+					hours.dispatchEvent(new FocusEvent('focus'));
+				}
+				await settled();
+				await wait(50);
+			};
+			const leave = async () => {
+				hours.blur();
+				if (!document.hasFocus()) {
+					hours.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+				}
+				await settled();
+				await wait(50);
+			};
+			const seen = [];
+			await open();
+			seen.push(list.matches(':popover-open'), made.length);
+			made[0]?.dispatchEvent(new Event('close'));
+			await wait(50);
+			seen.push(list.matches(':popover-open'));
+			await leave();
+			await open();
+			await leave();
+			seen.push(made.length, made.every((one) => one.gone));
+			if (own === undefined) {
+				delete globalThis.CloseWatcher;
+			} else {
+				Object.defineProperty(globalThis, 'CloseWatcher', own);
+			}
+			const want = matchMedia('(pointer: coarse)').matches ? [true, 1, false, 2, true] : [true, 0, true, 0, true];
+			if (say(seen) !== say(want)) {
+				out.push('a phone\'s Back over a field\'s times [open, its watchers, open after Back, watchers of two openings, all given up]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
 		// A menu taller than the window stays inside it and scrolls; a long word wraps in its item.
 		menuTall: {target: '.menu', steps: [async (out) => {
 			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<button class="btn" type="button" id="probe-tall-button" commandfor="probe-tall" command="toggle-popover" style="position: fixed; inset-block-end: 40px; inset-inline-start: 40px">Open</button><div class="menu" id="probe-tall" popover role="menu">' + Array.from({length: 60}, (_, i) => '<button class="menu-item" type="button" role="menuitem">Item ' + i + '</button>').join('') + '<button class="menu-item" type="button" role="menuitem">Averyveryverylongwordwithoutanyspacesthatgoesonandonandon</button></div>')});

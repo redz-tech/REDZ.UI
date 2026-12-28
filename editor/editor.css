@@ -136,6 +136,20 @@
 		padding: 0;
 	}
 
+	@media (pointer: coarse) {
+		.editor-swatches {
+			grid-template-columns: repeat(4, 2.75rem);
+		}
+
+		.editor-swatches-row {
+			grid-template-columns: repeat(3, 2.75rem);
+		}
+
+		.editor-swatches > .menu-item {
+			min-block-size: 2.75rem;
+		}
+	}
+
 	.editor-swatches i:not(.bi),
 	.editor-choice > button > i:not(.bi) {
 		display: block;

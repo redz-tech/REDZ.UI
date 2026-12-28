@@ -5,6 +5,7 @@ import {say} from './words.js';
 import {escape, trusted} from './clean.js';
 import {slotsOf, tokensIn} from './plain.js';
 import {rewriteSlot} from './review.js';
+import {backCloses} from '../js/back.js';
 import {focus} from '../js/focus.js';
 
 const MIDDLE = 1;
@@ -81,6 +82,7 @@ export const padOf = (ed) => {
 		}
 		return was;
 	};
+	backCloses(panel, close);
 	ed.padOff = () => {
 		if (now !== null) {
 			close();

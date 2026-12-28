@@ -7,6 +7,7 @@ import {nodeAt, unmark, drawTop} from './marks.js';
 import {choices, elementOf, readProp, writeProp} from './props.js';
 import {columnAdd, columnDrop, columnsOf, headToggle, rowAdd, rowDrop, rowsOf} from './parts.js';
 import {FORMS, formNow, toForm} from './forms.js';
+import {backCloses} from '../js/back.js';
 import {focus} from '../js/focus.js';
 
 const ICONS = ['info-circle', 'check-circle', 'exclamation-triangle', 'x-octagon', 'stars', 'star', 'heart', 'person-check', 'cup-hot', 'compass', 'life-preserver', 'sun', 'water', 'camera', 'geo-alt', 'clock', 'shield-check', 'wallet2', 'ticket-perforated', 'map', 'tree', 'bicycle', 'car-front', 'airplane', 'house', 'telephone', 'envelope', 'chat-dots', 'calendar', 'cart', 'gift', 'lightning'];
@@ -376,6 +377,7 @@ export const cardOf = (ed) => {
 			card.hidePopover();
 		}
 	};
+	backCloses(card, () => ed.closeCard());
 	ed.cardOpen = () => open !== null;
 	ed.cardAgain = () => {
 		if (open !== null) {
