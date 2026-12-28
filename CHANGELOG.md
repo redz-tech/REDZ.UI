@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.63.0 - 2026-12-29
 
 ### Added
 - `REDZ.ui.track.leave()` asks a link's question - Save and go, Discard, Stay - for a script that leaves the page, before
