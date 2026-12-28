@@ -68,9 +68,10 @@ jobs:
         run: |
           set -eu
           # The sheet of main's commit: the newest run of that commit with a sheet - a branch's run when main's push
-          # found the commit already passed and ran no part.
+          # found the commit already passed and ran no part. Not --status completed: GitHub's list by status misses a run
+          # for minutes after its end.
           sheet=""
-          for run in $(gh run list --workflow probes.yml --commit "$(git rev-parse origin/main)" --status completed --limit 20 --json databaseId --jq '.[].databaseId'); do
+          for run in $(gh run list --workflow probes.yml --commit "$(git rev-parse origin/main)" --limit 20 --json databaseId,status --jq '.[] | select(.status == "completed") | .databaseId'); do
             if gh run download "$run" --name checks --dir _site/next/checks 2>/dev/null; then
               sheet="$run"
               break

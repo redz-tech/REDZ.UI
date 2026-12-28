@@ -2732,8 +2732,11 @@ function PROBE__Plan(array $config): int
 			return $artifacts[$id] ??= PROBE__Gh(['api', 'repos/' . $repo . '/actions/runs/' . $id . '/artifacts?per_page=100', '--jq', '[.artifacts[] | select(.expired | not) | .name]'], true);
 		};
 		$runs = [];
-		foreach (PROBE__Gh(['run', 'list', '--workflow', 'probes.yml', '--status', 'completed', '--limit', '200', '--json', 'databaseId,headSha'], true) as ['databaseId' => $id, 'headSha' => $sha]) {
-			$runs[$sha][] = (string)$id;
+		// Not --status completed: GitHub's list by status misses a run for minutes after its end.
+		foreach (PROBE__Gh(['run', 'list', '--workflow', 'probes.yml', '--limit', '200', '--json', 'databaseId,headSha,status'], true) as ['databaseId' => $id, 'headSha' => $sha, 'status' => $status]) {
+			if ($status === 'completed') {
+				$runs[$sha][] = (string)$id;
+			}
 		}
 		$stands = [];
 		$standsOn = function (string $sha) use (&$stands, $names, $runs): array {
