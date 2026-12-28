@@ -12,6 +12,8 @@
 		display: grid;
 		gap: var(--redz-space-8);
 		inline-size: min(24rem, calc(100vw - 2rem));
+		/* Safari 26 stretches a popover's own fit-content to half the window. */
+		block-size: auto;
 		margin: 0;
 		padding: 0;
 		border: 0;

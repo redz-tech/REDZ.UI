@@ -44,6 +44,7 @@ import {toast} from './toast.js';
 import {wait, waits} from './wait.js';
 import {fieldIn} from './field-in.js';
 import {focus} from './focus.js';
+import {lend} from './first-focus.js';
 
 const FORM = 'form[data-track]';
 const ENTRY = '.chip-input > .form-ghost';
@@ -581,6 +582,7 @@ const reveal = async (target) => {
 	for (const dialog of dialogs) {
 		const opener = openerOf(dialog);
 		if (opener === undefined) {
+			lend(dialog);
 			dialog.showModal();
 		} else {
 			focus(opener, {preventScroll: true});

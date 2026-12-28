@@ -155,5 +155,6 @@ if (name !== null) {
 		<li>The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.</li>
 		<li>A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.</li>
 		<li>Where the browser lacks invoker commands (below Chrome 135, Firefox 144, Safari 26.2) or <code>closedby</code> (below Chrome 134, Firefox 141, and in Safari), the library's script stands in.</li>
+		<li>Under a finger a dialog or a popover whose first focus is a <code>&lt;select&gt;</code>'s or a native date's gives it to the field a moment after it opens: at once an iPhone would open the field's own menu with it, and the next tap would only close that menu. Below Safari 26, which tells nobody that a dialog is about to open, this holds for <code>command="show-modal"</code> and not for a page's own <code>showModal()</code>.</li>
 	</ul>
 </section>

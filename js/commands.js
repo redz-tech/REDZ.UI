@@ -8,6 +8,8 @@
 // source where the engine names it, else the button just pressed, else the one with the focus, else the only one there
 // is. The state is written before the popover opens or closes, as a closing popover hands the focus back to its button
 // at once, and when the button takes the focus.
+import {lend} from './first-focus.js';
+
 const OPENERS = ['toggle-popover', 'show-popover'];
 // The button each open popover was opened by.
 const openers = new WeakMap();
@@ -100,6 +102,7 @@ if (model.command !== 'request-close') {
 		}
 		const value = button.hasAttribute('value') ? button.value : undefined;
 		if (command === 'show-modal' && !target.open) {
+			lend(target);
 			target.showModal();
 		} else if (command === 'close' && target.open) {
 			target.close(value);

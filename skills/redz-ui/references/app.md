@@ -203,7 +203,7 @@ The tones are `app-banner-info`, the default, `app-banner-success`, `app-banner-
 ## Keyboard and accessibility
 
 - The header is a `<header>`, the side navigation a named `<nav>`, the main column the page's one `<main>`.
-- On a narrow screen the burger opens the navigation as a popover: `Esc` or a click outside closes it, and the focus goes back to the burger.
+- On a narrow screen the burger opens the navigation as a popover: `Esc` or a press outside closes it, and the focus goes back to the burger. The page is dimmed behind it, and the press that closes it reaches nothing there.
 - The current section is `aria-current="page"`, drawn as a bar that stays in forced colors.
 - The fold button is a toggle button, pressed while the rail is folded; it has no `commandfor`, which WebKit would announce as collapsed. On a narrow screen it hides, as the burger opens the whole navigation there.
 - A group's heading is the browser's own disclosure: `Enter` or `Space` opens and closes it, and a screen reader says whether it is expanded. In the rail the headings leave the page and its tab order, as every link stands there with its name.

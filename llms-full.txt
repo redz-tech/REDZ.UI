@@ -41,7 +41,7 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 
 - `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 43 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 74 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 75 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -5915,7 +5915,7 @@ Unlike the library, the editor is not under MIT. From 0.17.0 it is under [PolyFo
 
 - The toolbar is one tab stop, named; the marks say whether they are on in `aria-pressed`, the menus are REDZ.UI menus, the dialogs REDZ.UI dialogs.
 - The text is a text field of many lines, named by the placeholder; a block's tools are buttons named by what they do.
-- Every word comes from the page's texts, the keys of the passport's `editor.texts`; `editor.args` names the `{names}` each one is given.
+- Every word comes from the page's texts, the keys of the passport's `editor.texts`, those that take a count named in `editor.plurals`: a page gives them in the forms its language's plural rules name, `editor.words.one`, `editor.words.other`; `editor.args` names the `{names}` each one is given.
 
 # Cards
 
@@ -9154,6 +9154,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 - The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.
 - A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.
 - Where the browser lacks invoker commands (below Chrome 135, Firefox 144, Safari 26.2) or `closedby` (below Chrome 134, Firefox 141, and in Safari), the library's script stands in.
+- Under a finger a dialog or a popover whose first focus is a `<select>`'s or a native date's gives it to the field a moment after it opens: at once an iPhone would open the field's own menu with it, and the next tap would only close that menu. Below Safari 26, which tells nobody that a dialog is about to open, this holds for `command="show-modal"` and not for a page's own `showModal()`.
 
 ## Tokens
 
@@ -9372,6 +9373,7 @@ Without a title the panel is its text alone.
 - The panel comes right after its button in the page, so a screen reader reads it there and `Tab` from the button moves into it. Opening it moves no focus; `Esc` closes it and brings focus back to the button.
 - The button says whether the panel is open: the browsers set `aria-expanded` for a button with `commandfor`, and `js/commands.js` sets it in Firefox, which does not.
 - A panel with a title and a link or a field in it is `role="dialog"`, named by its title in `aria-labelledby`. A panel of words only has no role.
+- A press beside the panel closes it and is the page's as well, as the browser has it. Where a popover dims the page - its `::backdrop` has a color, as a drawer's, a phone's side navigation's, a sheet's or one of the page's own - the press only closes it, as beside a modal dialog, and the focus goes back to the button. A `popover="manual"` is left alone.
 - Nothing that must be read to use the screen lives only in a popover; a choice that needs an answer is a [dialog](dialog.md).
 - `js/menu-place.js` keeps the panel beside its button where an engine cannot anchor it.
 
@@ -11263,7 +11265,7 @@ The tones are `app-banner-info`, the default, `app-banner-success`, `app-banner-
 ## Keyboard and accessibility
 
 - The header is a `<header>`, the side navigation a named `<nav>`, the main column the page's one `<main>`.
-- On a narrow screen the burger opens the navigation as a popover: `Esc` or a click outside closes it, and the focus goes back to the burger.
+- On a narrow screen the burger opens the navigation as a popover: `Esc` or a press outside closes it, and the focus goes back to the burger. The page is dimmed behind it, and the press that closes it reaches nothing there.
 - The current section is `aria-current="page"`, drawn as a bar that stays in forced colors.
 - The fold button is a toggle button, pressed while the rail is folded; it has no `commandfor`, which WebKit would announce as collapsed. On a narrow screen it hides, as the burger opens the whole navigation there.
 - A group's heading is the browser's own disclosure: `Enter` or `Space` opens and closes it, and a screen reader says whether it is expanded. In the rail the headings leave the page and its tab order, as every link stands there with its name.

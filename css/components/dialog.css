@@ -9,6 +9,14 @@
 		scrollbar-gutter: stable;
 	}
 
+	/* js/beside.js lays this over the page under a popover that dims it: a press beside the layer only closes it. */
+	.layer-shield {
+		position: fixed;
+		inset: 0;
+		z-index: 2147483647;
+		touch-action: pinch-zoom;
+	}
+
 	.dialog {
 		container: region / inline-size;
 		inline-size: min(32rem, calc(100vw - 2rem));

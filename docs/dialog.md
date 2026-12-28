@@ -184,6 +184,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 - The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.
 - A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.
 - Where the browser lacks invoker commands (below Chrome 135, Firefox 144, Safari 26.2) or `closedby` (below Chrome 134, Firefox 141, and in Safari), the library's script stands in.
+- Under a finger a dialog or a popover whose first focus is a `<select>`'s or a native date's gives it to the field a moment after it opens: at once an iPhone would open the field's own menu with it, and the next tap would only close that menu. Below Safari 26, which tells nobody that a dialog is about to open, this holds for `command="show-modal"` and not for a page's own `showModal()`.
 
 ## Tokens
 

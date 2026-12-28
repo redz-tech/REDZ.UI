@@ -23,6 +23,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   does over an `input type="password"` and Safari over any input with hidden letters: its letters are hidden, `--reveal`,
   `--clear` and the save bar work as with a password. With `rows="1"` it looks and answers as an input, with more it takes a key of
   several lines. An `input type="password"` with `data-secret` works as before.
+- The passport names the editor's texts that take a count in `editor.plurals`, beside `editor.texts` and `editor.args`, as
+  `plurals` does for the library's.
 
 ### Changed
 - `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together
@@ -31,7 +33,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   `data-track-action="discard"`.
 - `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
 - The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
-- The script's budget is 74 KB gzipped, from 71.
+- On a phone the page is dimmed behind an open `.app-sidebar`, as behind a drawer, and does not scroll.
+- The script's budget is 75 KB gzipped, from 71.
 
 ### Fixed
 - **Security: the editor's cleaner let through markup that runs once an application prints the value without a cleaner of
@@ -40,6 +43,18 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   a link of an `svg` its address. Nothing of it ran in the editor itself, whose frame runs no script. What is cleaned is
   also read once more as it is written out, since a browser may read it another way than what came in. The source's note
   of what was removed names all of it.
+- A press beside a phone's side navigation, a drawer that is a popover, a site's menu, and the sheet of a combobox or a
+  date closed it and pressed what lay under the finger as well, dimmed though the page was: now it only closes the layer,
+  as beside a modal dialog, over a frame too, and the focus goes back to the layer's button. A sheet opened in a dialog
+  with `closedby="any"` no longer takes the dialog with it as it closes. So for every popover whose `::backdrop` has a
+  color, a page's own too, but `popover="manual"`; a menu and a small popover close as the browser has it, the press the
+  page's.
+- On an iPhone a dialog or a popover whose first focus is a `<select>` or a native date opened that field's own menu by
+  itself, and the first tap elsewhere only closed it; Safari 26 lost the focus instead. The field gets the focus a moment
+  later, when nothing opens. So do a row added by `--add`, the field a refused save brings into view and every other
+  focus the library moves within a tap.
+- On iOS 26 a toast over an open side navigation, or over a drawer that is a popover, was stretched to half the screen and
+  stood at its top: it keeps its size and its place.
 - While an image of the viewer was loading, the one before it stood under the new caption: its place is empty until it is
   there. A caption of several lines in a low window makes the image smaller, where the viewer had to be scrolled.
 - A save bar that grew at an edit covered the edited field right above it: the page goes up by what the bar newly covers.

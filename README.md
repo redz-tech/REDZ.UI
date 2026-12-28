@@ -28,7 +28,7 @@ the latest release at the root, of the main branch under `next/`, and of every r
   fixture checked in real engines, with its Arabic twin (see [Documentation](#documentation)).
 - Two agent skills in `skills/`: building screens with REDZ.UI, and moving a project from Bootstrap 5.3 with a scan
   and a map of every Bootstrap class (see [Skills](#skills)).
-- Budgets held on every commit: the stylesheet at most 43 KB and the script 74 KB, gzipped - the two files a project
+- Budgets held on every commit: the stylesheet at most 43 KB and the script 75 KB, gzipped - the two files a project
   serves.
 
 ## How it reads
@@ -223,7 +223,7 @@ stands beside its source, row by row, so only the block that changed goes stale.
 Content-Security-Policy runs no script, and every value is parsed inert and cleaned, so nothing in a stored body or on
 the clipboard runs. On a page that requires Trusted Types it makes one policy, `redz-editor`, which the page names in its
 `trusted-types` directive; no other package needs one. Its words are the island's `editor.*` texts, which the passport's `editor.texts` lists apart from the
-library's; its soft ceilings are 70 KB of script and 8 KB of styles, gzipped.
+library's, those that take a count in `editor.plurals`; its soft ceilings are 70 KB of script and 8 KB of styles, gzipped.
 
 ## Charts, calendars, document frames, the document window, the media library, QR codes, the QR scanner and the crop
 

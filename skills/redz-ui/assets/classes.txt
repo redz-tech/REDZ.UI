@@ -2948,6 +2948,7 @@ lanes-scale
 lanes-span
 lanes-tick
 lanes-tick-once
+layer-shield
 lg:align-content-around
 lg:align-content-between
 lg:align-content-center

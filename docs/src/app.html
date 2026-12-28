@@ -189,7 +189,7 @@ REDZ.ui.banner(null);</code></pre>
 	<h2 id="app-access">Keyboard and accessibility</h2>
 	<ul>
 		<li>The header is a <code>&lt;header&gt;</code>, the side navigation a named <code>&lt;nav&gt;</code>, the main column the page's one <code>&lt;main&gt;</code>.</li>
-		<li>On a narrow screen the burger opens the navigation as a popover: <kbd>Esc</kbd> or a click outside closes it, and the focus goes back to the burger.</li>
+		<li>On a narrow screen the burger opens the navigation as a popover: <kbd>Esc</kbd> or a press outside closes it, and the focus goes back to the burger. The page is dimmed behind it, and the press that closes it reaches nothing there.</li>
 		<li>The current section is <code>aria-current="page"</code>, drawn as a bar that stays in forced colors.</li>
 		<li>The fold button is a toggle button, pressed while the rail is folded; it has no <code>commandfor</code>, which WebKit would announce as collapsed. On a narrow screen it hides, as the burger opens the whole navigation there.</li>
 		<li>A group's heading is the browser's own disclosure: <kbd>Enter</kbd> or <kbd>Space</kbd> opens and closes it, and a screen reader says whether it is expanded. In the rail the headings leave the page and its tab order, as every link stands there with its name.</li>

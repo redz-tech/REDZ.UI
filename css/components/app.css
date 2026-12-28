@@ -459,6 +459,19 @@
 			box-shadow: var(--redz-shadow-3);
 		}
 
+		/* The page waits behind the open panel, as behind a drawer. */
+		.app-sidebar::backdrop {
+			background: rgb(8 10 14 / 0.3);
+		}
+
+		html:has(.app-sidebar:popover-open) {
+			overflow: hidden;
+		}
+
+		html:not([data-page-fits]):has(.app-sidebar:popover-open) {
+			scrollbar-gutter: stable;
+		}
+
 		.app-main {
 			margin: 0;
 			padding: var(--redz-space-16) var(--redz-space-12) var(--redz-space-32);

@@ -32,6 +32,7 @@ Without a title the panel is its text alone.
 - The panel comes right after its button in the page, so a screen reader reads it there and `Tab` from the button moves into it. Opening it moves no focus; `Esc` closes it and brings focus back to the button.
 - The button says whether the panel is open: the browsers set `aria-expanded` for a button with `commandfor`, and `js/commands.js` sets it in Firefox, which does not.
 - A panel with a title and a link or a field in it is `role="dialog"`, named by its title in `aria-labelledby`. A panel of words only has no role.
+- A press beside the panel closes it and is the page's as well, as the browser has it. Where a popover dims the page - its `::backdrop` has a color, as a drawer's, a phone's side navigation's, a sheet's or one of the page's own - the press only closes it, as beside a modal dialog, and the focus goes back to the button. A `popover="manual"` is left alone.
 - Nothing that must be read to use the screen lives only in a popover; a choice that needs an answer is a [dialog](dialog.md).
 - `js/menu-place.js` keeps the panel beside its button where an engine cannot anchor it.
 

@@ -7377,6 +7377,201 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a sheet dragged by its head goes back short of a third and closes past it: ' + say(seen));
 			}
 		}},
+		// A press beside a layer that dims the page only closes it: nothing under it hears the press, a frame neither, the
+		// button gets the focus and the next press is the page's; of a sheet over a drawer or a dialog the sheet alone closes,
+		// on the dialog's backdrop too. A layer that dims nothing and one the browser does not close stay as the browser has
+		// them, and no shield is left once the layer is closed by Escape or gone with its part of the page. On a phone the
+		// page is dimmed behind the sidebar.
+		besideLayer: {target: '#dialog-edit-note', walk: async function* (out) {
+			const host = document.createElement('div');
+			const part = 'position: fixed; z-index: 5; inset-inline-start: 43vw; inline-size: 14vw; block-size: 44px;';
+			host.innerHTML = trusted('<button type="button" id="beside-open" commandfor="beside-drawer" command="toggle-popover">Open</button><button type="button" id="beside-more" commandfor="beside-menu" command="toggle-popover">More</button>'
+				+ '<button type="button" id="beside-under" style="' + part + ' inset-block-start: 40vh">Under</button><iframe title="Under" id="beside-frame" style="' + part + ' inset-block-start: 60vh; border: 0"></iframe>'
+				+ '<div class="drawer drawer-start" id="beside-drawer" popover style="inline-size: 38vw"><div class="drawer-body"><button type="button" id="beside-in" commandfor="beside-sheet" command="toggle-popover">Sheet</button><div class="drawer" id="beside-sheet" popover style="inline-size: 38vw"><p>Inner</p></div></div></div>'
+				+ '<dialog class="dialog" id="beside-dialog" closedby="any" aria-label="Probe" style="margin-block: auto; max-block-size: 50vh"><button type="button" id="beside-own" commandfor="beside-last" command="toggle-popover">Sheet</button><div class="drawer" id="beside-last" popover style="inline-size: 38vw"><p>Inner</p></div></dialog>'
+				+ '<div class="menu" id="beside-menu" popover><button class="menu-item" type="button">One</button></div><div class="drawer" id="beside-manual" popover="manual" style="inline-size: 38vw"><p>By hand</p></div>');
+			document.body.append(host);
+			const frame = $('#beside-frame').contentWindow;
+			let heard = [];
+			for (const type of ['pointerdown', 'mousedown', 'click']) {
+				$('#beside-under').addEventListener(type, () => heard.push(type));
+				frame.addEventListener(type, () => heard.push('frame ' + type));
+			}
+			const up = () => ['drawer', 'sheet', 'dialog', 'last', 'menu', 'manual'].filter((name) => $('#beside-' + name)?.matches(':popover-open, [open]'));
+			let clicks = 0;
+			const click = () => clicks++;
+			window.addEventListener('click', click, true);
+			const now = async (tapped = true) => {
+				if (tapped) {
+					await came(() => clicks > 0 || heard.includes('frame click'));
+				}
+				await wait(80);
+				const seen = [up().join(' '), heard.join(' '), document.activeElement?.id || document.activeElement?.localName, $$('.layer-shield').length > 0].join('|');
+				heard = [];
+				clicks = 0;
+				return seen;
+			};
+			const press = async (id) => {
+				$('#beside-' + id).focus();
+				$('#beside-' + id).click();
+				await wait(300);
+				clicks = 0;
+			};
+			const got = {};
+			try {
+				await press('open');
+				yield {click: center($('#beside-under'))};
+				got.beside = await now();
+				yield {click: center($('#beside-under'))};
+				got.next = await now();
+				await press('open');
+				yield {click: center($('#beside-frame'))};
+				got.frame = await now();
+				await press('open');
+				await press('in');
+				got.both = await now(false);
+				yield {click: center($('#beside-drawer'))};
+				got.sheet = await now();
+				yield {click: center($('#beside-under'))};
+				got.drawer = await now();
+				await press('open');
+				await press('in');
+				yield {click: center($('#beside-under'))};
+				got.together = await now();
+				$('#beside-drawer:popover-open')?.hidePopover();
+				$('#beside-dialog').showModal();
+				await wait(300);
+				await press('own');
+				yield {click: [Math.round(innerWidth / 2), 12]};
+				got.backdrop = await now();
+				yield {click: [Math.round(innerWidth / 2), 12]};
+				await came(() => !$('#beside-dialog').open);
+				await wait(300);
+				got.dialog = await now(false);
+				await press('open');
+				yield {key: 'Escape'};
+				got.escape = await now(false);
+				$('#beside-manual').showPopover();
+				yield {click: center($('#beside-under'))};
+				got.manual = await now();
+				$('#beside-manual').hidePopover();
+				await press('more');
+				yield {click: center($('#beside-under'))};
+				got.menu = await now();
+				await press('open');
+				$('#beside-drawer').remove();
+				got.gone = await now(false);
+			} finally {
+				window.removeEventListener('click', click, true);
+				$$('dialog[open]').forEach((dialog) => dialog.close());
+				host.remove();
+			}
+			const all = 'pointerdown mousedown click';
+			const want = {beside: '||beside-open|false', next: '|' + all + '|beside-under|false', frame: '||beside-open|false', both: 'drawer sheet||beside-in|true', sheet: 'drawer||beside-in|true', drawer: '||beside-open|false', together: '||beside-open|false', backdrop: 'dialog||beside-own|false', dialog: '||beside-open|false', escape: '||beside-open|false', manual: 'manual|' + all + '|beside-under|false', menu: '|' + all + '|beside-under|false', gone: '||beside-open|false'};
+			// The browser decides where the focus goes by a press on the page: Safari gives a button none.
+			const page = (words) => words.split('|').toSpliced(2, 1).join('|');
+			// Past the sheet and the drawer under it: the drawer's shield reaches there only where a container holds no fixed part.
+			want.together = got.together === want.sheet ? want.sheet : want.together;
+			for (const [name, seen] of Object.entries(got)) {
+				if (['next', 'dialog', 'manual', 'menu'].includes(name) ? page(seen) !== page(want[name]) : seen !== want[name]) {
+					out.push('a press beside a layer that dims the page, "' + name + '": open|heard|focus|shield ' + seen + ', not ' + want[name]);
+				}
+			}
+			const phone = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'app.html'});
+			phone.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 390px; block-size: 700px; border: 0';
+			document.body.append(phone);
+			await until(() => phone.contentWindow.location.pathname.endsWith('/app.html') && phone.contentDocument.readyState === 'complete' && phone.contentWindow.REDZ?.ui !== undefined, 8000);
+			const side = phone.contentDocument.querySelector('.app-sidebar');
+			side.showPopover();
+			await wait(100);
+			const seen = [phone.contentWindow.getComputedStyle(side, '::backdrop').backgroundColor, phone.contentDocument.elementFromPoint(340, 400)?.className];
+			phone.remove();
+			if (say(seen) !== say(['rgba(8, 10, 14, 0.3)', 'layer-shield'])) {
+				out.push('behind a phone\'s sidebar the page is ' + seen[0] + ', and beside it a press meets "' + seen[1] + '"');
+			}
+		}},
+		// Under a finger a dialog or a popover whose first focus is a select's or a native date's has it a task after the tap,
+		// so an iPhone does not open the field's own menu with the layer: the dialog holds the focus meanwhile. A text field, a
+		// key's press and a focus the page moves are as they were; a row added with a select first waits too.
+		firstFocus: {target: '#dialog-edit-note', walk: async function* (out) {
+			const media = window.matchMedia;
+			const host = document.createElement('div');
+			const pick = (id, more = '') => '<select class="form-select" id="' + id + '" aria-label="Pick" ' + more + '><option>One</option></select>';
+			const layers = {
+				auto: '<button type="button">Close</button>' + pick('first-auto', 'autofocus'),
+				plain: pick('first-plain'),
+				date: '<button type="button">Close</button><input type="date" class="form-control" id="first-date" aria-label="Day" autofocus>',
+				text: '<button type="button">Close</button><input class="form-control" id="first-text" aria-label="Word" autofocus>' + pick('first-more'),
+				hidden: '<div class="d-none">' + pick('first-hidden') + '</div><input class="form-control" id="first-shown" aria-label="Word">',
+				moved: pick('first-left', 'autofocus') + '<button type="button" id="first-moved">Close</button>',
+				popover: pick('first-popover', 'autofocus'),
+				key: pick('first-key', 'autofocus'),
+			};
+			host.innerHTML = trusted('<div style="position: fixed; inset: 0 0 auto; z-index: 100000; display: flex; background: Canvas">' + [...Object.keys(layers), 'row'].map((name) => '<button type="button" id="first-open-' + name + '" style="inline-size: 40px; block-size: 44px; overflow: hidden" '
+				+ (name === 'row' ? 'command="--add" aria-controls="first-rows"' : 'commandfor="first-' + name + '-layer" command="' + (name === 'popover' ? 'toggle-popover' : 'show-modal') + '"') + '>' + name + '</button>').join('') + '</div>'
+				+ Object.entries(layers).map(([name, inside]) => name === 'popover' ? '<div class="popover" popover id="first-popover-layer">' + inside + '</div>' : '<dialog class="dialog" aria-label="Probe" id="first-' + name + '-layer">' + inside + '</dialog>').join('')
+				+ '<ul id="first-rows" data-repeat><template><li>' + pick('first-row-{i}') + '</li></template></ul>');
+			document.body.append(host);
+			let tap = false;
+			let clicks = 0;
+			let log = [];
+			const click = () => {
+				clicks++;
+				tap = true;
+				setTimeout(() => {
+					tap = false;
+				});
+			};
+			const moved = (event) => log.push((event.target.id || event.target.localName).replace(/^first-/, '') + (tap ? ' in the tap' : ''));
+			window.addEventListener('click', click, true);
+			document.addEventListener('focusin', moved, true);
+			$('#first-open-moved').addEventListener('click', () => queueMicrotask(() => setTimeout(() => $('#first-moved').focus())), true);
+			window.matchMedia = (query) => (query === '(pointer: coarse)' ? {matches: true} : media.call(window, query));
+			const got = {};
+			const focused = document.hasFocus();
+			$('#first-text-layer').autofocus = true;
+			$('#first-text-layer').showModal();
+			const lends = document.activeElement === $('#first-text-layer');
+			$('#first-text-layer').close();
+			$('#first-text-layer').autofocus = false;
+			await settled();
+			try {
+				for (const name of [...Object.keys(layers), 'row']) {
+					const button = $('#first-open-' + name);
+					if (name === 'key') {
+						// A button takes no Enter in a window without the focus, headless Firefox's.
+						if (!focused) {
+							continue;
+						}
+						button.focus();
+					}
+					log = [];
+					clicks = 0;
+					yield name === 'key' ? {key: 'Enter'} : {click: center(button)};
+					await came(() => clicks > 0);
+					await wait(150);
+					const layer = $('#first-' + name + '-layer');
+					got[name] = [(document.hasFocus() ? log.filter((one) => !one.startsWith('open-')) : []).join(', '), (document.activeElement?.id ?? '').replace(/^first-/, ''), layer?.autofocus === true, layer?.matches(':popover-open, [open]') !== false].join('|');
+					layer?.matches('dialog') ? layer.close() : layer?.hidePopover();
+					await wait(80);
+				}
+			} finally {
+				window.matchMedia = media;
+				window.removeEventListener('click', click, true);
+				document.removeEventListener('focusin', moved, true);
+				$$('dialog[open]').forEach((dialog) => dialog.close());
+				host.remove();
+			}
+			// Chrome gives no dialog the focus its autofocus asks for, and opens no menu by a focus either.
+			const order = (name) => (lends ? name + '-layer in the tap, ' + name : name + ' in the tap');
+			const want = {auto: order('auto'), plain: order('plain'), date: order('date'), text: 'text in the tap', hidden: 'shown in the tap', popover: 'popover', key: 'key in the tap', row: 'row-0'};
+			for (const [name, seen] of Object.entries(got)) {
+				const field = {hidden: 'shown', row: 'row-0'}[name] ?? name;
+				if (name === 'moved' ? !seen.endsWith('|moved|false|true') : seen !== (focused ? want[name] : '') + '|' + field + '|false|true') {
+					out.push('the first focus of a layer under a finger, "' + name + '": moves|focus|autofocus|open ' + seen + ', not ' + (want[name] ?? 'moved') + '|' + field + '|false|true');
+				}
+			}
+		}},
 		// A time input: two parts over the page's input type="time" - a part taken whole, the hours going on, the clamps, a
 		// whole time typed or pasted, Backspace and the arrows, the datalist's times narrowed to the hour and picked, a
 		// script's value, the input's own checks on the hours part and, under a finger, the times above the field.
@@ -15406,13 +15601,22 @@ window.REDZ_BEHAVE = (() => {
 	const runs = {};
 	let running = null;
 	let landed = null;
+	let lost = null;
+	/** Waits for what a press does; where it never comes, as a simulator's driver may hold a press back, the walk ends. */
+	const came = async (done) => {
+		await until(done, 3000);
+		if (!done()) {
+			lost = running;
+			throw new Error('a press never reached the page');
+		}
+	};
 	addEventListener('pointerdown', (event) => {
 		landed = event.isTrusted ? running : landed;
 	}, true);
 	return {
-		/** Whether a press of the engine's own pointer reached the page in the check now run. */
+		/** Whether the presses of the engine's own pointer reached the page in the check now run. */
 		landed() {
-			return landed !== null && landed === running;
+			return landed !== null && landed === running && lost !== running;
 		},
 		targets() {
 			return Object.keys(checks).filter((name) => $(checks[name].target) !== null);
