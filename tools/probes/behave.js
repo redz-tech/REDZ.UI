@@ -12882,10 +12882,10 @@ window.REDZ_BEHAVE = (() => {
 			password.replaceWith(own);
 			eye.remove();
 		}]},
-		// A service's key in a textarea: hidden letters but not its placeholder's, the height of an input with rows="1", kept
-		// from the browser's memory and spelling once it is typed in, off the clipboard while hidden; as a line, Enter presses
-		// the form's submit button and the breaks round a paste go, those inside stay; with more rows Enter is the browser's.
-		serviceKey: {target: '#form-key', walk: async function* (out) {
+		// A service's key in a textarea: hidden letters, the height of an input with rows="1", kept
+		// from the browser's memory and spelling once it is typed in, off the clipboard while hidden; the breaks round a key
+		// pasted in a line go, those inside stay.
+		serviceKey: {target: '#form-key', steps: [async (out) => {
 			const line = $('#form-key-payment');
 			const area = $('#form-key-certificate');
 			const eye = $('[commandfor="form-key-payment"]');
@@ -12895,7 +12895,7 @@ window.REDZ_BEHAVE = (() => {
 			small.dataset.secret = '';
 			$('#form-key').append(plain, small, smallInput);
 			await settled();
-			const hidden = (field, part) => getComputedStyle(field, part).webkitTextSecurity;
+			const hidden = (field) => getComputedStyle(field).webkitTextSecurity;
 			const looks = [line.offsetHeight === plain.offsetHeight, small.offsetHeight === smallInput.offsetHeight, hidden(line), hidden(area)];
 			for (const one of [plain, small, smallInput]) {
 				one.remove();
@@ -12903,28 +12903,7 @@ window.REDZ_BEHAVE = (() => {
 			if (say(looks) !== say([true, true, 'disc', 'disc'])) {
 				out.push('a key as a line, [as high as an input, a small one too, its letters, those of an area]: ' + say(looks));
 			}
-			const form = document.createElement('form');
-			const send = Object.assign(document.createElement('button'), {type: 'submit', textContent: 'Send'});
-			let sent = 0;
-			form.addEventListener('submit', (event) => {
-				event.preventDefault();
-				sent++;
-			});
-			const place = $('#form-key');
-			place.before(form);
-			form.append(place, send);
-			const entered = [];
-			for (const field of [line, area]) {
-				field.focus();
-				yield {type: 'Q'};
-				yield {key: 'Enter'};
-				entered.push(field.value, sent);
-			}
-			form.before(place);
-			form.remove();
-			if (say(entered) !== say(['Q', 1, 'Q\n', 1])) {
-				out.push('Enter in a key, [the text of a line, sent, of an area, sent]: ' + say(entered));
-			}
+			line.dispatchEvent(new InputEvent('beforeinput', {inputType: 'insertText', data: 'Q', bubbles: true, cancelable: true}));
 			const kept = ['autocomplete', 'autocapitalize', 'spellcheck'].map((name) => line.getAttribute(name));
 			if (say(kept) !== say(['off', 'none', 'false'])) {
 				out.push('a key typed in has autocomplete, autocapitalize and spellcheck ' + say(kept) + ' - the browser remembers it or sends it to its spelling');
@@ -12942,6 +12921,39 @@ window.REDZ_BEHAVE = (() => {
 			if (say(copied) !== say([false, true, 'none', 'disc', true])) {
 				out.push('a key, [copied while hidden, while shown, its letters shown, hidden again, another field copied]: ' + say(copied));
 			}
+		}]},
+		// Real keys in a key's field: Enter in a line presses the form's submit button, in an area it is a line break.
+		serviceKeyEnter: {target: '#form-key', walk: async function* (out) {
+			const line = $('#form-key-payment');
+			const area = $('#form-key-certificate');
+			const form = document.createElement('form');
+			const send = Object.assign(document.createElement('button'), {type: 'submit', textContent: 'Send'});
+			let sent = 0;
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				sent++;
+			});
+			const place = $('#form-key');
+			place.before(form);
+			form.append(place, send);
+			const entered = [];
+			for (const field of [line, area]) {
+				// The field has the focus before the click: Chrome scrolls back to the one that has it as the probe's window does.
+				field.focus();
+				field.scrollIntoView({block: 'center', behavior: 'instant'});
+				await settled();
+				yield {click: center(field, 0.1, 0.2)};
+				yield {type: 'Q'};
+				yield {key: 'Enter'};
+				entered.push(field.value, sent);
+			}
+			form.before(place);
+			form.remove();
+			if (say(entered) !== say(['Q', 1, 'Q\n', 1])) {
+				out.push('Enter in a key, [the text of a line, sent, of an area, sent]: ' + say(entered));
+			}
+			input(line, '');
+			input(area, '');
 		}},
 		saveNext: {target: '#save-bar-live', steps: [async (out) => {
 			// The page's own primary button in the bar's placeholder: it stands after Save, which is plain while it shows and
