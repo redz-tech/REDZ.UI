@@ -14,6 +14,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   stands in the middle until there is a value or the focus, its letters on the line of an input's, and the box is no higher
   than the field, so a button beside it in an `input-group` is not 5px lower. Every `textarea` in a `form-floating` left that
   room under itself.
+- A button or a `btn-group` in a `stat` keeps the width of its words: in a narrow tile they stood outside it, and in a wide
+  one it was stretched.
 
 ## 0.63.0 - 2026-12-29
 

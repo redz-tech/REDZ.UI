@@ -9365,6 +9365,23 @@ window.REDZ_BEHAVE = (() => {
 				out.push('the heads\' tokens: ' + say(tints) + ', a dialog\'s room and line ' + say(under) + ', at rest ' + still.join(' and '));
 			}
 		}]},
+		statButton: {target: '#stat-button-example .stat', steps: [async (out) => {
+			const tile = $('#stat-button-example .stat');
+			const button = tile.querySelector('.btn');
+			const alone = button.cloneNode(true);
+			$('#stat-button-example').append(alone);
+			alone.style.justifySelf = alone.style.alignSelf = 'start';
+			const own = alone.getBoundingClientRect().width;
+			alone.remove();
+			for (const width of [280, 326, 600]) {
+				tile.style.inlineSize = width + 'px';
+				const wide = button.getBoundingClientRect().width;
+				if (Math.abs(wide - own) > 1) {
+					out.push(`a button in a stat of ${width}px is ${wide.toFixed(1)}px wide, where its words need ${own.toFixed(1)}`);
+				}
+			}
+			tile.removeAttribute('style');
+		}]},
 		longWord: {target: '#stat-narrow', steps: [async (out) => {
 			const tiles = $$('#stat-narrow .stat');
 			const words = $$('#stat-narrow :is(.stat-label, .stat-sub)');

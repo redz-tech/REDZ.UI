@@ -35,6 +35,16 @@ Without a button it only reads: a `div class="stat"`. One long word breaks inste
 </div>
 ```
 
+### A button of its own
+
+A `div class="stat"` takes a `btn` or a `btn-group` after its words: the button keeps the width of what it says and the words take the rest. A tile that is itself a button or a link holds none. Give such a tile a row of its own on a phone.
+
+```html
+<div class="grid sm:cols-2 gap-12">
+	<div class="stat stat-success"><span class="icon-tile"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span><span><span class="stat-value">14</span><span class="stat-label">Reports ready since the last visit</span></span><button class="btn btn-sm" type="button">Download</button></div>
+</div>
+```
+
 ### Links
 
 As an `a` a tile leads to the list it counts, filtered on its server; the tile of the list shown carries `aria-current="page"` and wears its tone's border, as a pressed one does.
