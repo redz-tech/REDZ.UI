@@ -34,6 +34,12 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - The script's budget is 74 KB gzipped, from 71.
 
 ### Fixed
+- **Security: the editor's cleaner let through markup that runs once an application prints the value without a cleaner of
+  its own on the server.** A `script` or a `style` inside an `svg` or a `math`; an address with a tab or a line break in
+  its scheme or a control character before it, which a browser reads as `javascript:`; an `animate` or a `set` that gives
+  a link of an `svg` its address. Nothing of it ran in the editor itself, whose frame runs no script. What is cleaned is
+  also read once more as it is written out, since a browser may read it another way than what came in. The source's note
+  of what was removed names all of it.
 - While an image of the viewer was loading, the one before it stood under the new caption: its place is empty until it is
   there. A caption of several lines in a low window makes the image smaller, where the viewer had to be scrolled.
 - A save bar that grew at an edit covered the edited field right above it: the page goes up by what the bar newly covers.

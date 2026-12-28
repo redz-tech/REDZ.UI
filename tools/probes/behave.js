@@ -1525,6 +1525,26 @@ window.REDZ_BEHAVE = (() => {
 		say('destroy leaves the host empty', host.children.length === 0);
 		await make({value: '<p onclick="alert(1)">Hi</p><script>alert(1)</scr' + 'ipt><a href="javascript:alert(1)">x</a><iframe src="http://bad/"></iframe>'});
 		say('a value keeps nothing that runs', !/onclick|script|javascript:|iframe/.test(doc.body.innerHTML), doc.body.innerHTML);
+		// An address as a browser reads it, what an svg and a math may hold, and markup read another way once written out.
+		const harms = {
+			'a line break in the address': '<a href="java\nscript:alert(1)">x</a>',
+			'a tab in the address': '<a href="java&#9;script:alert(1)">x</a>',
+			'a control character before the address': '<a href="&#1;javascript:alert(1)">x</a>',
+			'a script in an svg': '<svg><script>alert(1)</scr' + 'ipt></svg>',
+			'a style in a math': '<math><style>* {color: red}</style></math>',
+			'an animate of an address': '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text y="9">x</text></a></svg>',
+			'a set of an address': '<svg><a><set attributeName="href" to="javascript:alert(1)"/><text y="9">x</text></a></svg>',
+			'a style closed by an attribute': '<svg></p><style><a id="</style><img src=1 onerror=alert(1)>">',
+			'a form in a form': '<form><math><mtext></form><form><mglyph><style></math><img src=x onerror=alert(1)>',
+		};
+		for (const [what, html] of Object.entries(harms)) {
+			page.setHTML('<p>Sea</p>' + html);
+			const kept = value();
+			const parts = [...new DOMParser().parseFromString(trusted('<!doctype html><body>' + kept), 'text/html').body.querySelectorAll('*')];
+			say('a value given back has not ' + what, kept.includes('Sea') && !parts.some((one) => /^(script|style|animate|set)$/i.test(one.localName) || [...one.attributes].some(({name, value: held}) => /^on/i.test(name) || (/(href|src)$/i.test(name) && new URL(held, 'https://example.com/').protocol === 'javascript:'))), kept);
+		}
+		page.setHTML('<p><a href="/trips?at=8:30">a</a><a href="mailto:sea@example.com">b</a></p><svg viewBox="0 0 1 1"><title>Sea</title><path d="M0 0"></path></svg>');
+		say('what is harmless stays', /href="\/trips\?at=8:30"/.test(value()) && value().includes('mailto:sea@example.com') && value().includes('<title>Sea</title><path d="M0 0"'), value());
 
 		page.destroy();
 		stage.remove();

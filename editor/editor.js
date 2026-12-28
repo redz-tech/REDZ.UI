@@ -5,7 +5,7 @@
 // tools/catalog.json, so a person without the right never sees HTML. A block keeps a stable id, data-block, in the value with options.ids.
 // options.rights says what the person may do, and only the server's check on save makes that true. Every word comes from the page's texts.
 import {say} from './words.js';
-import {clean, escape, safe, trusted} from './clean.js';
+import {clean, DROP, escape, harmful, safe, trusted} from './clean.js';
 import {drawTop, FIELDS, isInline, isProse, blockId, repeats, unmark} from './marks.js';
 import {before, caretPut, caretTo, fieldAt, guard, topAt} from './caret.js';
 import {pastOf} from './past.js';
@@ -622,12 +622,12 @@ export const editor = (host, options = {}) => {
 		const notes = [];
 		const parsed = new DOMParser().parseFromString(trusted('<!doctype html><body>' + value), 'text/html').body;
 		const removed = new Set();
-		for (const one of parsed.querySelectorAll('script, style, object, embed, link, meta, base')) {
-			removed.add(one.tagName.toLowerCase());
+		for (const one of parsed.querySelectorAll(DROP.join())) {
+			removed.add(one.localName);
 		}
 		for (const one of parsed.querySelectorAll('*')) {
 			for (const attribute of one.attributes) {
-				if (/^on/i.test(attribute.name) || (/^(href|src)$/i.test(attribute.name) && !safe(attribute.value))) {
+				if (harmful(attribute)) {
 					removed.add(attribute.name);
 				}
 			}
