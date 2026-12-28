@@ -4786,7 +4786,12 @@ window.REDZ_BEHAVE = (() => {
 			if (say(waiting) !== say(['true', 'true', true, true, 'day']) || say(after) !== say([true, 'The server is busy.', true, false, true, true]) || answer !== 'day' || dialog.isConnected) {
 				out.push('confirm with run: waiting ' + say(waiting) + ' (OK busy, Cancel unavailable, body inert, Escape held, the choice), refused ' + say(after) + ' (open, words, above the footer, buttons awake, focus on OK, said at once), then answers ' + say(answer));
 			}
-			const forced = REDZ.ui.confirm({title: 'Delete?', ok: 'Delete', run: ({signal}) => new Promise((done, fail) => setTimeout(() => fail(new Error('Too late: ' + signal.aborted)), 150))});
+			// The refusal comes after the abort, whenever that is: a slow browser tells of a dialog's close a quarter of a second late.
+			const forced = REDZ.ui.confirm({title: 'Delete?', ok: 'Delete', run: ({signal}) => new Promise((done, fail) => {
+				const late = () => fail(new Error('Too late: ' + signal.aborted));
+				signal.addEventListener('abort', () => setTimeout(late, 50));
+				setTimeout(late, 2500);
+			})});
 			await settled();
 			const second = open();
 			$('.dialog-footer > .btn:last-child', second).click();
@@ -10843,8 +10848,12 @@ window.REDZ_BEHAVE = (() => {
 			}
 		}]},
 		// A selection dragged out of a field in a dialog with closedby="any" ends on the backdrop and leaves the dialog
-		// open; a press and a release on the backdrop close it - natively, or by js/dialog.js where closedby is missing.
+		// open; a press and a release on the backdrop close it - natively, or by js/dialog.js where closedby is missing. On a
+		// phone the dialog leaves no backdrop to press.
 		backdropDrag: {target: '.dialog', walk: async function* (out) {
+			if (innerWidth < 576) {
+				return;
+			}
 			const box = Object.assign(document.createElement('dialog'), {className: 'dialog', id: 'probe-drag', innerHTML: trusted('<div class="dialog-body"><input class="form-control" id="probe-drag-field" value="words to select by dragging" aria-label="Words"></div>')});
 			box.setAttribute('closedby', 'any');
 			box.setAttribute('aria-label', 'Drag');
