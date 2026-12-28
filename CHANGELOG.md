@@ -4,7 +4,7 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
-## Unreleased
+## 0.61.2 - 2026-12-28
 
 ### Changed
 - Enter pressed in a combobox or a palette while the page looks for its options (`redz:search` cancelled) is kept and
@@ -30,6 +30,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   answer over an empty list changes nothing the library could see, so the page sets `aria-busy="false"` after every answer.
 - In a list with `data-create`, Enter pressed twice while the page was making the new value made it twice, and what was
   typed for the next one meanwhile was emptied as it came: now it stays, without the words already taken.
+- A `textarea` with `data-grow` in a `form-floating` stood at 7rem, with one line and with many: now it starts at its rows,
+  one line as tall as the fields beside it, and grows with its text as it does elsewhere.
 
 ## 0.61.1 - 2026-12-27
 

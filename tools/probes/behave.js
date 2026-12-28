@@ -1943,6 +1943,26 @@ window.REDZ_BEHAVE = (() => {
 			if (one > 48 || three < one + 30 || tall() !== one) {
 				out.push('a growing field of one row is ' + one + ' px, ' + three + ' px with three lines, ' + tall() + ' px with one again');
 			}
+			// In a floating frame its one line is as tall as a floating field, and it grows as well.
+			const note = $('#form-grow-note');
+			const high = () => Math.round(note.getBoundingClientRect().height);
+			const lines = [high()];
+			for (const words of ['One line', 'One\nTwo\nThree\nFour\nFive', '']) {
+				input(note, words);
+				await wait(50);
+				lines.push(high());
+			}
+			const beside = Math.round($('#form-floating-mail').getBoundingClientRect().height);
+			note.rows = 3;
+			input(note, '');
+			await wait(50);
+			lines.push(high());
+			const line = Number.parseFloat(getComputedStyle(note).lineHeight);
+			note.rows = 1;
+			input(note, '');
+			if (say(lines.slice(0, 2)) !== say([beside, beside]) || lines[3] !== beside || Math.abs(lines[2] - (5 * line + 32)) > 1 || Math.abs(lines[4] - (3 * line + 32)) > 1) {
+				out.push('a growing field in a floating frame, empty, with a line, with five, empty again and of three rows: ' + say(lines) + ' px, a floating field beside it ' + beside + ', a line ' + line);
+			}
 		}]},
 		counter: {target: '#form-counter-title-count', steps: [async (out) => {
 			const counter = $('#form-counter-title-count');

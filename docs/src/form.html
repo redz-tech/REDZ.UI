@@ -216,11 +216,15 @@
 	</div>
 
 	<h3>A text that grows</h3>
-	<p><code>data-grow</code> on a <code>textarea</code> starts it at its <code>rows</code> - <code>rows="1"</code> is one line - and grows it with its text, without the five lines a text area takes otherwise. Where the browser has <code>field-sizing: content</code> - Chrome 123, Firefox 152, Safari 26.2 - CSS does it; below, the library sizes it from its text as it is typed, reset and loaded. A <code>max-h-*</code> caps it, and past the cap it scrolls.</p>
+	<p><code>data-grow</code> on a <code>textarea</code> starts it at its <code>rows</code> - <code>rows="1"</code> is one line - and grows it with its text, without the five lines a text area takes otherwise. Where the browser has <code>field-sizing: content</code> - Chrome 123, Firefox 152, Safari 26.2 - CSS does it; below, the library sizes it from its text as it is typed, reset and loaded. A <code>max-h-*</code> caps it, and past the cap it scrolls. In a <code>form-floating</code> one line is as tall as the fields beside it.</p>
 	<div class="docs-example docs-example-stack" id="form-grow">
 		<div class="form-field">
 			<label class="form-label" for="form-grow-text">Translation</label>
 			<textarea class="form-control max-h-160" id="form-grow-text" rows="1" data-grow>Speedboat to the marine park</textarea>
+		</div>
+		<div class="form-floating">
+			<textarea class="form-control" id="form-grow-note" rows="1" placeholder="A note for the guides" data-grow></textarea>
+			<label for="form-grow-note">Note</label>
 		</div>
 	</div>
 

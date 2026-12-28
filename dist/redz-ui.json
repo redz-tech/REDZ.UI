@@ -1,6 +1,6 @@
 {
 	"name": "REDZ.UI",
-	"version": "0.61.1",
+	"version": "0.61.2",
 	"license": "MIT",
 	"site": "https://redz-tech.github.io/REDZ.UI/",
 	"floor": {"chrome":"130","chrome_android":"130","edge":"130","firefox":"132","firefox_android":"132","safari":"18.0","safari_ios":"18.0"},
@@ -5654,7 +5654,7 @@
 		"css/redz-ui-qr-scan.min.css": "sha256-kcAB4/20y3/Y87I+5ame5DIj7vym7au59a5wL3z4PCQ=",
 		"css/redz-ui-signin.min.css": "sha256-3CTIOFG1NUwtIT09hyEZt8lw/pTmx2ySgziPHz52wWA=",
 		"css/redz-ui-translation.min.css": "sha256-+ewsckIQIS98yBjg2Mq+C/4kkiXoGEkLAITzPrxZ0h8=",
-		"css/redz-ui.min.css": "sha256-IicmjWWKttxCWvF9GZwGtHY3FTz8MSIxLF/zJ+8xa6k=",
+		"css/redz-ui.min.css": "sha256-idbohIHHwCWDdvFb9Ac/1UVDcXRX/0VsWeV/Ean4FBY=",
 		"js/floor.min.js": "sha256-zLLH2QU7loUdupz6waTdZSuGraZD1cJFvbYDoOt1wVM=",
 		"js/redz-ui-calendar.min.js": "sha256-V52X5WK+wtfoIPk3zc7yLE9LaO0KnPdogNzm4wMWwG0=",
 		"js/redz-ui-charts.min.js": "sha256-J++ATVfu/FSJCuKXXs/Y+PbxjvTWCfBxhHkh/Ak7l8I=",

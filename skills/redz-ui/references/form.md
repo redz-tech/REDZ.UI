@@ -246,12 +246,16 @@ A button with `command="--reveal"` for a password field shows its text and hides
 
 ### A text that grows
 
-`data-grow` on a `textarea` starts it at its `rows` - `rows="1"` is one line - and grows it with its text, without the five lines a text area takes otherwise. Where the browser has `field-sizing: content` - Chrome 123, Firefox 152, Safari 26.2 - CSS does it; below, the library sizes it from its text as it is typed, reset and loaded. A `max-h-*` caps it, and past the cap it scrolls.
+`data-grow` on a `textarea` starts it at its `rows` - `rows="1"` is one line - and grows it with its text, without the five lines a text area takes otherwise. Where the browser has `field-sizing: content` - Chrome 123, Firefox 152, Safari 26.2 - CSS does it; below, the library sizes it from its text as it is typed, reset and loaded. A `max-h-*` caps it, and past the cap it scrolls. In a `form-floating` one line is as tall as the fields beside it.
 
 ```html
 <div class="form-field">
 	<label class="form-label" for="form-grow-text">Translation</label>
 	<textarea class="form-control max-h-160" id="form-grow-text" rows="1" data-grow>Speedboat to the marine park</textarea>
+</div>
+<div class="form-floating">
+	<textarea class="form-control" id="form-grow-note" rows="1" placeholder="A note for the guides" data-grow></textarea>
+	<label for="form-grow-note">Note</label>
 </div>
 ```
 

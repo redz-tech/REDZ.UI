@@ -348,6 +348,11 @@
 		padding-block-start: 1.625rem;
 	}
 
+	.form-floating > textarea.form-control[data-grow] {
+		block-size: auto;
+		min-block-size: max(var(--redz-control-height-float), calc(var(--redz-grow-rows, 1) * 1lh + 1.875rem + 2px));
+	}
+
 	.form-floating > label {
 		position: absolute;
 		inset-block-start: 0;
