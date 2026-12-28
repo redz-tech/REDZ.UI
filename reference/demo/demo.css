@@ -182,6 +182,23 @@
 		gap: var(--redz-space-2);
 	}
 
+	/* The switch never lies over a save bar: the bar stands above it, and on a phone the switch waits at the page's end. */
+	html:not([data-probe]) body:has(> .demo-switch) .save-bar {
+		inset-block-end: calc(var(--redz-control-height-sm) + 3 * var(--redz-space-12));
+	}
+
+	@media (width < 48rem) {
+		body:has(.save-bar) > .demo-switch {
+			position: static;
+			margin: var(--redz-space-12) auto;
+			translate: none;
+		}
+
+		html:not([data-probe]) body:has(> .demo-switch) .save-bar {
+			inset-block-end: var(--redz-space-12);
+		}
+	}
+
 	html[data-probe] .demo-switch {
 		display: none;
 	}

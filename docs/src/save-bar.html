@@ -84,8 +84,25 @@
 		</div>
 	</div>
 
+	<h3>On a phone</h3>
+	<p>A bar with less than <code>30rem</code> inside goes by its own width, not the window's: the words take the first row, the buttons stand together at the end of the second, and at rest there is one row, without Discard, as nothing is there to discard. A bar written by hand gets the rows too; its Discard goes at rest where it has <code>data-track-action="discard"</code>. The bar is a size container, so it takes the width of its place: in a row it needs <code>flex-fill</code>.</p>
+	<div class="docs-example docs-example-stack" id="save-bar-narrow">
+		<div class="save-bar max-w-360" data-state="clean" role="region" aria-label="Changes">
+			<i class="bi bi-check2-circle" aria-hidden="true"></i>
+			<span class="save-bar-text">All changes saved</span>
+			<button class="btn btn-sm" type="button" data-track-action="discard">Discard</button>
+			<button class="btn btn-sm btn-primary" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
+		</div>
+		<div class="save-bar max-w-360" data-state="dirty" role="region" aria-label="Unsaved changes">
+			<i class="bi bi-pencil" aria-hidden="true"></i>
+			<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+			<button class="btn btn-sm" type="button" data-track-action="discard">Discard</button>
+			<button class="btn btn-sm btn-primary" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
+		</div>
+	</div>
+
 	<h3>Refused and saved</h3>
-	<p><code>error</code> is in the danger tone, its words saying how many fields the page refused; <code>saved</code> in the success tone fades back to the bar at rest after two seconds, and under reduced motion it stays until the next change.</p>
+	<p><code>error</code> is in the danger tone, its words saying how many fields the page refused; <code>saved</code> in the success tone fades to the bar at rest in its third second, after which the script has it at rest; under reduced motion the tone stands the three seconds through.</p>
 	<div class="docs-example docs-example-stack" id="save-bar-results">
 		<div class="save-bar" data-state="error" role="region" aria-label="Changes not saved">
 			<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
@@ -192,7 +209,7 @@
 <section class="vstack gap-12" aria-labelledby="save-bar-contract">
 	<h2 id="save-bar-contract">For a page's probes</h2>
 	<p>What a page's own checks may rely on, also in the passport as <code>contracts.track</code>.</p>
-	<p>The bar's height in pixels stands in <code>--redz-save-bar-height</code> on the root while the bar shows and is gone while it hides; the scroll padding at the foot is that height and the room around the bar, except while the focus is in a save bar. A page that draws its own bar, not a tracked form's, sets and removes it the same way.</p>
+	<p>The bar's height in pixels stands in <code>--redz-save-bar-height</code> on the root while the bar shows and is gone while it hides; the scroll padding at the foot is that height and the room around the bar, except while the focus is in a save bar. As the bar grows at an edit, the page goes up by what it newly covers of the edited field. A page that draws its own bar, not a tracked form's, sets and removes it the same way.</p>
 	<table class="table docs-table">
 		<thead><tr><th scope="col">Part</th><th scope="col">Names</th></tr></thead>
 		<tbody>
@@ -212,6 +229,7 @@
 	<ul>
 		<li>The bar is a region named by the page's text; its words name the changes, not only their count. They are not a live region: a screen reader hears only that the changes were saved, refused, discarded, or that there is nothing to do.</li>
 		<li>Save and Discard are never disabled; pressed with nothing to do, they say so.</li>
+		<li>A button that goes while it has the focus - Undo after its ten seconds, Discard on a narrow bar at rest - hands it to Save.</li>
 		<li>It does not print, and it never hides the last field of the form: the form keeps room under it.</li>
 		<li>A changed field's mark is drawn, not read out: the bar's words name the changes; a changed tab is described as not saved. In forced colors the mark is a thicker start border.</li>
 		<li>A refused group has no <code>aria-invalid</code>: ARIA 1.2 deprecates it on <code>role="group"</code> and <code>fieldset</code>. Its sentence is its description, which a screen reader says as the focus enters the group.</li>

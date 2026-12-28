@@ -4,6 +4,25 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Changed
+- `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together
+  at the end of the second, where Save fell alone to the start of a second row; at rest there is one row, without
+  Discard. A bar written by hand gets the rows too, and hides its Discard at rest where it has
+  `data-track-action="discard"`.
+- `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
+- The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
+
+### Fixed
+- A save bar that grew at an edit covered the edited field right above it: the page goes up by what the bar newly covers.
+- In Firefox a field reached by Tab could stand 3px under the save bar: it leaves a field less than half hidden by the
+  scroll padding where it is. The room over the bar is 24px now, from 12px.
+- Undo in the save bar took the focus with it as its ten seconds ended: Save gets it.
+- On an iPhone, after a field was typed in and the keyboard closed, the first tap on Save went to the field under the bar
+  and opened the keyboard again: Safari kept the place the bar had over the keyboard. It now takes the new places of all
+  the stuck parts of a page, a header or a bar of the page's own too, as the keyboard goes.
+
 ## 0.62.0 - 2026-12-28
 
 ### Added

@@ -4470,6 +4470,20 @@ If you did not ask to sign in, ignore this letter: nobody can sign in without th
 							<button class="btn btn-sm btn-primary" type="button"><i class="bi bi-floppy" aria-hidden="true"></i>حفظ</button>
 						</div>
 					</div>
+					<div class="docs-example docs-example-stack" id="save-bar-narrow">
+						<div class="save-bar max-w-360" data-state="clean" role="region" aria-label="التغييرات">
+							<i class="bi bi-check2-circle" aria-hidden="true"></i>
+							<span class="save-bar-text">حُفظت جميع التغييرات</span>
+							<button class="btn btn-sm" type="button" data-track-action="discard">تجاهل</button>
+							<button class="btn btn-sm btn-primary" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i>حفظ</button>
+						</div>
+						<div class="save-bar max-w-360" data-state="dirty" role="region" aria-label="تغييرات غير محفوظة">
+							<i class="bi bi-pencil" aria-hidden="true"></i>
+							<span class="save-bar-text">تغييران غير محفوظين: اسم المنتج ولون التمييز</span>
+							<button class="btn btn-sm" type="button" data-track-action="discard">تجاهل</button>
+							<button class="btn btn-sm btn-primary" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i>حفظ</button>
+						</div>
+					</div>
 					<div class="docs-example docs-example-stack" id="save-bar-results">
 						<div class="save-bar" data-state="error" role="region" aria-label="التغييرات غير محفوظة">
 							<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>

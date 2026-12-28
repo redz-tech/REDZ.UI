@@ -12149,6 +12149,121 @@ window.REDZ_BEHAVE = (() => {
 			}
 			frame.remove();
 		}},
+		savePhone: {target: '#save-bar-live', steps: [async (out) => {
+			// The bar in a frame, by its width. Narrow: at rest one row, the words and Save, no Discard; with changes the words
+			// above and the buttons together at the row's end, both ways of writing. Wide: one row, Discard always there. The
+			// bar that grows at an edit leaves the edited field above it, and a button that goes hands its focus to Save.
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A tracked form on a phone', src: 'app.html'});
+			document.body.append(frame);
+			for (const [width, dir, label, own] of [[320, 'ltr', ''], [360, 'ltr', ''], [390, 'ltr', ''], [390, 'rtl', ''], [440, 'ltr', 'Check and apply'], [1100, 'ltr', 'Check and apply', 500], [1100, 'ltr', 'Check and apply', 510], [1100, 'ltr', '']]) {
+				frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 2147483647; inline-size: ' + width + 'px; block-size: 700px; border: 0; background: Canvas';
+				frame.contentWindow.location.replace('app.html?phone=' + width + dir + own);
+				await until(() => frame.contentWindow?.location.search === '?phone=' + width + dir + own && frame.contentDocument?.readyState === 'complete', 8000);
+				await wait(200);
+				const doc = frame.contentDocument;
+				const view = frame.contentWindow;
+				doc.documentElement.dir = dir;
+				const form = Object.assign(doc.createElement('form'), {className: 'vstack gap-8'});
+				form.dataset.track = 'Phone';
+				if (label !== '') {
+					form.dataset.trackSave = label;
+				}
+				for (let n = 1; n <= 24; n++) {
+					form.append(Object.assign(doc.createElement('input'), {className: 'form-control', name: 'field' + n, ariaLabel: 'Field ' + n}));
+				}
+				form.append(Object.assign(doc.createElement('textarea'), {className: 'form-control', name: 'long', rows: 40, ariaLabel: 'A long text'}));
+				doc.querySelector('.app-main').append(form);
+				await until(() => doc.querySelector('.save-bar:not([hidden])') !== null);
+				const bar = doc.querySelector('.save-bar');
+				bar.after(Object.assign(doc.createElement('div'), {style: 'block-size: 40rem'}));
+				const action = (name) => bar.querySelector('[data-track-action="' + name + '"]');
+				const names = new Map([[bar.children[0], 'icon'], [bar.children[1], 'words'], [action('undo'), 'undo'], [action('discard'), 'discard'], [action('save'), 'save']]);
+				const rows = () => {
+					const found = [];
+					for (const one of [...bar.children].filter((child) => child.checkVisibility())) {
+						const box = one.getBoundingClientRect();
+						const middle = box.top + box.height / 2;
+						const row = found.find((had) => Math.abs(had.middle - middle) < 10) ?? found[found.push({middle, parts: []}) - 1];
+						row.parts.push(names.get(one));
+					}
+					return found.map((row) => row.parts.join(' ')).join(' / ');
+				};
+				const ends = () => {
+					const [frameBox, last, style] = [bar.getBoundingClientRect(), action('save').getBoundingClientRect(), view.getComputedStyle(bar)];
+					return Math.round(dir === 'rtl' ? last.left - frameBox.left - parseFloat(style.paddingLeft) - 1 : frameBox.right - last.right - parseFloat(style.paddingRight) - 1);
+				};
+				const put = async (name, value) => {
+					form.elements[name].value = value;
+					form.elements[name].dispatchEvent(new view.Event('input', {bubbles: true}));
+					await settled();
+				};
+				if (own !== undefined) {
+					bar.style.inlineSize = own + 'px';
+				}
+				const narrow = width < 500 || own === 500;
+				const where = width + ' px, ' + dir + (label === '' ? '' : ', "' + label + '"') + (own === undefined ? '' : ', the bar ' + own + ' px') + ': ';
+				await settled();
+				const seen = {rest: [rows(), ends()]};
+				// A field right above the bar at rest, edited.
+				const field = form.elements.field14;
+				view.scrollTo({top: view.scrollY + field.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 4, behavior: 'instant'});
+				await settled();
+				const before = Math.round(field.getBoundingClientRect().bottom - bar.getBoundingClientRect().top);
+				await put('field14', 'One');
+				await settled();
+				const after = Math.round(field.getBoundingClientRect().bottom - bar.getBoundingClientRect().top);
+				seen.dirty = [rows(), ends()];
+				const still = view.scrollY;
+				await put('field14', '');
+				await put('field5', 'One');
+				await settled();
+				const stayed = [view.scrollY - still];
+				await put('field5', '');
+				view.scrollTo({top: view.scrollY + form.elements.long.getBoundingClientRect().top - 200, behavior: 'instant'});
+				await settled();
+				const long = view.scrollY;
+				await put('long', 'One');
+				await settled();
+				stayed.push(view.scrollY - long);
+				await put('long', '');
+				await put('field5', 'One');
+				action('discard').focus();
+				action('discard').click();
+				await settled();
+				seen.undo = [rows(), ends()];
+				await put('field5', '');
+				const handed = [names.get(doc.activeElement) ?? doc.activeElement?.tagName];
+				await put('field5', 'Two');
+				action('discard').click();
+				await settled();
+				action('undo').focus();
+				await put('field5', '');
+				handed.push(names.get(doc.activeElement) ?? doc.activeElement?.tagName);
+				await put('field5', 'Three');
+				form.addEventListener('redz:save', (event) => {
+					event.preventDefault();
+					event.detail.respondWith(Promise.resolve({}));
+				}, {once: true});
+				action('save').click();
+				await until(() => bar.dataset.state === 'saved');
+				await settled();
+				seen.saved = [rows(), ends()];
+				const wanted = narrow
+					? {rest: ['icon words save', 0], dirty: ['icon words / discard save', 0], undo: ['icon words / undo discard save', 0], saved: ['icon words save', 0]}
+					: {rest: ['icon words discard save', 0], dirty: ['icon words discard save', 0], undo: ['icon words undo discard save', 0], saved: ['icon words discard save', 0]};
+				if (say(seen) !== say(wanted)) {
+					out.push(where + 'the bar\'s rows, and how far Save ends from the bar\'s end, are ' + say(seen) + ', not ' + say(wanted));
+				}
+				if (Math.abs(before + 4) > 1 || after > 0 || say(stayed) !== '[0,0]') {
+					out.push(where + 'a field ' + -before + ' px above the bar at rest stands ' + -after + ' px above it once edited, and an edit far above and one in a long text that goes on under the bar move the page by ' + say(stayed));
+				}
+				if (say(handed) !== say([narrow ? 'save' : 'discard', 'save'])) {
+					out.push(where + 'as Undo ends, Discard and Undo that had the focus leave it to ' + say(handed));
+				}
+				view.REDZ.ui.track.reset(form);
+			}
+			frame.remove();
+		}]},
 		// A plain button in a banner's words reads as the banner's link: its color, an underline, no box of its own, the
 		// banner's font, and a focus ring in the text color.
 		bannerButton: {target: '#app-banner-tones', steps: [async (out) => {

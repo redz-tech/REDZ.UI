@@ -5,7 +5,8 @@
 // name, moves nothing. With dialogs one over another only the one with the focus is fitted. Below 240 px of room, a
 // phone on its side, the browser moves the page as it does without the script. A combobox's sheet takes the room the
 // same way: with its dialog, or by itself on a page and where the dialog has too little. A page zoomed by the fingers
-// is no keyboard. What else stands by the keyboard, the notices (js/toast.js), asks roomNow() and watchKeyboard().
+// is no keyboard. As it goes, iOS is made to take the stuck parts' new places for its taps. What else stands by the
+// keyboard, the notices (js/toast.js), asks roomNow() and watchKeyboard().
 import {sheeted} from './sheet.js';
 
 const LAYER = ':is(.dialog, .drawer, .palette):modal';
@@ -15,6 +16,7 @@ const KEYBOARD = 120;
 const LEAST = 240;
 const EDGE = 12;
 const RISE = 400;
+const IOS = CSS.supports('-webkit-touch-callout', 'none');
 const root = document.documentElement;
 const view = globalThis.visualViewport;
 let open = false;
@@ -97,9 +99,19 @@ const show = () => {
 	later = setTimeout(() => layer !== null && field === document.activeElement && bring(field, body), RISE);
 };
 
+/** iOS takes taps for a stuck part - a save bar, a header - at the place it had over the keyboard until the page scrolls,
+	and gives those at its new place to what lies under it: the page goes a pixel away and back. */
+const refresh = () => {
+	const top = scrollY;
+	for (const at of [top > 0 ? top - 1 : 1, top]) {
+		scrollTo({left: scrollX, top: at, behavior: 'instant'});
+	}
+};
+
 const update = () => {
 	const room = Math.round(view.height * Math.max(1, view.scale));
 	const held = layer !== null;
+	const was = open;
 	open = root.clientHeight - room > KEYBOARD;
 	root.toggleAttribute('data-keyboard', open);
 	const next = open ? layerNow(room) : null;
@@ -119,6 +131,9 @@ const update = () => {
 	}
 	if (held || layer !== null) {
 		hold();
+	}
+	if (IOS && was && !open) {
+		refresh();
 	}
 	tellAll();
 };

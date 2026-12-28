@@ -52,9 +52,23 @@ const PLAIN = /^(button|submit|reset|image|file)$/;
 const SHOWN = 10000;
 const NOTE = 3000;
 const ROOM = '--redz-save-bar-height';
+const EDGE = 12;
+let tall = 0;
+let latest = null;
+// The bar's height for the page; as it grows at an edit, the page goes up by what the bar newly covers of the edited field.
 const sized = new ResizeObserver(([entry]) => {
 	const size = entry.target.isConnected ? entry.borderBoxSize[0].blockSize : 0;
 	size > 0 ? document.documentElement.style.setProperty(ROOM, size + 'px') : document.documentElement.style.removeProperty(ROOM);
+	const grown = size - tall;
+	tall = size;
+	if (grown > 0 && latest?.isConnected) {
+		const [face, top] = [faceOf(latest).getBoundingClientRect(), entry.target.getBoundingClientRect().top];
+		const by = Math.min(grown, face.bottom + EDGE - top);
+		// A tall field that went on under the bar before stays where it is: enough of it shows.
+		if (by > 0 && (face.bottom <= top + grown || Math.abs(top - face.top) < grown)) {
+			scrollTo({left: scrollX, top: scrollY + by, behavior: 'instant'});
+		}
+	}
 });
 
 const saved = new WeakMap();
@@ -666,6 +680,7 @@ const paintBar = (forms, changes) => {
 		return;
 	}
 	const {host, icon, words, undo, save} = barOf();
+	const held = host.contains(document.activeElement) ? document.activeElement : null;
 	const dirty = forms.filter((form) => changes.get(form).length > 0);
 	// The only changed form may name the Save button's words (data-track-save); else they are the page's.
 	save.lastChild.textContent = (dirty.length === 1 ? dirty[0].getAttribute('data-track-save')?.trim() : '') || text('changes.save');
@@ -690,6 +705,10 @@ const paintBar = (forms, changes) => {
 	words.textContent = note === '' || state === 'saving' ? said : note;
 	undo.hidden = !undoing || dirty.length > 0;
 	host.hidden = state === 'clean' && !undoing && note === '' && !forms.some((form) => form.checkVisibility());
+	// A button that goes with the focus - Undo at its end, a narrow bar's Discard - hands it to Save.
+	if (held?.checkVisibility() === false) {
+		focus(save);
+	}
 };
 
 /** Marks every tab whose pane holds a changed field, described as not saved. */
@@ -1089,6 +1108,7 @@ const edited = (event) => {
 	}
 	savedAt = '';
 	note = '';
+	latest = target;
 	paint();
 };
 document.addEventListener('input', edited);

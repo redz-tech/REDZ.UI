@@ -1,17 +1,20 @@
 @layer components {
-	/* While the tracked forms' bar shows, js/track.js puts its height on the root: a field the keys reach stands above it.
-	   The bar's own buttons need no room above the bar, and the page stays where it is as they take the focus. */
+	/* While the tracked forms' bar shows, js/track.js puts its height on the root: a field the keys reach stands above it,
+	   by 24px, as Firefox leaves a field where it is while less than half of it lies in this room. The bar's own buttons
+	   need no room above the bar, and the page stays where it is as they take the focus. */
 	html:not(:has(.save-bar:focus-within)) {
-		scroll-padding-block-end: calc(var(--redz-save-bar-height) + 2 * var(--redz-space-12));
+		scroll-padding-block-end: calc(var(--redz-save-bar-height) + 3 * var(--redz-space-12));
 	}
 
 	.save-bar {
+		container-type: inline-size;
 		position: sticky;
 		inset-block-end: var(--redz-space-12);
 		z-index: 5;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--redz-space-8) var(--redz-space-12);
 		padding-block: var(--redz-space-8);
 		padding-inline: var(--redz-space-16) var(--redz-space-8);
@@ -22,10 +25,26 @@
 	}
 
 	.save-bar-text {
-		flex: 1 1 14rem;
+		flex: 1 1 5rem;
 		min-inline-size: 0;
 		color: var(--redz-text-muted);
 		font-size: var(--redz-fs-12);
+	}
+
+	/* A narrow bar: the words take the first row whole, and the buttons stand together at the end of the next. At rest one
+	   row, without Discard, as nothing is there to discard. */
+	@container (inline-size < 30rem) {
+		.save-bar-text {
+			flex-basis: calc(100% - 3rem);
+		}
+
+		.save-bar:is([data-state="clean"], [data-state="saved"]):not(:has(> [data-track-action="undo"]:not([hidden]))) > .save-bar-text {
+			flex-basis: 5rem;
+		}
+
+		.save-bar:is([data-state="clean"], [data-state="saved"]):not(:has(> [data-track-action="undo"]:not([hidden]))) > [data-track-action="discard"] {
+			display: none;
+		}
 	}
 
 	:is(.save-bar-dirty, .save-bar[data-state="dirty"], .save-bar[data-state="saving"]) {
