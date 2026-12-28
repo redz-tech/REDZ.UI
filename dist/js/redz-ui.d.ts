@@ -195,8 +195,8 @@ interface RedzTrack {
 	dirty(): HTMLFormElement[];
 	/** The form's changes against its saved state. */
 	changed(form: HTMLFormElement): RedzChange[];
-	/** Saves the form, or every changed one: whether it saved. */
-	save(form?: HTMLFormElement): Promise<boolean>;
+	/** Saves the form, or every changed one, by a button of the page's when one is named - it shows it is busy and is the submitter: whether it saved, true at once with nothing changed. */
+	save(form?: HTMLFormElement, button?: HTMLElement): Promise<boolean>;
 	/** Asks before a script leaves the page, as a link does: true at once with nothing changed, true once saved or discarded, false for Stay and a refused save. */
 	leave(): Promise<boolean>;
 }

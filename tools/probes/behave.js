@@ -12461,6 +12461,124 @@ window.REDZ_BEHAVE = (() => {
 			c: '<input class="check" type="checkbox" aria-label="Choose">',
 			n: '<a href="#tree-pages">Islands</a>',
 		})},
+		saveNext: {target: '#save-bar-live', steps: [async (out) => {
+			// The page's own primary button in the bar's placeholder: it stands after Save, which is plain while it shows and
+			// its icon alone where the buttons do not fit one row, and the words stand above where that is not enough; pressed with REDZ.ui.track.save(form, button) it shows it is
+			// busy and is the submitter, and with nothing changed the answer is true at once and no save is asked for. A
+			// submit button in the bar with the form's id sends its name. A bar put in its place later has its own button too.
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A save bar with a button of the page', src: 'app.html'});
+			document.body.append(frame);
+			for (const [width, dir, size, rest, dirty] of [[360, 'ltr', 172, 'stacked', 'icon'], [390, 'ltr', 165, 'icon', 'words'], [390, 'rtl', 200, 'stacked', 'icon'], [390, 'ltr', 50, 'words', 'words'], [1100, 'ltr', 200, 'words', 'words']]) {
+				const name = width + dir + size;
+				frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 2147483647; inline-size: ' + width + 'px; block-size: 700px; border: 0; background: Canvas';
+				frame.contentWindow.location.replace('app.html?next=' + name);
+				await until(() => frame.contentWindow?.location.search === '?next=' + name && frame.contentDocument?.readyState === 'complete', 8000);
+				await wait(200);
+				const doc = frame.contentDocument;
+				const view = frame.contentWindow;
+				const where = width + ' px, ' + dir + ', its button ' + size + ' px: ';
+				const same = (what, got, want) => {
+					if (say(got) !== say(want)) {
+						out.push(where + what + ': ' + say(got) + ', not ' + say(want));
+					}
+				};
+				doc.documentElement.dir = dir;
+				const main = doc.querySelector('.app-main');
+				const place = () => {
+					const host = Object.assign(doc.createElement('div'), {className: 'save-bar', hidden: true});
+					host.dataset.track = '';
+					const next = Object.assign(doc.createElement('button'), {type: 'button', className: 'btn btn-sm btn-primary', id: 'next-one', textContent: 'Next'});
+					next.style.inlineSize = size + 'px';
+					host.append(next);
+					return [host, next];
+				};
+				let [bar, next] = place();
+				const form = Object.assign(doc.createElement('form'), {id: 'next-form'});
+				form.dataset.track = 'Next';
+				form.append(Object.assign(doc.createElement('input'), {className: 'form-control', name: 'word', ariaLabel: 'Word'}));
+				main.append(form, bar);
+				await until(() => !bar.hidden && bar.querySelector('[data-track-action="save"]') !== null);
+				await settled();
+				const action = (one) => bar.querySelector('[data-track-action="' + one + '"]');
+				const rows = () => {
+					const found = [];
+					for (const one of [...bar.children].filter((child) => child.checkVisibility())) {
+						const box = one.getBoundingClientRect();
+						const middle = box.top + box.height / 2;
+						const row = found.find((had) => Math.abs(had.middle - middle) < 10) ?? found[found.push({middle, parts: []}) - 1];
+						row.parts.push(one === next ? 'next' : one.dataset.trackAction ?? (one.matches('.save-bar-text') ? 'words' : 'icon'));
+					}
+					return found.map((row) => row.parts.join(' ')).join(' / ');
+				};
+				const look = () => [rows(), action('save').matches('.btn-primary') ? 'primary' : 'plain', action('save').offsetWidth < 60 && action('save').textContent.trim() !== '' && action('save').querySelector('span').offsetWidth < 2 ? 'icon' : 'words', doc.documentElement.scrollWidth > doc.documentElement.clientWidth];
+				const put = async (value) => {
+					form.elements.word.value = value;
+					form.elements.word.dispatchEvent(new view.Event('input', {bubbles: true}));
+					await settled();
+				};
+				const narrow = width < 500;
+				const resting = [rest === 'stacked' ? 'icon words / save next' : narrow ? 'icon words save next' : 'icon words discard save next', 'plain', rest === 'icon' ? 'icon' : 'words', false];
+				same('at rest', look(), resting);
+				const track = view.REDZ.ui.track;
+				let asked = [];
+				let done = () => {};
+				form.addEventListener('redz:save', (event) => {
+					const {submitter, data} = event.detail;
+					asked.push([submitter === next ? 'next' : submitter?.dataset.trackAction ?? submitter?.id, data.get('then')]);
+					event.preventDefault();
+					event.detail.respondWith(new Promise((go) => {
+						done = () => go({});
+					}));
+				});
+				same('saved with nothing changed: the answer, what was asked', [await within(track.save(form, next)), asked], [true, []]);
+				await put('One');
+				const changed = [narrow ? 'icon words / discard save next' : 'icon words discard save next', 'plain', dirty, false];
+				same('with changes', look(), changed);
+				next.hidden = true;
+				await settled();
+				same('its button hidden', look(), [narrow ? 'icon words / discard save' : 'icon words discard save', 'primary', 'words', false]);
+				next.hidden = false;
+				await settled();
+				same('its button shown again', look(), changed);
+				const going = track.save(form, next);
+				await settled();
+				same('as it saves: who is busy, what was asked', [['next', next], ['save', action('save')]].filter(([, one]) => one.getAttribute('aria-busy') === 'true').map(([one]) => one).concat(asked), ['next', ['next', null]]);
+				done();
+				same('saved: the answer, busy after it, changed', [await within(going), next.hasAttribute('aria-busy'), track.dirty(form)], [true, false, false]);
+				await put('Two');
+				action('discard').click();
+				await settled();
+				// At 360 px the words of Undo decide, a font's own width.
+				width === 360 || same('Undo offered', rows(), narrow ? size > 50 ? 'icon words / undo save next' : 'icon words / undo discard save next' : 'icon words undo discard save next');
+				asked = [];
+				[next.type, next.name, next.value] = ['submit', 'then', 'open'];
+				next.setAttribute('form', 'next-form');
+				await put('Three');
+				next.click();
+				await settled();
+				same('its submit button pressed: what was asked, who is busy', [asked, next.getAttribute('aria-busy'), action('save').getAttribute('aria-busy')], [[['next', 'open']], 'true', null]);
+				done();
+				await until(() => !track.dirty(form));
+				asked = [];
+				await put('Four');
+				action('save').click();
+				await settled();
+				same('Save pressed: what was asked, who is busy', [asked, next.getAttribute('aria-busy'), action('save').getAttribute('aria-busy')], [[['save', null]], null, 'true']);
+				done();
+				await until(() => !track.dirty(form));
+				const [bar2, next2] = place();
+				bar.replaceWith(bar2);
+				[bar, next] = [bar2, next2];
+				await put('Five');
+				await settled();
+				same('another bar in its place', look(), changed);
+				track.reset(form);
+				await settled();
+				same('back at rest', look(), resting);
+				form.remove();
+			}
+			frame.remove();
+		}]},
 		// A phone's on-screen keyboard, a visual viewport made small by hand in a phone's window, the seconds twenty times
 		// quicker: the stack stands at the top of the room left, at its end where the top would cover the field in use, and
 		// goes back as the keyboard does; one toast shows, the others keep their time; under 240 px of room all stay and wait.

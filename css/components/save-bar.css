@@ -45,6 +45,20 @@
 		.save-bar:is([data-state="clean"], [data-state="saved"]):not(:has(> [data-track-action="undo"]:not([hidden]))) > [data-track-action="discard"] {
 			display: none;
 		}
+
+		/* Save by its icon alone, beside the page's own button: Undo's row has no room for Discard, nothing is left to discard. */
+		.save-bar[data-tight]:is([data-state="clean"], [data-state="saved"]) > [data-track-action="discard"] {
+			display: none;
+		}
+
+		.save-bar[data-tight]:is([data-state="clean"], [data-state="saved"]):not(:has(> [data-track-action="undo"]:not([hidden]))) > .save-bar-text {
+			flex-basis: 4rem;
+		}
+	}
+
+	/* The page's own buttons beside Save take a row of their own where they and the words do not fit one. */
+	.save-bar.save-bar[data-stacked]:is([data-state], .save-bar-dirty) > .save-bar-text {
+		flex-basis: calc(100% - 3rem);
 	}
 
 	:is(.save-bar-dirty, .save-bar[data-state="dirty"], .save-bar[data-state="saving"]) {

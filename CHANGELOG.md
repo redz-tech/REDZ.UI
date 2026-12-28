@@ -10,6 +10,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - `REDZ.ui.track.leave()` asks a link's question - Save and go, Discard, Stay - for a script that leaves the page, before
   it does what cannot be undone, such as signing out: `true` at once with nothing changed and once the changes are saved
   or discarded, `false` for Stay and a refused save.
+- A button the page puts in the placeholder of its save bar, `<div class="save-bar" data-track hidden>`, stays there,
+  after Save: "Save and next". While a `btn-primary` of the page shows, Save is a plain button; where the buttons do not
+  fit one row Save is its icon alone, and where that is not enough the words take the row above.
+- `REDZ.ui.track.save(form, button)` saves by a button of the page's: that button shows it is busy and is the `submitter`
+  in `redz:save`.
 
 ### Changed
 - `.save-bar` on a phone: with less than 30rem inside the bar the words take the first row and the buttons stand together

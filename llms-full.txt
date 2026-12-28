@@ -10195,6 +10195,27 @@ A bar with less than `30rem` inside goes by its own width, not the window's: the
 </div>
 ```
 
+### A button of the page's own
+
+A button the page puts in its placeholder - `<div class="save-bar" data-track hidden><button class="btn btn-sm btn-primary" type="button">Save and next</button></div>` - stays there, after Save. While a `btn-primary` of the page shows in the bar, Save is a plain button, so the bar has one primary; hidden, it gives the place back. Where the buttons do not fit one row, Save is its icon alone, its words still read out; where that is not enough the words take the row above. The press is the page's: `if (await REDZ.ui.track.save(form, button)) { … }` saves by that button - it shows it is busy, and `submitter` in `redz:save` names it - and answers `true` at once when nothing is changed, so going on needs no second way. A `type="submit"` button with the form's id in its `form` attribute sends its `name` and `value` with the form.
+
+```html
+<div class="save-bar save-bar-dirty" role="region" aria-label="Unsaved changes, with the page's button">
+	<i class="bi bi-pencil" aria-hidden="true"></i>
+	<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+	<button class="btn btn-sm" type="button">Discard</button>
+	<button class="btn btn-sm" type="button"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
+	<button class="btn btn-sm btn-primary" type="button">Save and next</button>
+</div>
+<div class="save-bar max-w-360" data-state="dirty" data-tight role="region" aria-label="Unsaved changes, with the page's button, narrow">
+	<i class="bi bi-pencil" aria-hidden="true"></i>
+	<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+	<button class="btn btn-sm" type="button" data-track-action="discard">Discard</button>
+	<button class="btn btn-sm btn-icon" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i><span class="visually-hidden">Save</span></button>
+	<button class="btn btn-sm btn-primary" type="button">Save and open the next one</button>
+</div>
+```
+
 ### Refused and saved
 
 `error` is in the danger tone, its words saying how many fields the page refused; `saved` in the success tone fades to the bar at rest in its third second, after which the script has it at rest; under reduced motion the tone stands the three seconds through.
@@ -10282,7 +10303,7 @@ Save, `Control` `S`, `Enter` in a field or `REDZ.ui.track.save()` takes the word
 | --- | --- |
 | `changed` | The changed fields, `{name, label, was, now}`: a value is a string, a list for a kind that sends several, `null` for one that sends nothing. A combobox's has `wasLabel` and `nowLabel` too, the words a person reads for the two values, in the same form. A secret's has `secret: true`, `was: null`, and `cleared: true` once cleared. |
 | `data` | The whole form's `FormData` |
-| `submitter` | The button that saved: the bar's Save or the form's own |
+| `submitter` | The button that saved: the bar's Save, the form's own, or the page's that `REDZ.ui.track.save(form, button)` names |
 | `signal` | Aborted when a dialog that waits is closed by code |
 
 - Resolved: every password field is emptied, then `redz:saved` `{form, value}` bubbles from the form with what the promise resolved to - the place to reload or go on.

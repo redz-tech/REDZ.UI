@@ -8,8 +8,10 @@
 // .app-main, which names the changes in the page's words, stays at rest while such a form is in view and, shown, puts
 // its height on the root as --redz-save-bar-height, so a field the keys reach stands above it; Save and Discard are
 // never disabled and say when there is nothing to do, Save takes Control+S and Meta+S, and says the words of
-// data-track-save while the form that carries it is the only changed one. Every save - the bar's, a
-// question's Save and go, REDZ.ui.track.save() - takes the words left in the chips fields' entries first, and a refused
+// data-track-save while the form that carries it is the only changed one. The page's own buttons in its .save-bar stand
+// after Save; while a primary one of them shows, Save is a plain button, and its icon alone where they would not fit one
+// row. Every save - the bar's, a question's Save and go, REDZ.ui.track.save(form, button), whose button shows it is busy
+// and is the submitter - takes the words left in the chips fields' entries first, and a refused
 // one holds it, then fires the cancelable redz:save on each changed form in turn - {form, changed: [{name, label, was,
 // now}], data, submitter, signal}, a combobox's change with wasLabel and nowLabel too - and, answered with a promise,
 // what was sent becomes the saved state once it resolves, then redz:saved {form, value}, and the fields the bar's save
@@ -55,10 +57,15 @@ const NOTE = 3000;
 const ROOM = '--redz-save-bar-height';
 const EDGE = 12;
 let tall = 0;
+let wide = 0;
 let latest = null;
 // The bar's height for the page; as it grows at an edit, the page goes up by what the bar newly covers of the edited field.
 const sized = new ResizeObserver(([entry]) => {
 	const size = entry.target.isConnected ? entry.borderBoxSize[0].blockSize : 0;
+	if (size > 0 && entry.borderBoxSize[0].inlineSize !== wide) {
+		wide = entry.borderBoxSize[0].inlineSize;
+		requestAnimationFrame(fitBar);
+	}
 	size > 0 ? document.documentElement.style.setProperty(ROOM, size + 'px') : document.documentElement.style.removeProperty(ROOM);
 	const grown = size - tall;
 	tall = size;
@@ -630,6 +637,31 @@ const wordsOf = (changes, forms) => {
 /** The words the bar's refusal stands on, '' with none. */
 const refusalWords = (forms) => refusal === null ? '' : saidOf(refusal, marked(forms));
 
+/** The bar with the page's own buttons: Save is plain while a primary one of them shows, and the first shape that has
+ *  the buttons in one row is taken - as it is, Save by its icon alone, the words above, both. */
+const fitBar = () => {
+	if (bar === null) {
+		return;
+	}
+	const {host, icon, words, save} = bar;
+	const shown = (one) => one.offsetParent === host;
+	const own = [...host.children].filter((one) => ![icon, words].includes(one) && one.dataset.trackAction === undefined);
+	const primary = [...host.querySelectorAll('.btn-primary')].some((one) => one !== save && one.checkVisibility());
+	save.classList.toggle('btn-primary', !primary);
+	for (const [tight, stacked] of primary ? [[false, false], [true, false], [false, true], [true, true]] : [[false, false], ...(own.some(shown) ? [[false, true]] : [])]) {
+		host.toggleAttribute('data-tight', tight);
+		host.toggleAttribute('data-stacked', stacked);
+		save.classList.toggle('btn-icon', tight);
+		save.lastChild.classList.toggle('visually-hidden', tight);
+		const middles = [...host.children].slice(2).filter(shown).map((one) => one.offsetTop + one.offsetHeight / 2);
+		if (Math.max(...middles) - Math.min(...middles) <= 8) {
+			break;
+		}
+	}
+	own.forEach((one) => owns.observe(one, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden']}));
+};
+const owns = new MutationObserver(() => fitBar());
+
 /** The bar of the page's forms, built once from the page's texts in its placeholder or at the end of the main column. */
 const barOf = () => {
 	if (bar !== null && bar.host.isConnected) {
@@ -643,9 +675,10 @@ const barOf = () => {
 	const button = (action, label, icon = '', tone = '') => {
 		const one = Object.assign(tag('button', 'btn btn-sm' + tone), {type: 'button'});
 		one.dataset.trackAction = action;
-		one.append(...(icon === '' ? [] : [glyph(icon)]), label);
+		one.append(...(icon === '' ? [] : [glyph(icon)]), Object.assign(tag('span'), {textContent: label}));
 		return one;
 	};
+	const own = [...host.children].filter((one) => !one.matches('[data-track-action], .save-bar-text, .bi'));
 	const undo = button('undo', text('changes.undo'), 'bi-arrow-counterclockwise');
 	const discard = button('discard', text('changes.discard'));
 	const save = button('save', text('changes.save'), 'bi-floppy', ' btn-primary');
@@ -653,9 +686,11 @@ const barOf = () => {
 	undo.addEventListener('click', undoAll);
 	discard.addEventListener('click', discardPage);
 	save.addEventListener('click', () => savePage(pageForms()));
-	host.replaceChildren(icon, words, undo, discard, save);
+	host.replaceChildren(icon, words, undo, discard, save, ...own);
 	sized.disconnect();
 	sized.observe(host);
+	owns.disconnect();
+	owns.observe(host, {childList: true});
 	bar = {host, icon, words, undo, discard, save};
 	return bar;
 };
@@ -706,6 +741,7 @@ const paintBar = (forms, changes) => {
 	words.textContent = note === '' || state === 'saving' ? said : note;
 	undo.hidden = !undoing || dirty.length > 0;
 	host.hidden = state === 'clean' && !undoing && note === '' && !forms.some((form) => form.checkVisibility());
+	fitBar();
 	// A button that goes with the focus - Undo at its end, a narrow bar's Discard - hands it to Save.
 	if (held?.checkVisibility() === false) {
 		focus(save);
@@ -841,19 +877,22 @@ const submitPlain = (form, submitter) => {
 	return goes;
 };
 
-/** Saves one of the page's forms by the bar's Save; a promise of whether it was saved. */
-const saveOne = (form, submitter, alone) => {
-	const own = submitter !== null && submitter.form === form;
-	const [taken, answer, values] = request(form, own ? submitter : barOf().save, own);
+/** Saves one of the page's forms by the bar's Save, the form's own submit button or the button of the page's named; a
+ *  promise of whether it was saved. */
+const saveOne = (form, submitter, button, alone) => {
+	const {host, save} = barOf();
+	const by = button ?? (submitter?.form === form ? submitter : save);
+	const own = by.form === form && by.type === 'submit';
+	const [taken, answer, values] = request(form, by, own);
 	if (answer === null) {
 		if (!taken && alone) {
-			submitPlain(form, own ? submitter : null);
+			submitPlain(form, own ? by : null);
 		} else if (!taken) {
 			console.error('REDZ.UI: several tracked forms changed and no redz:save answered - nothing saved');
 		}
 		return Promise.resolve(taken);
 	}
-	busy(barOf().save, answer).catch(() => {});
+	busy(by === button || host.contains(by) ? by : save, answer).catch(() => {});
 	return answer.then((value) => {
 		keep(form, values, value);
 		return true;
@@ -883,7 +922,7 @@ const checked = (forms) => {
 };
 
 /** Saves the page's changed forms one after another, stopping at the first refusal; a promise of whether all were saved. */
-const savePage = (forms, submitter = null) => {
+const savePage = (forms, submitter = null, button = null) => {
 	if (saving !== null) {
 		return saving;
 	}
@@ -905,7 +944,7 @@ const savePage = (forms, submitter = null) => {
 	const fields = dirty.flatMap((form) => [...form.querySelectorAll('[data-changed]')]);
 	saving = (async () => {
 		for (const form of dirty) {
-			if (!await saveOne(form, submitter, all)) {
+			if (!await saveOne(form, submitter, button, all)) {
 				return false;
 			}
 		}
@@ -960,20 +999,20 @@ const saveOwn = (form, submitter, controller, answer, values) => {
 	});
 };
 
-/** Saves the forms a question holds: the page's by the bar, a dialog's by its own button. */
-const saveForms = async (forms) => {
+/** Saves the forms a question or a script holds: the page's by the bar or the button named, a dialog's by its own button. */
+const saveForms = async (forms, button = null) => {
 	const page = forms.filter((form) => form.closest('dialog') === null);
-	if (page.length > 0 && !await savePage(page)) {
+	if (page.length > 0 && !await savePage(page, null, button)) {
 		return false;
 	}
 	for (const form of forms.filter((one) => one.closest('dialog') !== null)) {
 		if (!settle(form) || !checked([form])) {
 			return false;
 		}
-		const submitter = [...form.elements].find((one) => one.type === 'submit') ?? null;
+		const submitter = form.closest('dialog').contains(button) ? button : [...form.elements].find((one) => one.type === 'submit') ?? null;
 		const [taken, answer, values, controller] = request(form, submitter, true);
 		if (answer === null) {
-			if (!taken && submitPlain(form, submitter)) {
+			if (!taken && submitPlain(form, submitter?.type === 'submit' ? submitter : null)) {
 				return false;
 			}
 			continue;
@@ -1271,6 +1310,6 @@ export const track = {
 	},
 	dirty: (form) => form === undefined ? dirtyForms() : changesOf(form).length > 0,
 	changed: (form) => changesOf(form),
-	save: (form) => saveForms(form === undefined ? dirtyForms() : dirtyForms([form])),
+	save: (form, button) => saveForms(form === undefined ? dirtyForms() : dirtyForms([form]), button),
 	leave: mayLeave,
 };

@@ -4486,6 +4486,22 @@ If you did not ask to sign in, ignore this letter: nobody can sign in without th
 							<button class="btn btn-sm btn-primary" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
 						</div>
 					</div>
+					<div class="docs-example docs-example-stack" id="save-bar-own">
+						<div class="save-bar save-bar-dirty" role="region" aria-label="Unsaved changes, with the page's button">
+							<i class="bi bi-pencil" aria-hidden="true"></i>
+							<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+							<button class="btn btn-sm" type="button">Discard</button>
+							<button class="btn btn-sm" type="button"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
+							<button class="btn btn-sm btn-primary" type="button">Save and next</button>
+						</div>
+						<div class="save-bar max-w-360" data-state="dirty" data-tight role="region" aria-label="Unsaved changes, with the page's button, narrow">
+							<i class="bi bi-pencil" aria-hidden="true"></i>
+							<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+							<button class="btn btn-sm" type="button" data-track-action="discard">Discard</button>
+							<button class="btn btn-sm btn-icon" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i><span class="visually-hidden">Save</span></button>
+							<button class="btn btn-sm btn-primary" type="button">Save and open the next one</button>
+						</div>
+					</div>
 					<div class="docs-example docs-example-stack" id="save-bar-results">
 						<div class="save-bar" data-state="error" role="region" aria-label="Changes not saved">
 							<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>

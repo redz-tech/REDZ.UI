@@ -322,6 +322,39 @@
 	&lt;button class="btn btn-sm btn-primary" type="button" data-track-action="save"&gt;&lt;i class="bi bi-floppy" aria-hidden="true"&gt;&lt;/i&gt;Save&lt;/button&gt;
 &lt;/div&gt;</code></pre></div>
 
+					<h3>A button of the page's own</h3>
+					<p>A button the page puts in its placeholder - <code>&lt;div class="save-bar" data-track hidden&gt;&lt;button class="btn btn-sm btn-primary" type="button"&gt;Save and next&lt;/button&gt;&lt;/div&gt;</code> - stays there, after Save. While a <code>btn-primary</code> of the page shows in the bar, Save is a plain button, so the bar has one primary; hidden, it gives the place back. Where the buttons do not fit one row, Save is its icon alone, its words still read out; where that is not enough the words take the row above. The press is the page's: <code>if (await REDZ.ui.track.save(form, button)) { … }</code> saves by that button - it shows it is busy, and <code>submitter</code> in <code>redz:save</code> names it - and answers <code>true</code> at once when nothing is changed, so going on needs no second way. A <code>type="submit"</code> button with the form's id in its <code>form</code> attribute sends its <code>name</code> and <code>value</code> with the form.</p>
+					<div class="docs-sample"><div class="docs-example docs-example-stack" id="save-bar-own">
+						<div class="save-bar save-bar-dirty" role="region" aria-label="Unsaved changes, with the page's button">
+							<i class="bi bi-pencil" aria-hidden="true"></i>
+							<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+							<button class="btn btn-sm" type="button">Discard</button>
+							<button class="btn btn-sm" type="button"><i class="bi bi-floppy" aria-hidden="true"></i>Save</button>
+							<button class="btn btn-sm btn-primary" type="button">Save and next</button>
+						</div>
+						<div class="save-bar max-w-360" data-state="dirty" data-tight role="region" aria-label="Unsaved changes, with the page's button, narrow">
+							<i class="bi bi-pencil" aria-hidden="true"></i>
+							<span class="save-bar-text">2 unsaved changes: product name, accent color</span>
+							<button class="btn btn-sm" type="button" data-track-action="discard">Discard</button>
+							<button class="btn btn-sm btn-icon" type="button" data-track-action="save"><i class="bi bi-floppy" aria-hidden="true"></i><span class="visually-hidden">Save</span></button>
+							<button class="btn btn-sm btn-primary" type="button">Save and open the next one</button>
+						</div>
+					</div>
+					<pre class="docs-code" tabindex="0"><code>&lt;div class="save-bar save-bar-dirty" role="region" aria-label="Unsaved changes, with the page's button"&gt;
+	&lt;i class="bi bi-pencil" aria-hidden="true"&gt;&lt;/i&gt;
+	&lt;span class="save-bar-text"&gt;2 unsaved changes: product name, accent color&lt;/span&gt;
+	&lt;button class="btn btn-sm" type="button"&gt;Discard&lt;/button&gt;
+	&lt;button class="btn btn-sm" type="button"&gt;&lt;i class="bi bi-floppy" aria-hidden="true"&gt;&lt;/i&gt;Save&lt;/button&gt;
+	&lt;button class="btn btn-sm btn-primary" type="button"&gt;Save and next&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="save-bar max-w-360" data-state="dirty" data-tight role="region" aria-label="Unsaved changes, with the page's button, narrow"&gt;
+	&lt;i class="bi bi-pencil" aria-hidden="true"&gt;&lt;/i&gt;
+	&lt;span class="save-bar-text"&gt;2 unsaved changes: product name, accent color&lt;/span&gt;
+	&lt;button class="btn btn-sm" type="button" data-track-action="discard"&gt;Discard&lt;/button&gt;
+	&lt;button class="btn btn-sm btn-icon" type="button" data-track-action="save"&gt;&lt;i class="bi bi-floppy" aria-hidden="true"&gt;&lt;/i&gt;&lt;span class="visually-hidden"&gt;Save&lt;/span&gt;&lt;/button&gt;
+	&lt;button class="btn btn-sm btn-primary" type="button"&gt;Save and open the next one&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+
 					<h3>Refused and saved</h3>
 					<p><code>error</code> is in the danger tone, its words saying how many fields the page refused; <code>saved</code> in the success tone fades to the bar at rest in its third second, after which the script has it at rest; under reduced motion the tone stands the three seconds through.</p>
 					<div class="docs-sample"><div class="docs-example docs-example-stack" id="save-bar-results">
@@ -448,7 +481,7 @@
 						<tbody>
 							<tr><td><code>changed</code></td><td>The changed fields, <code>{name, label, was, now}</code>: a value is a string, a list for a kind that sends several, <code>null</code> for one that sends nothing. A combobox's has <code>wasLabel</code> and <code>nowLabel</code> too, the words a person reads for the two values, in the same form. A secret's has <code>secret: true</code>, <code>was: null</code>, and <code>cleared: true</code> once cleared.</td></tr>
 							<tr><td><code>data</code></td><td>The whole form's <code>FormData</code></td></tr>
-							<tr><td><code>submitter</code></td><td>The button that saved: the bar's Save or the form's own</td></tr>
+							<tr><td><code>submitter</code></td><td>The button that saved: the bar's Save, the form's own, or the page's that <code>REDZ.ui.track.save(form, button)</code> names</td></tr>
 							<tr><td><code>signal</code></td><td>Aborted when a dialog that waits is closed by code</td></tr>
 						</tbody>
 					</table>
