@@ -4293,7 +4293,7 @@ Options sit in groups - `role="group"` named by its `menu-header` - and carry an
 
 ### Options from the server
 
-A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search, and none is active: `Enter` pressed then is kept and takes the first option as the answer lands, never a chosen one away. A letter, an arrow key, `Esc`, a press on an option, leaving the search or closing its panel forgets it, and so does an answer that leaves the older options there. This example answers from a short list after 400 ms.
+A page that finds options itself listens for `redz:search` on the search and cancels it: the list is marked `aria-busy` until the page puts its options in or sets `aria-busy="false"`, as it must when it found none or cannot. Meanwhile the options there answer the older search, and none is active: `Enter` pressed then is kept and takes the first option as the answer lands, never a chosen one away. A letter, an arrow key, `Esc`, a press on an option, leaving the search or closing its panel forgets it, and so does an answer that leaves the older options there. Options to show as the panel opens are asked for by the search too - `search.dispatchEvent(new Event('input', {bubbles: true}))` on the panel's `toggle` - and their `signal` aborts as one types: loaded by the page itself, a late one stands as the answer to the words, so with the list `aria-busy` already as the search is asked no key is kept for the first options that land. This example answers from a short list after 400 ms.
 
 ```html
 <div class="form-floating">

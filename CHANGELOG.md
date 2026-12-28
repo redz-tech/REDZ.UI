@@ -11,6 +11,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   takes the first of them as the answer lands, so quick typing and a barcode scanner need no second press; a comma in a
   list with `data-create` is kept the same way. It never takes a chosen option away, and a letter, an arrow key, Esc, a
   press on an option, leaving the search, closing its panel or an answer that leaves the older options there forgets it.
+  Where the page is loading options of its own as the search is asked, the first to land may be those: no key is kept
+  for them. Options for an opening panel are best asked for by the search too, as the documentation shows.
 - The script's budget is 71 KB gzipped, from 70.
 
 ### Fixed

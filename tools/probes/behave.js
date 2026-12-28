@@ -11033,8 +11033,9 @@ window.REDZ_BEHAVE = (() => {
 		}]},
 		// While the page looks for a list's options, those there answer an older search: none of them is active, and Enter or
 		// a comma takes none - in a palette it opened an old link. The key is kept: it takes the first option as the answer
-		// lands, never a chosen one away, and a letter, an arrow, Escape, a press, the focus gone, closing or an answer that
-		// leaves the older options forgets it. The wait ends as the page answers and not before: in the event itself, with a
+		// lands, never a chosen one away nor one that cannot be chosen, and a letter, an arrow, Escape, a press, the focus
+		// gone, closing or an answer that leaves the older options forgets it, and so does the first to land where the page
+		// was loading options of its own as it was asked: it may be those. The wait ends as the page answers and not before: in the event itself, with a
 		// "Create …" on offer taken away, with nothing found, not as the page clears the list for its answer. A label being
 		// made is asked for once, and what is typed meanwhile stays, its Enter too. A comma takes no chosen one away.
 		comboboxWait: {target: '#combobox-remote', steps: [async (out) => {
@@ -11136,6 +11137,33 @@ window.REDZ_BEHAVE = (() => {
 				listOf(one).setAttribute('aria-busy', 'false');
 				await wait(0);
 				tell('Enter kept, then an answer that leaves the older options takes', held(one), before);
+				input(one, 'reef');
+				press(one, 'Enter');
+				listOf(one).setAttribute('aria-busy', 'false');
+				put(one, 'reef 1', 'reef 2');
+				await wait(0);
+				tell('Enter kept, the options put in after aria-busy="false" in one go: takes', held(one), 'reef 1');
+				for (const [free, want] of [['reef 4', 'reef 4'], [null, 'reef 4']]) {
+					input(one, 'reef');
+					press(one, 'Enter');
+					put(one, 'reef 3', 'reef 4');
+					listOf(one).querySelectorAll('[role="option"]').forEach((option) => option.textContent === free || option.setAttribute('aria-disabled', 'true'));
+					await wait(0);
+					tell('Enter kept, ' + (free === null ? 'no option' : 'the second option alone') + ' to be chosen: takes', held(one), want);
+				}
+				listOf(one).setAttribute('aria-busy', 'true');
+				await wait(0);
+				input(one, 'ree');
+				input(one, 'reef');
+				press(one, 'Enter');
+				put(one, 'anybody');
+				await wait(0);
+				tell('Enter kept while options the page loads by itself are on their way: takes of them', held(one), 'reef 4');
+				input(one, 'reef');
+				press(one, 'Enter');
+				put(one, 'reef 5');
+				await wait(0);
+				tell('and of the next answer', held(one), 'reef 5');
 				put(one, 'island 77');
 				await wait(0);
 				atOnce = (target) => listOf(target).replaceChildren();

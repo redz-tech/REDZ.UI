@@ -31,6 +31,7 @@ const watchers = new WeakMap();
 const waiting = new WeakSet();
 const making = new WeakMap();
 const early = new WeakMap();
+const loading = new WeakSet();
 const kept = new WeakSet();
 const hushed = new WeakSet();
 const marks = new Map();
@@ -581,6 +582,10 @@ const arrived = (list, input, records) => {
 	list.setAttribute('aria-busy', 'false');
 	paint(list);
 	settle(input);
+	// The page was loading options of its own as it was asked: these may be those, which no key is kept for.
+	if (loading.delete(list)) {
+		early.delete(list);
+	}
 	takeEarly(list, input, landed);
 };
 
@@ -610,6 +615,7 @@ const unwatch = (list, input) => {
 	watchers.get(list)?.disconnect();
 	watchers.delete(list);
 	waiting.delete(list);
+	loading.delete(list);
 	list.removeAttribute('aria-busy');
 };
 
@@ -710,12 +716,16 @@ document.addEventListener('input', (event) => {
 	const controller = new AbortController();
 	aborts.set(input, controller);
 	early.delete(list);
+	if (list.getAttribute('aria-busy') === 'true' && !waiting.has(list) && !making.has(list)) {
+		loading.add(list);
+	}
 	waiting.add(list);
 	list.setAttribute('aria-busy', 'true');
 	watch(list, input);
 	const asked = new CustomEvent('redz:search', {bubbles: true, cancelable: true, detail: {query: input.value.trim(), signal: controller.signal}});
 	if (input.dispatchEvent(asked)) {
 		waiting.delete(list);
+		loading.delete(list);
 		list.removeAttribute('aria-busy');
 		filter(input);
 	} else {
