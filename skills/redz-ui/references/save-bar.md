@@ -92,6 +92,8 @@ At rest the bar says everything is saved; with unsaved changes it names them. Th
 
 A bar with less than `30rem` inside goes by its own width, not the window's: the words take the first row, the buttons stand together at the end of the second, and at rest there is one row, without Discard, as nothing is there to discard. A bar written by hand gets the rows too; its Discard goes at rest where it has `data-track-action="discard"`. The bar is a size container, so it takes the width of its place: in a row it needs `flex-fill`.
 
+While a field is typed in, the keyboard of an iPhone lies over the bar except at the end of the page. With `interactive-widget=resizes-content` in the page's viewport `meta` - Chrome, Firefox, Safari from 27.3 - the window ends where the keyboard begins, and the bar stands over it.
+
 ```html
 <div class="save-bar max-w-360" data-state="clean" role="region" aria-label="Changes">
 	<i class="bi bi-check2-circle" aria-hidden="true"></i>
