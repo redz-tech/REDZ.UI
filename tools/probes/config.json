@@ -176,7 +176,7 @@
 			{"label": "Enter in the search", "do": "key", "key": "Enter", "expect": ["collapsed", "German"]},
 			{"label": "the button of tags", "do": "focus", "target": "#combobox-tags-face", "expect": []},
 			{"label": "Enter on it", "do": "key", "key": "Enter", "expect": []},
-			{"label": "a new tag typed", "do": "type", "text": "Snorkeling trips", "expect": ["Create", "Snorkeling trips"], "unsteady": {"voiceover-tahoe": "VoiceOver 26 says the active “Create …” option after the typed words on two runs of three, and only the typed words and the field on one (measured 2026-11-04, three runs); VoiceOver 15 and NVDA say it every run."}},
+			{"label": "a new tag typed", "do": "type", "text": "Snorkeling trips", "expect": ["Create", "Snorkeling trips"], "unsteady": {"voiceover-tahoe": "VoiceOver 26 says the active “Create …” option after the typed words on two runs of three, and only the typed words and the field on one (measured 2026-11-04, three runs); NVDA says it every run.", "voiceover": "VoiceOver 15 says the active “Create …” option, or the option it left and only the new one's hint: silent on it in one run of two of one code (measured 2026-12-28)."}},
 			{"label": "Enter on “Create …”", "do": "key", "key": "Enter", "expect": ["Snorkeling trips"], "unsteady": {"voiceover": "VoiceOver 15 says the created tag's polite label on most runs and only the search field again on some (measured 2026-11-03, five runs).", "voiceover-tahoe": "VoiceOver 26 said nothing once a tag was created on four runs of 2026-11-03 and said the label on the run of 2026-11-08."}}
 		],
 		"docs/palette.html": [

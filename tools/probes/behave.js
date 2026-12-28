@@ -7564,9 +7564,10 @@ window.REDZ_BEHAVE = (() => {
 					tap = false;
 				});
 			};
-			const moved = (event) => log.push((event.target.id || event.target.localName).replace(/^first-/, '') + (tap ? ' in the tap' : ''));
+			// Safari on the Mac sends no focusin for a native date or time, only its focus.
+			const moved = ({target}) => target instanceof Element && log.push((target.id || target.localName).replace(/^first-/, '') + (tap ? ' in the tap' : ''));
 			window.addEventListener('click', click, true);
-			document.addEventListener('focusin', moved, true);
+			document.addEventListener('focus', moved, true);
 			$('#first-open-moved').addEventListener('click', () => queueMicrotask(() => setTimeout(() => $('#first-moved').focus())), true);
 			window.matchMedia = (query) => (query === '(pointer: coarse)' ? {matches: true} : media.call(window, query));
 			const got = {};
@@ -7600,7 +7601,7 @@ window.REDZ_BEHAVE = (() => {
 			} finally {
 				window.matchMedia = media;
 				window.removeEventListener('click', click, true);
-				document.removeEventListener('focusin', moved, true);
+				document.removeEventListener('focus', moved, true);
 				$$('dialog[open]').forEach((dialog) => dialog.close());
 				host.remove();
 			}
