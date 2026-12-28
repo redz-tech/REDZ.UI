@@ -14,6 +14,9 @@
 	.message-input-hint .message-input-token {padding-inline: 0.3em; border-radius: var(--redz-radius-4); background: var(--redz-bg-hover); color: var(--redz-text-muted)}
 	.message-input-marks {display: grid; border-radius: var(--redz-radius-8); background: var(--redz-bg)}
 	.message-input-marks > :is(.message-input-copy, .message-input-text) {grid-area: 1 / 1; min-block-size: var(--redz-control-height); padding-block: calc((var(--redz-control-height) - 2px - var(--redz-lh-20)) / 2); padding-inline: var(--redz-space-12); font: inherit; line-height: var(--redz-lh-20); letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4}
+	@media (pointer: coarse) {
+		.message-input-marks > :is(.message-input-copy, .message-input-text) {font-size: max(16px, 1em)}
+	}
 	.message-input-copy {border-color: transparent; background: none; color: transparent; pointer-events: none; -webkit-user-select: none; user-select: none}
 	.message-input-marks > .message-input-text {position: relative; overflow: hidden; resize: none; background: transparent}
 	.message-input-copy .message-input-token {border-radius: var(--redz-radius-4); background: var(--redz-primary-subtle); color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--redz-primary-fill) 35%, transparent)}

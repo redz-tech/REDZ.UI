@@ -730,6 +730,12 @@
 		resize: vertical;
 	}
 
+	@media (pointer: coarse) {
+		.editor-source {
+			font-size: max(16px, 1em);
+		}
+	}
+
 	.editor-source:focus-visible {
 		outline-offset: -2px;
 	}

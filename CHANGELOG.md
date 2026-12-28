@@ -54,6 +54,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   button of a `command-line`, 42; the editor's colors and alignments, 34; the days and times of a `date-input` with a
   time, 26 - its two ends in two rows now stand clear of each other.
 - The mark of a tile's cover lay under the `drag-handle` of a finger's size.
+- An iPhone zoomed the page into a field of `.input-group-sm`, a text of the message editor or the editor's source, and
+  left it so: their words were below 16px. Under a finger they are 16px, as every other field's.
 - On Android, Back left the page, with what was typed in it, while the times above a time input, the strings' panel of the
   translation mode over the page, the editor's `/` and `@` list, its card or its tones were open: it closes them first, as
   it does a menu.

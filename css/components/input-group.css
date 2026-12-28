@@ -87,4 +87,10 @@
 		inline-size: var(--redz-control-height-sm);
 		padding: 0;
 	}
+
+	@media (pointer: coarse) {
+		.input-group-sm > :is(.form-control, .form-select) {
+			font-size: max(16px, 1em);
+		}
+	}
 }

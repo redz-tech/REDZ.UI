@@ -9265,6 +9265,22 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a stacked table\'s lone check under a finger answers past its 44 px, or not in them: ' + say(seen));
 			}
 		}]},
+		// An iPhone zooms the page into a field whose words are below 16 px and leaves it so: under a finger no field of the
+		// library has such words - one of a small group, the editor's source and a message's text had.
+		fingerWords: {target: '.input-group-sm', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<div class="input-group input-group-sm"><input class="form-control" aria-label="Number"><select class="form-select" aria-label="Kind"><option>A</option></select></div>'
+				+ '<input class="form-control form-control-sm" aria-label="Small"><div data-density="compact"><input class="form-control" aria-label="Compact"></div>')});
+			document.body.append(box);
+			await settled();
+			const size = (one) => parseFloat(getComputedStyle(one).fontSize);
+			const typed = $$('input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], .offscreen *), textarea, select');
+			const low = typed.filter((one) => size(one) < 16).map((one) => one.localName + '.' + one.className + ' ' + size(one));
+			const small = size($('.input-group-sm > input', box));
+			box.remove();
+			if (matchMedia('(pointer: coarse)').matches ? low.length > 0 : small !== 12) {
+				out.push('fields with words below 16 px under a finger, of ' + typed.length + ': ' + say([...new Set(low)]) + '; a small group\'s has ' + small + ' px');
+			}
+		}]},
 		// Under a finger a file's check answers in 44 px around it in a grid and in a list, where it took the whole row and every
 		// press of the row's buttons ticked the file; a tile's picture begins at the tile's top.
 		tileCheck: {target: '#media-folder .media-tile', steps: [async (out) => {
