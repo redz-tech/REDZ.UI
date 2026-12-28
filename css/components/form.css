@@ -470,6 +470,24 @@
 		cursor: pointer;
 	}
 
+	/* Under a finger a row of a check answers in 44 px: 36 of its own and 4 over and under it, so that two rows share the
+	   8 px between them; one with no words in sight answers in 44 px across too. It lies behind the row's own parts: a link
+	   among the words keeps its press. */
+	@media (pointer: coarse) {
+		.form-check {
+			position: relative;
+			isolation: isolate;
+			min-block-size: calc(var(--redz-control-height) - var(--redz-space-8));
+		}
+
+		.form-check::before {
+			content: "";
+			position: absolute;
+			inset: calc(-1 * var(--redz-space-4)) min(0px, (100% - 2.75rem) / 2);
+			z-index: -1;
+		}
+	}
+
 	.form-range {
 		display: block;
 		inline-size: 100%;

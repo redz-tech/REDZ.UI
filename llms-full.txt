@@ -4035,7 +4035,7 @@ The browser's own checkbox and radio, drawn by the library: `check`, `radio` and
 
 ## Examples
 
-The class goes on the `<input>`; the label wraps it, so a click anywhere on the words toggles it. Under a finger, `pointer: coarse`, a check, a radio or a switch outside a label, as in a table's `table-check` cell, answers in 44 px around it while it looks the same.
+The class goes on the `<input>`; the label wraps it, so a click anywhere on the words toggles it. Under a finger, `pointer: coarse`, a check, a radio or a switch outside a label, as in a table's `table-check` cell, answers in 44 px around it while it looks the same. A `form-check` is 36 px high there and answers in 4 px more above and below, so rows in a `vstack gap-8` answer in 44 px each and leave nothing between them that does not.
 
 ```html
 <fieldset class="vstack gap-8">

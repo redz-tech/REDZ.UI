@@ -9612,6 +9612,49 @@ window.REDZ_BEHAVE = (() => {
 				out.push('fields with words below 16 px under a finger, of ' + typed.length + ': ' + say([...new Set(low)]) + '; a small group\'s has ' + small + ' px');
 			}
 		}]},
+		// Under a finger every row of a check answers in 44 px, 40 where 4 px part the rows, with nothing between two rows that
+		// answers to none; a link among the words keeps its press, a check with no words in sight answers in 44 px across.
+		// Under a mouse a row is as high as its words.
+		checkRows: {target: '#check-boxes', steps: [async (out) => {
+			const row = (words) => '<label class="form-check"><input class="check" type="checkbox"' + (words === '' ? ' aria-label="Bare"' : '') + '>' + words + '</label>';
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted(['gap-8', 'gap-4'].map((gap) => '<div class="vstack ' + gap + '" style="padding: 20px">' + ['Transfer', '<span>I accept the <a href="#check-boxes">terms</a></span>', 'Lunch', 'Kayaks'].map(row).join('') + '</div>').join('')
+				+ '<div style="padding: 20px; text-align: center">' + row('') + '</div>')});
+			document.body.prepend(box);
+			box.scrollIntoView({block: 'start', behavior: 'instant'});
+			scrollBy({top: -80, behavior: 'instant'});
+			await settled();
+			const at = (x, y) => document.elementFromPoint(x, y);
+			const seen = {};
+			for (const stack of $$('.vstack', box)) {
+				const rows = [...stack.children];
+				const [first, last] = [rows[0].getBoundingClientRect(), rows.at(-1).getBoundingClientRect()];
+				const taken = rows.map(() => 0);
+				let none = 0;
+				for (let y = first.top - 8; y < last.bottom + 8; y++) {
+					const k = rows.indexOf(at(first.left + 60, y + 0.5)?.closest('.form-check'));
+					if (k !== -1) {
+						taken[k]++;
+					} else if (y > first.top && y < last.bottom - 1) {
+						none++;
+					}
+				}
+				const link = $('a', stack).getBoundingClientRect();
+				seen[stack.classList[1]] = [Math.round(first.height), Math.round(Math.min(...taken.slice(1, -1)) / 4) * 4, none > 0, at(link.left + link.width / 2, link.top + link.height / 2)?.localName ?? null];
+			}
+			const bare = box.lastChild.firstChild;
+			const {left, width, top, height} = bare.getBoundingClientRect();
+			let wide = 0;
+			for (let x = left - 30; x < left + width + 30; x++) {
+				wide += at(x + 0.5, top + height / 2)?.closest('.form-check') === bare ? 1 : 0;
+			}
+			seen.bare = Math.round(wide / 4) * 4;
+			box.remove();
+			const line = seen['gap-8'][0];
+			const want = matchMedia('(pointer: coarse)').matches ? {'gap-8': [36, 44, false, 'a'], 'gap-4': [36, 40, false, 'a'], bare: 44} : {'gap-8': [line, line, true, 'a'], 'gap-4': [line, line, true, 'a'], bare: 16};
+			if (say(seen) !== say(want) || line > 36) {
+				out.push('rows of checks, [their height, the px each answers in, whether a press between two is lost, what a press of the link meets]: ' + say(seen) + ', not ' + say(want));
+			}
+		}]},
 		// Under a finger a file's check answers in 44 px around it in a grid and in a list, where it took the whole row and every
 		// press of the row's buttons ticked the file; a tile's picture begins at the tile's top.
 		tileCheck: {target: '#media-folder .media-tile', steps: [async (out) => {

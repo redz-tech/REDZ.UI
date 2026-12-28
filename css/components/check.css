@@ -182,7 +182,7 @@
 		box-shadow: none;
 	}
 
-	/* Under a finger a check outside a label answers in 44 px around it; in a label the label's words answer. */
+	/* Under a finger a check outside a label answers in 44 px around it; in a label the label answers (form.css). */
 	@media (pointer: coarse) {
 		:where(:is(.check, .radio, .switch):not(label *, [aria-busy="true"])) {
 			position: relative;

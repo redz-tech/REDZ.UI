@@ -34,6 +34,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - `.save-bar` is a size container and takes the width of its place: a bar that is an item of a row needs `flex-fill`.
 - The words of a wide `.save-bar` give way to its buttons down to 5rem, where one of three buttons fell into a second row.
 - On a phone the page is dimmed behind an open `.app-sidebar`, as behind a drawer, and does not scroll.
+- Under a finger a row of a check, a radio or a switch, `form-check`, is 36px high, from the height of its words, and answers
+  in 4px more above and below: rows in a `vstack gap-8` answer in 44px each and leave nothing between them that does not,
+  where a row answered in 20px and the gap in none. A list of eleven is 476px long, from 300. Nothing changes under a mouse.
 - The script's budget is 75 KB gzipped, from 71.
 
 ### Fixed
