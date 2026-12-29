@@ -4,6 +4,16 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- `REDZ.ui.swap()` lost a press that was down as it came, in every browser: a button it took out, one in a part that stays,
+  and one anywhere under the region, moved from under the pointer as the content above it grew, got no click. Now a swap
+  waits until the press has given its click, or ended without one, and so it does while Space is held on a control of the
+  region. A slider dragged outside the region goes on with its swaps.
+- In Safari a press on a button or a link with a ticking `time` in it was lost where the time was written meanwhile: every
+  second with `data-elapsed`, and with any of the three as another time came to the page. The words go into the same text now.
+
 ## 0.63.1 - 2026-12-29
 
 ### Fixed

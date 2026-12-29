@@ -66,6 +66,16 @@ const local = (moment, lang, mode, pattern) => {
 	return written(moment, lang, options, pattern);
 };
 
+/** Writes the words into the text the time has: Safari makes no click where the pressed text was put anew meanwhile. */
+const write = (time, words) => {
+	const own = time.childNodes.length === 1 && time.firstChild instanceof Text ? time.firstChild : null;
+	if (own === null) {
+		time.textContent = words;
+	} else if (own.data !== words) {
+		own.data = words;
+	}
+};
+
 /** Writes every ticking time and plans the next tick. */
 const tick = () => {
 	clearTimeout(timer);
@@ -79,11 +89,11 @@ const tick = () => {
 		const moment = new Date(time.dateTime);
 		const pattern = clockAt(time, lang);
 		if (time.hasAttribute('data-elapsed')) {
-			time.textContent = clock(seconds);
+			write(time, clock(seconds));
 			next = Math.min(next, 1010 - (Math.max(0, seconds) * 1000) % 1000);
 			continue;
 		}
-		time.textContent = time.hasAttribute('data-ago') ? ago(seconds, lang, time.dataset.ago === 'short' ? 'short' : 'long') : local(moment, lang, time.dataset.local, pattern);
+		write(time, time.hasAttribute('data-ago') ? ago(seconds, lang, time.dataset.ago === 'short' ? 'short' : 'long') : local(moment, lang, time.dataset.local, pattern));
 		if (time.title === '' || time.title === titles.get(time)) {
 			time.title = written(moment, lang, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', ...pattern.hours, timeZoneName: 'short'}, pattern);
 			titles.set(time, time.title);

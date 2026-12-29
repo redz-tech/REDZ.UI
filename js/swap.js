@@ -7,8 +7,10 @@
 // over its fields - a time-input, a date-input, a date-pick, a pin - is one part, by its own id or its first field's,
 // and nothing in it is a part of its own: it stays whole or comes new whole. The swap waits until what it takes out or
 // moves is calm - no menu, popover or dialog open in it or opened from it, no tracked form with changes (js/track.js),
-// no words being composed - and tries again as those end, never on a timer; a newer swap of the region, or of one round
-// it, overtakes a waiting one, which answers false, as an aborted signal does; a swap done answers true. A region
+// no words being composed - and while a press is down anywhere on the page, until its click: a button taken out or moved
+// from under the pointer gets none. Space held on a control of the region is a press too; a slider dragged outside it
+// holds nothing. It tries again as those end, never on a timer; a newer swap of the region, or of one round it,
+// overtakes a waiting one, which answers false, as an aborted signal does; a swap done answers true. A region
 // swapped by itself is a part of the regions round it: what it brought is what they compare with next, and what an older
 // swap of theirs, still waiting, brings there. What the person set is carried
 // to the new parts by id: a filter's choice and a search's words (js/filter.js), a table's sort (js/sort.js), the
@@ -24,17 +26,24 @@ import {selection} from './select.js';
 import {selectTab} from './tabs.js';
 import {openerOf} from './commands.js';
 import {track} from './track.js';
-import {focus} from './focus.js';
+import {focus, typed} from './focus.js';
 
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const TOGGLES = 'button[command="--toggle"][aria-controls]';
 const FIELD = 'input, select, textarea';
 const BUILT = '.time-input, .date-input, .date-pick, .pin';
+// A finger's click comes this long after its press ends, at most, in ms - and none after it moved this far, in px. A
+// mouse's and a key's come with the release.
+const LATE = 700;
+const FAR = 15;
 // The copy of each live part the last swap brought.
 const copies = new WeakMap();
 // The swap each region waits with, in the order they were called: its next try, its answer and what it brings.
 const waiting = new Map();
 let composing = null;
+// The press that is down: the part it is on, where, whether it is Space, and whether that part gave a new value since.
+let press = null;
+let late = 0;
 
 /** What a part goes by: its id, or a built box's first field's. */
 const keyOf = (element) => element.id || (element.matches(BUILT) ? element.querySelector('input[id]')?.id ?? '' : '');
@@ -63,6 +72,9 @@ const plan = (region, box) => {
 	}
 	return kept;
 };
+
+/** Whether the swap would cost a press its click: its part goes, or moves from under the pointer. */
+const presses = (region) => press !== null && (region.contains(press.on) || !(press.key || press.live));
 
 /** Whether something the swap takes out of the region - or moves, where the browser cannot move a node alive - is in use. */
 const inUse = (region, kept) => {
@@ -289,7 +301,7 @@ const remember = (region, box) => {
 /** Puts the new nodes into the region, the live parts that stay moved into their places; answers false while it must wait. */
 const put = (region, box) => {
 	const kept = plan(region, box);
-	if (inUse(region, kept)) {
+	if (presses(region) || inUse(region, kept)) {
 		return false;
 	}
 	const notes = note(region);
@@ -386,6 +398,51 @@ export const swap = (region, source, options) => {
 /** Tries every waiting swap again. */
 const again = () => waiting.size > 0 && setTimeout(() => waiting.forEach((done) => done.retry()));
 
+/** Ends the press. */
+const lift = () => {
+	clearTimeout(late);
+	if (press !== null) {
+		press = null;
+		again();
+	}
+};
+
+for (const type of ['pointerdown', 'keydown']) {
+	document.addEventListener(type, (event) => {
+		const key = event.key === ' ';
+		if (event.target instanceof Element && (key ? !typed(event.target) : event.isPrimary && event.button === 0)) {
+			clearTimeout(late);
+			press = {on: event.target, x: event.clientX, y: event.clientY, key, live: false};
+		}
+	}, true);
+}
+for (const type of ['pointerup', 'keyup']) {
+	document.addEventListener(type, (event) => {
+		if (press !== null && press.key === (type === 'keyup') && (press.key || event.isPrimary)) {
+			const far = press.key || Math.hypot(event.clientX - press.x, event.clientY - press.y) > FAR;
+			clearTimeout(late);
+			late = setTimeout(lift, far || event.pointerType === 'mouse' ? 0 : LATE);
+		}
+	}, true);
+}
+// A native menu of a select and a context menu may keep the pointerup: the choice, the menu or the next move tells.
+['click', 'pointercancel', 'dragend', 'contextmenu'].forEach((type) => document.addEventListener(type, lift, true));
+addEventListener('blur', lift);
+document.addEventListener('pointermove', (event) => {
+	if (press?.key === false && event.isPrimary && event.buttons === 0) {
+		lift();
+	}
+}, true);
+document.addEventListener('input', (event) => {
+	if (press?.on === event.target) {
+		press.live = true;
+	}
+}, true);
+document.addEventListener('change', (event) => {
+	if (press?.on === event.target) {
+		lift();
+	}
+}, true);
 ['toggle', 'close', 'redz:saved', 'redz:discard', 'input', 'change'].forEach((type) => document.addEventListener(type, again, true));
 document.addEventListener('compositionstart', (event) => {
 	composing = event.target;

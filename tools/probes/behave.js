@@ -2628,6 +2628,29 @@ window.REDZ_BEHAVE = (() => {
 		}]},
 		// The nearest lang and the reader's own clock: each expected text from the browser's short time and date, not
 		// from the library's own choice of hour form.
+		// A tick writes into the text a time has: Safari makes no click on a button whose pressed words were put anew.
+		timeText: {target: '#time-ticking', steps: [async (out) => {
+			const box = document.createElement('div');
+			const at = new Date(Date.now() - 125000).toISOString();
+			box.append(...['data-elapsed', 'data-ago', 'data-local'].map((kind) => {
+				const time = Object.assign(document.createElement('time'), {dateTime: at});
+				time.setAttribute(kind, '');
+				return time;
+			}));
+			document.body.append(box);
+			await wait(60);
+			const times = [...box.children];
+			const were = times.map((time) => [time.firstChild, time.textContent]);
+			times.forEach((time) => {
+				time.dateTime = new Date(Date.now() - 9000000).toISOString();
+			});
+			await wait(60);
+			const seen = times.map((time, i) => [time.firstChild === were[i][0], time.textContent !== were[i][1]]);
+			box.remove();
+			if (say(seen) !== say(times.map(() => [true, true]))) {
+				out.push('a tick on an elapsed time, one ago and a local one ' + say(seen) + ' (the same text node, new words)');
+			}
+		}]},
 		timeLocal: {target: '#time-local', steps: [async (out) => {
 			const german = $('#time-lang time');
 			const hour = new Intl.RelativeTimeFormat('de', {numeric: 'auto'}).format(-1, 'hour');
@@ -11675,6 +11698,98 @@ window.REDZ_BEHAVE = (() => {
 			if (wrong.length > 0) {
 				out.push('a part swapped between two swaps of the region round it - ' + wrong.join('; '));
 			}
+		}]},
+		// A swap that comes while a press is down goes in after its click: the pressed button of the region, one in a part that
+		// stays, moved as the part above it grows, and one under the region would get none; Space gives its click as it is let go.
+		swapPress: {target: '#swap-servers', walk: async function* (out) {
+			const box = Object.assign(document.createElement('div'), {id: 'probe-press'});
+			box.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 99; inline-size: 300px; block-size: 400px; padding: 40px 20px; background: Canvas';
+			document.body.append(box);
+			const button = '<button class="btn" type="button" data-probe-press>Press</button>';
+			const tall = (turn, more) => '<div style="block-size: ' + 80 * turn + 'px">Turn ' + turn + '</div>' + more;
+			const kinds = {
+				'a button of the region': [(turn) => '<p>Turn ' + turn + '</p>' + button, ''],
+				'a button in a part that stays': [(turn) => tall(turn, '<div id="probe-press-part">' + button + '</div>'), ''],
+				'a button under the region': [(turn) => tall(turn, ''), button],
+				'Space on a button of the region': [(turn) => '<p>Turn ' + turn + '</p>' + button, '', 'keydown'],
+			};
+			for (const [name, [inside, under, by = 'pointerdown']] of Object.entries(kinds)) {
+				box.replaceChildren(document.createRange().createContextualFragment(trusted('<div id="probe-press-region">' + inside(1) + '</div>' + under)));
+				const region = $('#probe-press-region');
+				const pressed = $('[data-probe-press]', box);
+				const seen = [];
+				const hear = (event) => event.target.closest('[data-probe-press]') && seen.push('click');
+				box.addEventListener('click', hear);
+				let swapped = null;
+				await settled();
+				if (by === 'keydown') {
+					// Headless Firefox makes no click of Space at all.
+					pressed.focus();
+					yield {key: 'Space'};
+					await settled();
+					if (seen.length === 0) {
+						continue;
+					}
+					seen.length = 0;
+				}
+				addEventListener(by, () => {
+					swapped = REDZ.ui.swap(region, document.createRange().createContextualFragment(trusted(inside(2)))).then((done) => seen.push(done));
+				}, {once: true});
+				if (by === 'keydown') {
+					yield {key: 'Space'};
+				} else {
+					yield {click: center(pressed)};
+				}
+				await until(() => swapped !== null, 1000);
+				await within(swapped, 3000);
+				box.removeEventListener('click', hear);
+				if (say(seen) !== say(['click', true]) || !region.textContent.includes('Turn 2')) {
+					out.push(name + ', pressed as a swap comes: ' + say(seen) + ', not its click and then the swap');
+				}
+			}
+			box.remove();
+		}},
+		// What ends a press for a waiting swap where no click comes: a release elsewhere, a finger that scrolls, a menu of the
+		// system that keeps the release. A slider dragged outside the region goes on with its swaps, one in it holds them.
+		swapPressEnds: {target: '#swap-servers', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {id: 'probe-press'});
+			document.body.append(box);
+			const slider = (id) => '<input class="form-range" type="range" id="' + id + '" aria-label="Load">';
+			const point = (part, type, more = {}) => part.dispatchEvent(new PointerEvent(type, {bubbles: true, isPrimary: true, pointerId: 41, pointerType: 'mouse', button: 0, buttons: type === 'pointerdown' ? 1 : 0, clientX: 10, clientY: 10, ...more}));
+			const tell = (part, ...types) => types.forEach((type) => part.dispatchEvent(new Event(type, {bubbles: true})));
+			const own = () => $('#probe-press-in') ?? document.body;
+			const other = () => $('#probe-press-out');
+			// The press, what is done to end it, whether the swap goes in before that and soon after.
+			const cases = {
+				'a mouse let go elsewhere': [() => point(own(), 'pointerdown'), () => point(document.body, 'pointerup', {clientX: 300}), [false, true]],
+				'a finger that scrolls': [() => point(own(), 'pointerdown', {pointerType: 'touch'}), () => point(own(), 'pointercancel', {pointerType: 'touch'}), [false, true]],
+				'a finger dragged': [() => point(own(), 'pointerdown', {pointerType: 'touch'}), () => point(own(), 'pointerup', {pointerType: 'touch', clientX: 90}), [false, true]],
+				'a finger let go, its click to come': [() => point(own(), 'pointerdown', {pointerType: 'touch'}), () => point(own(), 'pointerup', {pointerType: 'touch'}), [false, false]],
+				'a release the page never gets, then a move': [() => point(own(), 'pointerdown'), () => point(document.body, 'pointermove', {button: -1}), [false, true]],
+				'a choice in a menu of the system': [() => point(own(), 'pointerdown'), () => tell(own(), 'input', 'change'), [false, true]],
+				'another button of the mouse': [() => point(own(), 'pointerdown', {button: 2, buttons: 2}), () => {}, [true, true]],
+				'a slider dragged in the region': [() => (point(own(), 'pointerdown'), tell(own(), 'input')), () => {}, [false, false]],
+				'a slider dragged outside it': [() => (point(other(), 'pointerdown'), tell(other(), 'input')), () => {}, [true, true]],
+				'Space in a field of words': [() => $('#probe-press-words').dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true})), () => {}, [true, true]],
+			};
+			for (const [name, [press, end, want]] of Object.entries(cases)) {
+				box.replaceChildren(document.createRange().createContextualFragment(trusted('<div id="probe-press-region">' + slider('probe-press-in') + '<input class="form-control" id="probe-press-words" aria-label="Words"></div>' + slider('probe-press-out'))));
+				const region = $('#probe-press-region');
+				press();
+				REDZ.ui.swap(region, document.createRange().createContextualFragment(trusted('<p>Turn 2</p>')));
+				const went = () => region.textContent.includes('Turn 2');
+				await wait(30);
+				const seen = [went()];
+				end();
+				await wait(60);
+				seen.push(went());
+				point(document.body, 'pointercancel');
+				await wait(10);
+				if (say(seen) !== say(want) || !went()) {
+					out.push(name + ': the swap went in ' + say(seen) + ' (before, after), not ' + say(want) + (went() ? '' : ', and never after'));
+				}
+			}
+			box.remove();
 		}]},
 		// A swap into an open dialog itself, or into its part holding its own Close, does not wait for it to close: the
 		// dialog stays; a popover open in it still holds the swap until it closes.

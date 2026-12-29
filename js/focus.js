@@ -28,7 +28,7 @@ document.createElement('a').focus({
 });
 
 /** Whether the part takes text. */
-const typed = (part) => part.isContentEditable === true || part.matches(TEXT);
+export const typed = (part) => part.isContentEditable === true || part.matches(TEXT);
 
 /** Focuses the part that has the focus anew, unseen by the page's listeners. */
 const anew = (part, options) => {
