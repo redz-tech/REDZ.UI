@@ -36,6 +36,8 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   loaded.
 - A service's key of one line, `<textarea rows="1" data-secret>`, was a pixel lower than an input beside it on a screen with
   1.875 pixels to a px.
+- The page of the dialog says what `closedby="none"` does over another dialog: <kbd>Esc</kbd> or Android's Back may close the
+  one under it, so a question over a form takes `closedby="closerequest"`.
 
 ### Changed
 - Over a phone's on-screen keyboard a `dialog` takes the whole room left: the strip of the page above it and the grab bar

@@ -2491,7 +2491,7 @@ data-bs-dismiss="offcanvas"	commandfor="ID" command="close"	trigger	data-attr	dr
 data-bs-dismiss="alert"		review	data-attr	alert	remove the alert in your script
 data-bs-dismiss="toast"		remove	data-attr	toast	REDZ.ui.toast adds its close button
 data-bs-backdrop="static"	closedby="closerequest"	trigger	data-attr	dialog	Esc closes it, a click outside does not
-data-bs-keyboard="false"	closedby="none"	trigger	data-attr	dialog	only its buttons close it
+data-bs-keyboard="false"	closedby="none"	trigger	data-attr	dialog	only its buttons close it; over another dialog take closerequest
 data-bs-theme	data-theme	rename	data-attr	index	light or dark on <html>
 data-bs-placement		remove	data-attr	menu	anchor positioning places and flips the menu
 data-bs-offset		remove	data-attr	menu	anchor positioning places and flips the menu

@@ -358,6 +358,7 @@ if (name !== null) {
 						<li><kbd>Tab</kbd> stays inside an open dialog; <kbd>Esc</kbd> closes it; the focus goes back to the button that opened it.</li>
 						<li>A dialog opened by a key shows the ring on the part its focus starts on; opened by a tap or a click it shows none, in Safari too, unless that part is a field that takes text - see <a href="index.html#index-focus">the focus ring</a>.</li>
 						<li>The dialog is named by its title through <code>aria-labelledby</code>. A question that must be answered is <code>role="alertdialog"</code> with its focus on the safe answer.</li>
+						<li><code>closedby="none"</code> turns off <kbd>Esc</kbd> and Android's Back for that dialog alone. Opened over another by a script, with no press of its own, it may let them through: the browser asks the dialog under it to close, with what was typed there. A question over a form takes <code>closedby="closerequest"</code> instead, and its <code>cancel</code> or <code>close</code> stands for the safe answer.</li>
 						<li>The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.</li>
 						<li>A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.</li>
 						<li>Where the browser lacks invoker commands (below Chrome 135, Firefox 144, Safari 26.2) or <code>closedby</code> (below Chrome 134, Firefox 141, and in Safari), the library's script stands in.</li>
@@ -391,7 +392,7 @@ if (name !== null) {
 									<tr><td><code>data-bs-toggle=&quot;modal&quot;</code></td><td><code>commandfor=&quot;ID&quot; command=&quot;show-modal&quot;</code></td><td>trigger</td><td>on the button; the dialog is a &lt;dialog id=&quot;ID&quot;&gt;</td></tr>
 									<tr><td><code>data-bs-dismiss=&quot;modal&quot;</code></td><td><code>commandfor=&quot;ID&quot; command=&quot;close&quot;</code></td><td>trigger</td><td></td></tr>
 									<tr><td><code>data-bs-backdrop=&quot;static&quot;</code></td><td><code>closedby=&quot;closerequest&quot;</code></td><td>trigger</td><td>Esc closes it, a click outside does not</td></tr>
-									<tr><td><code>data-bs-keyboard=&quot;false&quot;</code></td><td><code>closedby=&quot;none&quot;</code></td><td>trigger</td><td>only its buttons close it</td></tr>
+									<tr><td><code>data-bs-keyboard=&quot;false&quot;</code></td><td><code>closedby=&quot;none&quot;</code></td><td>trigger</td><td>only its buttons close it; over another dialog take closerequest</td></tr>
 									<tr><td><code>bootstrap.Modal</code></td><td><code>dialog.showModal() and dialog.close()</code></td><td>trigger</td><td></td></tr>
 									<tr><td><code>show.bs.modal</code></td><td><code>toggle</code></td><td>review</td><td>the dialog&#039;s toggle event, or code right after showModal()</td></tr>
 									<tr><td><code>shown.bs.modal</code></td><td><code>toggle</code></td><td>review</td><td>the dialog&#039;s toggle event, or code right after showModal()</td></tr>

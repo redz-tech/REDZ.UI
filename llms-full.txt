@@ -2803,7 +2803,7 @@ Every class of Bootstrap 5.3.9 that changes, with what it becomes; a class not l
 | `data-bs-dismiss="alert"` | - | review | remove the alert in your script |
 | `data-bs-dismiss="toast"` | - | remove | REDZ.ui.toast adds its close button |
 | `data-bs-backdrop="static"` | `closedby="closerequest"` | trigger | Esc closes it, a click outside does not |
-| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it |
+| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it; over another dialog take closerequest |
 | `data-bs-theme` | `data-theme` | rename | light or dark on <html> |
 | `data-bs-placement` | - | remove | anchor positioning places and flips the menu |
 | `data-bs-offset` | - | remove | anchor positioning places and flips the menu |
@@ -9169,6 +9169,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 - `Tab` stays inside an open dialog; `Esc` closes it; the focus goes back to the button that opened it.
 - A dialog opened by a key shows the ring on the part its focus starts on; opened by a tap or a click it shows none, in Safari too, unless that part is a field that takes text - see [the focus ring](index.md#index-focus).
 - The dialog is named by its title through `aria-labelledby`. A question that must be answered is `role="alertdialog"` with its focus on the safe answer.
+- `closedby="none"` turns off `Esc` and Android's Back for that dialog alone. Opened over another by a script, with no press of its own, it may let them through: the browser asks the dialog under it to close, with what was typed there. A question over a form takes `closedby="closerequest"` instead, and its `cancel` or `close` stands for the safe answer.
 - The page behind does not scroll while a dialog is open, and keeps its width: the scrollbar's place stays.
 - A notice raised while a dialog is open shows inside the dialog, since everything outside it is inert.
 - Where the browser lacks invoker commands (below Chrome 135, Firefox 144, Safari 26.2) or `closedby` (below Chrome 134, Firefox 141, and in Safari), the library's script stands in.
@@ -9199,7 +9200,7 @@ It reads the theme's `--redz-dialog-room`, `--redz-border`, `--redz-radius-16`, 
 | `data-bs-toggle="modal"` | `commandfor="ID" command="show-modal"` | trigger | on the button; the dialog is a <dialog id="ID"> |
 | `data-bs-dismiss="modal"` | `commandfor="ID" command="close"` | trigger |  |
 | `data-bs-backdrop="static"` | `closedby="closerequest"` | trigger | Esc closes it, a click outside does not |
-| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it |
+| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it; over another dialog take closerequest |
 | `bootstrap.Modal` | `dialog.showModal() and dialog.close()` | trigger |  |
 | `show.bs.modal` | `toggle` | review | the dialog's toggle event, or code right after showModal() |
 | `shown.bs.modal` | `toggle` | review | the dialog's toggle event, or code right after showModal() |

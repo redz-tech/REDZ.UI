@@ -960,7 +960,7 @@ Every class of Bootstrap 5.3.9 that changes, with what it becomes; a class not l
 | `data-bs-dismiss="alert"` | - | review | remove the alert in your script |
 | `data-bs-dismiss="toast"` | - | remove | REDZ.ui.toast adds its close button |
 | `data-bs-backdrop="static"` | `closedby="closerequest"` | trigger | Esc closes it, a click outside does not |
-| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it |
+| `data-bs-keyboard="false"` | `closedby="none"` | trigger | only its buttons close it; over another dialog take closerequest |
 | `data-bs-theme` | `data-theme` | rename | light or dark on <html> |
 | `data-bs-placement` | - | remove | anchor positioning places and flips the menu |
 | `data-bs-offset` | - | remove | anchor positioning places and flips the menu |
