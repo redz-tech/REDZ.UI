@@ -26,7 +26,7 @@ A tile takes the stat's tone unless it has its own: `icon-tile-chart-3` or `icon
 </div>
 ```
 
-Without a button it only reads: a `div class="stat"`. One long word breaks instead of running past a narrow tile, and a number never does: where it does not fit beside the icon tile, the icon tile stands above it. A number wider than the tile itself needs a wider tile, a row of its own on a phone.
+Without a button it only reads: a `div class="stat"`. One long word breaks instead of running past a narrow tile, and a number never does: where it does not fit beside the icon tile, the icon tile stands above it. A number wider than the tile itself needs a wider tile, a row of its own on a phone, or a smaller size: with `fs-18` on the `stat-value` a sum such as $1,234,567.89 fits one of two tiles a row on a phone of 360px.
 
 ```html
 <div class="grid cols-2 gap-12 max-w-320">
