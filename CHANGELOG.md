@@ -15,7 +15,11 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   than the field, so a button beside it in an `input-group` is not 5px lower. Every `textarea` in a `form-floating` left that
   room under itself.
 - A button or a `btn-group` in a `stat` keeps the width of its words: in a narrow tile they stood outside it, and in a wide
-  one it was stretched.
+  one it was stretched. A bare icon keeps its size too.
+- A number too long to stand beside the icon tile in a narrow `stat`, such as a sum in one of two tiles a row on a phone, ran
+  over the tile's border: the icon tile stands above it there, and a `stat-meta` or a button takes the next row where it
+  finds no room. A `text-truncate` line in a `stat` counts for no width: in a tile as wide as its content it is cut to the
+  width of the other words.
 
 ## 0.63.0 - 2026-12-29
 

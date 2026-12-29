@@ -2,6 +2,7 @@
 	.stat {
 		--redz-stat-tone: var(--redz-text);
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--redz-space-12);
 		padding: var(--redz-space-12) var(--redz-space-16);
@@ -41,9 +42,17 @@
 		border-radius: 50%;
 	}
 
-	.stat > :not(.icon-tile, .stat-meta, .btn, .btn-group) {
+	/* The words ask for the width of their longest unbroken word, the number: where it does not fit beside the icon tile, they
+	   take a row of their own. Important, as a flex-fill on them would ask for the whole line. */
+	.stat > :not(.icon-tile, .stat-meta, .btn, .btn-group, .bi) {
 		flex: 1 1 auto;
+		flex-basis: min-content !important;
 		min-inline-size: 0;
+	}
+
+	/* A cut line is no longest word. */
+	.stat .text-truncate {
+		contain: inline-size;
 	}
 
 	.stat :is(progress, meter) {

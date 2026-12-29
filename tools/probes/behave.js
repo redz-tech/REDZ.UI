@@ -9382,6 +9382,32 @@ window.REDZ_BEHAVE = (() => {
 			}
 			tile.removeAttribute('style');
 		}]},
+		statWrap: {target: '#stat-narrow .icon-tile', steps: [async (out) => {
+			const stage = document.createElement('div');
+			$('#stat-narrow').append(stage);
+			const icon = '<span class="icon-tile"><i class="bi bi-wallet2"></i></span>';
+			const words = (value, classes = '', sub = '') => icon + '<span class="' + classes + '"><span class="stat-value">' + value + '</span><span class="stat-label">Balance of the whole account</span>' + sub + '</span>';
+			// [What stands in the tile, its width, whether the icon tile is above the number].
+			for (const [what, html, width, wanted] of [
+				['a short number', words('14'), 158, false],
+				['a sum', words('$930.45'), 158, true],
+				['a sum', words('$930.45'), 240, false],
+				['a sum in words that fill', words('$930.45', 'flex-fill min-w-0'), 158, true],
+				['a short number in words that fill', words('14', 'flex-fill min-w-0'), 158, false],
+				['a short number over a cut line', words('14', 'min-w-0', '<span class="stat-sub text-truncate">Harbor office, North gate, Night desk</span>'), 158, false],
+			]) {
+				stage.innerHTML = trusted('<div class="stat" style="inline-size: ' + width + 'px">' + html + '</div>');
+				const [tile, mark, value] = ['.stat', '.icon-tile', '.stat-value'].map((one) => stage.querySelector(one));
+				const range = document.createRange();
+				range.selectNodeContents(value);
+				const [edge, number] = [tile, range].map((one) => one.getBoundingClientRect());
+				const above = mark.getBoundingClientRect().bottom <= value.getBoundingClientRect().top + 1;
+				if (above !== wanted || number.right > edge.right - 1 || number.left < edge.left + 1) {
+					out.push(`${what} in a stat of ${width}px: the icon tile ${above ? 'above' : 'beside'} it, wanted ${wanted ? 'above' : 'beside'}; the number from ${(number.left - edge.left).toFixed(0)} to ${(number.right - edge.left).toFixed(0)}`);
+				}
+			}
+			stage.remove();
+		}]},
 		longWord: {target: '#stat-narrow', steps: [async (out) => {
 			const tiles = $$('#stat-narrow .stat');
 			const words = $$('#stat-narrow :is(.stat-label, .stat-sub)');
