@@ -5,7 +5,8 @@
 // empty sends none. For the checks of pages that change, a query asks of a page: probe-wait - an answer so many ms late,
 // up to 5000; probe-strict - style-src 'self' in its policy; probe-transition - that data-transition on its html; probe-scroll - that data-scroll on its app-sidebar;
 // probe-trace - REDZ_PROBE_REVEAL, what its pagereveal brought: a view transition, whether it ran, and how many
-// animations of the page's root it ran beside its group's.
+// animations of the page's root it ran beside its group's, and REDZ_PROBE_LOST, the rejections nobody caught;
+// probe-out - a page that takes no view transition, whatever the page left asked for.
 $root = (string)realpath(__DIR__ . '/../..');
 $path = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 if (str_ends_with($path, '/')) {
@@ -31,7 +32,7 @@ if (str_ends_with($file, '.html') && $policy !== '') {
 	header('Content-Security-Policy: ' . $policy);
 }
 usleep(1000 * min(5000, max(0, (int)($asked['probe-wait'] ?? 0))));
-if (!str_ends_with($file, '.html') || array_intersect_key($asked, ['probe-transition' => 1, 'probe-scroll' => 1, 'probe-trace' => 1]) === []) {
+if (!str_ends_with($file, '.html') || array_intersect_key($asked, ['probe-transition' => 1, 'probe-scroll' => 1, 'probe-trace' => 1, 'probe-out' => 1]) === []) {
 	readfile($file);
 	return true;
 }
@@ -43,7 +44,10 @@ if (isset($asked['probe-scroll'])) {
 	$page = (string)preg_replace('~class="app-sidebar"~', 'class="app-sidebar" data-scroll="' . htmlspecialchars((string)$asked['probe-scroll']) . '"', $page, 1);
 }
 if (isset($asked['probe-trace'])) {
-	$page = (string)preg_replace('~<head>~', "<head>\n<script>addEventListener('pagereveal', (event) => { const shown = event.viewTransition ?? null; window.REDZ_PROBE_REVEAL = {transition: shown !== null, ready: '', root: -1}; shown?.ready.then(() => { REDZ_PROBE_REVEAL.ready = 'ran'; REDZ_PROBE_REVEAL.root = document.getAnimations().filter((one) => /^::view-transition-(old|new)\(root\)$/.test(one.effect?.pseudoElement ?? '')).length; }, () => { REDZ_PROBE_REVEAL.ready = 'skipped'; }); });</script>", $page, 1);
+	$page = (string)preg_replace('~<head>~', "<head>\n<script>window.REDZ_PROBE_LOST = []; addEventListener('unhandledrejection', (event) => REDZ_PROBE_LOST.push(String(event.reason))); addEventListener('pagereveal', (event) => { const shown = event.viewTransition ?? null; window.REDZ_PROBE_REVEAL = {transition: shown !== null, ready: '', root: -1}; shown?.ready.then(() => { REDZ_PROBE_REVEAL.ready = 'ran'; REDZ_PROBE_REVEAL.root = document.getAnimations().filter((one) => /^::view-transition-(old|new)\(root\)$/.test(one.effect?.pseudoElement ?? '')).length; }, () => { REDZ_PROBE_REVEAL.ready = 'skipped'; }); });</script>", $page, 1);
+}
+if (isset($asked['probe-out'])) {
+	$page = (string)preg_replace('~</head>~', "<style>@view-transition { navigation: none; }</style>\n</head>", $page, 1);
 }
 echo $page;
 return true;

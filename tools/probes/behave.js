@@ -9230,6 +9230,13 @@ window.REDZ_BEHAVE = (() => {
 					out.push('data-transition="' + mode + '": the next page brought ' + say(seen) + ', its header named ' + say(header) + ', for a transition ' + shown + (shown ? (mode === 'fade' ? ' that fades the page' : ' that leaves the page still') : ''));
 				}
 			}
+			// A page that takes no transition the page left asked for: Chrome rejects it before pagereveal, which tells of none.
+			await follow(await open('app.html?probe-transition=fade'), 'busy.html?probe-trace=1&probe-out=1');
+			await wait(400);
+			const [brought, lost] = [frame.contentWindow.REDZ_PROBE_REVEAL ?? null, frame.contentWindow.REDZ_PROBE_LOST];
+			if (brought?.transition === true || ('activeViewTransition' in document && lost.length > 0)) {
+				out.push('a page that takes no view transition, come to from one that asks for it, brought ' + say(brought) + ' and left ' + say(lost) + ' to nobody');
+			}
 			// No engine here, at the floor or above, reads as below it: this page, and the page its frame came to.
 			const marked = [document.documentElement.dataset.floor ?? null, frame.contentDocument.documentElement.dataset.floor ?? null];
 			if (marked.some((mark) => mark !== null)) {
@@ -10621,6 +10628,63 @@ window.REDZ_BEHAVE = (() => {
 				boxes.forEach((box) => box.remove());
 			}
 		}]},
+		// A press on a part half under the edge of a dialog's body, over the on-screen keyboard - a visual viewport made small by
+		// hand: the focus it brings moves nothing before its click; a field of words comes into sight after it, any other part
+		// stays where the finger found it.
+		keyboardPress: {target: '#dialog-edit-note', walk: async function* (out) {
+			const view = visualViewport;
+			const field = (n) => '<p><input class="form-control" id="probe-over-' + n + '" aria-label="Field ' + n + '"></p>';
+			const down = () => {
+				for (const key of ['height', 'scale', 'offsetTop']) {
+					delete view[key];
+				}
+				view.dispatchEvent(new Event('resize'));
+				return settled();
+			};
+			const parts = {
+				'a button': '<button class="btn" type="button" data-probe-press>Press</button>',
+				'a check': '<input class="check" type="checkbox" aria-label="Tick" data-probe-press>',
+				'a field of words': '<input class="form-control" aria-label="Words" data-probe-press>',
+			};
+			for (const [name, part] of Object.entries(parts)) {
+				for (const edge of ['lower', 'upper']) {
+					const box = Object.assign(document.createElement('dialog'), {className: 'dialog'});
+					box.setAttribute('aria-label', 'Probe');
+					box.innerHTML = trusted('<div class="dialog-header"><h2 class="dialog-title">Form</h2></div><div class="dialog-body">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(field).join('') + '<div>' + part + '</div>' + [10, 11, 12, 13, 14, 15, 16, 17, 18].map(field).join('') + '</div>');
+					document.body.append(box);
+					box.showModal();
+					await wait(300);
+					$('#probe-over-' + (edge === 'lower' ? 8 : 11)).focus();
+					for (const [key, value] of Object.entries({height: 300, scale: 1, offsetTop: 0})) {
+						Object.defineProperty(view, key, {configurable: true, value});
+					}
+					view.dispatchEvent(new Event('resize'));
+					await wait(600);
+					const body = $('.dialog-body', box);
+					const pressed = $('[data-probe-press]', box);
+					const [frame, at] = [body.getBoundingClientRect(), pressed.getBoundingClientRect()];
+					const strip = Math.min(12, at.height / 2);
+					body.scrollTo({top: body.scrollTop + (edge === 'lower' ? at.top + strip - frame.bottom : at.bottom - strip - frame.top), behavior: 'instant'});
+					await settled();
+					const was = body.scrollTop;
+					const spot = pressed.getBoundingClientRect();
+					let clicks = 0;
+					pressed.addEventListener('click', () => clicks++);
+					yield {click: [spot.left + spot.width / 2, edge === 'lower' ? spot.top + 4 : spot.bottom - 4]};
+					await wait(600);
+					const now = pressed.getBoundingClientRect();
+					const seen = now.top >= frame.top && now.bottom <= frame.bottom;
+					// A window without the focus sends no focusin.
+					const words = name === 'a field of words' && document.hasFocus();
+					if (clicks !== 1 || seen !== words || (!words && body.scrollTop !== was)) {
+						out.push(name + ' half under the ' + edge + ' edge of a dialog, pressed over the on-screen keyboard: ' + clicks + ' clicks, whole in sight after it ' + seen + ', the body scrolled ' + Math.round(body.scrollTop - was) + ' px');
+					}
+					box.close();
+					box.remove();
+					await down();
+				}
+			}
+		}},
 		// A combobox's sheet and the on-screen keyboard, in a phone's window with a finger, the keyboard a visual viewport made
 		// small by hand: with options the panel has the focus as it opens, not its search, and a key goes on to the search; no
 		// finger lights a row; over the keyboard every row is reached, the title's room the list's - on a page, in a dialog,
@@ -14450,6 +14514,36 @@ window.REDZ_BEHAVE = (() => {
 				brief.remove();
 			}
 		}]},
+		// The words left in a chips field are taken after the click of the press that leaves it: the chip they make, or the line
+		// of a refusal, moves the button under the box, and no browser makes a click of it then. The click finds them taken.
+		chipsPress: {target: '#form-chips-days', walk: async function* (out) {
+			const box = Object.assign(document.createElement('div'), {id: 'probe-press'});
+			box.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 99; inline-size: 200px; padding: 20px; background: Canvas';
+			document.body.append(box);
+			for (const [words, want] of [['a word as long as a line', 'one,a word as long as a line'], ['one', 'one']]) {
+				box.replaceChildren(document.createRange().createContextualFragment(trusted('<div class="chip-input"><input type="hidden" value="one"><input class="form-ghost" type="text" aria-label="Words"></div><button class="btn" type="button" style="block-size: 20px; min-block-size: 0">Press</button>')));
+				await settled();
+				const entry = $('.form-ghost', box);
+				const button = $(':scope > button', box);
+				const heard = [];
+				button.addEventListener('click', () => heard.push($('input[type="hidden"]', box).value));
+				entry.focus();
+				entry.value = words;
+				entry.dispatchEvent(new Event('input', {bubbles: true}));
+				// A window without the focus sends no focusout.
+				if (!document.hasFocus()) {
+					break;
+				}
+				const top = button.getBoundingClientRect().top;
+				yield {click: center(button)};
+				await settled();
+				const moved = button.getBoundingClientRect().top - top;
+				if (say(heard) !== say([want]) || moved < 10) {
+					out.push('a button under a chips field left with ' + say(words) + ' in it, pressed: its clicks found ' + say(heard) + ', not ' + say([want]) + ', the button ' + Math.round(moved) + ' px lower after them');
+				}
+			}
+			box.remove();
+		}},
 		chips: {target: '#form-chips-days', steps: [async (out) => {
 			const entry = $('#form-chips-days');
 			const box = entry.closest('.chip-input');

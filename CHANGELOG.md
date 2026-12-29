@@ -16,6 +16,15 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - The editor on a page whose Content Security Policy sends `style-src 'self'`: the colors in its color menu and in a block's
   card were not painted, and in the side-by-side view the blocks of the two languages did not stand level. The policy refused
   the style attributes and the `<style>` element they came in; they are set by script now.
+- Over a phone's on-screen keyboard, in a modal dialog or drawer, the first press on a button, a link or a check partly out
+  of sight under the edge of the body was lost on Android: the body scrolled it whole into sight as it took the focus,
+  between the press and its release. It stays where the finger found it now, and a field of words comes into sight after
+  its click.
+- A press on a button under a `chip-input` left with words in its entry was lost in every browser: the chip they became, or the line
+  of a refusal, moved the button away before the release. They are taken as the press ends, before the page hears its click.
+- A page that takes no view transition, come to from one of the site that asks for it - for a person who wants less motion -
+  left an unhandled rejection in the console: "ViewTransition opt-in disabled". `js/floor.min.js` catches it in Chrome 142
+  and later, where a page can reach that transition.
 
 ### Added
 - The passport's `contracts.swap.holds` names `pointerdown`.

@@ -164,7 +164,7 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 ## Over the on-screen keyboard
 
-On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog`, `drawer` or `palette` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once. With one dialog over another, the one with the focus is fitted and the other has its full height back.
+On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog`, `drawer` or `palette` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once, after the click of the press that chose it; a button, a link or a check pressed while a part of it is out of sight stays where it is. With one dialog over another, the one with the focus is fitted and the other has its full height back.
 
 While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
 

@@ -8,6 +8,8 @@
 // is no keyboard. As it goes, iOS is made to take the stuck parts' new places for its taps. What else stands by the
 // keyboard, the notices (js/toast.js), asks roomNow() and watchKeyboard().
 import {sheeted} from './sheet.js';
+import {typed} from './focus.js';
+import {afterPress, pressNow} from './press.js';
 
 const LAYER = ':is(.dialog, .drawer, .palette):modal';
 const SHEET = '.combobox-menu:popover-open';
@@ -85,7 +87,8 @@ const bring = (field, body) => {
 };
 
 /** Brings the field in use into sight, once for each field: now, and as the keyboard has risen, since Safari may scroll
-	the body itself in between; a finger's drag calls the second off. */
+	the body itself in between; a finger's drag calls the second off. A field a press gave the focus to is brought after
+	its click, and a button, a check or a select not at all: the finger found it. */
 const show = () => {
 	const field = document.activeElement;
 	const body = field?.closest(BODY) ?? null;
@@ -94,9 +97,13 @@ const show = () => {
 		return;
 	}
 	shown = key;
-	bring(field, body);
 	clearTimeout(later);
-	later = setTimeout(() => layer !== null && field === document.activeElement && bring(field, body), RISE);
+	if (pressNow() !== null && !typed(field)) {
+		return;
+	}
+	const now = () => layer !== null && field === document.activeElement && bring(field, body);
+	afterPress(now);
+	later = setTimeout(() => afterPress(now), RISE);
 };
 
 /** iOS takes taps for a stuck part - a save bar, a header - at the place it had over the keyboard until the page scrolls,

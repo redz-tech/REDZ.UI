@@ -38,7 +38,7 @@ const BUILD_TRACK = [
 	'properties' => ['--redz-save-bar-height'],
 ];
 // What a swap takes, what holds it and what it carries to the new content, as a page's probes may rely on: each is in
-// the docs' table of what is carried and in js/swap.js.
+// the docs' table of what is carried and in js/swap.js or the js/press.js it asks.
 const BUILD_SWAP = [
 	'sources' => ['DocumentFragment', 'Document', 'Element', 'TrustedHTML'],
 	'holds' => [':popover-open', 'dialog[open]', 'form[data-track]', 'compositionstart', 'pointerdown'],
@@ -839,13 +839,13 @@ function BUILD__TrackCheck(): array
 
 /**
  * The swap's contract held against the docs and the script: every carried name of BUILD_SWAP in the docs' table of
- * what is carried, and every name of it in js/swap.js. Answers what is wrong.
+ * what is carried, and every name of it in js/swap.js or the js/press.js it asks. Answers what is wrong.
  * @return list<string>
  */
 function BUILD__SwapCheck(): array
 {
 	$docs = (string)file_get_contents(BUILD_ROOT . '/docs/src/swap.html');
-	$js = (string)preg_replace(['~/\*.*?\*/~s', '~^\s*//.*$~m'], '', (string)file_get_contents(BUILD_ROOT . '/js/swap.js'));
+	$js = implode("\n", array_map(fn(string $file): string => (string)preg_replace(['~/\*.*?\*/~s', '~^\s*//.*$~m'], '', (string)file_get_contents(BUILD_ROOT . '/js/' . $file)), ['swap.js', 'press.js']));
 	$table = preg_match('~aria-labelledby="swap-carried">(.*?)</section>~s', $docs, $part) === 1 ? $part[1] : '';
 	$wrong = [];
 	foreach (BUILD_SWAP['carried'] as $name) {

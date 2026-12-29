@@ -19,6 +19,7 @@ import {chipOf} from './combobox.js';
 import {announce} from './say.js';
 import {locales, text, textCount} from './text.js';
 import {focus} from './focus.js';
+import {afterPress, pressNow} from './press.js';
 
 const BOX = '.chip-input';
 const ENTRY = BOX + ' > .form-ghost';
@@ -254,11 +255,13 @@ document.addEventListener('reset', (event) => {
 	setTimeout(() => event.defaultPrevented || event.target.querySelectorAll(BOX).forEach((box) => firsts.has(box) && write(box, firsts.get(box))));
 });
 
-// Leaving the entry for a place outside its box takes what it holds; another window taking the focus does not.
+// Leaving the entry for a place outside its box takes what it holds, a press there first come to its click: the box may
+// grow by it. Another window taking the focus does not. Safari gives a pressed button no focus: the press tells its place.
 document.addEventListener('focusout', (event) => {
 	const entry = event.target;
-	if (entry instanceof HTMLInputElement && entry.matches(ENTRY) && left(entry) && document.activeElement !== entry && !entry.parentElement.contains(event.relatedTarget)) {
-		take(entry, false);
+	const out = () => left(entry) && document.activeElement !== entry;
+	if (entry instanceof HTMLInputElement && entry.matches(ENTRY) && out() && ![event.relatedTarget, pressNow()?.on].some((part) => entry.parentElement.contains(part ?? null))) {
+		afterPress(() => out() && take(entry, false));
 	}
 });
 
