@@ -2,7 +2,7 @@
 // are on the page from the start - role="status", role="alert" for danger - above the save bar while it shows, or,
 // while a modal dialog is open, in the topmost one's own stack, since everything outside a modal is inert: at the
 // screen's corner as the page's, while it meets no part of the dialog and the dialog does not hold it, else docked
-// inside it above its footer, in a strip of its own that the dialog's body gives it; as the dialog closes, its toasts
+// inside it above its footer, in a strip of its own that the dialog's body gives it, as a drawer that is a popover and a page's end give the page's; as the dialog closes, its toasts
 // go on in the stack below it, out of the live regions, which said them once. None comes or leaves while a
 // press is down: the part pressed would move. A drawer that is a popover, and a phone's sidebar, hide none: the page's
 // stack goes over them. Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger
@@ -25,6 +25,8 @@ const LOW = matchMedia('(height < 30rem)');
 const DRAWER = ':is(.drawer, .app-sidebar)';
 const FOOT = '--redz-dialog-footer-height';
 const STRIP = '--redz-dialog-toast-room';
+const ROOM = '--redz-toast-room';
+const END = '--redz-toast-end';
 const GAP = 12;
 const ICONS = {primary: 'bi-bell-fill', success: 'bi-check-circle-fill', danger: 'bi-x-octagon-fill', warning: 'bi-exclamation-triangle-fill', info: 'bi-info-circle-fill'};
 const returns = new WeakMap();
@@ -150,6 +152,7 @@ const settle = (stack) => {
 	lift(stack);
 	dock(stack);
 	strip(stack);
+	spare();
 	toastsOf(stack).forEach((one) => lives.get(one)?.());
 };
 
@@ -165,6 +168,40 @@ const strip = (stack) => {
 	} else if (!stack.hasAttribute('data-open') && dialog.getAnimations().length === 0) {
 		dialog.style.setProperty(STRIP, stack.offsetHeight + 2 * GAP + 'px');
 	}
+};
+
+/** The room the page's stack takes: at the page's end, as --redz-toast-room on the root, so what stands last scrolls out
+ *  from under it - a page-center that fits the window keeps its place -, and in the drawer that is a popover under it, or
+ *  a phone's sidebar, a strip as in a dialog, over its footer. An open stack lies over them. */
+const spare = () => {
+	const stack = document.body.querySelector(':scope > .toast-container');
+	if (stack === null || stack.hasAttribute('data-open')) {
+		return;
+	}
+	const root = document.documentElement;
+	const high = toastsOf(stack).length > 0 ? stack.offsetHeight : 0;
+	const fits = high > 0 && root.style.getPropertyValue(ROOM) === '' && root.scrollHeight <= root.clientHeight && document.body.querySelector(':scope > .page-center') !== null;
+	high > 0 && !fits ? root.style.setProperty(ROOM, high + GAP + 'px') : root.style.removeProperty(ROOM);
+	const layer = high > 0 && !stack.hasAttribute('data-lifted') ? [...document.querySelectorAll(DRAWER + ':popover-open')].at(-1) : undefined;
+	const {left, right} = layer === undefined ? {} : stack.getBoundingClientRect();
+	const meets = layer !== undefined && left < layer.offsetLeft + layer.offsetWidth && right > layer.offsetLeft;
+	for (const one of document.querySelectorAll('[data-toasts]')) {
+		if (one !== layer || !meets) {
+			one.removeAttribute('data-toasts');
+			one.style.removeProperty(STRIP);
+		}
+	}
+	stack.style.removeProperty(END);
+	if (!meets) {
+		return;
+	}
+	// The stack goes up over a footer and never down: it stays where it stands on the page otherwise.
+	const foot = layer.querySelector(':scope > .dialog-footer, :scope > form > .dialog-footer');
+	const below = root.clientHeight - (foot === null ? layer.getBoundingClientRect().bottom : foot.getBoundingClientRect().top);
+	const end = Math.max(parseFloat(getComputedStyle(stack).insetBlockEnd), below + (foot === null ? 0 : GAP));
+	stack.style.setProperty(END, end + 'px');
+	layer.setAttribute('data-toasts', '');
+	layer.style.setProperty(STRIP, high + end - below + GAP + 'px');
 };
 
 /** The dialog's footer height on the dialog, as --redz-dialog-footer-height, while it holds a stack. */
@@ -217,7 +254,7 @@ const room = new ResizeObserver((entries) => {
 	}
 });
 
-addEventListener('resize', () => document.querySelectorAll('dialog[open] > .toast-container').forEach(settle), {passive: true});
+addEventListener('resize', () => document.querySelectorAll(':is(body, dialog[open]) > .toast-container').forEach(settle), {passive: true});
 
 /** The topmost open modal dialog, else the body: where a toast can be seen and reached. */
 const scopeOf = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
@@ -266,8 +303,8 @@ watchKeyboard(() => {
 addEventListener('scroll', () => keyboard === 'open' && stacks().forEach(lift), {capture: true, passive: true});
 
 const drawn = () => document.querySelector(DRAWER + ':popover-open') !== null;
-// An open drawer the page takes out tells nobody.
-const gone = new MutationObserver(() => drawn() || raise());
+// An open drawer the page takes out tells nobody, and one redrawn may have another footer.
+const gone = new MutationObserver(() => drawn() ? spare() : raise());
 
 /** Puts the page's stack over the drawers that are popovers, in the top layer too, while one is open: before a toast
  *  comes, so its live region stands still as it lands. A modal's own stack serves meanwhile. */
@@ -287,6 +324,7 @@ const raise = () => {
 	} else {
 		stack.removeAttribute('popover');
 	}
+	spare();
 };
 document.addEventListener('toggle', (event) => {
 	if (event.target instanceof Element && event.target.matches(DRAWER + '[popover]')) {

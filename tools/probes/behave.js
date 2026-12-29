@@ -13376,6 +13376,81 @@ window.REDZ_BEHAVE = (() => {
 				frame.remove();
 			}
 		}]},
+		// The page's toast covers nothing for good: a page on a phone scrolled to its end, with a save bar and with a credit
+		// line, a page with no app frame, a popover drawer and the side menu. Nothing on the page moves as it comes, a short
+		// page takes no scroll for it, and all goes back.
+		toastPage: {target: '#toast-calls', steps: [async (out) => {
+			const last = '<p style="text-align: end"><button class="btn t" type="button">Last</button></p>';
+			const tall = '<div style="block-size: 900px">Tall</div>';
+			const main = (html) => (page) => {
+				page.querySelector('main').innerHTML = trusted(html);
+			};
+			const drawer = (foot) => (page) => {
+				page.body.insertAdjacentHTML('beforeend', trusted('<div class="drawer" popover id="probe-drawer" role="dialog" aria-label="Rules"><div class="drawer-body">' + last.repeat(20) + '</div>' + (foot ? '<div class="dialog-footer"><button class="btn t" type="button">Apply</button></div>' : '') + '</div>'));
+				page.querySelector('#probe-drawer').showPopover();
+			};
+			const cases = {
+				'a page': main(tall + last),
+				'a short page': main(last),
+				'a page with a credit line': (page) => {
+					main(tall + last)(page);
+					page.querySelector('.app-credit')?.remove();
+					page.querySelector('.app').insertAdjacentHTML('beforeend', trusted('<p class="app-credit">Powered by <a class="t" href="#x">Someone</a></p>'));
+				},
+				'a page with its save bar': (page) => {
+					main('<form data-track><input class="form-control" id="probe-name" name="name" aria-label="Name" value="1">' + tall + last + '</form>')(page);
+					page.querySelector('#probe-name').value = '2';
+					page.querySelector('#probe-name').dispatchEvent(new Event('input', {bubbles: true}));
+				},
+				'a page with no frame': (page) => {
+					page.body.replaceChildren(...page.querySelectorAll('body > .toast-container'));
+					page.body.insertAdjacentHTML('afterbegin', trusted(tall + last));
+				},
+				'a popover drawer': drawer(true),
+				'a popover drawer with no footer': drawer(false),
+				'the side menu': (page) => {
+					const side = page.querySelector('.app-sidebar');
+					side.innerHTML = trusted('<nav>' + '<a class="app-link t" href="#x"><span>Page</span></a>'.repeat(30) + '</nav>');
+					side.showPopover();
+				},
+			};
+			for (const [name, build] of Object.entries(cases)) {
+				const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'app.html'});
+				frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 384px; block-size: 659px; border: 0';
+				document.body.append(frame);
+				await until(() => frame.contentWindow.location.pathname.endsWith('/app.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const page = frame.contentDocument;
+				const view = frame.contentWindow;
+				build(page);
+				await wait(350);
+				const size = () => [page.documentElement.scrollHeight, page.querySelector('.app-main')?.offsetHeight ?? 0, page.querySelector('#probe-drawer .drawer-body')?.offsetHeight ?? 0];
+				const parts = [...page.querySelectorAll('.t')];
+				const before = size();
+				const at = parts[0].getBoundingClientRect().top;
+				const end = view.REDZ.ui.toast({title: 'Removed', text: 'It can come back', action: {label: 'Undo', run: () => null}});
+				await until(() => page.querySelector('.toast') !== null);
+				await wait(100);
+				const during = size();
+				const moved = Math.round(parts[0].getBoundingClientRect().top - at);
+				view.scrollTo({top: 99999, behavior: 'instant'});
+				page.querySelectorAll('.drawer-body, .app-sidebar').forEach((one) => {
+					one.scrollTop = 99999;
+				});
+				await settled();
+				const stack = page.querySelector('body > .toast-container').getBoundingClientRect();
+				const under = [...parts.slice(-2), ...page.querySelectorAll('.save-bar:not([hidden])')].filter((one) => {
+					const box = one.getBoundingClientRect();
+					return one.checkVisibility() && box.bottom > stack.top && box.top < stack.bottom && box.right > stack.left && box.left < stack.right;
+				}).map((one) => one.textContent.trim());
+				end();
+				await wait(100);
+				const after = size();
+				frame.remove();
+				if (under.length > 0 || moved !== 0 || say(after) !== say(before) || (name === 'a short page' && during[0] !== before[0])) {
+					out.push('a toast on ' + name + ', scrolled to its end, covers ' + say(under) + ', moved its first part by ' + moved + ' px; the page, its main part and the drawer\'s body are ' + say(before) + ' px high, ' + say(during) + ' with it, ' + say(after) + ' after');
+				}
+			}
+		}]},
 		// A page turned on its side, its list a table-stack in a table-scroll: cards upright, a table then, and no loop of the
 		// observers in the page's log.
 		stackTurn: {target: '#dialog-edit-note', steps: [async (out) => {

@@ -221,7 +221,7 @@
 		min-inline-size: 0;
 		margin-block-end: var(--redz-space-8);
 		margin-inline: var(--redz-app-main-start, 0px) var(--redz-space-8);
-		padding: var(--redz-space-24) var(--redz-space-32) var(--redz-space-32);
+		padding: var(--redz-space-24) var(--redz-space-32) calc(var(--redz-space-32) + var(--redz-app-toast-room, var(--redz-toast-page-room)));
 		border: 1px solid var(--redz-border);
 		border-radius: var(--redz-radius-12);
 		background: var(--redz-bg);
@@ -317,6 +317,10 @@
 		grid-area: main;
 	}
 
+	.app-main:has(+ .app-credit) {
+		--redz-app-toast-room: 0px;
+	}
+
 	.app:has(> .app-banner) {
 		grid-template-rows: auto auto 1fr;
 		grid-template-areas: "banner banner" "header header" "sidebar main";
@@ -341,7 +345,7 @@
 
 	.app > .app-credit {
 		grid-area: credit;
-		padding: var(--redz-space-4) var(--redz-space-32) var(--redz-space-12);
+		padding: var(--redz-space-4) var(--redz-space-32) calc(var(--redz-space-12) + var(--redz-toast-page-room));
 	}
 
 	.app:has(> .app-credit) {
@@ -433,7 +437,7 @@
 		}
 
 		.app > .app-credit {
-			padding: var(--redz-space-12);
+			padding: var(--redz-space-12) var(--redz-space-12) calc(var(--redz-space-12) + var(--redz-toast-page-room));
 		}
 
 		.app-burger {
@@ -453,6 +457,7 @@
 			inset-block: 0;
 			inset-inline: 0 auto;
 			block-size: 100dvh;
+			padding-block-end: calc(var(--redz-space-16) + var(--redz-dialog-toast-room, 0px));
 			inline-size: min(18rem, 86vw);
 			border-inline-end: 1px solid transparent;
 			background: var(--redz-bg-raised);
@@ -474,7 +479,7 @@
 
 		.app-main {
 			margin: 0;
-			padding: var(--redz-space-16) var(--redz-space-12) var(--redz-space-32);
+			padding: var(--redz-space-16) var(--redz-space-12) calc(var(--redz-space-32) + var(--redz-app-toast-room, var(--redz-toast-page-room)));
 			border-inline: 0;
 			border-end-start-radius: 0;
 			border-end-end-radius: 0;

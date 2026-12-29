@@ -29,6 +29,9 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   bring them out from under it: it stands in a strip of its own now, and the body is that much shorter while it stands. In a
   window under 480px high a dialog shows one toast, the others fold: three covered its close button. A toast that comes or
   leaves while a button is pressed waits for that press.
+- The page's toasts covered the last button of a page scrolled to its end, the footer of a drawer that is a popover and the
+  last links of a phone's side menu. The page is as much longer now while they stand, and over such a drawer they stand
+  above its footer in a strip of their own.
 - On an iPhone, Safari 26 and later, the last 16px of the room over the on-screen keyboard belong to its floating address: a
   tap on a part of a dialog there did nothing. A `dialog`, a `drawer`, a `palette` and a combobox's sheet end above them.
 - A `table-stack` in a `table-scroll` left "ResizeObserver loop completed with undelivered notifications" in the page's log

@@ -38,10 +38,32 @@
 		inline-size: min(24rem, calc(100% - 2rem));
 	}
 
+	/* The page's covers no button at the page's end: js/toast.js puts its height on the root, and the page is as much longer;
+	   while the save bar shows, over the bar. A short page has the room already. */
+	:root {
+		--redz-toast-page-room: min(var(--redz-toast-room, 0px), max(0px, -1 * var(--redz-save-bar-height, -100vh)));
+	}
+
+	@media print {
+		:root {
+			--redz-toast-page-room: 0px;
+		}
+	}
+
+	body:not(:has(> .app)) {
+		padding-block-end: calc(var(--redz-toast-page-room) + min(var(--redz-toast-page-room), var(--redz-space-16)));
+	}
+
+	/* At the page's end the bar stands as low as anywhere else then: over the main part's own padding it would meet the stack. */
+	.save-bar {
+		--redz-save-bar-room: min(var(--redz-toast-room, 0px), 100 * var(--redz-save-bar-height, 0px));
+		margin-block: calc(var(--redz-save-bar-room) + min(var(--redz-save-bar-room), var(--redz-space-24))) calc(-1 * min(var(--redz-save-bar-room), var(--redz-space-32)));
+	}
+
 	/* It covers no button: the dialog's body ends over the strip js/toast.js measures for it. Past a third of the window
 	   the stack lies over the body, which goes on as much further. */
-	dialog:has(> .toast-container[data-docked]:not([data-lifted])) > :is(.dialog-body, .drawer-body),
-	dialog:has(> .toast-container[data-docked]:not([data-lifted])) > form > :is(.dialog-body, .drawer-body) {
+	:is(dialog:has(> .toast-container[data-docked]:not([data-lifted])), .drawer[data-toasts]) > :is(.dialog-body, .drawer-body),
+	:is(dialog:has(> .toast-container[data-docked]:not([data-lifted])), .drawer[data-toasts]) > form > :is(.dialog-body, .drawer-body) {
 		margin-block-end: min(var(--redz-dialog-toast-room, 0px), 33dvh);
 		padding-block-end: calc(var(--redz-dialog-body-end) + max(0px, var(--redz-dialog-toast-room, 0px) - 33dvh));
 	}
