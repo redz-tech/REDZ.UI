@@ -303,8 +303,10 @@ watchKeyboard(() => {
 addEventListener('scroll', () => keyboard === 'open' && stacks().forEach(lift), {capture: true, passive: true});
 
 const drawn = () => document.querySelector(DRAWER + ':popover-open') !== null;
+// A press on a toast closes the drawer under it before the click comes: the stack waits for it where it stands.
+const again = () => drawn() ? spare() : raise();
 // An open drawer the page takes out tells nobody, and one redrawn may have another footer.
-const gone = new MutationObserver(() => drawn() ? spare() : raise());
+const gone = new MutationObserver(() => afterPress(again));
 
 /** Puts the page's stack over the drawers that are popovers, in the top layer too, while one is open: before a toast
  *  comes, so its live region stands still as it lands. A modal's own stack serves meanwhile. */
@@ -328,7 +330,7 @@ const raise = () => {
 };
 document.addEventListener('toggle', (event) => {
 	if (event.target instanceof Element && event.target.matches(DRAWER + '[popover]')) {
-		raise();
+		afterPress(raise);
 	}
 }, true);
 document.addEventListener('close', (event) => {

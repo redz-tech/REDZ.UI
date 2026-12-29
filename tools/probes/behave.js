@@ -13445,6 +13445,26 @@ window.REDZ_BEHAVE = (() => {
 				end();
 				await wait(100);
 				const after = size();
+				const layer = page.querySelector(':is(.drawer, .app-sidebar):popover-open');
+				if (layer !== null) {
+					// A finger on the toast: the browser closes the drawer as it leaves, the click comes later to what is there then.
+					view.REDZ.ui.toast({title: 'Removed', action: {label: 'Undo', run: () => null}});
+					await until(() => page.querySelector('.toast .btn') !== null);
+					await wait(100);
+					const undo = page.querySelector('.toast .btn');
+					const top = undo.getBoundingClientRect().top;
+					for (const type of ['pointerdown', 'pointerup']) {
+						undo.dispatchEvent(new view.PointerEvent(type, {bubbles: true, isPrimary: true, pointerId: 41, pointerType: 'touch', button: 0}));
+					}
+					layer.hidePopover();
+					await wait(100);
+					const went = Math.round(undo.getBoundingClientRect().top - top);
+					undo.click();
+					await wait(100);
+					if (went !== 0 || page.querySelector('.toast') !== null || page.querySelector('body > .toast-container').matches(':popover-open')) {
+						out.push('a press on the toast over ' + name + ', which closes it, moves the toast by ' + went + ' px before the click');
+					}
+				}
 				frame.remove();
 				if (under.length > 0 || moved !== 0 || say(after) !== say(before) || (name === 'a short page' && during[0] !== before[0])) {
 					out.push('a toast on ' + name + ', scrolled to its end, covers ' + say(under) + ', moved its first part by ' + moved + ' px; the page, its main part and the drawer\'s body are ' + say(before) + ' px high, ' + say(during) + ' with it, ' + say(after) + ' after');
