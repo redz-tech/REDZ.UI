@@ -151,7 +151,10 @@ export const toolbarOf = (ed) => {
 		const swatches = Object.assign(document.createElement('div'), {className: 'editor-swatches'});
 		color.list.append(swatches);
 		for (const [key, name, token] of COLORS) {
-			const one = Object.assign(document.createElement('button'), {type: 'button', className: 'menu-item', innerHTML: trusted('<i style="--editor-swatch:var(' + token + ')"></i>')});
+			const one = Object.assign(document.createElement('button'), {type: 'button', className: 'menu-item'});
+			const swatch = document.createElement('i');
+			swatch.style.setProperty('--editor-swatch', 'var(' + token + ')');
+			one.append(swatch);
 			one.setAttribute('role', 'menuitem');
 			one.setAttribute('aria-label', say(key));
 			one.title = say(key);

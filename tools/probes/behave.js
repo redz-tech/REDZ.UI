@@ -14823,6 +14823,60 @@ window.REDZ_BEHAVE = (() => {
 			}
 		}]},
 		editor: {target: '#editor-demo-host', walk: editorWalk},
+		// The editor on a page that sends style-src 'self': the colors of its menu and of a block's card, and the margins that
+		// line the two languages up, are set by script - a style attribute in markup and a style element are refused there.
+		editorStrict: {target: '#editor-demo-host', walk: async function* (out) {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'The editor under a strict policy', src: 'editor.html?probe-strict=1'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 2147483647; inline-size: ' + Math.min(innerWidth, 1200) + 'px; block-size: ' + Math.min(innerHeight, 800) + 'px; border: 0; background: Canvas';
+			document.body.append(frame);
+			await until(() => frame.contentWindow?.location.search === '?probe-strict=1' && frame.contentDocument?.readyState === 'complete' && frame.contentWindow.REDZ?.ui?.editor !== undefined, 8000);
+			const page = frame.contentDocument;
+			const refused = [];
+			const hear = (one) => one.addEventListener('securitypolicyviolation', (event) => refused.push(event.effectiveDirective + ' on ' + (event.composedPath()[0].outerHTML ?? '').slice(0, 60)), true);
+			const policy = (await fetch('editor.html?probe-strict=1')).headers.get('Content-Security-Policy') ?? '';
+			if (!policy.includes("style-src 'self'")) {
+				out.push('the page of the check sends no style-src: the check says nothing');
+			}
+			hear(page);
+			const host = page.createElement('div');
+			host.style.cssText = 'position: fixed; inset: 0; z-index: 1000; overflow: auto; background: var(--redz-bg)';
+			page.body.append(host);
+			let editor = null;
+			const make = async (options) => {
+				editor?.destroy();
+				await new Promise((done) => {
+					editor = frame.contentWindow.REDZ.ui.editor(host, {ids: true, rights: {html: true, ai: false, design: true, structure: true, facts: true, lock: true, review: true}, ...options, onReady: done});
+				});
+				hear(host.querySelector('iframe').contentDocument);
+			};
+			const pale = (box) => [...box.querySelectorAll('i:not(.bi)')].map((one) => frame.contentWindow.getComputedStyle(one).backgroundColor).filter((color) => color === 'rgba(0, 0, 0, 0)' || color === 'transparent').length;
+			const colors = (box) => [box?.querySelectorAll('i:not(.bi)').length > 0, box === null ? 0 : pale(box)];
+			await make({value: '<div class="alert alert-info" data-block="note"><i class="bi bi-info-circle" aria-hidden="true"></i><div>The boat leaves at eight.</div></div><p data-block="more">Bring a hat.</p>'});
+			host.querySelector('[data-editor="color"]').click();
+			await settled();
+			const menu = colors(host.querySelector('.editor-swatches'));
+			page.querySelectorAll(':popover-open').forEach((one) => one.hidePopover());
+			const inner = host.querySelector('iframe');
+			const words = inner.contentDocument.querySelector('[data-block="note"] div').getBoundingClientRect();
+			const [outer, own] = [frame.getBoundingClientRect(), inner.getBoundingClientRect()];
+			yield {click: [Math.round(outer.left + own.left + words.left + 30), Math.round(outer.top + own.top + words.top + words.height / 2)]};
+			await until(() => host.querySelector('.editor-element [data-editor-act="props"]')?.checkVisibility() === true);
+			host.querySelector('.editor-element [data-editor-act="props"]')?.click();
+			await until(() => host.querySelector('.editor-choice.editor-swatches') !== null);
+			const card = colors(host.querySelector('.editor-choice.editor-swatches'));
+			page.querySelectorAll(':popover-open').forEach((one) => one.hidePopover());
+			const text = (long) => '<h2 data-block="p1">A day at sea</h2><p data-block="p2">' + 'The boat leaves at eight. '.repeat(long) + '</p><p data-block="p3">Bring a hat.</p>';
+			await make({value: text(20), lang: 'th', source: 'en', languages: [{code: 'en', label: 'EN', value: text(1)}, {code: 'th', label: 'TH'}]});
+			host.querySelector('[data-editor-lens="lens.pair"]').click();
+			const third = (one) => one?.contentDocument?.querySelector('[data-block="p3"]')?.getBoundingClientRect().top ?? NaN;
+			const apart = () => Math.abs(third(host.querySelector('.editor-frame-source')) - third(host.querySelector('.editor-frame:not(.editor-frame-source)')));
+			await until(() => apart() <= 1);
+			if (say(menu) !== say([true, 0]) || say(card) !== say([true, 0]) || !(apart() <= 1) || refused.length > 0) {
+				out.push('under style-src \'self\': the color menu ' + say(menu) + ' and a card\'s tones ' + say(card) + ' (there, how many without a color), two languages\' rows ' + Math.round(apart()) + ' px apart, refused ' + say([...new Set(refused)].slice(0, 6)));
+			}
+			editor.destroy();
+			frame.remove();
+		}},
 		enable: {target: '#form-enable-wait', steps: [async (out) => {
 			const on = $('#form-enable-wait-on');
 			const minutes = $('#form-enable-wait');

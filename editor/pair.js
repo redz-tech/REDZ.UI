@@ -14,6 +14,7 @@ export const pairOf = (ed) => {
 	let frame = null;
 	let doc = null;
 	let sized = null;
+	let sheets = [];
 	let asked = 0;
 	let live = false;
 	const known = new Map();
@@ -63,14 +64,19 @@ export const pairOf = (ed) => {
 		return '<div class="editor-strip" data-editor-strip="' + state + '"><strong>' + escape(say(state === 'stale' && !here(top.getAttribute('data-block')).hasAttribute('data-from') ? 'pair.unchecked' : 'pair.' + state)) + '</strong>' + words + '<div class="hstack flex-wrap gap-4">' + (ai ? act('again', state === 'stale' ? 'pair.again' : 'pair.translate', true) : '') + (open ? (state === 'stale' ? act('right', 'pair.right', false) : act('copy', 'pair.copy', false)) : '') + '</div></div>';
 	};
 
+	/** A sheet of the frame's own for its margins: not a style element, which the Content Security Policy the frame takes from the page may refuse. */
+	const sheetIn = (one) => {
+		const sheet = new one.defaultView.CSSStyleSheet();
+		one.adoptedStyleSheets = [...one.adoptedStyleSheets, sheet];
+		return sheet;
+	};
+
 	/** Lines the rows up: each frame's margins are cleared, measured, and the frame that is ahead waits. */
 	const align = () => {
 		if (!live) {
 			return;
 		}
-		const sheets = [doc, ed.doc].map((one) => one.querySelector('style[data-editor-pair]'));
-		sheets[0].textContent = '';
-		sheets[1].textContent = '';
+		sheets.forEach((sheet) => sheet.replaceSync(''));
 		const gapOf = (top) => {
 			const before = top.previousElementSibling;
 			return before === null ? parseFloat(top.ownerDocument.defaultView.getComputedStyle(top).marginBlockStart) || 0 : top.getBoundingClientRect().top - before.getBoundingClientRect().bottom;
@@ -95,8 +101,7 @@ export const pairOf = (ed) => {
 				shift[late] += gap;
 			}
 		}
-		sheets[0].textContent = rules[0];
-		sheets[1].textContent = rules[1];
+		sheets.forEach((sheet, at) => sheet.replaceSync(rules[at]));
 	};
 	const alignSoon = () => {
 		asked ||= requestAnimationFrame(() => {
@@ -140,7 +145,7 @@ export const pairOf = (ed) => {
 			frame = null;
 			doc = null;
 			delete stage.dataset.editorPair;
-			ed.doc.querySelector('style[data-editor-pair]')?.remove();
+			ed.doc.adoptedStyleSheets = ed.doc.adoptedStyleSheets.filter((one) => one !== sheets[1]);
 			ed.lensPaint();
 		}
 	};
@@ -162,10 +167,7 @@ export const pairOf = (ed) => {
 		const holder = new DOMParser().parseFromString(trusted('<!doctype html><body>' + clean(html)), 'text/html').body;
 		doc.body.replaceChildren(...[...holder.children].map((node) => drawTop(doc.importNode(node, true), false)));
 		doc.body.insertAdjacentHTML('afterbegin', trusted('<div class="editor-strip editor-strip-all" hidden><span></span><button class="btn btn-xs btn-primary" type="button" data-pair="all"><i class="bi bi-stars" aria-hidden="true"></i>' + escape(say('pair.all')) + '</button></div>'));
-		for (const one of [doc, ed.doc]) {
-			one.head.append(Object.assign(one.createElement('style'), {textContent: ''}));
-			one.head.lastElementChild.setAttribute('data-editor-pair', '');
-		}
+		sheets = [doc, ed.doc].map(sheetIn);
 		doc.addEventListener('click', act);
 		sized = new doc.defaultView.ResizeObserver(() => {
 			frame.style.blockSize = Math.max(192, Math.ceil(doc.body.getBoundingClientRect().height)) + 'px';

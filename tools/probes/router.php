@@ -3,7 +3,7 @@
 // path through a dot folder. The pages require Trusted Types, as a strict consumer does: only the editor's policy and
 // the behaviour checks' own may make markup. PROBE_CSP in the environment replaces that Content-Security-Policy, and
 // empty sends none. For the checks of pages that change, a query asks of a page: probe-wait - an answer so many ms late,
-// up to 5000; probe-transition - that data-transition on its html; probe-scroll - that data-scroll on its app-sidebar;
+// up to 5000; probe-strict - style-src 'self' in its policy; probe-transition - that data-transition on its html; probe-scroll - that data-scroll on its app-sidebar;
 // probe-trace - REDZ_PROBE_REVEAL, what its pagereveal brought: a view transition, whether it ran, and how many
 // animations of the page's root it ran beside its group's.
 $root = (string)realpath(__DIR__ . '/../..');
@@ -23,10 +23,13 @@ header('Content-Type: ' . ($types[pathinfo($file, PATHINFO_EXTENSION)] ?? 'appli
 header('Cache-Control: no-store');
 $policy = getenv('PROBE_CSP');
 $policy = $policy === false ? "require-trusted-types-for 'script'; trusted-types redz-editor redz-probe 'allow-duplicates'" : $policy;
+parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $asked);
+if (isset($asked['probe-strict'])) {
+	$policy = ltrim($policy . "; style-src 'self'", '; ');
+}
 if (str_ends_with($file, '.html') && $policy !== '') {
 	header('Content-Security-Policy: ' . $policy);
 }
-parse_str((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $asked);
 usleep(1000 * min(5000, max(0, (int)($asked['probe-wait'] ?? 0))));
 if (!str_ends_with($file, '.html') || array_intersect_key($asked, ['probe-transition' => 1, 'probe-scroll' => 1, 'probe-trace' => 1]) === []) {
 	readfile($file);

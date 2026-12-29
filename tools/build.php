@@ -41,7 +41,7 @@ const BUILD_TRACK = [
 // the docs' table of what is carried and in js/swap.js.
 const BUILD_SWAP = [
 	'sources' => ['DocumentFragment', 'Document', 'Element', 'TrustedHTML'],
-	'holds' => [':popover-open', 'dialog[open]', 'form[data-track]', 'compositionstart'],
+	'holds' => [':popover-open', 'dialog[open]', 'form[data-track]', 'compositionstart', 'pointerdown'],
 	'carried' => ['--filter', 'data-filter', 'aria-sort', 'data-select', 'aria-selected', 'details', '--toggle', '.table-scroll', 'commandfor', 'aria-controls'],
 	'events' => ['redz:swap'],
 	'api' => ['swap'],
@@ -729,12 +729,15 @@ function BUILD__MediaBlocks(string $css, string $query): array
 /**
  * A page that sends require-trusted-types-for 'script' refuses a string at every markup sink: the main bundle's and the
  * packages' scripts build their elements by the DOM, the editor hands a sink markup only through trusted(), its one
- * policy, and swap() parses only a TrustedHTML the page made, proven by instanceof on the same line. Answers what is wrong.
+ * policy, and swap() parses only a TrustedHTML the page made, proven by instanceof on the same line. A page that sends
+ * style-src 'self' refuses a style attribute that comes in markup, one set by setAttribute and a style element: the scripts
+ * set style.setProperty and make a CSSStyleSheet. Answers what is wrong.
  * @return list<string>
  */
 function BUILD__SinksCheck(): array
 {
 	$sink = '~\b(?:inner|outer)HTML\s*(?:\+?=(?!=)|:)|\b(?:insertAdjacentHTML|parseFromString|createContextualFragment|setHTMLUnsafe|parseHTMLUnsafe|eval)\s*\(|\bdocument\.write(?:ln)?\s*\(|\bsrcdoc\s*(?:=(?!=)|:)|\bnew\s+Function\s*\(|\bexec(?:Command)?\(\s*\'insertHTML\'~';
+	$inline = '~<style\b|<[a-z][^>]*\sstyle=|\bcreateElement(?:NS)?\([^)]*[\'"]style[\'"]\s*\)|\bsetAttribute(?:NS)?\([^)]*[\'"]style[\'"]\s*,~';
 	$wrong = [];
 	foreach (array_merge(...array_map(fn(string $pattern): array => glob(BUILD_ROOT . '/' . $pattern) ?: [], ['js/*.js', 'charts/*.js', 'calendar/*.js', 'frame/*.js', 'document/*.js', 'crop/*.js', 'qr/*.js', 'message/*.js', 'translation/*.js', 'editor/*.js', 'signin/*.js', 'proof/*.js'])) as $file) {
 		$editor = str_contains($file, '/editor/');
@@ -742,6 +745,9 @@ function BUILD__SinksCheck(): array
 			$code = (string)preg_replace('~^\s*//.*|/\*.*?\*/~', '', $line);
 			if (preg_match($sink, $code) === 1 && !($editor && str_contains($code, 'trusted(')) && !preg_match('~\bsource instanceof TrustedHTML \? new DOMParser\(\)\.parseFromString\(source,~', $code)) {
 				$wrong[] = substr($file, strlen(BUILD_ROOT) + 1) . ':' . ($index + 1) . ($editor ? '  hands a sink markup outside trusted(), which Trusted Types refuses' : '  builds from a string of markup, which Trusted Types refuses');
+			}
+			if (preg_match($inline, $code) === 1) {
+				$wrong[] = substr($file, strlen(BUILD_ROOT) + 1) . ':' . ($index + 1) . '  writes a style attribute or a style element, which a page\'s style-src refuses';
 			}
 		}
 	}

@@ -67,7 +67,7 @@ export const cardOf = (ed) => {
 
 	const propRow = (prop, index, read) => '<div class="editor-prop"><span>' + say('prop.' + prop.key) + '</span><div class="editor-choice' + (prop.kind === 'tone' ? ' editor-swatches' : '') + '" role="group" aria-label="' + say('prop.' + prop.key) + '" data-editor-prop="' + index + '">' + choices(prop).map(([value, label, color]) => {
 		const words = label.key !== undefined ? say(label.key) : label.words;
-		return '<button type="button" data-value="' + escape(value) + '" aria-pressed="' + (read(prop) === value) + '"' + (color === undefined ? '>' + words : ' aria-label="' + words + '" title="' + words + '"><i style="--editor-swatch:' + color + '"></i>') + '</button>';
+		return '<button type="button" data-value="' + escape(value) + '" aria-pressed="' + (read(prop) === value) + '"' + (color === undefined ? '>' + words : ' aria-label="' + words + '" title="' + words + '"><i></i>') + '</button>';
 	}).join('') + '</div></div>';
 	const stepRow = (key, count, index) => '<div class="editor-prop"><span>' + say(key) + '</span><span class="editor-stepper"><button type="button" data-editor-less="' + index + '" aria-label="' + say(key + '.less') + '"><i class="bi bi-dash-lg" aria-hidden="true"></i></button><b>' + count + '</b><button type="button" data-editor-more="' + index + '" aria-label="' + say(key + '.more') + '"><i class="bi bi-plus-lg" aria-hidden="true"></i></button></span></div>';
 	const hint = (key) => '<p class="editor-card-hint">' + say(key) + '</p>';
@@ -106,7 +106,11 @@ export const cardOf = (ed) => {
 		};
 		for (const seg of body.querySelectorAll('[data-editor-prop]')) {
 			const prop = list[+seg.dataset.editorProp];
-			for (const one of seg.querySelectorAll('button')) {
+			const colors = choices(prop).map(([, , color]) => color);
+			for (const [at, one] of seg.querySelectorAll('button').entries()) {
+				if (colors[at] !== undefined) {
+					one.firstElementChild.style.setProperty('--editor-swatch', colors[at]);
+				}
 				choose(one, () => tryOn(blockNow(), (fresh) => writeProp(nodeAt(fresh, path), prop, one.dataset.value)), again);
 			}
 			tryWithin(seg);

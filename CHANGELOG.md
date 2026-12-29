@@ -13,6 +13,12 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
   region. A slider dragged outside the region goes on with its swaps.
 - In Safari a press on a button or a link with a ticking `time` in it was lost where the time was written meanwhile: every
   second with `data-elapsed`, and with any of the three as another time came to the page. The words go into the same text now.
+- The editor on a page whose Content Security Policy sends `style-src 'self'`: the colors in its color menu and in a block's
+  card were not painted, and in the side-by-side view the blocks of the two languages did not stand level. The policy refused
+  the style attributes and the `<style>` element they came in; they are set by script now.
+
+### Added
+- The passport's `contracts.swap.holds` names `pointerdown`.
 
 ## 0.63.1 - 2026-12-29
 
