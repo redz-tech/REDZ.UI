@@ -47,7 +47,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 ## Keyboard and accessibility
 
 - A toast never takes the focus; its close button and its action are in the tab order at the end of the page.
-- An open drawer that is a popover, or a phone's sidebar, covers no toast: the stack goes over it, a popover itself meanwhile.
+- An open drawer that is a popover, or a phone's sidebar, covers no toast: the stack goes over it, a popover itself meanwhile. A press on a toast there is no press beside the drawer, so the drawer stays open. For that the stack, with a toast in it, is a child of the drawer until the drawer closes: a script finds it by `.toast-container`, not by its place in the page.
 - While a modal dialog is open, toasts belong to the topmost one, since everything outside it is inert: they stand at the screen's corner as the page's do, beside the dialog, and where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone - inside it, above its footer or at its end, in a strip of their own: the dialog's body is that much shorter while they stand, so they cover none of its buttons. In a window under 480 px high, a phone on its side, a dialog shows one toast and folds the others. As the dialog closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
 - The page's toasts leave its buttons free too. The page is as much longer while they stand, so what is last on it scrolls out from under them; over a drawer that is a popover, or a phone's side menu, they stand above its footer in a strip its body gives them. Nothing moves as they come, and a short page takes no scroll for them.
 - A toast that comes or leaves while a button is being pressed waits for that press, so it moves nothing from under the finger.
@@ -60,7 +60,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 
 From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-end`, `--redz-toast-page-room`, `--redz-save-bar-room`, `--redz-toast-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-toast-room`, `--redz-space-24`, `--redz-space-32`, `--redz-dialog-toast-room`, `--redz-dialog-body-end`, `--redz-toast-lift`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
+It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-text`, `--redz-dialog-footer-height`, `--redz-toast-room`, `--redz-space-24`, `--redz-space-32`, `--redz-dialog-toast-room`, `--redz-dialog-body-end`, `--redz-toast-lift`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
 
 ## From Bootstrap 5.3
 

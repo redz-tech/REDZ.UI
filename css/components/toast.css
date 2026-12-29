@@ -19,13 +19,18 @@
 		border: 0;
 		overflow: visible;
 		background: none;
-		color: inherit;
+		color: var(--redz-text);
 		pointer-events: none;
 	}
 
 	.toast-container > [role] {
 		display: grid;
 		gap: var(--redz-space-8);
+	}
+
+	/* One with nothing in it takes no gap: a toast stands as low out of the regions as in them. */
+	.toast-container > [role]:empty {
+		position: absolute;
 	}
 
 	dialog > .toast-container {

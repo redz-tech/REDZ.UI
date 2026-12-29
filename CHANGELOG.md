@@ -4,6 +4,17 @@ All notable changes of the library. Newest first. Versions follow Semantic Versi
 or JavaScript call removed or renamed is a major release, one added is a minor release, a fix is a patch. While the
 version is 0.x, a removal or a rename is a minor release, as Semantic Versioning allows, and its section says so.
 
+## Unreleased
+
+### Fixed
+- A press on a toast over a phone's side menu, or over a drawer that is a popover, closed the menu too, on the toast's words,
+  its action and its close button: to the browser it was a press beside the menu. It stays open now. For that the page's
+  `toast-container`, with a toast in it, is a child of the open menu or drawer until that closes: a script that looks for it
+  as a child of `body` finds it by its class instead.
+- A toast closed after the window was left and come back to gives the focus back to the part it came from: it went nowhere.
+- A toast of `role="status"` stood 8px higher than one of `role="alert"`: a live region with nothing in it takes no gap now.
+- A toast in a dialog or a drawer whose text has a color of its own takes the theme's `--redz-text`, as its background does.
+
 ## 0.63.2 - 2026-12-29
 
 ### Fixed

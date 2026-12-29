@@ -2,17 +2,19 @@
 // are on the page from the start - role="status", role="alert" for danger - above the save bar while it shows, or,
 // while a modal dialog is open, in the topmost one's own stack, since everything outside a modal is inert: at the
 // screen's corner as the page's, while it meets no part of the dialog and the dialog does not hold it, else docked
-// inside it above its footer, in a strip of its own that the dialog's body gives it, as a drawer that is a popover and a page's end give the page's; as the dialog closes, its toasts
-// go on in the stack below it, out of the live regions, which said them once. None comes or leaves while a
-// press is down: the part pressed would move. A drawer that is a popover, and a phone's sidebar, hide none: the page's
-// stack goes over them. Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger
-// and a toast with an action stay until closed. A stack shows three: the newest, errors before the rest and the one
-// holding the focus always; in a dialog of a low window one; the others fold behind a bar at its top, outside the live
-// regions - a button that opens the whole stack, named by the page's text "toast.more" with their count, and one that
-// closes every toast of the stack, "toast.close_all". A toast of a group takes the place of the group's toast before
-// it. While a phone's keyboard is up, the stack stands in the room over it, at the top, or at the end where the top
-// would cover the field in use, and shows one toast; the others, and all where the keyboard leaves too little room,
-// wait with their time until it goes. The words come from the caller; the buttons' names from the page's texts.
+// inside it above its footer, in a strip of its own that the dialog's body gives it, as a drawer that is a popover and
+// a page's end give the page's; as the dialog closes, its toasts go on in the stack below it, out of the live regions,
+// which said them once. None comes or leaves while a press is down: the part pressed would move. A drawer that is a
+// popover, and a phone's sidebar, hide none: the page's stack goes over them, and while it holds a toast it is a child
+// of the one that a press beside it closes, so a press on a toast is none. Success and info leave after 8 seconds
+// unless the pointer or the focus rests on them; danger and a toast with an action stay until closed. A stack shows
+// three: the newest, errors before the rest and the one holding the focus always; in a dialog of a low window one; the
+// others fold behind a bar at its top, outside the live regions - a button that opens the whole stack, named by the
+// page's text "toast.more" with their count, and one that closes every toast of the stack, "toast.close_all". A toast
+// of a group takes the place of the group's toast before it. While a phone's keyboard is up, the stack stands in the
+// room over it, at the top, or at the end where the top would cover the field in use, and shows one toast; the others,
+// and all where the keyboard leaves too little room, wait with their time until it goes. The words come from the
+// caller; the buttons' names from the page's texts.
 import {text, textCount} from './text.js';
 import {focus} from './focus.js';
 import {roomNow, watchKeyboard} from './keyboard.js';
@@ -36,8 +38,14 @@ const closed = new WeakSet();
 // For each toast that leaves by itself: runs its time while it can be seen, holds it while it cannot.
 const lives = new WeakMap();
 let made = 0;
+// The page's stack while an open drawer holds it, and when it last moved.
+let inside = null;
+let moved = -Infinity;
 // The on-screen keyboard: '' while it is down, 'open', or 'tight' where it leaves too little room.
 let keyboard = '';
+
+/** The page's stack; null while the page has none. */
+const pageStack = () => inside ?? document.body.querySelector(':scope > .toast-container');
 
 /** The toasts of the stack, the oldest first: in its live regions, and those a closed dialog left beside them. */
 const toastsOf = (stack) => [...stack.querySelectorAll(':scope > .toast, :scope > [role] > .toast')].sort((a, b) => (born.get(a) ?? 0) - (born.get(b) ?? 0));
@@ -61,7 +69,7 @@ const barOf = (stack) => {
 			settle(stack);
 		});
 		bar.addEventListener('focusin', (event) => {
-			if (!bar.contains(event.relatedTarget)) {
+			if (event.relatedTarget !== null && !bar.contains(event.relatedTarget)) {
 				returns.set(bar, event.relatedTarget);
 			}
 		});
@@ -174,7 +182,7 @@ const strip = (stack) => {
  *  from under it - a page-center that fits the window keeps its place -, and in the drawer that is a popover under it, or
  *  a phone's sidebar, a strip as in a dialog, over its footer. An open stack lies over them. */
 const spare = () => {
-	const stack = document.body.querySelector(':scope > .toast-container');
+	const stack = pageStack();
 	if (stack === null || stack.hasAttribute('data-open')) {
 		return;
 	}
@@ -182,7 +190,7 @@ const spare = () => {
 	const high = toastsOf(stack).length > 0 ? stack.offsetHeight : 0;
 	const fits = high > 0 && root.style.getPropertyValue(ROOM) === '' && root.scrollHeight <= root.clientHeight && document.body.querySelector(':scope > .page-center') !== null;
 	high > 0 && !fits ? root.style.setProperty(ROOM, high + GAP + 'px') : root.style.removeProperty(ROOM);
-	const layer = high > 0 && !stack.hasAttribute('data-lifted') ? [...document.querySelectorAll(DRAWER + ':popover-open')].at(-1) : undefined;
+	const layer = high > 0 && !stack.hasAttribute('data-lifted') ? drawn().at(-1) : undefined;
 	const {left, right} = layer === undefined ? {} : stack.getBoundingClientRect();
 	const meets = layer !== undefined && left < layer.offsetLeft + layer.offsetWidth && right > layer.offsetLeft;
 	for (const one of document.querySelectorAll('[data-toasts]')) {
@@ -222,7 +230,7 @@ const held = new WeakSet();
  *  slide holds the stack inside it whatever its place, so it stands docked meanwhile. */
 const dock = (stack) => {
 	const dialog = stack.parentElement;
-	const page = document.body.querySelector(':scope > .toast-container');
+	const page = pageStack();
 	if (!(dialog instanceof HTMLDialogElement) || !dialog.open || page === null || stack.hasAttribute('data-lifted')) {
 		return;
 	}
@@ -254,7 +262,7 @@ const room = new ResizeObserver((entries) => {
 	}
 });
 
-addEventListener('resize', () => document.querySelectorAll(':is(body, dialog[open]) > .toast-container').forEach(settle), {passive: true});
+addEventListener('resize', () => document.querySelectorAll(':is(body, dialog[open], :popover-open) > .toast-container').forEach(settle), {passive: true});
 
 /** The topmost open modal dialog, else the body: where a toast can be seen and reached. */
 const scopeOf = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
@@ -302,32 +310,67 @@ watchKeyboard(() => {
 });
 addEventListener('scroll', () => keyboard === 'open' && stacks().forEach(lift), {capture: true, passive: true});
 
-const drawn = () => document.querySelector(DRAWER + ':popover-open') !== null;
-// A press on a toast closes the drawer under it before the click comes: the stack waits for it where it stands.
-const again = () => drawn() ? spare() : raise();
-// An open drawer the page takes out tells nobody, and one redrawn may have another footer.
+const drawn = () => [...document.querySelectorAll(DRAWER + ':popover-open')];
+// It waits for a press that is down: a toast may be what is pressed.
+const again = () => drawn().length > 0 && inside?.isConnected !== false ? spare() : raise();
+// An open drawer the page takes out tells nobody, one redrawn may have another footer, and either may have held the stack.
 const gone = new MutationObserver(() => afterPress(again));
 
+/** Puts toasts into the stack out of its live regions, which said them once: after its bar, before the regions. */
+const loose = (stack, toasts) => {
+	const bar = stack.querySelector(':scope > .toast-bar');
+	if (bar === null) {
+		stack.prepend(...toasts);
+	} else {
+		bar.after(...toasts);
+	}
+};
+
+/** Moves the page's stack into a drawer or back, with the focus it holds. */
+const move = (stack, to) => {
+	const at = stack.contains(document.activeElement) ? document.activeElement : null;
+	loose(stack, toastsOf(stack));
+	stack.removeAttribute('popover');
+	to.append(stack);
+	inside = to === document.body ? null : stack;
+	moved = performance.now();
+	focus(at, {preventScroll: true});
+};
+
+/** The last open drawer that the browser closes by a press beside it, not popover="manual". */
+const keeper = () => drawn().filter((one) => one.popover === 'auto').at(-1);
+
 /** Puts the page's stack over the drawers that are popovers, in the top layer too, while one is open: before a toast
- *  comes, so its live region stands still as it lands. A modal's own stack serves meanwhile. */
-const raise = () => {
+ *  comes, so its live region stands still as it lands. With a toast in it, or one coming, it goes into the keeper. A
+ *  modal's own stack serves meanwhile. */
+const raise = (coming = false) => {
 	if (scopeOf() !== document.body) {
 		return;
 	}
-	const stack = regionIn(document.body, 'status').region.parentElement;
+	const stack = inside ?? regionIn(document.body, 'status').region.parentElement;
+	const to = (coming || inside !== null || toastsOf(stack).length > 0 ? keeper() : undefined) ?? document.body;
+	gone.disconnect();
 	if (stack.matches(':popover-open')) {
 		stack.hidePopover();
 	}
-	gone.disconnect();
-	if (drawn()) {
+	if (to !== stack.parentElement && (inside !== null || to !== document.body)) {
+		move(stack, to);
+	}
+	if (drawn().length > 0) {
 		stack.popover = 'manual';
 		stack.showPopover();
 		gone.observe(document.body, {childList: true, subtree: true});
 	} else {
 		stack.removeAttribute('popover');
 	}
-	spare();
+	settle(stack);
 };
+// A drawer that closes hides what is in it: the stack leaves it before.
+document.addEventListener('beforetoggle', (event) => {
+	if (inside !== null && event.newState === 'closed' && event.target === inside.parentElement) {
+		move(inside, document.body);
+	}
+}, true);
 document.addEventListener('toggle', (event) => {
 	if (event.target instanceof Element && event.target.matches(DRAWER + '[popover]')) {
 		afterPress(raise);
@@ -340,12 +383,7 @@ document.addEventListener('close', (event) => {
 	const kept = event.target instanceof HTMLDialogElement ? event.target.querySelectorAll('.toast-container .toast') : [];
 	if (kept.length > 0) {
 		const stack = regionIn(scopeOf(), 'status').region.parentElement;
-		const bar = stack.querySelector(':scope > .toast-bar');
-		if (bar === null) {
-			stack.prepend(...kept);
-		} else {
-			bar.after(...kept);
-		}
+		loose(stack, kept);
 		settle(stack);
 		event.target.querySelectorAll('.toast-container').forEach(settle);
 	}
@@ -402,7 +440,7 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 	dismiss.addEventListener('click', () => close(node));
 	node.append(dismiss);
 	node.addEventListener('focusin', (event) => {
-		if (!node.contains(event.relatedTarget)) {
+		if (event.relatedTarget !== null && !node.contains(event.relatedTarget)) {
 			returns.set(node, event.relatedTarget);
 		}
 	});
@@ -436,8 +474,11 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 		run();
 	}
 
-	// A live region made now is heard a moment later; the dialog may close meanwhile, and the toast looks for its stack again.
-	const land = () => {
+	// A live region made or moved now is heard a moment later; the dialog may close meanwhile, and the toast looks for its stack again.
+	const land = () => afterPress(() => {
+		if (inside === null && scopeOf() === document.body && keeper() !== undefined) {
+			raise(true);
+		}
 		const {region, fresh} = regionIn(scopeOf(), tone === 'danger' ? 'alert' : 'status');
 		const add = () => {
 			if (closed.has(node)) {
@@ -450,12 +491,12 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 			region.append(node);
 			settle(region.parentElement);
 		};
-		if (fresh) {
+		if (fresh || performance.now() - moved < 100) {
 			setTimeout(() => afterPress(add), 100);
 		} else {
-			afterPress(add);
+			add();
 		}
-	};
+	});
 	land();
 	return () => close(node);
 };

@@ -13437,7 +13437,7 @@ window.REDZ_BEHAVE = (() => {
 					one.scrollTop = 99999;
 				});
 				await settled();
-				const stack = page.querySelector('body > .toast-container').getBoundingClientRect();
+				const stack = [...page.querySelectorAll('.toast-container')].find((one) => one.closest('dialog') === null).getBoundingClientRect();
 				const under = [...parts.slice(-2), ...page.querySelectorAll('.save-bar:not([hidden])')].filter((one) => {
 					const box = one.getBoundingClientRect();
 					return one.checkVisibility() && box.bottom > stack.top && box.top < stack.bottom && box.right > stack.left && box.left < stack.right;
@@ -13447,7 +13447,7 @@ window.REDZ_BEHAVE = (() => {
 				const after = size();
 				const layer = page.querySelector(':is(.drawer, .app-sidebar):popover-open');
 				if (layer !== null) {
-					// A finger on the toast: the browser closes the drawer as it leaves, the click comes later to what is there then.
+					// The drawer closes while a toast is pressed: the click comes later, to what is there then.
 					view.REDZ.ui.toast({title: 'Removed', action: {label: 'Undo', run: () => null}});
 					await until(() => page.querySelector('.toast .btn') !== null);
 					await wait(100);
@@ -13462,7 +13462,7 @@ window.REDZ_BEHAVE = (() => {
 					undo.click();
 					await wait(100);
 					if (went !== 0 || page.querySelector('.toast') !== null || page.querySelector('body > .toast-container').matches(':popover-open')) {
-						out.push('a press on the toast over ' + name + ', which closes it, moves the toast by ' + went + ' px before the click');
+						out.push('a toast pressed over ' + name + ' moves by ' + went + ' px before the click as that closes');
 					}
 				}
 				frame.remove();
@@ -14775,6 +14775,86 @@ window.REDZ_BEHAVE = (() => {
 				out.push('a toast [seen, left, bottom, width] ' + say(bare) + ' alone stands ' + say(wrong) + '; ' + (held ? '' : 'it loses the focus as a drawer opens; ') + (above ? 'it lies over a modal; ' : '') + (left ? 'the stack is a popover with no drawer open' : ''));
 			}
 		}]},
+		// A press on a toast over a drawer that a press beside it closes, a phone's sidebar one of them, is none beside it: on
+		// its words, its action and its close button the drawer stays. The page's stack is in the drawer meanwhile, its toasts
+		// where they stood, the focus kept; it comes back as the drawer closes or is taken out, and stays as it is redrawn.
+		// With no toast it stays where it is.
+		toastInside: {target: '#dialog-edit-note', walk: async function* (out) {
+			document.body.insertAdjacentHTML('beforeend', trusted('<div class="drawer drawer-start" id="probe-inside" popover role="dialog" aria-label="Probe"><div class="drawer-body"><p>Rules</p></div></div><button type="button" id="probe-inside-from">From</button>'));
+			const layer = $('#probe-inside');
+			const stack = $$('.toast-container').find((one) => one.closest('dialog') === null);
+			const mine = () => $$('.toast', stack).filter((one) => one.textContent.startsWith('Inside '));
+			const place = () => say(mine().map((one) => {
+				const box = one.getBoundingClientRect();
+				return [one.querySelector('strong').textContent, Math.round(box.left), Math.round(box.bottom)];
+			}));
+			const open = () => layer.matches(':popover-open');
+			const show = (title, more = {}) => REDZ.ui.toast({title: 'Inside ' + title, persistent: true, ...more});
+			const told = {};
+			let ran = 0;
+			const ends = [show('1'), show('2', {tone: 'danger', action: {label: 'Undo', run: () => ran++}})];
+			try {
+				await wait(200);
+				const bare = place();
+				layer.showPopover();
+				await wait(400);
+				told.opened = [layer.contains(stack), place() === bare || place(), mine().every((one) => one.closest('[role="status"], [role="alert"]') === null)];
+				yield {click: center($('.toast-body', mine()[0]))};
+				await wait(150);
+				told.words = [open(), mine().length];
+				yield {click: center($('.btn', mine()[1]))};
+				await until(() => mine().length === 1);
+				told.action = [open(), mine().length, ran];
+				yield {click: center($('.btn-close', mine()[0]))};
+				await until(() => mine().length === 0);
+				told.close = [open(), mine().length];
+				ends.push(show('3'));
+				await wait(200);
+				told.landed = [layer.contains(mine()[0]), mine()[0]?.parentElement.getAttribute('role')];
+				const button = $('.btn-close', mine()[0]);
+				$('#probe-inside-from').focus();
+				button.focus();
+				layer.hidePopover();
+				await wait(400);
+				told.closed = [stack.parentElement === document.body, mine()[0].checkVisibility(), document.activeElement === button, stack.hasAttribute('popover')];
+				layer.showPopover();
+				await wait(400);
+				layer.remove();
+				await wait(100);
+				told.gone = [stack.parentElement === document.body, mine().length, stack.hasAttribute('popover')];
+				document.body.append(layer);
+				layer.showPopover();
+				await wait(400);
+				layer.replaceChildren();
+				await wait(100);
+				told.redrawn = [layer.contains(stack), mine().length, stack.matches(':popover-open')];
+				// The focus came back with no part it left, as it does with the window: the toast still knows where it came from.
+				button.focus();
+				button.click();
+				await wait(100);
+				// A window without the focus sends no focusin.
+				told.back = document.hasFocus() ? document.activeElement?.id : 'probe-inside-from';
+				layer.hidePopover();
+				await wait(400);
+				layer.showPopover();
+				await wait(400);
+				told.empty = [layer.contains(stack), stack.matches(':popover-open')];
+			} finally {
+				ends.forEach((end) => end());
+				if (layer.isConnected && open()) {
+					layer.hidePopover();
+				}
+				layer.remove();
+				$('#probe-inside-from').remove();
+				await wait(100);
+			}
+			const wanted = {opened: [true, true, true], words: [true, 2], action: [true, 1, 1], close: [true, 0], landed: [true, 'status'], closed: [true, true, true, false], gone: [true, 1, false], redrawn: [true, 1, true], back: 'probe-inside-from', empty: [false, true]};
+			for (const [name, want] of Object.entries(wanted)) {
+				if (say(told[name]) !== say(want)) {
+					out.push('a toast over a popover drawer - ' + name + ': ' + say(told[name]) + ', not ' + say(want));
+				}
+			}
+		}},
 		toastModal: {target: '#dialog-edit-note', steps: [async (out) => {
 			// Toasts shown while a modal is open stand in its own stack; as it closes they go on in the page's, out of the
 			// live regions that said them once: closed, the dialog hid them, and showed a danger toast again as it opened.
