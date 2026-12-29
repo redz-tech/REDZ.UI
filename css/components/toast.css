@@ -33,9 +33,23 @@
 	}
 
 	dialog > .toast-container[data-docked] {
-		--redz-toast-end: calc(var(--redz-dialog-footer-height, 0px) + var(--redz-space-16));
+		--redz-toast-end: calc(var(--redz-dialog-footer-height, 0px) + var(--redz-space-12));
 		position: absolute;
 		inline-size: min(24rem, calc(100% - 2rem));
+	}
+
+	/* It covers no button: the dialog's body ends over the strip js/toast.js measures for it. Past a third of the window
+	   the stack lies over the body, which goes on as much further. */
+	dialog:has(> .toast-container[data-docked]:not([data-lifted])) > :is(.dialog-body, .drawer-body),
+	dialog:has(> .toast-container[data-docked]:not([data-lifted])) > form > :is(.dialog-body, .drawer-body) {
+		margin-block-end: min(var(--redz-dialog-toast-room, 0px), 33dvh);
+		padding-block-end: calc(var(--redz-dialog-body-end) + max(0px, var(--redz-dialog-toast-room, 0px) - 33dvh));
+	}
+
+	/* Over the on-screen keyboard it lies over the body, whose last row scrolls out from under it. */
+	dialog:has(> .toast-container[data-lifted]) > :is(.dialog-body, .drawer-body),
+	dialog:has(> .toast-container[data-lifted]) > form > :is(.dialog-body, .drawer-body) {
+		padding-block-end: calc(var(--redz-dialog-body-end) + var(--redz-dialog-toast-room, 0px));
 	}
 
 	.toast-container[data-open] {
@@ -63,6 +77,13 @@
 		position: absolute;
 		inset-block: var(--redz-space-12) auto;
 		inline-size: min(24rem, calc(100% - 2rem));
+	}
+
+	/* Its header is thinner there. */
+	@media (width < 36rem) {
+		dialog > .toast-container[data-lifted] {
+			inset-block-start: 4px;
+		}
 	}
 
 	dialog > .toast-container[data-lifted="end"] {

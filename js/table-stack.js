@@ -6,6 +6,8 @@
 // data-stacked, for a page that lays its cards out further. It is fitted again as its room's width or its own changes
 // and as rows come or go - not as a cell's words change -, once a frame at most, and one content-visibility skips is
 // left alone until it shows.
+import {watchLater} from './table-scroll.js';
+
 const TABLES = 'table.table-stack';
 
 /** A head's words as a person sees them: no hidden text and no layer it holds. */
@@ -149,6 +151,9 @@ const hold = (table) => {
 			sized.unobserve(part);
 			requestAnimationFrame(() => sized.observe(part));
 		}
+	}
+	if (table.parentElement?.matches('.table-scroll')) {
+		watchLater(table.parentElement);
 	}
 };
 

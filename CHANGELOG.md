@@ -25,6 +25,23 @@ version is 0.x, a removal or a rename is a minor release, as Semantic Versioning
 - A page that takes no view transition, come to from one of the site that asks for it - for a person who wants less motion -
   left an unhandled rejection in the console: "ViewTransition opt-in disabled". `js/floor.min.js` catches it in Chrome 142
   and later, where a page can reach that transition.
+- A toast docked in a modal dialog or drawer covered the last buttons of its body, and with no `dialog-footer` nothing could
+  bring them out from under it: it stands in a strip of its own now, and the body is that much shorter while it stands. In a
+  window under 480px high a dialog shows one toast, the others fold: three covered its close button. A toast that comes or
+  leaves while a button is pressed waits for that press.
+- On an iPhone, Safari 26 and later, the last 16px of the room over the on-screen keyboard belong to its floating address: a
+  tap on a part of a dialog there did nothing. A `dialog`, a `drawer`, a `palette` and a combobox's sheet end above them.
+- A `table-stack` in a `table-scroll` left "ResizeObserver loop completed with undelivered notifications" in the page's log
+  as it turned from cards into a table, on a phone turned on its side; a `frame` left the same in Chrome as its document
+  loaded.
+- A service's key of one line, `<textarea rows="1" data-secret>`, was a pixel lower than an input beside it on a screen with
+  1.875 pixels to a px.
+
+### Changed
+- Over a phone's on-screen keyboard a `dialog` takes the whole room left: the strip of the page above it and the grab bar
+  go, and the header and the footer of a `dialog` and a `drawer` are thinner. On a 384 by 659 phone the body has 273px of
+  the 374, not 201.
+- The size limits, gzipped: 44 KB for `redz-ui.min.css`, 76 KB for `redz-ui.min.js`.
 
 ### Added
 - The passport's `contracts.swap.holds` names `pointerdown`.

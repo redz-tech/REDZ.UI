@@ -10367,6 +10367,23 @@ window.REDZ_BEHAVE = (() => {
 				out.push('frames naming the calendar package, naming nothing, linking two copies of it while naming a third, and naming the release\'s folder and the calendar\'s script elsewhere hold, with no box and then with a date-input and several days (and the folder\'s frame a frame, a sparkline, a QR code and a media grid), [stylesheets, the date-input\'s input, month heads, the named copy loaded] or [the packages\' files loaded, the date-input\'s input, the frame fitted, the sparkline\'s share, QR codes drawn, the media grid\'s display]: ' + say(seen) + ', not ' + say(want));
 			}
 		}]},
+		// A page with frames comes with no loop of the observers in its log: three times, since not each showed it.
+		frameLoop: {target: '#frame-text-part', steps: [async (out) => {
+			const wrong = [];
+			for (let turn = 0; turn < 3; turn += 1) {
+				const page = Object.assign(document.createElement('iframe'), {title: 'Frames', src: 'frame.html?' + turn});
+				page.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 900px; block-size: 700px; border: 0';
+				document.body.append(page);
+				await until(() => page.contentWindow.location.search === '?' + turn, 8000);
+				page.contentWindow.addEventListener('error', (event) => wrong.push(event.message));
+				await until(() => page.contentDocument.querySelectorAll('.frame[data-fit]').length === 2, 8000);
+				await wait(200);
+				page.remove();
+			}
+			if (wrong.length > 0) {
+				out.push('a page with two frames left in its log as it came: ' + say([...new Set(wrong)]) + ', ' + wrong.length + ' in three loads');
+			}
+		}]},
 		// A frame shows its document whole: as tall as the document as it loads and grows, scaled down to the frame's
 		// room with no tail below, at its full width once the room is there; the switch sets its width, a new src
 		// loads under aria-busy and fits again, a capped frame scrolls the document inside, and right to left it
@@ -13291,6 +13308,192 @@ window.REDZ_BEHAVE = (() => {
 				out.push('toasts in a drawer cover its footer\'s ' + say(foot) + '; a toast while a second modal opens on top stands ' + say(placed) + ' (toasts in the top one, its footer\'s covered buttons) - not above the footer, in the topmost modal');
 			}
 		}]},
+		// A toast docked in a modal on a phone has a strip of its own: with its body scrolled to the end no button of it, of
+		// the footer or the header is under the stack - with a footer, without one, with the parts in a form, with three
+		// toasts, and in a low window, where one shows. Nothing moves for it but the body's end, and it all goes back.
+		toastStrip: {target: '#dialog-edit-note', steps: [async (out) => {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'dialog.html'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 384px; block-size: 659px; border: 0';
+			document.body.append(frame);
+			try {
+				await until(() => frame.contentWindow.location.pathname.endsWith('/dialog.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const page = frame.contentDocument;
+				const view = frame.contentWindow;
+				const wrong = [];
+				view.addEventListener('error', (event) => wrong.push(event.message));
+				const part = (kind, rows, foot) => '<div class="' + kind + '-header"><h2 class="' + kind + '-title">Things</h2><button class="btn-close" type="button" aria-label="Close"></button></div><div class="' + kind + '-body">' + Array.from({length: rows}, (_, i) => '<p><button class="btn" type="button">Row ' + i + '</button></p>').join('') + '</div>' + (foot ? '<div class="dialog-footer"><button class="btn" type="button">Done</button></div>' : '');
+				const cases = {
+					'a dialog': ['dialog', part('dialog', 20, true)],
+					'a dialog with no footer': ['dialog', part('dialog', 20, false)],
+					'a dialog of a form': ['dialog', '<form>' + part('dialog', 20, true) + '</form>'],
+					'a full screen dialog': ['dialog dialog-fullscreen', part('dialog', 20, false)],
+					'a drawer': ['drawer', part('drawer', 20, true)],
+					'a dialog with three toasts': ['dialog', part('dialog', 20, true), 3],
+					'a dialog in a low window': ['dialog', part('dialog', 20, true), 3, 360],
+				};
+				for (const [name, [className, html, toasts = 1, high = 659]] of Object.entries(cases)) {
+					frame.style.blockSize = high + 'px';
+					const box = Object.assign(page.createElement('dialog'), {className});
+					box.setAttribute('aria-label', 'Things');
+					box.innerHTML = trusted(html);
+					page.body.append(box);
+					box.showModal();
+					await wait(50);
+					box.getAnimations().forEach((one) => one.finish());
+					await settled();
+					const body = box.querySelector('.dialog-body, .drawer-body');
+					const rows = [...body.querySelectorAll('button')];
+					const size = () => [box.offsetTop, box.offsetHeight, body.offsetHeight].map(Math.round);
+					const before = size();
+					const first = rows[0].getBoundingClientRect().top;
+					const ends = Array.from({length: toasts}, (_, i) => view.REDZ.ui.toast({title: 'Removed ' + i, action: {label: 'Undo', run: () => null}}));
+					await until(() => box.querySelectorAll('.toast').length === toasts);
+					await wait(100);
+					const during = size();
+					const moved = Math.round(rows[0].getBoundingClientRect().top - first);
+					body.scrollTop = 99999;
+					await settled();
+					const stack = box.querySelector('.toast-container').getBoundingClientRect();
+					const under = [rows.at(-1), ...box.querySelectorAll('.dialog-footer > .btn, .dialog-header > .btn-close, .drawer-header > .btn-close')].filter((one) => {
+						const at = one.getBoundingClientRect();
+						return at.bottom > stack.top && at.top < stack.bottom;
+					}).map((one) => one.textContent || 'Close');
+					const shown = [...box.querySelectorAll('.toast')].filter((one) => one.getClientRects().length > 0).length;
+					ends.forEach((end) => end());
+					await wait(100);
+					const after = size();
+					box.remove();
+					const want = [[], 0, before.slice(0, 2), before, high < 480 ? 1 : toasts];
+					const is = [under, moved, during.slice(0, 2), after, shown];
+					if (say(is) !== say(want) || during[2] >= before[2]) {
+						out.push('a toast docked in ' + name + ' (the buttons under it, how far the first row moved, the dialog\'s top and height, the same and the body\'s after it, the toasts shown): ' + say(is) + ', not ' + say(want) + '; the body ' + before[2] + ' px high, ' + during[2] + ' with it');
+					}
+				}
+				if (wrong.length > 0) {
+					out.push('a docked toast: ' + say([...new Set(wrong)]));
+				}
+			} finally {
+				frame.remove();
+			}
+		}]},
+		// A page turned on its side, its list a table-stack in a table-scroll: cards upright, a table then, and no loop of the
+		// observers in the page's log.
+		stackTurn: {target: '#dialog-edit-note', steps: [async (out) => {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'dialog.html'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 384px; block-size: 659px; border: 0';
+			document.body.append(frame);
+			try {
+				await until(() => frame.contentWindow.location.pathname.endsWith('/dialog.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const page = frame.contentDocument;
+				const wrong = [];
+				frame.contentWindow.addEventListener('error', (event) => wrong.push(event.message));
+				const box = page.createElement('div');
+				box.innerHTML = trusted('<div class="table-scroll" role="region" aria-label="List"><table class="table table-stack"><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">State</th></tr></thead><tbody>' + '<tr><th scope="row">Server</th><td>8080</td><td>Runs</td></tr>'.repeat(14) + '</tbody></table></div>');
+				page.querySelector('main').append(box);
+				const table = box.querySelector('table');
+				await wait(200);
+				const seen = [table.hasAttribute('data-stacked')];
+				for (const wide of [844, 384, 844]) {
+					frame.style.inlineSize = wide + 'px';
+					await wait(200);
+					seen.push(table.hasAttribute('data-stacked'));
+				}
+				if (say(seen) !== say([true, false, true, false]) || wrong.length > 0) {
+					out.push('a table-stack in a table-scroll on a phone turned on its side, back and again, its cards: ' + say(seen) + ', not ' + say([true, false, true, false]) + '; errors ' + say([...new Set(wrong)]));
+				}
+			} finally {
+				frame.remove();
+			}
+		}]},
+		// A service's key of one line is as high as the input beside it where a border takes no whole pixel, as on a phone of 1.875.
+		secretHigh: {target: '#save-bar-live', steps: [async (out) => {
+			const box = Object.assign(document.createElement('div'), {innerHTML: trusted('<input class="form-control" aria-label="Name"><textarea class="form-control" rows="1" data-secret aria-label="Key"></textarea><input class="form-control form-control-sm" aria-label="Name"><textarea class="form-control form-control-sm" rows="1" data-secret aria-label="Key"></textarea>')});
+			box.style.zoom = '1.875';
+			document.body.append(box);
+			await settled();
+			const high = [...box.children].map((one) => Math.round(one.getBoundingClientRect().height * 10) / 10);
+			box.remove();
+			if (high[0] !== high[1] || high[2] !== high[3]) {
+				out.push('an input and a service\'s key of one line at 1.875 px to a pixel, and both small, are ' + say(high) + ' px high, not alike in pairs');
+			}
+		}]},
+		// A press that is down holds the stack as it is, by hand here: a toast that comes or is closed meanwhile would move the
+		// part pressed. One closed before it lands does not come.
+		toastPress: {target: '#toast-calls', steps: [async (out) => {
+			const titles = () => $$('body > .toast-container .toast strong').map((one) => one.textContent).filter((one) => one.startsWith('Press ')).join();
+			const point = (type) => document.body.dispatchEvent(new PointerEvent(type, {bubbles: true, isPrimary: true, pointerId: 41, pointerType: 'mouse', button: 0, buttons: type === 'pointerdown' ? 1 : 0}));
+			const tell = (title, more = {}) => REDZ.ui.toast({title: 'Press ' + title, persistent: true, ...more});
+			const ends = [tell('1'), tell('2', {group: 'probe-press'})];
+			await wait(200);
+			const seen = [titles()];
+			point('pointerdown');
+			ends[0]();
+			ends.push(tell('3', {group: 'probe-press'}), tell('4'));
+			ends[3]();
+			await wait(200);
+			seen.push(titles());
+			point('pointercancel');
+			await wait(50);
+			seen.push(titles());
+			ends.forEach((end) => end());
+			if (say(seen) !== say(['Press 1,Press 2', 'Press 1,Press 2', 'Press 3'])) {
+				out.push('toasts that come and close while a press is down (before it, during it, after): ' + say(seen) + ', not as they were until it ended, then the new one of the group alone');
+			}
+		}]},
+		// Over a phone's on-screen keyboard, a visual viewport made small by hand in a phone's window, a dialog takes the whole
+		// room, with no strip of the page and no grab bar, and a header and a footer thinner than before; it all goes back.
+		keyboardTight: {target: '#dialog-edit-note', steps: [async (out) => {
+			const frame = Object.assign(document.createElement('iframe'), {title: 'A phone', src: 'dialog.html'});
+			frame.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 1000; inline-size: 384px; block-size: 659px; border: 0';
+			document.body.append(frame);
+			try {
+				await until(() => frame.contentWindow.location.pathname.endsWith('/dialog.html') && frame.contentDocument.readyState === 'complete' && frame.contentWindow.REDZ?.ui !== undefined, 8000);
+				const page = frame.contentDocument;
+				const view = frame.contentWindow;
+				const set = async (height, offsetTop = 0) => {
+					for (const [name, value] of Object.entries({height, scale: 1, offsetTop})) {
+						Object.defineProperty(view.visualViewport, name, {configurable: true, value});
+					}
+					view.visualViewport.dispatchEvent(new view.Event('resize'));
+					await settled();
+				};
+				const part = (kind) => '<div class="' + kind + '-header"><h2 class="' + kind + '-title">Account</h2><button class="btn-close" type="button" aria-label="Close"></button></div><div class="' + kind + '-body">' + Array.from({length: 12}, (_, i) => '<p><input class="form-control" aria-label="Field ' + i + '"></p>').join('') + '</div><div class="dialog-footer"><button class="btn" type="button">Save</button></div>';
+				const cases = {'a dialog': ['dialog', part('dialog')], 'a dialog of a form': ['dialog', '<form>' + part('dialog') + '</form>'], 'a full screen dialog': ['dialog dialog-fullscreen', part('dialog')], 'a drawer': ['drawer', part('drawer')]};
+				for (const [name, [className, html]] of Object.entries(cases)) {
+					const box = Object.assign(page.createElement('dialog'), {className});
+					box.setAttribute('aria-label', 'Account');
+					box.innerHTML = trusted(html);
+					page.body.append(box);
+					box.showModal();
+					await wait(50);
+					box.getAnimations().forEach((one) => one.finish());
+					box.querySelectorAll('input')[5].focus({preventScroll: true});
+					await settled();
+					const [head, body, foot] = ['-header', '-body', '-footer'].map((tail) => box.querySelector('[class$="' + tail + '"]'));
+					const read = () => {
+						const at = box.getBoundingClientRect();
+						return [at.top, at.bottom, head.offsetHeight, body.offsetHeight, foot.offsetHeight].map(Math.round);
+					};
+					const before = read();
+					await set(374, 40);
+					const up = read();
+					const bar = view.getComputedStyle(head, '::before').display;
+					await set(page.documentElement.clientHeight);
+					const after = read();
+					for (const key of ['height', 'scale', 'offsetTop']) {
+						delete view.visualViewport[key];
+					}
+					view.visualViewport.dispatchEvent(new view.Event('resize'));
+					box.remove();
+					const edge = className === 'drawer' ? 8 : 0;
+					if (up[0] !== 40 + edge || up[1] !== 414 - edge || up[2] > 52 || up[4] > 56 || up[3] < 250 || (className === 'dialog' && bar !== 'none') || say(before) !== say(after)) {
+						out.push(name + ' over a phone\'s on-screen keyboard, 374 px of room from 40 (its top and end, the heights of the header, the body and the footer): ' + say(up) + ', the grab bar ' + bar + '; before it ' + say(before) + ', after ' + say(after));
+					}
+				}
+			} finally {
+				frame.remove();
+			}
+		}]},
 		// A short modal's toasts stand at the screen's corner, beside it, as the page's: inside, above its footer, they
 		// covered the end buttons of its last rows. One that would meet the dialog there, a dialog as wide as the window,
 		// docks inside above the footer. Both sides.
@@ -13771,16 +13974,23 @@ window.REDZ_BEHAVE = (() => {
 				const foot = Math.round(box.querySelector('.dialog-footer').getBoundingClientRect().top);
 				const body = box.querySelector('.dialog-body');
 				const height = own.querySelector('.toast').offsetHeight;
-				got['in a dialog'] = [place(own), ['In', top + 12, top + 12 + height, false]];
+				got['in a dialog'] = [place(own), ['In', top + 4, top + 4 + height, false]];
 				body.scrollTop = 40;
 				await settled();
 				page.querySelector('#lift-0').focus({preventScroll: true});
 				body.scrollTop = 0;
 				await settled();
 				const first = page.querySelector('#lift-0').getBoundingClientRect();
-				got['in a dialog, its first field'] = [place(own), first.top < top + 16 + height ? ['In', foot - 16 - height, foot - 16, false] : ['In', top + 12, top + 12 + height, false]];
+				got['in a dialog, its first field'] = [place(own), first.top < top + 8 + height ? ['In', foot - 16 - height, foot - 16, false] : ['In', top + 4, top + 4 + height, false]];
+				body.scrollTop = 99999;
+				await settled();
+				const [last, over] = [page.querySelector('#lift-8'), own].map((one) => one.getBoundingClientRect());
+				got['in a dialog, its last row'] = [[String(last.bottom <= over.top || last.top >= over.bottom)], ['true']];
+				body.scrollTop = 0;
+				await settled();
+				own.querySelector('.toast-body').append(...['Kept for', '30 days'].map((line) => Object.assign(page.createElement('div'), {textContent: line})));
 				await set(250);
-				got['in a dialog, little room'] = [place(own), ['In', top + 12, top + 12 + height, false]];
+				got['in a dialog, little room'] = [place(own), ['In', top + 4, top + 4 + own.querySelector('.toast').offsetHeight, false]];
 				await set(full);
 				got['in a dialog, away'] = [[own.hasAttribute('data-lifted'), own.hasAttribute('data-docked'), own.style.cssText], [false, true, '']];
 				end();

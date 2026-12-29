@@ -2,24 +2,30 @@
 // are on the page from the start - role="status", role="alert" for danger - above the save bar while it shows, or,
 // while a modal dialog is open, in the topmost one's own stack, since everything outside a modal is inert: at the
 // screen's corner as the page's, while it meets no part of the dialog and the dialog does not hold it, else docked
-// inside it above its footer; as the dialog closes, its toasts go on in the stack below it, out of the live regions,
-// which said them once. A drawer that is a popover, and a phone's sidebar, hide none: the page's stack goes over them.
-// Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger and a toast with an
-// action stay until closed. A stack shows three: the newest, errors before the rest and the one holding the focus
-// always; the others fold behind a bar at its top, outside the live regions - a button that opens the whole stack,
-// named by the page's text "toast.more" with their count, and one that closes every toast of the stack,
-// "toast.close_all". A toast of a group takes the place of the group's toast before it. While a phone's keyboard is up,
-// the stack stands in the room over it, at the top, or at the end where the top would cover the field in use, and shows
-// one toast; the others, and all where the keyboard leaves too little room, wait with their time until it goes. The
-// words come from the caller; the buttons' names from the page's texts.
+// inside it above its footer, in a strip of its own that the dialog's body gives it; as the dialog closes, its toasts
+// go on in the stack below it, out of the live regions, which said them once. None comes or leaves while a
+// press is down: the part pressed would move. A drawer that is a popover, and a phone's sidebar, hide none: the page's
+// stack goes over them. Success and info leave after 8 seconds unless the pointer or the focus rests on them; danger
+// and a toast with an action stay until closed. A stack shows three: the newest, errors before the rest and the one
+// holding the focus always; in a dialog of a low window one; the others fold behind a bar at its top, outside the live
+// regions - a button that opens the whole stack, named by the page's text "toast.more" with their count, and one that
+// closes every toast of the stack, "toast.close_all". A toast of a group takes the place of the group's toast before
+// it. While a phone's keyboard is up, the stack stands in the room over it, at the top, or at the end where the top
+// would cover the field in use, and shows one toast; the others, and all where the keyboard leaves too little room,
+// wait with their time until it goes. The words come from the caller; the buttons' names from the page's texts.
 import {text, textCount} from './text.js';
 import {focus} from './focus.js';
 import {roomNow, watchKeyboard} from './keyboard.js';
+import {afterPress} from './press.js';
 
 const LIFE = 8000;
 const SHOWN = 3;
+// A window this low has room for one toast over a dialog's footer.
+const LOW = matchMedia('(height < 30rem)');
 const DRAWER = ':is(.drawer, .app-sidebar)';
 const FOOT = '--redz-dialog-footer-height';
+const STRIP = '--redz-dialog-toast-room';
+const GAP = 12;
 const ICONS = {primary: 'bi-bell-fill', success: 'bi-check-circle-fill', danger: 'bi-x-octagon-fill', warning: 'bi-exclamation-triangle-fill', info: 'bi-info-circle-fill'};
 const returns = new WeakMap();
 const born = new WeakMap();
@@ -107,7 +113,7 @@ const lift = (stack) => {
 /** Folds what the stack cannot show: the oldest first, an error after every other toast, never the one holding the
  *  focus; the bar shows while anything is folded, and the open stack closes once nothing is. */
 const fold = (stack) => {
-	const most = keyboard === 'open' ? 1 : SHOWN;
+	const most = keyboard === 'open' || (LOW.matches && stack.parentElement instanceof HTMLDialogElement) ? 1 : SHOWN;
 	const toasts = toastsOf(stack);
 	const kept = new Set(toasts.filter((one) => one.contains(document.activeElement)));
 	for (const one of [...toasts].reverse().sort((a, b) => Number(b.matches('.toast-danger')) - Number(a.matches('.toast-danger')))) {
@@ -142,7 +148,23 @@ const fold = (stack) => {
 const settle = (stack) => {
 	fold(stack);
 	lift(stack);
+	dock(stack);
+	strip(stack);
 	toastsOf(stack).forEach((one) => lives.get(one)?.());
+};
+
+/** The strip a docked or a lifted stack takes, on its dialog, as --redz-dialog-toast-room: the dialog's body ends over it,
+ *  or goes on as much further, so the stack covers no button for good. An open stack lies over the dialog, and one in a dialog still opening may not stay docked. */
+const strip = (stack) => {
+	const dialog = stack.parentElement;
+	if (!(dialog instanceof HTMLDialogElement)) {
+		return;
+	}
+	if (!stack.matches('[data-docked], [data-lifted]') || toastsOf(stack).length === 0) {
+		dialog.style.removeProperty(STRIP);
+	} else if (!stack.hasAttribute('data-open') && dialog.getAnimations().length === 0) {
+		dialog.style.setProperty(STRIP, stack.offsetHeight + 2 * GAP + 'px');
+	}
 };
 
 /** The dialog's footer height on the dialog, as --redz-dialog-footer-height, while it holds a stack. */
@@ -182,6 +204,8 @@ const dock = (stack) => {
 		room.unobserve(stack);
 		requestAnimationFrame(() => room.observe(stack));
 	}
+	// A frame later too: the strip gives the dialog another height.
+	requestAnimationFrame(() => strip(stack));
 };
 
 const room = new ResizeObserver((entries) => {
@@ -193,7 +217,7 @@ const room = new ResizeObserver((entries) => {
 	}
 });
 
-addEventListener('resize', () => document.querySelectorAll('dialog[open] > .toast-container').forEach(dock), {passive: true});
+addEventListener('resize', () => document.querySelectorAll('dialog[open] > .toast-container').forEach(settle), {passive: true});
 
 /** The topmost open modal dialog, else the body: where a toast can be seen and reached. */
 const scopeOf = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
@@ -283,20 +307,23 @@ document.addEventListener('close', (event) => {
 			bar.after(...kept);
 		}
 		settle(stack);
+		event.target.querySelectorAll('.toast-container').forEach(settle);
 	}
 }, true);
 
-/** Removes the toast; when it holds the focus, the focus goes back where it came from. */
+/** Removes the toast, after a press that is down; when it holds the focus, the focus goes back where it came from. */
 const close = (toast) => {
 	closed.add(toast);
-	if (toast.contains(document.activeElement)) {
-		focus(returns.get(toast));
-	}
-	const stack = toast.closest('.toast-container');
-	toast.remove();
-	if (stack !== null) {
-		settle(stack);
-	}
+	afterPress(() => {
+		if (toast.contains(document.activeElement)) {
+			focus(returns.get(toast));
+		}
+		const stack = toast.closest('.toast-container');
+		toast.remove();
+		if (stack !== null) {
+			settle(stack);
+		}
+	});
 };
 
 /** Shows a toast: {title, text, tone, action: {label, run}, persistent, group}; answers a function that closes it. */
@@ -384,9 +411,9 @@ export const toast = ({title = '', text: detail = '', tone = 'info', action = nu
 			settle(region.parentElement);
 		};
 		if (fresh) {
-			setTimeout(add, 100);
+			setTimeout(() => afterPress(add), 100);
 		} else {
-			add();
+			afterPress(add);
 		}
 	};
 	land();

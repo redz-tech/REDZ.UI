@@ -112,7 +112,7 @@
 	}
 
 	textarea.form-control[data-secret][rows="1"] {
-		min-block-size: 0;
+		min-block-size: var(--redz-key-height, var(--redz-control-height));
 		padding-block: calc((var(--redz-key-height, var(--redz-control-height)) - 1lh - 2px) / 2);
 		overflow: hidden;
 		white-space: pre;

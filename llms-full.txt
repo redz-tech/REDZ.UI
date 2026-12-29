@@ -39,9 +39,9 @@ The stylesheet, the icons and the scripts, with the page's own words for the few
 </head>
 ```
 
-- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 43 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
+- `css/redz-ui.min.css` is the layers, the tokens, the components and the utilities in one file, within its budget of 44 KB gzipped: the stylesheets `css/index.css` pulls in, squeezed.
 - `css/icons.min.css` is apart: one mask per Bootstrap Icons file, used only by name. It reaches each file by a URL relative to itself, `../icons/NAME.svg`, so the pack's folders keep their shape where a project serves them. A project that marks its static files by their content (`?h=…`) cannot mark the icons this way, and needs not: the pack's folder is named by its version, which changes only with Bootstrap Icons.
-- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 75 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
+- `js/redz-ui.min.js` is one ES module of the behaviors, within its budget of 76 KB gzipped: the modules of `js/index.js` joined, squeezed and given short local names. It sets `REDZ.ui` for calls from code.
 - `js/redz-ui.d.ts` beside it types `REDZ.ui` and every `redz:*` event for an editor - PhpStorm, VS Code - with no TypeScript in the project and nothing for the browser to load; the packages bring `js/redz-ui-editor.d.ts` and `js/redz-ui-qr.d.ts`. PhpStorm reads a listener's event from its annotation, `/** @param {RedzEventMap['redz:save']} event */`. A project adds its own members by declaring `interface Redz` or `interface RedzUi` again in a file of its own.
 - The island `#redz-ui-text` gives the library its words, in the page's language: every key of the passport's `texts`, and for each key of its `plurals` the other forms its language's plural rules name (`found.one`, `found.few`). Its `args` names the `{names}` the library fills in each of them, `[]` for none: a text of the page that uses another name shows it as it is. The example shows four of them.
 - The two files are made from `css/` and `js/`, which stay to read. A project that bundles its own may join the stylesheets in the passport's order instead.
@@ -9151,6 +9151,8 @@ On any window a long dialog keeps its header and its footer in view: only `dialo
 
 On a phone or a tablet the on-screen keyboard covers the bottom of the window. A modal `dialog`, `drawer` or `palette` with a field in use takes the room left above it: its header and its `dialog-footer` stay in reach and its body scrolls between them, a combobox's sheet opened in it too - on a page with no dialog the sheet does the same by itself. The page behind stays where it was, a drag past the end of the body moves nothing, and the field in use is brought into view once, after the click of the press that chose it; a button, a link or a check pressed while a part of it is out of sight stays where it is. With one dialog over another, the one with the focus is fitted and the other has its full height back.
 
+On a phone it gives the body what it can meanwhile: a `dialog` stands at the top of the window with no strip of the page above it and no grab bar, and the header and the footer of any of them are thinner.
+
 While the keyboard is open the root has `data-keyboard`, on any page, for a product's own stylesheet - a long form that needs the footer's place for its fields hides the footer by it:
 
 ```js
@@ -9159,6 +9161,7 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 
 - Where the keyboard leaves less than 240 px, as on a phone on its side, the dialog keeps its height and the browser moves the page to the field; a combobox's sheet in it is still fitted.
 - A layer of a product's own that fades in starts from `opacity: 0.1`, as the library's do: when a field takes the focus in a layer under 1% opaque, iOS leaves the lists in it dead to the finger.
+- On an iPhone the dialog ends 18 px over the visible end of the window: from version 26 Safari floats its address there, and a tap under it never reaches the page.
 - A page with `interactive-widget=resizes-content` in its viewport `meta` - Chrome, Firefox, Safari from 27.3 - has its whole window made smaller by the browser, its dialogs with it. The script then finds nothing covered, and `data-keyboard` is not set.
 
 ## Keyboard and accessibility
@@ -9173,9 +9176,9 @@ While the keyboard is open the root has `data-keyboard`, on any page, for a prod
 
 ## Tokens
 
-From [`css/components/dialog.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/dialog.css). It declares `--redz-sheet` on its root, never on rows or items.
+From [`css/components/dialog.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/dialog.css). It declares `--redz-sheet`, `--redz-dialog-header-end`, `--redz-dialog-body-end` on its root, never on rows or items.
 
-It reads the theme's `--redz-dialog-room`, `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-dialog-shift`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-end`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
+It reads the theme's `--redz-dialog-room`, `--redz-border`, `--redz-radius-16`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-dialog-shift`, `--redz-space-24`, `--redz-space-8`, `--redz-border-strong`, `--redz-space-12`, `--redz-space-16`, `--redz-dialog-header-line`, `--redz-dialog-header-bg`, `--redz-fs-16`, `--redz-text-muted`, `--redz-bg-page`, `--redz-ease`.
 
 ## From Bootstrap 5.3
 
@@ -9335,7 +9338,7 @@ Over a phone's on-screen keyboard a drawer takes the room left above it, its foo
 
 ## Tokens
 
-From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css), which declares no custom property of its own.
+From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css). It declares `--redz-dialog-body-end` on its root, never on rows or items.
 
 It reads the theme's `--redz-dialog-room`, `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
 
@@ -9822,7 +9825,8 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 
 - A toast never takes the focus; its close button and its action are in the tab order at the end of the page.
 - An open drawer that is a popover, or a phone's sidebar, covers no toast: the stack goes over it, a popover itself meanwhile.
-- While a modal dialog is open, toasts belong to the topmost one, since everything outside it is inert: they stand at the screen's corner as the page's do, beside the dialog, and where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone - inside it at its end above its footer, so they never cover its body or its buttons; as it closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
+- While a modal dialog is open, toasts belong to the topmost one, since everything outside it is inert: they stand at the screen's corner as the page's do, beside the dialog, and where they would meet it there - a dialog that fills the screen, a drawer at that side, a phone - inside it, above its footer or at its end, in a strip of their own: the dialog's body is that much shorter while they stand, so they cover none of its buttons. In a window under 480 px high, a phone on its side, a dialog shows one toast and folds the others. As the dialog closes, they go on in the stack below it. On the page the stack stands above the [save bar](save-bar.md) while it shows.
+- A toast that comes or leaves while a button is being pressed waits for that press, so it moves nothing from under the finger.
 - While a phone's on-screen keyboard is up, the stack stands in the room it leaves: at the top, or just over the keyboard where the top would cover the field in use; in a modal dialog at its top, or above its footer. It shows one toast; the others keep their 8 seconds until they show. On a phone on its side, where under 240 px are left, all of them wait until the keyboard goes.
 - The close button's name comes from the page's texts: `close` in the island `#redz-ui-text`.
 - Nothing a person must act on lives only in a toast that leaves by itself.
@@ -9832,7 +9836,7 @@ Three toasts show at once: the newest, an error before any other, and the one ho
 
 From [`css/components/toast.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/toast.css). It declares `--redz-toast-end`, `--redz-toast-mark` on its root, never on rows or items.
 
-It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-toast-lift`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
+It reads the theme's `--redz-space-16`, `--redz-save-bar-height`, `--redz-space-12`, `--redz-space-8`, `--redz-dialog-footer-height`, `--redz-dialog-toast-room`, `--redz-dialog-body-end`, `--redz-toast-lift`, `--redz-bg-raised`, `--redz-shadow-2`, `--redz-text-faint`, `--redz-border`, `--redz-radius-12`, `--redz-primary-fill`, `--redz-success-fill`, `--redz-danger-fill`, `--redz-warning-fill`, `--redz-info-fill`.
 
 ## From Bootstrap 5.3
 

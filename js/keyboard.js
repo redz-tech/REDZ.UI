@@ -20,6 +20,8 @@ const EDGE = 12;
 const RISE = 400;
 const IOS = CSS.supports('-webkit-touch-callout', 'none');
 const root = document.documentElement;
+// Safari from 26 floats its address over the keyboard, and the last 16 px of the room above it take no touch.
+const KEPT = IOS && 'anchorName' in root.style && !navigator.standalone ? 18 : 0;
 const view = globalThis.visualViewport;
 let open = false;
 let layer = null;
@@ -134,7 +136,7 @@ const update = () => {
 		}
 	}
 	if (layer !== null) {
-		layer.style.setProperty('--redz-dialog-room', room + 'px');
+		layer.style.setProperty('--redz-dialog-room', room - KEPT + 'px');
 		show();
 	}
 	if (held || layer !== null) {

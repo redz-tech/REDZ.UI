@@ -39,8 +39,9 @@
 	}
 
 	.drawer-body {
+		--redz-dialog-body-end: var(--redz-space-16);
 		position: relative;
-		padding: var(--redz-space-16);
+		padding: var(--redz-space-16) var(--redz-space-16) var(--redz-dialog-body-end);
 		overflow: auto;
 		overscroll-behavior: contain;
 	}

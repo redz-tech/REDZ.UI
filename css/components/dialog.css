@@ -110,6 +110,30 @@
 			border-radius: 2px;
 			background: var(--redz-border-strong);
 		}
+
+		/* Over the on-screen keyboard the strip of the page, the grab bar and the paddings of the header and the footer give their room to the body. */
+		:root[data-keyboard] .dialog:not(.dialog-sm, .dialog-fullscreen) {
+			inset-block-start: var(--redz-dialog-shift, 0px);
+			border-radius: 0;
+		}
+
+		:root[data-keyboard] .dialog > .dialog-header::before,
+		:root[data-keyboard] .dialog > form > .dialog-header::before {
+			display: none;
+		}
+
+		:root[data-keyboard] :modal > :is(.dialog-header, .drawer-header),
+		:root[data-keyboard] :modal > form > :is(.dialog-header, .drawer-header) {
+			--redz-dialog-header-end: 2px;
+			flex: none;
+			min-block-size: 2.5rem;
+			padding-block: 2px;
+		}
+
+		:root[data-keyboard] :modal > .dialog-footer,
+		:root[data-keyboard] :modal > form > .dialog-footer {
+			padding-block: 4px;
+		}
 	}
 
 	.dialog-lg {
@@ -135,8 +159,9 @@
 	}
 
 	.dialog-body {
+		--redz-dialog-body-end: var(--redz-space-24);
 		position: relative;
-		padding: var(--redz-space-12) var(--redz-space-24) var(--redz-space-24);
+		padding: var(--redz-space-12) var(--redz-space-24) var(--redz-dialog-body-end);
 		overflow: auto;
 		overscroll-behavior: contain;
 		color: var(--redz-text-muted);

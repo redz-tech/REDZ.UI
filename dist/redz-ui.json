@@ -4943,6 +4943,7 @@
 		"--redz-danger-fill",
 		"--redz-danger-subtle",
 		"--redz-danger-text",
+		"--redz-dialog-body-end",
 		"--redz-dialog-header-end",
 		"--redz-dialog-header-line",
 		"--redz-document-zoom",
@@ -5657,7 +5658,7 @@
 		"css/redz-ui-qr-scan.min.css": "sha256-kcAB4/20y3/Y87I+5ame5DIj7vym7au59a5wL3z4PCQ=",
 		"css/redz-ui-signin.min.css": "sha256-3CTIOFG1NUwtIT09hyEZt8lw/pTmx2ySgziPHz52wWA=",
 		"css/redz-ui-translation.min.css": "sha256-+ewsckIQIS98yBjg2Mq+C/4kkiXoGEkLAITzPrxZ0h8=",
-		"css/redz-ui.min.css": "sha256-/hqnVIMEjk5sxs1gZBN3I8XEyyhBPZQMdpKBXP7SG9g=",
+		"css/redz-ui.min.css": "sha256-l4AvED71pmP+jQVBiJhy+N9FtGKQdYlpt2g3wKrFUOI=",
 		"js/floor.min.js": "sha256-+9mBK0CxDGsVg6AVJ2LSAthDseP0C8seVxlLHpnpx+g=",
 		"js/redz-ui-calendar.min.js": "sha256-iweQcwxhLG3g8HiYfjw1b4aeFqAhG/HZ8kWMNjNN1cU=",
 		"js/redz-ui-charts.min.js": "sha256-J++ATVfu/FSJCuKXXs/Y+PbxjvTWCfBxhHkh/Ak7l8I=",
@@ -5666,7 +5667,7 @@
 		"js/redz-ui-document.min.js": "sha256-r/4MlY3wdVmCOSbZ0I1TMjiWIEmY1wSW90CH8S8XCjw=",
 		"js/redz-ui-editor.d.ts": "sha256-j3G8bXJoZ4H4XioOEFbQkhz2bzbk9Gy01X+SETX+JKs=",
 		"js/redz-ui-editor.min.js": "sha256-ZYcWoexMUYxQ/++i4HMetMbqfUz7nYWJ13i2TPvTPho=",
-		"js/redz-ui-frame.min.js": "sha256-PkQW26tct/MYOWV6ReAdD4FEDJl1l6Yq5AZjLqWLBVk=",
+		"js/redz-ui-frame.min.js": "sha256-xs+YffJo9Uftmjg2fBxLMBkMoHOornb92pGSLR2mzO0=",
 		"js/redz-ui-message.d.ts": "sha256-FWkhsb4Gyo9FPEc8sGcW5Ow28q8atilEg+D9XT1461s=",
 		"js/redz-ui-message.min.js": "sha256-FQHZzEuWWTEhata9kYlQW3SSVtd8L/wckwwMDRGGETc=",
 		"js/redz-ui-proof.d.ts": "sha256-0pwed2DMOQKwZ9ydGbsOOIrICpK4I5TfnBxPQpv5tz0=",
@@ -5680,6 +5681,6 @@
 		"js/redz-ui-translation.d.ts": "sha256-euC5Li2ANhmc3/FD87gMRdTOu3dkLBTBCHXkbTrO3VI=",
 		"js/redz-ui-translation.min.js": "sha256-2fiDfBRe9muuR8g1G27ohlLvA74gLkaBuYW5h/oxDIo=",
 		"js/redz-ui.d.ts": "sha256-oxLumfN+VY85LzT1HCjOgAKiCx9EloCCy62WvF347iA=",
-		"js/redz-ui.min.js": "sha256-DZjDoQ6WLXNnUNzAB4NywCOAFea2GPXMFVSYTDPbX5A="
+		"js/redz-ui.min.js": "sha256-INw1kMLSP2BXLX3l3sSzuMt4QL+I9Ib1WdDIifK3I7k="
 	}
 }

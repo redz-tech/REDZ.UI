@@ -23,7 +23,7 @@ const fit = (frame) => {
 /** Watches the document the frame holds now: its height, whenever it changes; another origin's is left at 30rem. */
 const watch = (frame) => {
 	const state = states.get(frame);
-	state.inner.disconnect();
+	state.inner?.disconnect();
 	state.height = 0;
 	let root = null;
 	try {
@@ -31,6 +31,11 @@ const watch = (frame) => {
 	} catch {
 	}
 	if (root !== null) {
+		// The document's own window watches it: watched from here, each of its changes would be a loop to Chrome.
+		state.inner = new state.iframe.contentWindow.ResizeObserver((entries) => {
+			state.height = Math.ceil(entries.at(-1).target.getBoundingClientRect().height);
+			state.later();
+		});
 		state.inner.observe(root);
 	}
 	fit(frame);
@@ -44,10 +49,7 @@ const build = (frame) => {
 	// A fit resizes the frame and the document it holds, so it waits for the next frame: changed inside an observer's
 	// call, they would be observed again at once, which WebKit reports as a loop. The frame's own height is its fit's.
 	const later = () => requestAnimationFrame(() => fit(frame));
-	const state = {iframe, height: 0, seen: -1, inner: new ResizeObserver((entries) => {
-		state.height = Math.ceil(entries.at(-1).target.getBoundingClientRect().height);
-		later();
-	})};
+	const state = {iframe, height: 0, seen: -1, inner: null, later};
 	states.set(frame, state);
 	new ResizeObserver(() => frame.clientWidth === state.seen || later()).observe(frame);
 	iframe.addEventListener('load', () => {

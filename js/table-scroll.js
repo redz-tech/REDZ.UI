@@ -149,6 +149,13 @@ const sizes = new ResizeObserver((entries) => {
 	}
 });
 
+/** Watches a scroller again a frame later, once js/table-stack.js has laid its table out anew, so that raises no loop error. */
+export const watchLater = (scroller) => {
+	const parts = [scroller, ...scroller.querySelectorAll(':scope > table')];
+	parts.forEach((part) => sizes.unobserve(part));
+	requestAnimationFrame(() => parts.forEach((part) => sizes.observe(part)));
+};
+
 const watch = (scroller) => {
 	if (watched.has(scroller)) {
 		return;

@@ -132,7 +132,7 @@ Over a phone's on-screen keyboard a drawer takes the room left above it, its foo
 
 ## Tokens
 
-From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css), which declares no custom property of its own.
+From [`css/components/drawer.css`](https://github.com/redz-tech/REDZ.UI/blob/main/css/components/drawer.css). It declares `--redz-dialog-body-end` on its root, never on rows or items.
 
 It reads the theme's `--redz-dialog-room`, `--redz-space-8`, `--redz-border`, `--redz-radius-12`, `--redz-bg-raised`, `--redz-shadow-3`, `--redz-space-12`, `--redz-space-16`, `--redz-drawer-header-bg`, `--redz-fs-16`, `--redz-ease`.
 
